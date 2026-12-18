@@ -60,7 +60,7 @@ function tusSifirla() { for (const k in tus) tus[k] = 0; document.querySelectorA
 function dialogKapat() { $('dialog').style.display = 'none'; }
 const kisiAdi = t => t.replace(/\{isim\}/g, O ? O.isim : '');
 // Savaşta yazı kutuları ekranın altındaki kontrol alanına iner; yaratıklar hiç örtülmez
-function yerlestir(el) { const hedef = durum === 'savas' ? $('kontrol') : $('ekran'); if (el.parentNode !== hedef) hedef.appendChild(el); }
+function yerlestir(el) { const sv = durum === 'savas'; $('app').classList.toggle('savasta', sv); const hedef = sv ? $('savasAlan') : $('ekran'); if (el.parentNode !== hedef) hedef.appendChild(el); }
 async function say(metin, oto = 0) {
   metin = kisiAdi(metin);
   const d = $('dialog'), m = $('dmetin'), ok = $('dok'), etk = $('dad');
@@ -1003,7 +1003,9 @@ function hpKutu(x, y, w, m, gHP, oyuncu, iz) {
   const yk = oyuncu ? 34 : 24;
   kutuCiz(g, x + 1.5, y + 2, w, yk, 4, 'rgba(10,6,30,.35)');
   const zg = g.createLinearGradient(0, y, 0, y + yk); zg.addColorStop(0, '#ffffff'); zg.addColorStop(1, '#ece6d8');
-  kutuCiz(g, x, y, w, yk, 4, zg, '#2e2a48', 1.6);
+  kutuCiz(g, x, y, w, yk, 4, zg, '#1d2f66', 1.8);
+  g.strokeStyle = '#e8c060'; g.lineWidth = .7; g.beginPath(); g.roundRect(x + 1.6, y + 1.6, w - 3.2, yk - 3.2, 3); g.stroke();
+  for (const [kx, ky] of [[x + 2.4, y + yk - 2.4], [x + w - 2.4, y + yk - 2.4]]) { cokgen(g, [kx, ky - 1.6, kx + 1.6, ky, kx, ky + 1.6, kx - 1.6, ky], '#c8902a'); }
   R(g, x + 3, y + 1.5, w - 6, .6, 'rgba(255,255,255,.9)');
   yazi(ad(m), x + 5, y + 9.5, 7, '#2a2640'); 
   kutuCiz(g, x + w - 24, y + 3.5, 20, 8, 2.5, '#2e2a48'); yazi('Sv.' + m.lv, x + w - 14, y + 9.3, 5.8, '#ffe28a', 'center');
@@ -1158,6 +1160,7 @@ let son = performance.now(), sureSayac = 0;
 function dongu(now) {
   const dt = Math.min(50, now - son); son = now;
   requestAnimationFrame(dongu);
+  const svNu = durum === 'savas'; if (svNu !== dongu.sv) { dongu.sv = svNu; $('app').classList.toggle('savasta', svNu); }
   if (O && durum === 'dunya') { sureSayac += dt; if (sureSayac > 1000) { O.sure++; sureSayac -= 1000; } }
   try {
     if (durum !== 'baslik' && durum !== 'hikaye' && !O) return;
