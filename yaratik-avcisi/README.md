@@ -1,13 +1,14 @@
-# Yaratık Diyarı: Kristal Efsanesi
+# Ottomon: Kristal Efsanesi
 
 Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen piksel grafik, chiptune müzik ve hikâye içerir. Android için APK olarak paketlenir.
 
 ## Kurulum (Android)
-`apk/YaratikDiyari.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
+`apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
 ## Özellikler
 - **Osmanlı ve Türk mitolojisi esintisi (v5):** Kubbeli şifahaneler, çini panolar, kafesli pencereli cumbalı konaklar, tenteli bedesten çarşıları, tuğ ve sancaklı Er Meydanları (arenalar), kaldırım taşlı sokaklar, servi ağaçları, lale tarhları ve mermer çeşmeler. Fesli, kavuklu, yemenili, börklü karakterler; para birimi akçe.
 - **Binaların içine girilebilir:** 27 bina, her birinin özenle döşenmiş iç mekânı var: kilimler, sedirler, mangallar, ocaklar, kitaplıklar, Emanet Sandığı, şifa havuzu. Konak sakinleri Dede Korkut, Tepegöz, Umay Ana, Ergenekon, Şahmeran, Nasreddin Hoca ve Karagöz-Hacivat gibi hikâyeler anlatır, ilk ziyarette hediye verir. Ustalar artık Er Meydanı'nın içinde bekler.
+- **Savaş ekranı açık (v5.1):** Savaşta yazılar ve hamle seçimi ekranın altındaki kontrol alanında gösterilir; yaratıklar hiç örtülmez. Uzun otlar (çalılıklar) koyu, kenarlı ve rüzgârda salınan yapraklarla çok daha belirgin.
 - **Belirgin vuruşlar:** Darbe anında kısa duraksama, beyaz parlama, geri savrulma, darbe yıldızı, kıvılcımlar, güçlü ekran sarsıntısı, uçuşan hasar sayıları ("KRİTİK!", "ÇOK ETKİLİ!") ve can çubuğunda kırmızı iz.
 - **Hikâye:** Gri Sis örgütü, efsanevi Kristal Ejderi'nin dört kristalini çalmaya çalışıyor. Rakibin Deniz ile birlikte sekiz ustayı yen ve diyarı kurtar.
 - **14 bölge:** Gündoğdu Kasabası, Çayır Yolu, Fısıltı Ormanı, Liman Kenti, Sahil Yolu, Kristal Mağarası, Kızıl Volkan, Karlı Zirve, Rüzgâr Yaylası, Şimşekkent, Sisli Bataklık, Ayışığı Kasabası, Ejder Zirvesi ve Gök Tapınağı.

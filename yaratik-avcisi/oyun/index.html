@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Yaratık Diyarı</title>
+<title>Ottomon</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;background:#1d1b2e;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:none}
@@ -103,6 +103,12 @@ input{user-select:text!important;-webkit-user-select:text!important}
 #dpad div{background:#1d2f66;color:#e8d8a8}#dpad .orta{background:#1d2f66}#dpad div.bas{background:#2a46a0}
 #tMenu{background:#1d2f66;color:#e8d8a8;border:2px solid #e8c060}
 body{background:#141a3c}
+/* v5.1: savaşta menüler ekranın altına, kontrol alanına taşınır; yaratıklar görünür kalır */
+#kontrol #dialog{position:absolute;left:8px;right:8px;top:6px;bottom:auto;z-index:20;min-height:0;font-size:clamp(14px,4vw,18px)}
+#kontrol #menu{position:absolute;left:8px;right:8px;top:6px;bottom:auto;z-index:20;max-height:calc(100% - 12px);overflow-y:auto;padding:5px}
+#kontrol #menu .mbaslik{padding:2px 6px 4px;font-size:clamp(13px,3.6vw,16px)}
+#kontrol #menu .mliste button{min-height:40px;padding:6px 8px}
+#kontrol #menu .maciklama{margin-top:6px;padding:5px 8px;font-size:clamp(11px,3.2vw,14px)}
 </style>
 </head>
 <body>

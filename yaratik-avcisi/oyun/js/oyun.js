@@ -59,12 +59,14 @@ const tus = { yukari: 0, asagi: 0, sol: 0, sag: 0, B: 0 };
 function tusSifirla() { for (const k in tus) tus[k] = 0; document.querySelectorAll('.bas').forEach(e => e.classList.remove('bas')); }
 function dialogKapat() { $('dialog').style.display = 'none'; }
 const kisiAdi = t => t.replace(/\{isim\}/g, O ? O.isim : '');
+// Savaşta yazı kutuları ekranın altındaki kontrol alanına iner; yaratıklar hiç örtülmez
+function yerlestir(el) { const hedef = durum === 'savas' ? $('kontrol') : $('ekran'); if (el.parentNode !== hedef) hedef.appendChild(el); }
 async function say(metin, oto = 0) {
   metin = kisiAdi(metin);
   const d = $('dialog'), m = $('dmetin'), ok = $('dok'), etk = $('dad');
   const kon = metin.match(/^([^:!?.,]{2,24}): ([\s\S]+)$/);
   if (kon) { etk.textContent = kon[1]; etk.style.display = 'block'; metin = kon[2]; } else etk.style.display = 'none';
-  d.style.display = 'block'; ok.style.display = 'none';
+  yerlestir(d); d.style.display = 'block'; ok.style.display = 'none';
   let i = 0, atla = false;
   aCoz = () => { atla = true; };
   while (i < metin.length && !atla) { i += 1; m.textContent = metin.slice(0, i); if (i % 3 === 0) bip(1200, .01, 'square', .012); await bekle(16); }
@@ -78,6 +80,7 @@ function menu(secenekler, ayar2 = {}) {
     dialogKapat();
     const kap = panel ? $('panel') : $('menu');
     kap.innerHTML = '';
+    if (!panel) yerlestir(kap);
     if (panel) {
       const ust = document.createElement('div'); ust.className = 'pust'; ust.innerHTML = `<b>${baslik}</b>`;
       if (iptal) { const gb = document.createElement('button'); gb.textContent = '✖ Geri'; gb.onclick = e => { e.stopPropagation(); bitir(-1); }; ust.appendChild(gb); }
@@ -1120,8 +1123,8 @@ function baslikCiz(now) {
   ['kivilcik', 'damlacik', 'filizcik'].forEach((t, i) => { const z = Math.abs(Math.sin(now / 300 + i)) * 5; x.drawImage(yaratikResmi(t), 14 + i * 60 + (i === 1 ? 6 : 0), 124 - z, 44, 44); });
 }
 function baslikHUD(now) {
-  konturYazi('YARATIK', 96, 34, 24, '#ffe14a', '#3a1a6a');
-  konturYazi('DİYARI', 96, 58, 24, '#ffe14a', '#3a1a6a');
+  konturYazi('OTTOMON', 96, 52, 31, '#ffe14a', '#3a1a6a');
+  konturYazi('☾ ✦ ☽', 96, 22, 9, '#ffe8a8', '#3a1a6a');
   konturYazi('✦ Kristal Efsanesi ✦', 96, 73, 8.5, '#ffffff', '#3a1a6a');
   konturYazi('Kaf Dağı\'nın ardındaki diyar', 96, 84, 5.5, '#ffe8c0', '#3a1a6a');
 }

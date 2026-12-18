@@ -430,7 +430,7 @@ karoGetir = function (h, x, y, kare) {
   const ai = karoAileleri(ch);
   let m = 0;
   const kon = (dx, dy) => { const n = karoAl(h, x + dx, y + dy); return n === null ? ai : karoAileleri(n); };
-  if (ch === 'P' || ch === '0' || ch === 'W' || ch === 's' || ch === 'L' || ch === '~' || ch === '1' || ch === '3' || CATI[ch] || ch === 'w' || KAPI.includes(ch) || IC_DUVAR.includes(ch)) {
+  if (ch === 'g' || ch === 'P' || ch === '0' || ch === 'W' || ch === 's' || ch === 'L' || ch === '~' || ch === '1' || ch === '3' || CATI[ch] || ch === 'w' || KAPI.includes(ch) || IC_DUVAR.includes(ch)) {
     if (kon(0, -1) !== ai) m |= 1; if (kon(1, 0) !== ai) m |= 2; if (kon(0, 1) !== ai) m |= 4; if (kon(-1, 0) !== ai) m |= 8;
     if (IC_DUVAR.includes(ch) && karoAl(h, x, y + 1) === null) m &= ~4;
     if (IC_DUVAR.includes(ch) && !(m & 4) && karoAl(h, x, y + 1) !== null && kon(0, 1) === 'duvarIc' && karoAl(h, x, y + 2) !== null && kon(0, 2) !== 'duvarIc') m |= 16;
@@ -542,3 +542,27 @@ function isikTonu(x, h) {
   x.fillRect(0, 0, 192, 192);
   x.restore();
 }
+// Belirgin uzun otlar (çalılık): koyu taban, sık ve uzun yapraklar, açık uçlar, rüzgârda salınım
+karoYap = (function (onceki) {
+  return function (ch, z, m, v, kare) {
+    if (ch !== 'g') return onceki(ch, z, m, v, kare);
+    const c = tuval(16, 16), g = c.getContext('2d');
+    R(g, 0, 0, 16, 16, '#2f7a30'); R(g, 0, 12, 16, 4, '#235e26');
+    const s = (kare % 4 === 1) ? 1 : (kare % 4 === 3) ? -1 : 0;
+    const tutam = (x, y, h, renk) => {
+      const [ko, or, ac] = renk;
+      cokgen(g, [x, y + h, x + 2, y + h, x + 1 + s, y], ko);
+      cokgen(g, [x + 2, y + h, x + 4, y + h, x + 4 + s, y + 1], or);
+      cokgen(g, [x + 3, y + h, x + 5, y + h, x + 6 + s, y + 3], ko);
+      cokgen(g, [x - 1, y + h, x + 1, y + h, x - 2 + s, y + 3], or);
+      R(g, x + 1 + s, y, 1, 1, ac); R(g, x + 4 + s, y + 1, 1, 1, ac); R(g, x + 6 + s, y + 3, 1, 1, ac); R(g, x - 2 + s, y + 3, 1, 1, ac);
+    };
+    const A = ['#1e5a22', '#3f9a3a', '#b8ec84'], B = ['#245f26', '#4fae44', '#d4f4a0'];
+    if (m & 1) { R(g, 0, 0, 16, 3, '#74c058'); }
+    tutam(1, 0, 9, A); tutam(9, -1, 9, B); tutam(5, 5, 10, B); tutam(12, 6, 9, A); tutam(-2, 7, 8, B);
+    if (m & 8) R(g, 0, 2, 1, 14, '#18441c'); if (m & 2) R(g, 15, 2, 1, 14, '#18441c');
+    if (m & 4) { R(g, 0, 14, 16, 2, '#18441c'); R(g, 0, 15, 16, 1, 'rgba(0,0,0,.35)'); }
+    if (v === 2) { R(g, 7, 11, 1, 1, '#f0f0ff'); R(g, 8, 10, 1, 1, '#ffe46a'); }
+    return c;
+  };
+})(karoYap);
