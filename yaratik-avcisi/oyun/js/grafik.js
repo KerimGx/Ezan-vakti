@@ -303,14 +303,15 @@ const YUZ = {
   yuvarlak: [0, 1, 1], oval: [0, 2, 1.05], uzun: [0, -1, .95], damla: [0, 3, .9], kus: [0, 1, 1], kaya: [0, 1, 1.05], tirtil: [7, -1, .85], koza: [0, -2, .9],
   hayalet: [0, -2, 1.05], kure: [0, 2, 1.05], kutu: [0, 0, 1], yun: [0, 1, 1], dortayak: [-9, -2, .85], insan: [0, -4, .9], golem: [0, -4, .85], dik: [0, -3, 1],
   yilan: [-2, -5, .9], orumcek: [0, 5, .78], yengec: [0, 1, .88], denizanasi: [0, -4, 1], goz: [0, 0, 1], gem: [0, 1, .85], agac: [0, 5, .78], alev: [0, 3, .95],
-  ahtapot: [0, -3, 1], maske: [0, -6, 1], kukuleta: [0, -9, .9], balik: [-5, 0, .88], yildiz: [0, 1, .82], totem: [0, -13, .72], sandik: [0, 2, 1], fincan: [0, 2, .9], kardan: [0, -3, .8]
+  ahtapot: [0, -3, 1], maske: [0, -6, 1], kukuleta: [0, -9, .9], balik: [-5, 0, .88], yildiz: [0, 1, .82], totem: [0, -13, .72], sandik: [0, 2, 1], fincan: [0, 2, .9], kardan: [0, -3, .8],
+  kirpibalik: [0, -1, 1], denizati: [-2, -12, .72], vatoz: [0, -1, .82], istiridye: [0, 0, .8], yunus: [-11, -2, .78], balina: [-11, 0, .86]
 };
 // Ayrı kafa konumu
 const BAS_YER = { dortayak: [-10, -7, .8], insan: [0, -15, .76], golem: [0, -13, .64], dik: [0, -13, .86], yilan: [-3, -12, .9], ahtapot: [0, -6, .9], kardan: [0, -15, .72] };
 // Sırt (kanat vb.) ve kuyruk kaymaları
-const SIRT = { dortayak: [4, -7], insan: [0, -5], golem: [0, -6], dik: [0, -3], yilan: [2, 2], orumcek: [0, -5], balik: [-2, -2], totem: [0, -9], agac: [0, -6], alev: [0, 0], gem: [0, -1] };
+const SIRT = { denizati: [5, -4], yunus: [2, -6], balina: [4, -10], dortayak: [4, -7], insan: [0, -5], golem: [0, -6], dik: [0, -3], yilan: [2, 2], orumcek: [0, -5], balik: [-2, -2], totem: [0, -9], agac: [0, -6], alev: [0, 0], gem: [0, -1] };
 const KUYRUK = { dortayak: [10, -5], insan: [-2, 3], golem: [0, 3], dik: [0, 4], yilan: [4, 8], balik: [6, 0], tilkiDik: [0, 4] };
-const UCAN = ['hayalet', 'goz', 'denizanasi', 'maske', 'kukuleta', 'alev', 'yildiz', 'gem'];
+const UCAN = ['hayalet', 'goz', 'denizanasi', 'maske', 'kukuleta', 'alev', 'yildiz', 'gem', 'kirpibalik', 'vatoz', 'denizati', 'yunus'];
 
 function yaratikCiz(g, s, arka, tip) {
   const Rr = s.r, K = s.kr, D = golgeR(Rr, .68), x = s.x || [];
@@ -324,7 +325,7 @@ function yaratikCiz(g, s, arka, tip) {
   const kay = (t, fn) => { const o = t[s.g] || [0, 0]; g.save(); g.translate(o[0], o[1]); fn(); g.restore(); };
   const sirtta = fn => kay(SIRT, fn), kuyrukta = fn => kay(KUYRUK, fn);
   const by = s.bas && !BAS_YER[s.g] ? 4 : 0; // gövde süsleri için kayma
-  const yeniG = ['dortayak', 'insan', 'golem', 'dik', 'yilan', 'orumcek', 'yengec', 'denizanasi', 'goz', 'gem', 'agac', 'alev', 'ahtapot', 'maske', 'kukuleta', 'balik', 'yildiz', 'totem', 'sandik', 'fincan', 'kardan'].includes(s.g);
+  const yeniG = ['dortayak', 'insan', 'golem', 'dik', 'yilan', 'orumcek', 'yengec', 'denizanasi', 'goz', 'gem', 'agac', 'alev', 'ahtapot', 'maske', 'kukuleta', 'balik', 'yildiz', 'totem', 'sandik', 'fincan', 'kardan', 'kirpibalik', 'denizati', 'vatoz', 'istiridye', 'yunus', 'balina'].includes(s.g);
   // ================= EN ARKA: AURA, AĞ, PELERİN =================
   if (var_('isinlar')) {
     for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + .1, u = i % 2 ? 22 : 28; cokgen(g, [Math.cos(a - .13) * 9, Math.sin(a - .13) * 9 - 3, Math.cos(a) * u, Math.sin(a) * u - 3, Math.cos(a + .13) * 9, Math.sin(a + .13) * 9 - 3], i % 2 ? acik(V, .45) : V); }
@@ -605,6 +606,91 @@ function yaratikCiz(g, s, arka, tip) {
         cokgen(g, [0, -23, -4, -18, 4, -18], pc);
         if (!arka) { elips(g, 0, -9, 6.4, 7, '#0a0612'); elips(g, 0, -8, 5, 5.6, '#140c22'); }
         if (!arka && var_('isaret')) for (const yy of [-1, 5, 11]) { cokgen(g, [0, yy - 2, -2, yy, 0, yy + 2, 2, yy], V); }
+        break;
+      }
+      case 'kirpibalik': { // şişen balon balığı: aşamayla şişer, dikenleri uzar
+        const f = s.form || 2, Rb = [10, 13.5, 16][f - 1], n = [10, 16, 22][f - 1], uz = [2.6, 4, 5.6][f - 1];
+        cokgen(g, [Rb - 2, 0, Rb + 8, -7, Rb + 6, 0, Rb + 8, 7], D); cokgen(g, [Rb - 1, 0, Rb + 6, -4.5, Rb + 4.6, 0, Rb + 6, 4.5], acik(D, .3));
+        for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + .2, c1 = f === 3 && i % 2 ? V : golgeR(K, .75); cokgen(g, [Math.cos(a - .12) * Rb * .9, Math.sin(a - .12) * Rb * .86, Math.cos(a) * (Rb + uz), Math.sin(a) * (Rb * .92 + uz), Math.cos(a + .12) * Rb * .9, Math.sin(a + .12) * Rb * .86], c1); }
+        gElips(g, 0, 0, Rb, Rb * .92, Rr);
+        if (!arka) gElips(g, -1, Rb * .42, Rb * .72, Rb * .42, K);
+        for (let i = 0; i < (f + 1) * 2; i++) { const a = i * 2.4, rr = Rb * .55; elips(g, Math.cos(a) * rr + 2, Math.sin(a) * rr * .6 - Rb * .25, f === 3 ? 1.6 : 1.2, f === 3 ? 1.6 : 1.2, f === 3 ? V : golgeR(Rr, .7)); }
+        for (const sx of [-1, 1]) cokgen(g, [sx * Rb * .55, Rb * .1, sx * (Rb * .55 + 6), Rb * .1 - 3, sx * (Rb * .55 + 5), Rb * .1 + 3], acik(D, .2));
+        if (f === 3) for (let i = -2; i <= 2; i++) cokgen(g, [i * 4 - 2, -Rb * .85, i * 4, -Rb - 7 + Math.abs(i) * 2, i * 4 + 2, -Rb * .85], V);
+        break;
+      }
+      case 'denizati': { // kıvrık kuyruklu denizatı; son aşamada yüzgeç-kanatlı ejder
+        const f = s.form || 2;
+        g.lineCap = 'round'; g.strokeStyle = D; g.lineWidth = 6; g.beginPath(); g.moveTo(2, 4); g.quadraticCurveTo(6, 14, 1, 17); g.quadraticCurveTo(-5, 18, -4, 13); g.quadraticCurveTo(-3, 10, 0, 11); g.stroke();
+        g.strokeStyle = Rr; g.lineWidth = 4; g.stroke();
+        for (let i = 0; i < 4; i++) R(g, 2 + i * .8, 6 + i * 2.6, 3, .8, golgeR(Rr, .75));
+        // sırt yüzgeci
+        const yc = f === 3 ? V : acik(V, .35);
+        cokgen(g, [6, -6, 13 + f * 2, -9 - f, 14 + f * 2, -1, 12 + f, 5, 6, 3], koyu(yc, .8)); cokgen(g, [7, -5, 12 + f * 2, -7 - f, 12 + f * 2, -1, 7, 2], yc);
+        g.strokeStyle = koyu(yc, .7); g.lineWidth = .6; g.beginPath(); for (let i = 0; i < 4; i++) { g.moveTo(7, -4 + i * 2); g.lineTo(13 + f * 2, -8 - f + i * 3); } g.stroke();
+        gElips(g, 1, -1, 7.5, 10, Rr);
+        if (!arka) { gElips(g, -1.5, 0, 4.5, 8, K); for (let i = 0; i < 4; i++) R(g, -5, -5 + i * 3, 6, .7, golgeR(K, .8)); }
+        gElips(g, -2, -12, 7, 6.4, Rr);
+        // burun borusu
+        cokgen(g, [-7, -13, -17, -12.5, -17.5, -9.5, -7, -9], Rr); elips(g, -17.5, -11, 1.6, 2, golgeR(Rr, .6)); R(g, -14, -12.6, 5, .8, isikR(Rr, .35));
+        // taç dikenleri
+        for (let i = 0; i < f + 1; i++) cokgen(g, [-4 + i * 3, -17, -3 + i * 3 + (f === 3 ? 1 : 0), -22 - (f === 3 ? 3 : 0), -1 + i * 3, -17], f === 3 ? V : D);
+        if (f === 3) for (const sx of [-1, 1]) { cokgen(g, [-1, -4, 16 * sx - 1, -12, 14 * sx - 1, -2, 10 * sx - 1, 3], koyu(V, .75)); cokgen(g, [0, -3, 13 * sx - 1, -10, 12 * sx - 1, -2], acik(V, .25)); }
+        break;
+      }
+      case 'vatoz': { // geniş kanatlı vatoz/manta: aşamayla kanatları genişler
+        const f = s.form || 2, w = [17, 23, 28][f - 1];
+        g.strokeStyle = D; g.lineWidth = 1.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(0, 8); g.quadraticCurveTo(4, 16, 1, 23); g.stroke();
+        cokgen(g, [0, 22, -2, 25, 2, 25], V);
+        cokgen(g, [-w, 3, -w * .55, -7, 0, -9, w * .55, -7, w, 3, w * .6, 4, w * .4, 9, 0, 11, -w * .4, 9, -w * .6, 4], golgeR(Rr, .8));
+        cokgen(g, [-w + 2, 2, -w * .55, -6, 0, -8, w * .55, -6, w - 2, 2, w * .55, 3, w * .35, 7, 0, 9, -w * .35, 7, -w * .55, 3], Rr);
+        cokgen(g, [-w * .55, -6, 0, -8, -w * .1, -3, -w * .5, -2], isikR(Rr, .2));
+        if (!arka) gElips(g, 0, 3, w * .28, 6, K);
+        for (const sx of [-1, 1]) { cokgen(g, [sx * 3, -7, sx * 7, -13, sx * 6, -6], D); }
+        if (f >= 2) for (const [a, b2] of [[-.6, -1], [-.75, 1.5], [.6, -1], [.75, 1.5], [-.45, 3], [.45, 3]]) elips(g, a * w, b2, f === 3 ? 1.8 : 1.3, f === 3 ? 1.8 : 1.1, f === 3 ? V : acik(Rr, .45));
+        if (f === 3) { g.strokeStyle = V; g.lineWidth = .8; g.beginPath(); g.moveTo(-w + 3, 2); g.lineTo(-w * .3, -3); g.moveTo(w - 3, 2); g.lineTo(w * .3, -3); g.stroke(); }
+        break;
+      }
+      case 'istiridye': { // istiridye: önce kapalı ve utangaç, sonra açılıp incisini gösterir, en son yelpaze kabuklu inci hatun
+        const f = s.form || 2, kc = Rr, ac2 = [.35, .9, 1.3][f - 1], bw = [12, 15, 18][f - 1];
+        // üst kabuk (yelpaze)
+        g.save(); g.translate(0, 4); g.rotate(0);
+        const fan = (yy, rx, ry, c1, c2) => { g.fillStyle = c1; g.beginPath(); g.ellipse(0, yy, rx, ry, 0, Math.PI, 0); g.fill(); g.strokeStyle = c2; g.lineWidth = .9; g.beginPath(); for (let i = 1; i < 7; i++) { const a = Math.PI + i / 7 * Math.PI; g.moveTo(0, yy); g.lineTo(Math.cos(a) * rx, yy + Math.sin(a) * ry); } g.stroke(); };
+        fan(-1, bw + 1, bw * ac2 + 2, golgeR(kc, .8), golgeR(kc, .6)); fan(-1.5, bw, bw * ac2, kc, golgeR(kc, .7));
+        g.restore();
+        if (f >= 2) { gElips(g, 0, 3, bw * .7, 4.5, '#f0a8b8'); }
+        gElips(g, 0, f === 1 ? 3 : 1, f === 1 ? 7 : 6.5, f === 1 ? 4 : 6, K);
+        // alt kabuk
+        g.fillStyle = golgeR(kc, .75); g.beginPath(); g.ellipse(0, 5, bw + 1, 9, 0, 0, Math.PI); g.fill();
+        g.fillStyle = kc; g.beginPath(); g.ellipse(0, 5, bw, 7.5, 0, 0, Math.PI); g.fill();
+        g.strokeStyle = golgeR(kc, .65); g.lineWidth = .8; g.beginPath(); for (let i = 1; i < 6; i++) { const a = i / 6 * Math.PI; g.moveTo(0, 5); g.lineTo(Math.cos(a) * bw, 5 + Math.sin(a) * 7.5); } g.stroke();
+        if (f >= 2) { gElips(g, bw * .55, 1, 3.2, 3.2, '#fff4fa'); elips(g, bw * .55 - 1, 0, 1, 1, '#ffffff'); }
+        if (f === 3) { for (let i = 0; i < 5; i++) { const a = Math.PI + (i + .5) / 5 * Math.PI; gElips(g, Math.cos(a) * (bw + 3), 3 + Math.sin(a) * (bw * ac2 + 4), 2, 2, '#fff4fa'); } }
+        break;
+      }
+      case 'yunus': { // yunus: tombul yavru → zarif yüzücü → taçlı dalga hükümdarı
+        const f = s.form || 2, rx = [12, 16, 18][f - 1], ry = [9, 8, 8.5][f - 1];
+        cokgen(g, [rx - 2, -2, rx + 8, -10, rx + 12, -12, rx + 9, -6, rx + 14, -2, rx + 8, -2], D);
+        cokgen(g, [rx - 2, -2, rx + 9, -7, rx + 12, -2], Rr);
+        gElips(g, 0, 0, rx, ry, Rr);
+        if (!arka) gElips(g, -2, ry * .45, rx * .78, ry * .45, K);
+        gElips(g, -rx - 2, 2, 6, 3.2, Rr); elips(g, -rx - 6, 2.6, 2, 1.2, golgeR(Rr, .7));
+        cokgen(g, [-2, -ry + 1, 4, -ry - 7 - f, 7, -ry + 1], D); cokgen(g, [-1, -ry + 1, 4, -ry - 5 - f, 5, -ry + 1], acik(D, .25));
+        cokgen(g, [-3, ry * .5, 2, ry + 5, 5, ry * .5], golgeR(Rr, .8));
+        if (f === 3) { g.strokeStyle = V; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-rx + 4, -3); g.quadraticCurveTo(0, -7, rx - 3, -3); g.stroke(); for (const xx of [-6, 0, 6]) elips(g, xx, -2.5 + Math.abs(xx) * .15, 1.2, 1.2, V); }
+        break;
+      }
+      case 'balina': { // balina: yavru → fıskiyeli dev → sırtında ada taşıyan okyanus babası
+        const f = s.form || 2, rx = [14, 19, 22][f - 1], ry = [10, 12, 13][f - 1];
+        cokgen(g, [rx - 3, -2, rx + 6, -14, rx + 13, -16, rx + 9, -9, rx + 14, -4, rx + 6, 0], D);
+        gElips(g, 0, 2, rx, ry, Rr);
+        if (!arka) { gElips(g, -3, ry * .55 + 2, rx * .8, ry * .45, K); for (let i = 0; i < 4; i++) R(g, -rx * .6, ry * .3 + 3 + i * 2, rx * 1.1, .7, golgeR(K, .8)); }
+        cokgen(g, [-2, ry * .4, 4, ry + 6, 8, ry * .4 + 1], golgeR(Rr, .8));
+        if (f >= 2) { for (const [a, b2, r2] of [[0, -ry - 4, 2], [-3, -ry - 8, 2.4], [3, -ry - 9, 2.2], [0, -ry - 12, 2.6]]) { elips(g, a, b2, r2, r2 * 1.2, acik(V, .4)); elips(g, a - .5, b2 - .5, r2 * .5, r2 * .5, '#ffffff'); } }
+        if (f === 3) { // sırtında ada
+          elips(g, 6, -ry + 1, 9, 3, '#e8d090'); elips(g, 6, -ry, 7, 2.2, '#f4e0a8');
+          R(g, 7, -ry - 10, 1.6, 9, '#8a5a32'); for (const [a, b2] of [[-4, -1], [4, -1], [0, -3], [-3, 2], [3, 2]]) cokgen(g, [8, -ry - 10, 8 + a * 1.4, -ry - 10 + b2 - 1, 8 + a * 1.2, -ry - 10 + b2 + 1], '#3aa04a');
+        }
         break;
       }
       case 'balik': {
@@ -999,9 +1085,20 @@ function kisiResmi(st, yon, kare) {
   const ad = kare % 2 === 1 ? (kare === 1 ? 1 : -1) : 0;
   // pelerin arkada
   if (st.pelerin && !arka) { R(g, 3, 9, 10, 9, koyu(st.pelerin, .7)); }
-  // bacaklar
-  if (yan) { R(g, 6, 14, 2, 4 - (ad > 0 ? 1 : 0), alt); R(g, 8, 14, 2, 4 - (ad < 0 ? 1 : 0), koyu(alt, .8)); R(g, 6 + (ad > 0 ? -1 : 0), 17, 3, 1, '#2a2a2a'); R(g, 8 + (ad < 0 ? 1 : 0), 17 - (ad < 0 ? 1 : 0), 3, 1, '#2a2a2a'); }
-  else { R(g, 5, 14, 2, ad > 0 ? 3 : 4, alt); R(g, 9, 14, 2, ad < 0 ? 3 : 4, alt); R(g, 5, ad > 0 ? 16 : 17, 3, 1, '#2a2a2a'); R(g, 8, ad < 0 ? 16 : 17, 3, 1, '#2a2a2a'); }
+  // bacaklar — adım karesinde belirgin açılma: öndeki bacak uzar, arkadaki havaya kalkar
+  const ayak = '#2a2a2a', altK = koyu(alt, .8);
+  if (yan) {
+    const yd = yon === 'sag' ? 1 : -1;
+    if (ad) {
+      const on = 7 + 2 * yd, ark = 7 - 2 * yd;
+      R(g, ark, 14, 2, 3, altK); R(g, ark + (yd > 0 ? -1 : 0), 16, 3, 1, ayak);           // arka bacak (yerden kalkmış)
+      R(g, on, 14, 2, 4, alt); R(g, on + (yd > 0 ? 0 : -1), 17, 3, 1, ayak);               // ön bacak
+    } else { R(g, 6, 14, 2, 4, alt); R(g, 8, 14, 2, 4, altK); R(g, 6 + (yd > 0 ? 0 : -1), 17, 3, 1, ayak); R(g, 8 + (yd > 0 ? 0 : -1), 17, 3, 1, ayak); }
+  } else {
+    const sL = ad > 0 ? 2 : 0, sR = ad < 0 ? 2 : 0; // kalkan bacak kısalır
+    R(g, 5, 14, 2, 4 - sL, alt); R(g, 9, 14, 2, 4 - sR, alt);
+    R(g, 5, 17 - sL, 3, 1, ayak); R(g, 8, 17 - sR, 3, 1, ayak);
+  }
   // gövde
   if (yan) { R(g, 5, 9, 6, 6, ust); R(g, yon === 'sol' ? 9 : 5, 9, 2, 6, ustK); }
   else { R(g, 4, 9, 8, 6, ust); R(g, 10, 9, 2, 6, ustK); R(g, 4, 13, 8, 1, koyu(alt, 1)); if (!arka) R(g, 7, 9, 2, 1, acik(ust, .35)); }
@@ -1009,8 +1106,8 @@ function kisiResmi(st, yon, kare) {
   if (st.amblem && !arka && !yan) { R(g, 6, 10, 4, 3, st.amblem); R(g, 7, 11, 2, 1, ust); }
   if (st.pelerin && arka) { R(g, 3, 9, 10, 9, st.pelerin); R(g, 3, 9, 10, 1, acik(st.pelerin, .3)); }
   // kollar
-  if (yan) { const kx = yon === 'sol' ? 7 : 7; R(g, kx, 10 + (ad ? 0 : 0), 2, 4, ustK); R(g, kx, 14, 2, 1, ten); }
-  else { R(g, 3, 9 + (ad > 0 ? 1 : 0), 1, 4, ust); R(g, 12, 9 + (ad < 0 ? 1 : 0), 1, 4, ustK); R(g, 3, 13 + (ad > 0 ? 1 : 0), 1, 1, ten); R(g, 12, 13 + (ad < 0 ? 1 : 0), 1, 1, ten); }
+  if (yan) { const yd = yon === 'sag' ? 1 : -1, kx = 7 - (ad ? 2 * yd * ad : 0); R(g, kx, 10, 2, 4, ustK); R(g, kx + (ad ? yd * ad : 0), 13, 2, 1, ustK); R(g, kx + (ad ? yd * ad : 0), 14, 2, 1, ten); }
+  else { R(g, 3, 9 + (ad > 0 ? 2 : 0), 1, 4 - (ad > 0 ? 1 : 0), ust); R(g, 12, 9 + (ad < 0 ? 2 : 0), 1, 4 - (ad < 0 ? 1 : 0), ustK); R(g, 3, 13 + (ad > 0 ? 1 : 0), 1, 1, ten); R(g, 12, 13 + (ad < 0 ? 1 : 0), 1, 1, ten); }
   // baş
   R(g, 4, 2, 8, 7, ten); R(g, 4, 8, 8, 1, tenK);
   const st2 = st.sacTip || 'kisa';

@@ -198,7 +198,14 @@ const ARK = {
   balcik: () => [
     { g: 'damla', x: ['damlama'], goz: 'parlak' },
     { g: 'yuvarlak', x: ['damlama', 'kollar'] },
-    { g: 'golem', bas: 1, x: ['damlama', 'isaret'], goz: 'bos', agiz: 'sirit' }]
+    { g: 'golem', bas: 1, x: ['damlama', 'isaret'], goz: 'bos', agiz: 'sirit' }],
+  // --- v6 su soyları (yeni gövdeler) ---
+  kirpi: () => [{ g: 'kirpibalik', form: 1, goz: 'parlak' }, { g: 'kirpibalik', form: 2, goz: 'kizgin' }, { g: 'kirpibalik', form: 3, goz: 'yarik', agiz: 'dis', boy: 1.1 }],
+  denizati: () => [{ g: 'denizati', form: 1, goz: 'parlak', boy: .9 }, { g: 'denizati', form: 2 }, { g: 'denizati', form: 3, goz: 'yarik', boy: 1.15 }],
+  vatoz: () => [{ g: 'vatoz', form: 1, goz: 'parlak' }, { g: 'vatoz', form: 2 }, { g: 'vatoz', form: 3, goz: 'parlayan', boy: 1.1 }],
+  istiridye: () => [{ g: 'istiridye', form: 1, goz: 'kucuk' }, { g: 'istiridye', form: 2, goz: 'parlak' }, { g: 'istiridye', form: 3, goz: 'parlayan', x: ['tac'], boy: 1.15 }],
+  yunus: () => [{ g: 'yunus', form: 1, goz: 'parlak' }, { g: 'yunus', form: 2 }, { g: 'yunus', form: 3, goz: 'parlayan', x: ['tac'], boy: 1.1 }],
+  balina: () => [{ g: 'balina', form: 1, goz: 'parlak' }, { g: 'balina', form: 2 }, { g: 'balina', form: 3, goz: 'kizgin', boy: 1.2 }]
 };
 // Arketip + renk -> 3 aşamalı görünüm. Renk evrimle koyulaşır ve gizemli bir parıltı (v) kazanır.
 function arkUret(ark, r, kr, v, o = {}) {
@@ -405,6 +412,13 @@ const YENI_SOY = [
   [['Evrecik', 'Evrenyılan', 'Evrenhan'], 'ejder', 'yilan', '#3a8a6a', '#f0e8a0', '#ffd84a', 'guclu', ['zirve', 'tapinak'], ['Eski masallardaki "evren"in, yani ejderin yavrusudur.', 'Pulları zümrüt gibi parlar; bulutlara tırmanır.', 'Kanatları açıldığında gökyüzünü kaplayan kadim ejder.'], { x: [[], ['pul'], ['kanatBuyuk', 'pul']], nadir: 1 }],
   [['Pençecik', 'Kayaejderi', 'Dağejderi'], 'ejder', 'kertenkele', '#7a6a9a', '#e8d8c0', '#ff8a3a', 'guclu', ['zirve'], ['Taşları kemirerek dişlerini sivriltir.', 'Kayalıklara tırmanırken pençeleri taşa gömülür.', 'Dağların tepesinde yaşayan kanatlı ejder.'], { nadir: 1 }],
   [['Başçık', 'İkibaş', 'Beşbaş'], 'ejder', 'cokbas', '#4a3a8a', '#d8c8f0', '#ff5a7a', 'guclu', ['zirve', 'tapinak'], ['Tek başı var ama iki kişilik iştahı.', 'İki başı sürekli birbiriyle tartışır.', 'Beş başlı ejder; her başı ayrı bir dilde konuşur.'], { nadir: 1 }],
+  // ---- SU (yalnızca suda yaşar; olta ile yakalanır)
+  [['Şişkocuk', 'Dikenbalon', 'Kirpireis'], ['su', 'su', 'zehir'], 'kirpi', '#e8c050', '#fff4d0', '#b8ff5a', 'tank', [], ['Korkunca hemen şişip yuvarlak bir topa dönüşür.', 'Şiştiğinde dikenleri her yöne fırlar; balıkçıların ağlarını deler.', 'Mercanların arasında hükmeden dikenli reis; dikenlerinin ucundan ağu damlar.'], { su: 1 }],
+  [['Atçık', 'Denizatı', 'Deryaatı'], ['su', 'su', 'ejder'], 'denizati', '#f0a040', '#ffe8b0', '#5af0ff', 'hizli', [], ['Kuyruğunu yosunlara dolayıp akıntıda sallanır.', 'Yelesini andıran yüzgeciyle dalgaların üstünde koşar.', 'Derya ejderlerinin soyundan gelir; yüzgeç-kanatlarıyla fırtınada uçar.'], { su: 1 }],
+  [['Vatozcuk', 'Pelerinvatoz', 'Gecemanta'], ['su', 'su', 'karanlik'], 'vatoz', '#3a5a8a', '#d8e8f0', '#8affff', 'hizli', [], ['Kumun altına gömülüp yalnızca gözlerini çıkarır.', 'Kanatlarını pelerin gibi açıp suyun içinde süzülür.', 'Gece denizinde yıldız benekli kanatlarıyla uçan dev manta.'], { su: 1 }],
+  [['İncicik', 'İstiridyan', 'İncihatun'], ['su', 'su', 'peri'], 'istiridye', '#c8a8d8', '#fff0f8', '#ffffff', 'ozel', [], ['Kabuğunu hiç açmaz; içinden yalnızca minik gözleri görünür.', 'Kabuğunu açınca içinde pırıl pırıl bir inci parlar.', 'Yelpaze kabuklu inci hatun; incileri dilek tutanlara şans getirir.'], { su: 1 }],
+  [['Yunuscuk', 'Yunusbey', 'Dalgaşah'], ['su', 'su', 'ruh'], 'yunus', '#5aa0e0', '#e8f4ff', '#ffe08a', 'hizli', [], ['Gemilerin önünde zıplayarak oyun oynar.', 'Kaybolan denizcilere limanın yolunu gösterir.', 'Dalgaların hükümdarı; zihniyle bütün denizdeki yunusları çağırır.'], { su: 1 }],
+  [['Balinacık', 'Balina', 'Ummanbaba'], 'su', 'balina', '#3a5a9a', '#e0e8f4', '#8af0ff', 'tank', [], ['Annesinin peşinden ayrılmayan tombul bir yavru.', 'Fıskiyesinden fışkırttığı su gökkuşakları yaratır.', 'Sırtında koca bir ada taşır; denizciler onu kara sanıp üstünde konaklar.'], { su: 1 }],
   // ---- NORMAL
   [['Rakuncuk', 'Maskeli', 'Gecehırsızı'], ['normal', 'normal', 'karanlik'], 'tilki', '#8a8a9a', '#e8e8f0', '#ffd84a', 'hizli', ['orman', 'perili'], ['Gözlerinin etrafındaki kara leke maske gibidir.', 'Geceleri kampçıların yiyeceklerini aşırır.', 'Hiç yakalanmamış efsanevi bir gece hırsızı.'], { k: 'yuvarlak', ku3: 'kabarik' }],
   [['Keçicik', 'Dağkeçisi', 'Sarpboynuz'], 'normal', 'keci', '#d8c8b0', '#fff8f0', '#ffd040', 'denge', ['yayla', 'zirve'], ['Sarp kayalıklara bile kolayca tırmanır.', 'Sakalını okşayarak bilgece düşünür.', 'Dağların en yüksek tepesinde nöbet tutan ihtiyar keçi.'], { ek: { hepsi: { skc: '#f4f0e8' } } }],
@@ -414,11 +428,12 @@ const YENI_SOY = [
 ];
 const slug = s => s.toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u').replace(/â/g, 'a').replace(/[^a-z0-9]/g, '');
 const YASAM = {}; // id0 -> yaşam alanları
+const SU_SOY = new Set(); // yalnızca suda yaşayan soylar (olta ile)
 YENI_SOY.forEach(([adlar, tip, ark, r, kr, v, profil, yer, ac, o = {}], i) => {
   const ids = adlar.map(slug), t3 = Array.isArray(tip) ? tip[2] : tip, t1 = Array.isArray(tip) ? tip[0] : tip;
   const h = (i * 7919) % 5, og = 'oto_' + ids[0];
   OGRENME[og] = ogrenmeUret(t1, t3, o.nadir);
-  YASAM[ids[0]] = yer;
+  YASAM[ids[0]] = yer; if (o.su) SU_SOY.add(ids[0]);
   SOYLAR.push({ ids, ad: adlar, tip, b: PROFIL[profil].map((x, j) => x + ((h + j) % 3) * 2 - 2), ev: o.nadir ? [30, 48] : [16 + h, 33 + h], og, yak: o.nadir ? 45 : 190 - h * 10, exp: o.nadir ? 72 : 58 + h, ac, s: arkUret(ark, r, kr, v, o), nadir: o.nadir });
 });
 

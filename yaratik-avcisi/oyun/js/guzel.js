@@ -16,8 +16,33 @@ const ARKA_TEMA = {
 };
 const _eskiArkaPlan = arkaPlan;
 const ARKA_GUZEL = {};
+// Olta savaşı: açık deniz, yaratık suyun içinden çıkar, oyuncu iskelede
+function denizArka() {
+  const c = tuval(192, 192), x = c.getContext('2d'), r = tohum(4242);
+  const gk = x.createLinearGradient(0, 0, 0, 70); gk.addColorStop(0, '#4a9ae8'); gk.addColorStop(1, '#cfeeff'); x.fillStyle = gk; x.fillRect(0, 0, 192, 70);
+  const hg = x.createRadialGradient(150, 16, 2, 150, 16, 60); hg.addColorStop(0, 'rgba(255,250,215,.9)'); hg.addColorStop(.2, 'rgba(255,240,190,.3)'); hg.addColorStop(1, 'rgba(255,240,190,0)'); x.fillStyle = hg; x.fillRect(0, 0, 192, 70);
+  elips(x, 150, 16, 6, 6, '#ffffff');
+  for (const [bx, by, s2] of [[18, 22, 1], [84, 12, .8]]) for (const [dx, dy, rr] of [[0, 0, 6], [7, -2, 7], [14, 0, 6], [7, 2, 5]]) elips(x, bx + dx * s2, by + dy * s2, rr * s2, rr * s2 * .7, '#ffffff');
+  // uzak kıyı
+  x.fillStyle = '#7aa8c8'; x.beginPath(); x.moveTo(0, 70); for (let i = 0; i <= 192; i += 8) x.lineTo(i, 66 - Math.abs(Math.sin(i / 23)) * 6); x.lineTo(192, 70); x.fill();
+  const dg = x.createLinearGradient(0, 68, 0, 192); dg.addColorStop(0, '#5ab4e8'); dg.addColorStop(.4, '#2e7ac8'); dg.addColorStop(1, '#1a4a98'); x.fillStyle = dg; x.fillRect(0, 68, 192, 124);
+  for (let i = 0; i < 90; i++) { const yy = 72 + Math.pow(r(), .9) * 118, w = 2 + (yy - 70) / 14; R(x, Math.floor(r() * 192), Math.floor(yy), Math.round(w), 1, r() < .5 ? '#8ad4f8' : '#3a8ad8'); }
+  // güneş yansıması
+  x.globalAlpha = .5; for (let yy = 72; yy < 120; yy += 3) R(x, 146 - (yy - 70) * .2 + (yy % 2) * 3, yy, 6 + (yy - 70) * .3, 1, '#fff8d0'); x.globalAlpha = 1;
+  // rakip: suyun üstünde halkalar
+  for (const [rx, ry, a] of [[34, 8, .5], [26, 6, .7], [18, 4, .9]]) { x.globalAlpha = a; x.strokeStyle = '#d8f4ff'; x.lineWidth = 1; x.beginPath(); x.ellipse(144, 72, rx, ry, 0, 0, Math.PI * 2); x.stroke(); }
+  x.globalAlpha = 1; elips(x, 144, 72, 16, 3.5, 'rgba(10,40,90,.35)');
+  // oyuncu: ahşap iskele
+  elips(x, 54, 156, 52, 10, 'rgba(10,20,60,.35)');
+  for (const px of [12, 92]) { R(x, px, 150, 5, 30, '#5a3a1e'); R(x, px, 150, 2, 30, '#7a5230'); }
+  for (let i = 0; i < 7; i++) { const yy = 136 + i * 4; R(x, 0, yy, 104 - i * 2, 4, i % 2 ? '#a8743a' : '#b8844a'); R(x, 0, yy + 3, 104 - i * 2, 1, '#6a4424'); }
+  R(x, 0, 135, 106, 1, '#d8a868');
+  const vg = x.createRadialGradient(96, 100, 70, 96, 100, 150); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(8,6,28,.35)'); x.fillStyle = vg; x.fillRect(0, 0, 192, 192);
+  return c;
+}
 arkaPlan = function (ad2) {
   if (ARKA_GUZEL[ad2]) return ARKA_GUZEL[ad2];
+  if (ad2 === 'deniz') return ARKA_GUZEL[ad2] = denizArka();
   const taban = _eskiArkaPlan(ad2), T = ARKA_TEMA[ad2];
   if (!T) return taban;
   const c = tuval(192, 192), x = c.getContext('2d'), r = tohum(ad2.length * 131 + 7);
@@ -97,3 +122,75 @@ function savasOnPlan(x, now) {
 }
 const _eskiSavasCiz = savasCiz;
 savasCiz = function (now) { _eskiSavasCiz(now); try { savasOnPlan(b, now); } catch (e) {} };
+
+// =====================================================================
+//  v6 — Dünya haritası güzelleştirmeleri
+// =====================================================================
+// Su: yuvarlak köşeli doğal kıyı, sığ-derin geçişi, köpük, parıltı ve nilüferler
+karoYap = (function (onceki) {
+  return function (ch, z, m, v, kare) {
+    if (ch === 'W' || ch === 'L' || ch === 's') {
+      const c = tuval(16, 16), g = c.getContext('2d');
+      const ust = m & 1, sag = m & 2, alt = m & 4, sol = m & 8;
+      zeminCiz(g, z === 'm' || z === 'C' ? z : z, v);
+      const kumlu = z === 'K', karli = z === 'N';
+      const kiyi = ch === 'L' ? '#5a2a1e' : kumlu ? '#d8bc80' : karli ? '#c8d8e8' : z === 'j' ? '#4a5a34' : z === 'd' ? '#9a9080' : z === 'v' ? '#4a2e28' : '#4e9a3e';
+      const yol = (ins, r) => {
+        const x0 = sol ? ins : -1, y0 = ust ? ins : -1, x1 = sag ? 16 - ins : 17, y1 = alt ? 16 - ins : 17;
+        const r1 = ust && sol ? r : 0, r2 = ust && sag ? r : 0, r3 = alt && sag ? r : 0, r4 = alt && sol ? r : 0;
+        g.beginPath(); g.moveTo(x0 + r1, y0); g.lineTo(x1 - r2, y0); if (r2) g.arcTo(x1, y0, x1, y0 + r2, r2); else g.lineTo(x1, y0);
+        g.lineTo(x1, y1 - r3); if (r3) g.arcTo(x1, y1, x1 - r3, y1, r3); else g.lineTo(x1, y1);
+        g.lineTo(x0 + r4, y1); if (r4) g.arcTo(x0, y1, x0, y1 - r4, r4); else g.lineTo(x0, y1);
+        g.lineTo(x0, y0 + r1); if (r1) g.arcTo(x0, y0, x0 + r1, y0, r1); else g.lineTo(x0, y0);
+        g.closePath();
+      };
+      const PAL = ch === 'L' ? ['#3a1a10', '#ffb02a', '#f06a1a', '#d8401a', 'rgba(255,230,140,.95)', '#ffd060', '#fff0a0'] : ch === 's' ? [koyu(kiyi, .7), '#6a8a5a', '#4a6a4a', '#3a5640', 'rgba(170,200,150,.7)', '#7a9a7a', '#b8d0b0'] : [koyu(kiyi, .78), '#7ccaf0', '#4a9ee0', '#3482cc', 'rgba(240,252,255,.9)', '#a8e0fc', '#ffffff'];
+      g.fillStyle = PAL[0]; yol(1.5, 7); g.fill();                        // ıslak kıyı gölgesi / kor kenar
+      g.fillStyle = PAL[1]; yol(2.5, 6); g.fill();                        // sığ
+      g.fillStyle = PAL[2]; yol(4.5, 5); g.fill();                        // orta
+      g.fillStyle = PAL[3]; yol(7, 4); g.fill();                          // derin
+      g.save(); g.strokeStyle = PAL[4]; g.lineWidth = 1; g.setLineDash([2 + (kare % 2), 2]); g.lineDashOffset = kare; yol(3, 5.5); g.stroke(); g.restore();
+      const r = tohum(v * 97 + 3);
+      if (ch === 'L') { for (let i = 0; i < 3; i++) { const xx = 3 + Math.floor(r() * 9), yy = 3 + Math.floor(r() * 9), p2 = (kare + i) % 4; elips(g, xx, yy, 1 + (p2 > 1 ? .8 : 0), 1 + (p2 > 1 ? .8 : 0), PAL[5]); if (p2 === 2) R(g, xx, yy - 2, 1, 1, PAL[6]); } return c; }
+      if (ch === 's') { if ((kare + v) % 4 === 0) { elips(g, 9, 7, 1.5, 1.5, PAL[5]); R(g, 8.5, 6, 1, 1, PAL[6]); } if (v === 2) { elips(g, 6, 10, 3, 2, '#4a8a3a'); elips(g, 6, 9.6, 2.4, 1.4, '#6aaa4a'); R(g, 6, 9, 1, 1, '#f8b8d0'); } return c; }
+      for (let i = 0; i < 3; i++) { const xx = ((Math.floor(r() * 12) + kare) % 12) + 2, yy = 4 + Math.floor(r() * 9); R(g, xx, yy, 3, 1, PAL[5]); if ((kare + i) % 3 === 0) R(g, xx + 1, yy - 1, 1, 1, PAL[6]); }
+      if (!kumlu && !karli && v === 1 && !ust && !alt) { elips(g, 10, 10, 3, 2, '#3a8a3a'); elips(g, 10, 9.6, 2.6, 1.6, '#5ab84a'); cokgen(g, [10, 10, 13, 9, 13, 11], '#3482cc'); if (kare % 4 < 2) { R(g, 9, 9, 1, 1, '#ffd0e8'); R(g, 10, 8, 1, 1, '#ffffff'); } }
+      if (karli && v === 2) { g.globalAlpha = .55; elips(g, 7, 8, 4, 2, '#e8f4ff'); g.globalAlpha = 1; }
+      return c;
+    }
+    if (ch === 'P' && (z === '.' || z === 'j')) {
+      const c = onceki(ch, z, m, v, kare), g = c.getContext('2d'), ot = z === 'j' ? '#5a7040' : '#5aa446', ac = z === 'j' ? '#7a9058' : '#86c862';
+      const r = tohum(v * 53 + 11);
+      const kenar = (yatay, sabit, yon) => { for (let i = 1; i < 15; i += 3) { const j = i + Math.floor(r() * 2), h2 = 1 + Math.floor(r() * 2); if (yatay) { R(g, j, yon > 0 ? sabit : sabit - h2 + 1, 1, h2, r() < .5 ? ot : ac); } else { R(g, yon > 0 ? sabit : sabit - h2 + 1, j, h2, 1, r() < .5 ? ot : ac); } } };
+      if (m & 1) kenar(true, 2, 1); if (m & 4) kenar(true, 13, -1); if (m & 8) kenar(false, 2, 1); if (m & 2) kenar(false, 13, -1);
+      if (v === 3) { elips(g, 8, 9, 1.4, 1, '#a89a88'); R(g, 7, 8, 1, 1, '#d8ccb8'); }
+      return c;
+    }
+    return onceki(ch, z, m, v, kare);
+  };
+})(karoYap);
+KARO_ON.clear && KARO_ON.clear();
+
+// Dünya atmosferi: kenar karartması, gün ışığı huzmeleri ve uçuşan kelebekler
+const _eskiIsikTonu = isikTonu;
+isikTonu = function (x, h) {
+  _eskiIsikTonu(x, h);
+  if (h.ic) return;
+  const now = performance.now(), o = h.ortam;
+  const gunduz = !o || o === 'yaprak' || o === 'kar';
+  if (gunduz) {
+    x.save(); x.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 3; i++) { const k = (now / 14000 + i / 3) % 1, bx = -40 + k * 260; x.globalAlpha = .05 * Math.sin(k * Math.PI); cokgen(x, [bx, 0, bx + 22, 0, bx - 30, 192, bx - 62, 192], '#fff4c8'); }
+    x.restore();
+    if (h.zemin === '.' && h.vahsi) { // kelebekler
+      for (let i = 0; i < 3; i++) {
+        const t = now / 1000 + i * 7.3, kx = 96 + Math.sin(t * .23 + i) * 80 + Math.sin(t * 1.1) * 8, ky = 96 + Math.cos(t * .17 + i * 2) * 70 + Math.sin(t * 2.3) * 5;
+        const kanat = Math.abs(Math.sin(t * 14)) * 2 + .5, renk = ['#ffe070', '#ffffff', '#ff9ac8'][i];
+        elips(x, kx, ky + 10, 1.5, .6, 'rgba(0,0,0,.15)'); R(x, Math.round(kx), Math.round(ky), 1, 2, '#3a2a2a');
+        x.fillStyle = renk; x.fillRect(Math.round(kx - kanat), Math.round(ky), Math.ceil(kanat), 2); x.fillRect(Math.round(kx + 1), Math.round(ky), Math.ceil(kanat), 2);
+      }
+    }
+  }
+  const vg = x.createRadialGradient(96, 96, 80, 96, 96, 150); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, o === 'gece' || o === 'karanlik' ? 'rgba(4,2,20,.45)' : 'rgba(20,14,40,.26)');
+  x.fillStyle = vg; x.fillRect(0, 0, 192, 192);
+};

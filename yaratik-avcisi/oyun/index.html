@@ -107,17 +107,46 @@ body{background:#141a3c}
 #savasAlan{display:none;position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 8px 4px;background:linear-gradient(#1d2f66,#141a3c);border-top:3px solid #e8c060;box-shadow:0 -1px 0 #2a9aa8,inset 0 6px 10px #0005}
 #savasAlan::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,#2a46a0 0 6px,#26a6b4 6px 10px,#f6f8ff 10px 12px,#d2402c 12px 14px,#f6f8ff 14px 16px,#26a6b4 16px 20px);opacity:.8}
 #app.savasta #savasAlan{display:block}
+#savasAlan #dialog{position:relative;left:auto;right:auto;bottom:auto;margin:6px 2px 4px;min-height:0;font-size:clamp(14px,4vw,18px)}
+#savasAlan #menu{position:relative;left:auto;right:auto;bottom:auto;margin:6px 2px 4px;padding:5px}
+#savasAlan #menu .mbaslik{padding:2px 6px 4px;font-size:clamp(13px,3.6vw,16px)}
+#savasAlan #menu .mliste button{min-height:40px;padding:6px 8px}
+#savasAlan #menu .maciklama{margin-top:6px;padding:5px 8px;font-size:clamp(11px,3.2vw,14px)}
+@media (orientation:portrait){
 #app.savasta #ekran{width:min(100%,calc(100dvh - 370px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));height:auto;margin:0 auto}
 #app.savasta #kontrol{flex:none;min-height:0;height:calc(132px + env(safe-area-inset-bottom));padding:4px 22px calc(4px + env(safe-area-inset-bottom))}
 #app.savasta #dpad{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)}
 #app.savasta .tus{width:56px;height:56px;font-size:21px}
 #app.savasta #tA{margin-top:-22px}
 #app.savasta #tMenu{display:none}
-#savasAlan #dialog{position:relative;left:auto;right:auto;bottom:auto;margin:6px 2px 4px;min-height:0;font-size:clamp(14px,4vw,18px)}
-#savasAlan #menu{position:relative;left:auto;right:auto;bottom:auto;margin:6px 2px 4px;padding:5px}
-#savasAlan #menu .mbaslik{padding:2px 6px 4px;font-size:clamp(13px,3.6vw,16px)}
-#savasAlan #menu .mliste button{min-height:40px;padding:6px 8px}
-#savasAlan #menu .maciklama{margin-top:6px;padding:5px 8px;font-size:clamp(11px,3.2vw,14px)}
+}
+/* v6: yatay ekran — sol: yön tuşları, orta: oyun, sağ: savaş yazıları + A/B */
+@media (orientation:landscape){
+#app{display:grid;grid-template-columns:minmax(150px,1fr) auto minmax(150px,1fr);grid-template-rows:1fr auto;max-width:none;height:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);column-gap:6px}
+#ekran{grid-column:2;grid-row:1/3;height:calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom));height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:auto;aspect-ratio:1/1;margin:0;align-self:center}
+#kontrol{display:contents}
+#dpad{grid-column:1;grid-row:2;justify-self:center;align-self:end;margin-bottom:14px}
+#ab{grid-column:3;grid-row:2;justify-self:center;align-self:end;margin-bottom:22px}
+#tMenu{grid-column:1;grid-row:1;position:static;transform:none;align-self:start;justify-self:center;margin-top:12px}
+#savasAlan{grid-column:3;grid-row:1;align-self:stretch;border-top:0;border-left:3px solid #e8c060;border-radius:0 0 0 10px;padding:8px 6px 4px}
+#savasAlan::before{display:none}
+#savasAlan{overflow-x:hidden}
+#savasAlan #menu .mliste{padding-left:10px;grid-template-columns:1fr!important}
+#savasAlan #menu .mliste button.kom.sec{transform:none}
+#savasAlan #menu .mliste button{min-height:36px;font-size:clamp(12px,1.9vw,15px)}
+#savasAlan #dialog{font-size:clamp(13px,1.9vw,16px)}
+#app.savasta .tus{width:58px;height:58px}
+}
+@media (orientation:landscape) and (max-height:420px){
+#dpad{grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);margin-bottom:8px}
+.tus{width:56px;height:56px;font-size:21px}
+#tA{margin-top:-22px}
+#savasAlan #menu .maciklama{display:none}
+#savasAlan #menu .mliste{gap:3px}
+#savasAlan #menu .mliste button{min-height:30px;padding:3px 8px}
+#savasAlan #menu .mbaslik{padding:0 6px 2px}
+#savasAlan{padding-top:4px}
+}
 </style>
 </head>
 <body>
@@ -147,8 +176,10 @@ body{background:#141a3c}
 <script src="js/efekt.js"></script>
 <script src="js/harita_veri.js"></script>
 <script src="js/dunya.js"></script>
+<script src="js/su.js"></script>
 <script src="js/icmekan.js"></script>
 <script src="js/oyun.js"></script>
 <script src="js/guzel.js"></script>
+<script src="js/kimlik.js"></script>
 </body>
 </html>

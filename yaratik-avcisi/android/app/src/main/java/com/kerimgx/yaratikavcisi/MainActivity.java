@@ -1,6 +1,8 @@
 package com.kerimgx.yaratikavcisi;
 
 import android.app.Activity;
+import android.content.pm.ActivityInfo;
+import android.webkit.JavascriptInterface;
 import android.os.Bundle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -23,9 +25,23 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
+        web.addJavascriptInterface(new Kopru(), "Android");
         setContentView(web);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl("file:///android_asset/index.html");
+    }
+
+    // Oyun içi ayarlardan ekran yönü seçimi: otomatik / dikey / yatay
+    class Kopru {
+        @JavascriptInterface
+        public void yonAyarla(final String yon) {
+            runOnUiThread(() -> {
+                int o = ActivityInfo.SCREEN_ORIENTATION_FULL_USER;
+                if ("dikey".equals(yon)) o = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT;
+                else if ("yatay".equals(yon)) o = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+                setRequestedOrientation(o);
+            });
+        }
     }
 
     @Override

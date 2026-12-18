@@ -5,6 +5,15 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v6 yenilikleri
+- **Yatay ekran:** Telefonu yan çevirince oyun ortada, yön tuşları solda, savaş yazıları ve A/B tuşları sağda olacak şekilde yeniden dizilir. Ayarlar'dan "Ekran yönü: Otomatik / Hep yatay / Hep dikey" seçilebilir.
+- **Soy Değeri (IV), Mizaç ve Emek Puanı (EV):** Her yaratık 0–31 arası gizli soy değerleriyle doğar, 12 mizaçtan birini taşır (bir değeri %10 artırır, birini %10 azaltır) ve yendiği yaratıkların en güçlü yanından emek puanı toplar (değer başına 252, toplam 510). Bilgi ekranında hepsi tablo hâlinde görünür.
+- **Yeni yakalama animasyonu:** Küre yaratığa çarpar, havaya seker, havada kapağı açılır, ışık huzmesi yaratığı içine çeker, kapanıp yere düşer, iki kez seker ve sallanır.
+- **Daha canlı yürüme:** Gerçek adım döngüsü (bacak açılması, kol sallama, gövde salınımı) ve koşarken/kumda/çimende adım tozu.
+- **Su yaratıkları ve olta:** Gündoğdu Kasabası'ndaki Balıkçı Hasan Reis'ten olta al, suya bakıp A'ya bas; şamandıra dalınca hemen A'ya basarak yakala. Yalnızca suda yaşayanlar artık çimende çıkmaz; kurbağa, kaplumbağa, fok gibi hem karada hem suda yaşayanlar ikisinde de çıkar. Yeni 6 su soyu (18 yaratık) ve yeni gövdeler: Şişkocuk (balon balığı), Atçık (denizatı), Vatozcuk, İncicik (istiridye), Yunuscuk ve Balinacık (sırtında ada taşıyan Ummanbaba'ya evrimleşir). Orman, Ayışığı, Karlı Zirve, Şimşekkent ve Ejder Zirvesi'ne göletler eklendi; olta savaşları açık denizde geçer.
+- **Bütün yaratıklar elden geçti:** Her soya kendine özgü desen (kaplan çizgisi, kilim baklavası, pul, halka, dalga, zikzak...), boy oranı ve aynı kalıbı paylaşanlara farklı kulak/kuyruk verildi. Evrimde imza büyür: yavruda sırtta silik iz, ikinci aşamada tam desen, son aşamada desen parıldar ve yaratığı gizemli bir hale sarar. Evrim gösterisi baştan yapıldı: içe çöken halkalar, ışık sütunu, hızlanan nabız, şok dalgası ve ışınlar.
+- **Dünya haritası:** Göller yuvarlak kıyılı, sığdan derine geçen, köpüklü ve nilüferli; lav ve bataklık havuzları da aynı şekilde yumuşatıldı. Yolların kenarına ot saçakları, gündüz ışık huzmeleri, kelebekler ve kenar karartması eklendi.
+
 ## Özellikler
 - **Osmanlı ve Türk mitolojisi esintisi (v5):** Kubbeli şifahaneler, çini panolar, kafesli pencereli cumbalı konaklar, tenteli bedesten çarşıları, tuğ ve sancaklı Er Meydanları (arenalar), kaldırım taşlı sokaklar, servi ağaçları, lale tarhları ve mermer çeşmeler. Fesli, kavuklu, yemenili, börklü karakterler; para birimi akçe.
 - **Binaların içine girilebilir:** 27 bina, her birinin özenle döşenmiş iç mekânı var: kilimler, sedirler, mangallar, ocaklar, kitaplıklar, Emanet Sandığı, şifa havuzu. Konak sakinleri Dede Korkut, Tepegöz, Umay Ana, Ergenekon, Şahmeran, Nasreddin Hoca ve Karagöz-Hacivat gibi hikâyeler anlatır, ilk ziyarette hediye verir. Ustalar artık Er Meydanı'nın içinde bekler.
@@ -13,7 +22,7 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 - **Belirgin vuruşlar:** Darbe anında kısa duraksama, beyaz parlama, geri savrulma, darbe yıldızı, kıvılcımlar, güçlü ekran sarsıntısı, uçuşan hasar sayıları ("KRİTİK!", "ÇOK ETKİLİ!") ve can çubuğunda kırmızı iz.
 - **Hikâye:** Gri Sis örgütü, efsanevi Kristal Ejderi'nin dört kristalini çalmaya çalışıyor. Rakibin Deniz ile birlikte sekiz ustayı yen ve diyarı kurtar.
 - **14 bölge:** Gündoğdu Kasabası, Çayır Yolu, Fısıltı Ormanı, Liman Kenti, Sahil Yolu, Kristal Mağarası, Kızıl Volkan, Karlı Zirve, Rüzgâr Yaylası, Şimşekkent, Sisli Bataklık, Ayışığı Kasabası, Ejder Zirvesi ve Gök Tapınağı.
-- **326 yaratık:** 105 evrim soyu (her biri 3 aşama) ve **11 efsanevi yaratık**. Evrimler gerçekten dönüşür: her aşamada boyut, gövde yapısı ve süsler belirgin biçimde değişir.
+- **344 yaratık:** 111 evrim soyu (her biri 3 aşama) ve **11 efsanevi yaratık**. Evrimler gerçekten dönüşür: her aşamada boyut, gövde yapısı ve süsler belirgin biçimde değişir.
 - **15 tip:** Normal, Ateş, Su, Bitki, Rüzgâr, Taş, Elektrik, Buz, Ruh, Ejder, **Hayalet, Karanlık, Zehir, Metal, Peri**. Hayalet türler yarı saydam, efsaneviler ışıltılı çizilir.
 - **Efsaneviler:** Zümrüdüanka, Şahmeran, Tulpar, Bozkurt, Karakoncolos, Tepegöz, Yelbeğen, Umay, Erlik, Ayaz Ata ve Su İyesi. Baron Karasis yenildikten sonra diyarın dört bir yanında uyanırlar; her birinin kendine özel hamlesi vardır.
 - **8 arena ustası ve 8 rozet**, 30'dan fazla eğitmen, Sis komutanları ve finalde efsanevi Kristal Ejderi.
