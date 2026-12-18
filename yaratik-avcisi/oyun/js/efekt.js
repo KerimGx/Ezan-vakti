@@ -99,7 +99,47 @@ const EFEKT = {
   d_felc: (k, h) => EFEKT.sok(k, h),
   d_donma: (k, h) => { patla(h, 14, ['#ffffff', '#bfefff'], 50, { sekil: 'kar' }); flas('#bfefff', 300, .35); return 550; },
   d_uyku: (k, h) => { ak(3, 160, i => parcacik({ x: h.x + 8 + i * 4, y: h.y - 8, vx: 15, vy: -25, sekil: 'z', boy: 6 + i * 2, renk: '#ffffff', omur: .8 })); return 800; },
-  d_zehir: (k, h) => { ak(10, 40, () => parcacik({ x: h.x + rnd(-14, 14), y: h.y + rnd(0, 12), vy: -30, sekil: 'kabarcik', boy: rnd(2, 3.5), renk: '#c87ae8', omur: .6 })); return 600; }
+  d_zehir: (k, h) => { ak(10, 40, () => parcacik({ x: h.x + rnd(-14, 14), y: h.y + rnd(0, 12), vy: -30, sekil: 'kabarcik', boy: rnd(2, 3.5), renk: '#c87ae8', omur: .6 })); return 600; },
+  // ---- Ruh
+  zihin: (k, h) => { ak(5, 80, i => yolla(k, h, 380, { sekil: 'halka', boy: 3, buyu: 22, renk: i % 2 ? '#ff8ac8' : '#e85aa8', solma: 1 })); sonra(420, () => { flas('#ff5ab0', 200, .3); sars(2, 200); }); return 800; },
+  odak: (k) => { ak(3, 120, i => parcacik({ x: k.x, y: k.y, sekil: 'halka', boy: 26 - i * 6, buyu: -40, omur: .5, renk: '#ff8ac8' })); ak(8, 50, () => parcacik({ x: k.x + rnd(-12, 12), y: k.y + 12, vy: -60, sekil: 'yildiz', boy: 3, omur: .5, renk: '#ffd0f0' })); return 750; },
+  kehanet: (k, h) => { ak(6, 60, i => { const a = i / 6 * 6.28; parcacik({ x: h.x + Math.cos(a) * 24, y: h.y + Math.sin(a) * 20 - 6, vx: -Math.cos(a) * 20, vy: -Math.sin(a) * 16, sekil: 'yildiz', boy: 4, omur: .6, renk: '#ffb8e8' }); }); sonra(380, () => { parcacik({ x: h.x, y: h.y, sekil: 'halka', boy: 4, buyu: 90, omur: .35, renk: '#ff5ab0' }); flas('#ff7ac8', 300, .5); sars(5, 350); }); return 950; },
+  // ---- Hayalet
+  lanet: (k, h) => { ak(12, 40, i => parcacik({ x: h.x + rnd(-18, 18), y: h.y + 18, vy: rnd(-50, -25), sekil: 'hilal', rot: rnd(0, 6), vr: 4, boy: 3.5, omur: .6, renk: i % 2 ? '#8a5ad8' : '#3a1a5a' })); sonra(250, () => flas('#1a0a2a', 400, .55)); return 850; },
+  ruhemme: (k, h) => { sonra(50, () => vurusIzi(h, '#b88ae8')); ak(10, 50, () => sonra(200, () => yolla(h, k, 450, { boy: 3, renk: '#c8a8ff', sekil: 'daire', kenarR: '#5a3a8a' }))); return 1000; },
+  ciglik: (k, h) => { ak(6, 70, i => yolla(k, h, 380, { sekil: 'halka', boy: 4, buyu: 30, renk: i % 2 ? '#c8a8ff' : '#7a5ab8', solma: 1 })); sonra(400, () => { sars(6, 450); flas('#5a3a8a', 300, .4); }); return 900; },
+  otealem: (k, h) => {
+    parcacik({ x: h.x, y: h.y, sekil: 'halka', boy: 30, buyu: -50, omur: .5, renk: '#7a5ab8' });
+    ak(30, 22, i => { const a = i * .7; parcacik({ x: h.x + Math.cos(a) * 32, y: h.y + Math.sin(a) * 24, vx: -Math.cos(a) * 70, vy: -Math.sin(a) * 52, boy: 3.5, renk: ['#c8a8ff', '#2a0a3a', '#ffffff'][i % 3], omur: .45 }); });
+    sonra(450, () => { patla(h, 20, ['#b88ae8', '#3a1a5a', '#ffffff'], 110); flas('#0a0018', 500, .7); sars(7, 600); }); return 1200;
+  },
+  // ---- Karanlık
+  sinsi: (k, h) => { flas('#000000', 120, .4); sonra(120, () => { parcacik({ x: h.x - 12, y: h.y - 10, vx: 160, vy: 120, sekil: 'cizgi', uzun: 20, aci: .65, boy: 2, omur: .2, renk: '#e8e0f0' }); sars(2, 150); }); return 500; },
+  tehdit: (k, h) => { ak(4, 90, () => yolla(k, h, 350, { sekil: 'halka', boy: 4, buyu: 25, renk: '#6a4a7a', solma: 1 })); sonra(200, () => flas('#2a1a2a', 300, .4)); return 700; },
+  karapence: (k, h) => { flas('#1a0a1a', 150, .4); ak(3, 80, i => parcacik({ x: h.x - 12 + i * 8, y: h.y - 14, vx: 24, vy: 70, sekil: 'cizgi', uzun: 18, aci: 1.1, boy: 2.5, omur: .28, renk: i % 2 ? '#8a3a6a' : '#1a0a1a' })); sonra(260, () => { sars(3, 160); vurusIzi(h, '#6a3a6a'); }); return 600; },
+  gecebicagi: (k, h) => { flas('#000000', 200, .55); sonra(150, () => { for (const a of [.7, -.7]) parcacik({ x: h.x - Math.cos(a) * 20, y: h.y - Math.sin(a) * 20, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, sekil: 'cizgi', uzun: 26, aci: a, boy: 2.5, omur: .2, renk: '#d8c8f0' }); sars(4, 200); }); sonra(330, () => patla(h, 10, ['#3a2a4a', '#d8c8f0'], 70)); return 750; },
+  karadelik: (k, h) => {
+    ak(40, 18, i => { const a = rnd(0, 6.28), r = rnd(26, 40); parcacik({ x: h.x + Math.cos(a) * r, y: h.y + Math.sin(a) * r * .8, vx: -Math.cos(a) * r * 2.2, vy: -Math.sin(a) * r * 1.8, boy: rnd(1.5, 3), renk: i % 3 ? '#4a2a5a' : '#d8a8ff', omur: .45 }); });
+    parcacik({ x: h.x, y: h.y, sekil: 'daire', boy: 2, buyu: 22, omur: .8, renk: '#05000a', kenarR: '#8a5ab8', solma: 0 });
+    sonra(200, () => flas('#000000', 700, .6)); sonra(800, () => { patla(h, 18, ['#8a5ab8', '#ffffff', '#2a0a3a'], 120); sars(8, 500); }); return 1300;
+  },
+  // ---- Zehir
+  zehirigne: (k, h) => { ak(4, 60, () => yolla(k, h, 260, { sekil: 'cizgi', uzun: 8, aci: Math.atan2(h.y - k.y, h.x - k.x), boy: 1.6, renk: '#c87ae8' })); sonra(300, () => patla(h, 8, ['#a048b8', '#e0a8ff'], 40, { sekil: 'kabarcik' })); return 650; },
+  asit: (k, h) => { ak(6, 50, () => yolla(k, h, 380, { sekil: 'kabarcik', boy: rnd(3, 5), renk: '#b8e84a' })); sonra(400, () => { ak(14, 25, () => parcacik({ x: h.x + rnd(-14, 14), y: h.y + rnd(-10, 6), vy: rnd(20, 60), boy: rnd(1.5, 3), renk: ['#9ad83a', '#a048b8'][rnd(0, 2) | 0], omur: .5 })); sars(2, 200); }); return 850; },
+  zehirseli: (k, h) => { ak(40, 16, i => parcacik({ x: h.x + rnd(-30, 30), y: h.y + 24, vx: rnd(-10, 10), vy: rnd(-120, -60), sekil: i % 3 ? 'kabarcik' : 'daire', boy: rnd(2, 5), renk: ['#a048b8', '#c87ae8', '#6a2a8a'][i % 3], omur: rnd(.4, .7) })); sonra(150, () => { flas('#6a2a8a', 400, .4); sars(5, 450); }); return 1000; },
+  // ---- Metal
+  metalpence: (k, h) => { ak(3, 80, i => parcacik({ x: h.x - 10 + i * 8, y: h.y - 12, vx: 20, vy: 60, sekil: 'cizgi', uzun: 16, aci: 1.1, boy: 2.4, omur: .25, renk: i % 2 ? '#e8f0ff' : '#8a9ab0' })); sonra(250, () => { patla(h, 6, ['#ffffff', '#c8d8e8'], 60, { sekil: 'yildiz' }); sars(2, 120); }); return 520; },
+  celikzirh: (k) => { parcacik({ x: k.x, y: k.y, sekil: 'halka', boy: 24, buyu: -6, omur: .6, renk: '#c8d8e8' }); ak(6, 70, i => parcacik({ x: k.x + (i - 2.5) * 6, y: k.y - 14, sekil: 'yildiz', boy: 3, omur: .4, renk: '#ffffff' })); flas('#d8e8ff', 200, .3); return 700; },
+  celikkanat: (k, h) => { for (const s of [-1, 1]) parcacik({ x: h.x + s * 22, y: h.y - 14, vx: -s * 120, vy: 80, sekil: 'cizgi', uzun: 22, aci: s > 0 ? 2.5 : .6, boy: 3, omur: .25, renk: '#d8e4f4' }); sonra(220, () => { vurusIzi(h, '#c8d8e8', 1.2); sars(3, 200); }); return 600; },
+  demirkuyruk: (k, h) => { parcacik({ x: h.x + 26, y: h.y - 20, vx: -150, vy: 110, sekil: 'kaya', boy: 6, vr: 12, omur: .2, renk: '#8a9ab0' }); sonra(200, () => { vurusIzi(h, '#e8f0ff', 1.6); sars(5, 300); flas('#ffffff', 150, .5); }); return 650; },
+  metalpatlama: (k, h) => { isin(k, h, '#c8d8e8', '#ffffff', 6, 600); sonra(350, () => { patla(h, 26, ['#ffffff', '#c8d8e8', '#8a9ab0'], 130, { sekil: 'yildiz' }); flas('#ffffff', 300, .7); sars(7, 500); }); return 1000; },
+  // ---- Peri
+  perituzu: (k, h) => { ak(12, 30, i => yolla(k, h, 380, { sekil: 'yildiz', boy: 2.5, renk: ['#ffb8e8', '#ffffff', '#f07ac0'][i % 3] })); sonra(400, () => patla(h, 10, ['#ffd0f0', '#ffffff'], 50, { sekil: 'yildiz' })); return 800; },
+  buyulu: (k, h) => { ak(5, 80, () => yolla(k, h, 450, { sekil: 'nota', boy: 9, renk: '#ff7ab8' })); sonra(480, () => { ak(6, 40, () => parcacik({ x: h.x + rnd(-12, 12), y: h.y + rnd(-10, 6), vy: -40, sekil: 'yildiz', boy: 3, omur: .5, renk: '#ffd0f0' })); flas('#ffc0e8', 250, .35); }); return 900; },
+  parilti: (k, h) => { sonra(80, () => { for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28; parcacik({ x: h.x, y: h.y, vx: Math.cos(a) * 80, vy: Math.sin(a) * 80, sekil: 'yildiz', boy: 4, omur: .4, renk: i % 2 ? '#ffffff' : '#f07ac0' }); } flas('#ffe0f4', 220, .5); sars(2, 150); }); return 600; },
+  ayisigi: (k, h) => { parcacik({ x: h.x + 20, y: h.y - 40, sekil: 'daire', boy: 7, omur: .8, renk: '#fff8d8', parlak: 1, solma: 0 }); sonra(250, () => isin({ x: h.x + 20, y: h.y - 40 }, h, '#fff0c0', '#ffffff', 5, 500)); sonra(550, () => { patla(h, 16, ['#fff8d8', '#f07ac0', '#ffffff'], 90, { sekil: 'yildiz' }); flas('#fff0f8', 300, .55); sars(4, 300); }); return 1050; },
+  yildizyagmuru: (k, h) => { ak(24, 30, i => parcacik({ x: h.x + rnd(-30, 30) - 30, y: h.y - 60, vx: 140, vy: 220, sekil: 'yildiz', boy: rnd(3, 5), omur: .3, renk: ['#ffe88a', '#ffffff', '#f07ac0'][i % 3] })); sonra(450, () => { patla(h, 22, ['#ffe88a', '#f07ac0', '#ffffff'], 120, { sekil: 'yildiz' }); flas('#ffffff', 350, .6); sars(6, 500); }); return 1150; },
+  anka: (k, h) => { ak(50, 14, i => alevP(h.x + rnd(-30, 30), h.y + 24, rnd(-14, 14), rnd(-170, -90), rnd(.5, .8), rnd(4, 7), i % 2 ? ['#e8fff0', '#5ae8a0', '#20a870', '#0a6a5a'] : ALEV)); sonra(150, () => { flas('#3ae8a0', 600, .5); sars(8, 700); }); return 1200; }
 };
 
 function fxGuncelle(dt) {

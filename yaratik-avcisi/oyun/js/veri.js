@@ -7,28 +7,36 @@ const TIP = {
   su: { ad: 'Su', renk: '#4f86e8' }, bitki: { ad: 'Bitki', renk: '#5fb043' },
   ruzgar: { ad: 'Rüzgâr', renk: '#43aac4' }, tas: { ad: 'Taş', renk: '#a88f3a' },
   elektrik: { ad: 'Elektrik', renk: '#e8c020' }, buz: { ad: 'Buz', renk: '#7cc8e0' },
-  ruh: { ad: 'Ruh', renk: '#7a5aa8' }, ejder: { ad: 'Ejder', renk: '#5a4ad8' }
+  ruh: { ad: 'Ruh', renk: '#d0569a' }, ejder: { ad: 'Ejder', renk: '#5a4ad8' },
+  hayalet: { ad: 'Hayalet', renk: '#7a5ab8' }, karanlik: { ad: 'Karanlık', renk: '#4e4058' },
+  zehir: { ad: 'Zehir', renk: '#a048b8' }, metal: { ad: 'Metal', renk: '#8a9ab0' },
+  peri: { ad: 'Peri', renk: '#f07ac0' }
 };
 // saldıran -> savunan çarpanı
 const ETKI = {
-  normal: { tas: .5, ruh: 0 },
-  ates: { bitki: 2, buz: 2, su: .5, tas: .5, ates: .5, ejder: .5 },
+  normal: { tas: .5, metal: .5, hayalet: 0 },
+  ates: { bitki: 2, buz: 2, metal: 2, su: .5, tas: .5, ates: .5, ejder: .5 },
   su: { ates: 2, tas: 2, su: .5, bitki: .5, ejder: .5 },
-  bitki: { su: 2, tas: 2, ates: .5, ruzgar: .5, bitki: .5, ejder: .5 },
-  ruzgar: { bitki: 2, tas: .5, elektrik: .5 },
-  tas: { ates: 2, ruzgar: 2, buz: 2, bitki: .5 },
+  bitki: { su: 2, tas: 2, ates: .5, ruzgar: .5, bitki: .5, ejder: .5, zehir: .5, metal: .5 },
+  ruzgar: { bitki: 2, tas: .5, elektrik: .5, metal: .5 },
+  tas: { ates: 2, ruzgar: 2, buz: 2, bitki: .5, metal: .5 },
   elektrik: { su: 2, ruzgar: 2, bitki: .5, elektrik: .5, ejder: .5, tas: 0 },
-  buz: { bitki: 2, ruzgar: 2, ejder: 2, ates: .5, su: .5, buz: .5 },
-  ruh: { ruh: 2, normal: 0 },
-  ejder: { ejder: 2 }
+  buz: { bitki: 2, ruzgar: 2, ejder: 2, ates: .5, su: .5, buz: .5, metal: .5 },
+  ruh: { zehir: 2, ruh: .5, metal: .5, karanlik: 0 },
+  ejder: { ejder: 2, metal: .5, peri: 0 },
+  hayalet: { hayalet: 2, ruh: 2, karanlik: .5, normal: 0 },
+  karanlik: { ruh: 2, hayalet: 2, peri: .5, karanlik: .5 },
+  zehir: { bitki: 2, peri: 2, zehir: .5, tas: .5, hayalet: .5, metal: 0 },
+  metal: { buz: 2, tas: 2, peri: 2, ates: .5, su: .5, elektrik: .5, metal: .5 },
+  peri: { ejder: 2, karanlik: 2, ates: .5, zehir: .5, metal: .5 }
 };
 const STAT_AD = { atk: 'saldırısı', def: 'savunması', spd: 'hızı' };
 const DURUM = {
-  yanik: { ad: 'Yanık', kisa: 'YAN', renk: '#e8603a', bagisik: 'ates' },
-  felc: { ad: 'Felç', kisa: 'FEL', renk: '#d8b020', bagisik: 'elektrik' },
-  donma: { ad: 'Donma', kisa: 'DON', renk: '#58b8d8', bagisik: 'buz' },
-  uyku: { ad: 'Uyku', kisa: 'UYU', renk: '#8a8aa0' },
-  zehir: { ad: 'Zehir', kisa: 'ZEH', renk: '#a04ac0' }
+  yanik: { ad: 'Yanık', kisa: 'YAN', renk: '#e8603a', bagisik: ['ates'] },
+  felc: { ad: 'Felç', kisa: 'FEL', renk: '#d8b020', bagisik: ['elektrik'] },
+  donma: { ad: 'Donma', kisa: 'DON', renk: '#58b8d8', bagisik: ['buz'] },
+  uyku: { ad: 'Uyku', kisa: 'UYU', renk: '#8a8aa0', bagisik: [] },
+  zehir: { ad: 'Zehir', kisa: 'ZEH', renk: '#a04ac0', bagisik: ['zehir', 'metal'] }
 };
 
 // guc: hasar gücü, is: isabet (%), fx: efekt, d: [durum, şans], st: [hedef, stat, değişim, şans]
@@ -59,7 +67,7 @@ const HAMLE = {
   zehirdiken: { ad: 'Zehirli Diken', tip: 'bitki', guc: 50, d: ['zehir', .3], fx: 'diken' },
   emme: { ad: 'Can Emici', tip: 'bitki', guc: 60, emme: 1, fx: 'emme' },
   uykusporu: { ad: 'Uyku Sporu', tip: 'bitki', d: ['uyku', 1], is: 75, fx: 'spor' },
-  zehirtozu: { ad: 'Zehir Tozu', tip: 'bitki', d: ['zehir', 1], is: 75, fx: 'zehirtozu' },
+  zehirtozu: { ad: 'Zehir Tozu', tip: 'zehir', d: ['zehir', 1], is: 75, fx: 'zehirtozu' },
   orman: { ad: 'Orman Öfkesi', tip: 'bitki', guc: 95, fx: 'orman' },
   gunes: { ad: 'Güneş Işını', tip: 'bitki', guc: 120, is: 90, fx: 'gunes' },
   esinti: { ad: 'Esinti', tip: 'ruzgar', guc: 40, fx: 'esinti' },
@@ -81,21 +89,67 @@ const HAMLE = {
   sarkit: { ad: 'Buz Sarkıtı', tip: 'buz', guc: 70, d: ['donma', .1], fx: 'sarkit' },
   buzisini: { ad: 'Buz Işını', tip: 'buz', guc: 95, d: ['donma', .1], fx: 'buzisini' },
   tipi: { ad: 'Tipi', tip: 'buz', guc: 115, is: 75, d: ['donma', .2], fx: 'tipi' },
-  dokunus: { ad: 'Hayalet Dokunuşu', tip: 'ruh', guc: 40, d: ['felc', .3], fx: 'dokunus' },
-  golgetopu: { ad: 'Gölge Topu', tip: 'ruh', guc: 80, fx: 'golgetopu' },
-  kabus: { ad: 'Kâbus', tip: 'ruh', d: ['uyku', 1], is: 70, fx: 'kabus' },
+  dokunus: { ad: 'Hayalet Dokunuşu', tip: 'hayalet', guc: 40, d: ['felc', .3], fx: 'dokunus' },
+  golgetopu: { ad: 'Gölge Topu', tip: 'hayalet', guc: 80, fx: 'golgetopu' },
+  kabus: { ad: 'Kâbus', tip: 'hayalet', d: ['uyku', 1], is: 70, fx: 'kabus' },
   ruhfirtina: { ad: 'Ruh Fırtınası', tip: 'ruh', guc: 110, is: 90, fx: 'ruhfirtina' },
   ejdernefes: { ad: 'Ejder Nefesi', tip: 'ejder', guc: 60, d: ['felc', .3], fx: 'ejdernefes' },
   ejderpence: { ad: 'Ejder Pençesi', tip: 'ejder', guc: 80, fx: 'ejderpence' },
   ejderofke: { ad: 'Ejder Öfkesi', tip: 'ejder', guc: 120, is: 90, fx: 'ejderofke' },
-  igne: { ad: 'Zehirli İğne', tip: 'bitki', guc: 35, d: ['zehir', .3], fx: 'diken' },
+  igne: { ad: 'Zehirli İğne', tip: 'zehir', guc: 35, d: ['zehir', .3], fx: 'diken' },
   yunkalkan: { ad: 'Yün Kalkan', tip: 'normal', st: ['o', 'def', 2], fx: 'kalkan' },
   sesdalgasi: { ad: 'Ses Dalgası', tip: 'ruzgar', guc: 70, fx: 'sesdalga' },
-  demiryumruk: { ad: 'Demir Yumruk', tip: 'tas', guc: 75, fx: 'vurus2' },
+  demiryumruk: { ad: 'Demir Yumruk', tip: 'metal', guc: 75, fx: 'vurus2' },
   camurtopu: { ad: 'Çamur Topu', tip: 'tas', guc: 55, st: ['d', 'spd', -1, .5], fx: 'cakil' },
-  golgepence: { ad: 'Gölge Pençesi', tip: 'ruh', guc: 70, fx: 'pence' },
+  golgepence: { ad: 'Gölge Pençesi', tip: 'hayalet', guc: 70, fx: 'pence' },
   ejderdans: { ad: 'Ejder Dansı', tip: 'ejder', st: ['o', 'atk', 2], fx: 'dans' },
-  kristal: { ad: 'Kristal Işıltısı', tip: 'ejder', guc: 100, st: ['d', 'def', -1, .3], fx: 'kristal' }
+  kristal: { ad: 'Kristal Işıltısı', tip: 'ejder', guc: 100, st: ['d', 'def', -1, .3], fx: 'kristal' },
+  // --- Ruh (zihin gücü)
+  zihin: { ad: 'Zihin Dalgası', tip: 'ruh', guc: 50, st: ['d', 'spd', -1, .2], fx: 'zihin' },
+  odak: { ad: 'Odaklanma', tip: 'ruh', st: ['o', 'atk', 2], fx: 'odak' },
+  telekinez: { ad: 'Telekinez', tip: 'ruh', guc: 75, fx: 'zihin' },
+  kehanet: { ad: 'Kehanet', tip: 'ruh', guc: 95, st: ['d', 'def', -1, .2], fx: 'kehanet' },
+  // --- Hayalet
+  lanet: { ad: 'Lanet', tip: 'hayalet', st: ['d', 'def', -2], is: 90, fx: 'lanet' },
+  ruhemme: { ad: 'Ruh Emme', tip: 'hayalet', guc: 60, emme: 1, fx: 'ruhemme' },
+  ciglik: { ad: 'Hayalet Çığlığı', tip: 'hayalet', guc: 90, st: ['d', 'atk', -1, .3], fx: 'ciglik' },
+  otealem: { ad: 'Öte Âlem', tip: 'hayalet', guc: 115, is: 90, fx: 'otealem' },
+  // --- Karanlık
+  sinsi: { ad: 'Sinsi Saldırı', tip: 'karanlik', guc: 40, once: 1, fx: 'sinsi' },
+  tehdit: { ad: 'Tehdit', tip: 'karanlik', st: ['d', 'def', -2], fx: 'tehdit' },
+  karapence: { ad: 'Kara Pençe', tip: 'karanlik', guc: 70, fx: 'karapence' },
+  gecebicagi: { ad: 'Gece Bıçağı', tip: 'karanlik', guc: 85, fx: 'gecebicagi' },
+  karadelik: { ad: 'Kara Delik', tip: 'karanlik', guc: 115, is: 85, fx: 'karadelik' },
+  // --- Zehir
+  zehirigne: { ad: 'Zehir İğnesi', tip: 'zehir', guc: 40, d: ['zehir', .3], fx: 'zehirigne' },
+  zehirbulut: { ad: 'Zehir Bulutu', tip: 'zehir', d: ['zehir', 1], is: 85, fx: 'zehirtozu' },
+  asit: { ad: 'Asit Balçığı', tip: 'zehir', guc: 65, st: ['d', 'def', -1, .3], fx: 'asit' },
+  zehirseli: { ad: 'Zehir Seli', tip: 'zehir', guc: 90, d: ['zehir', .3], fx: 'zehirseli' },
+  olumcul: { ad: 'Ölümcül Zehir', tip: 'zehir', guc: 115, is: 85, d: ['zehir', .4], fx: 'zehirseli' },
+  // --- Metal
+  metalpence: { ad: 'Metal Pençe', tip: 'metal', guc: 50, st: ['o', 'atk', 1, .2], fx: 'metalpence' },
+  celikzirh: { ad: 'Çelik Zırh', tip: 'metal', st: ['o', 'def', 2], fx: 'celikzirh' },
+  celikkanat: { ad: 'Çelik Kanat', tip: 'metal', guc: 70, fx: 'celikkanat' },
+  demirkuyruk: { ad: 'Demir Kuyruk', tip: 'metal', guc: 95, is: 85, fx: 'demirkuyruk' },
+  metalpatlama: { ad: 'Metal Patlaması', tip: 'metal', guc: 115, is: 90, fx: 'metalpatlama' },
+  // --- Peri
+  perituzu: { ad: 'Peri Tozu', tip: 'peri', guc: 40, fx: 'perituzu' },
+  buyulu: { ad: 'Büyülü Öpücük', tip: 'peri', d: ['uyku', 1], is: 75, fx: 'buyulu' },
+  parilti: { ad: 'Parıltı', tip: 'peri', guc: 65, st: ['d', 'atk', -1, .3], fx: 'parilti' },
+  ayisigi: { ad: 'Ay Işığı', tip: 'peri', guc: 90, fx: 'ayisigi' },
+  yildizyagmuru: { ad: 'Yıldız Yağmuru', tip: 'peri', guc: 115, is: 90, fx: 'yildizyagmuru' },
+  // --- Efsanevi özel
+  anka: { ad: 'Anka Ateşi', tip: 'ates', guc: 130, is: 90, d: ['yanik', .3], fx: 'anka' },
+  sahmeran: { ad: 'Şahmeran Laneti', tip: 'zehir', guc: 120, is: 95, d: ['zehir', .5], fx: 'zehirseli' },
+  gokkosu: { ad: 'Gök Koşusu', tip: 'ruzgar', guc: 120, once: 1, is: 90, fx: 'kasirga' },
+  ayulumasi: { ad: 'Ay Uluması', tip: 'ruh', guc: 120, st: ['o', 'atk', 1, 1], is: 90, fx: 'ayisigi' },
+  zemheri: { ad: 'Zemheri', tip: 'karanlik', guc: 120, d: ['donma', .3], is: 90, fx: 'karadelik' },
+  tepegoz: { ad: 'Tek Göz Bakışı', tip: 'tas', guc: 125, is: 85, st: ['d', 'spd', -1, 1], fx: 'deprem' },
+  yelbegen: { ad: 'Yedi Baş Öfkesi', tip: 'ejder', guc: 130, is: 85, fx: 'ejderofke' },
+  umay: { ad: 'Umay\'ın Kanatları', tip: 'peri', guc: 120, emme: 1, is: 95, fx: 'yildizyagmuru' },
+  erlik: { ad: 'Yeraltı Hükmü', tip: 'hayalet', guc: 130, is: 85, fx: 'otealem' },
+  ayaz: { ad: 'Ayaz Nefesi', tip: 'buz', guc: 125, is: 90, d: ['donma', .3], fx: 'tipi' },
+  suiyesi: { ad: 'Derin Sular', tip: 'su', guc: 125, is: 90, fx: 'tufan' }
 };
 
 const OGRENME = {
@@ -113,23 +167,23 @@ const OGRENME = {
   volt: [[1, 'carpma'], [1, 'sertles'], [5, 'sok'], [10, 'sokdalga'], [15, 'voltopu'], [21, 'taszirh'], [27, 'simsek'], [35, 'superdarbe'], [42, 'yildirim']],
   ayi: [[1, 'tirmalama'], [1, 'hirlama'], [5, 'buzruzgar'], [10, 'isirik'], [15, 'sarkit'], [21, 'kukreme'], [27, 'govde'], [33, 'buzisini'], [42, 'tipi']],
   fok: [[1, 'carpma'], [1, 'sertles'], [5, 'kabarcik'], [9, 'buzruzgar'], [14, 'sutopu'], [20, 'sarkit'], [27, 'hortum'], [34, 'buzisini'], [42, 'tipi']],
-  hayalet: [[1, 'dokunus'], [1, 'hirlama'], [8, 'kabus'], [14, 'hizli'], [18, 'golgetopu'], [26, 'kukreme'], [33, 'ruhfirtina'], [42, 'superdarbe']],
-  fener: [[1, 'dokunus'], [1, 'kivilcim'], [8, 'kabus'], [14, 'alevdisi'], [20, 'golgetopu'], [27, 'alevtopu'], [34, 'ruhfirtina'], [43, 'cehennem']],
+  hayalet: [[1, 'dokunus'], [1, 'lanet'], [8, 'kabus'], [12, 'sinsi'], [16, 'ruhemme'], [20, 'golgetopu'], [26, 'zihin'], [32, 'ciglik'], [38, 'gecebicagi'], [45, 'otealem']],
+  fener: [[1, 'dokunus'], [1, 'kivilcim'], [8, 'kabus'], [12, 'lanet'], [16, 'alevdisi'], [21, 'golgetopu'], [27, 'alevtopu'], [33, 'ciglik'], [38, 'alevdalga'], [45, 'otealem']],
   kostebek: [[1, 'tirmalama'], [1, 'kum'], [5, 'cakil'], [10, 'isirik'], [15, 'kaya'], [21, 'sertles'], [27, 'heyelan'], [34, 'deprem'], [42, 'superdarbe']],
   kedi: [[1, 'tirmalama'], [1, 'hirlama'], [5, 'hizli'], [9, 'isirik'], [13, 'kum'], [18, 'kukreme'], [22, 'dokunus'], [27, 'govde'], [34, 'golgetopu'], [42, 'superdarbe']],
   yilan: [[1, 'carpma'], [1, 'kabarcik'], [6, 'ejdernefes'], [12, 'sutopu'], [18, 'isirik'], [25, 'ejderpence'], [32, 'hortum'], [40, 'ejderofke'], [48, 'tufan']],
   kuzu: [[1, 'carpma'], [1, 'kum'], [5, 'ninni'], [9, 'hizli'], [13, 'yunkalkan'], [18, 'esinti'], [24, 'govde'], [30, 'sesdalgasi'], [38, 'kasirga'], [46, 'superdarbe']],
   ari: [[1, 'igne'], [1, 'kum'], [5, 'esinti'], [9, 'zehirtozu'], [13, 'hizli'], [18, 'kanat'], [24, 'sesdalgasi'], [30, 'dans'], [36, 'havakesici'], [44, 'kasirga']],
-  robot: [[1, 'carpma'], [1, 'sertles'], [5, 'sok'], [10, 'cakil'], [15, 'voltopu'], [20, 'demiryumruk'], [26, 'taszirh'], [32, 'simsek'], [38, 'heyelan'], [45, 'yildirim']],
+  robot: [[1, 'carpma'], [1, 'sertles'], [5, 'sok'], [10, 'metalpence'], [15, 'voltopu'], [20, 'demiryumruk'], [26, 'celikzirh'], [32, 'simsek'], [38, 'demirkuyruk'], [45, 'metalpatlama']],
   balik: [[1, 'carpma'], [1, 'kabarcik'], [5, 'sok'], [10, 'hizli'], [15, 'sutopu'], [20, 'voltopu'], [26, 'sokdalga'], [32, 'simsek'], [38, 'dalga'], [45, 'yildirim']],
   salyangoz: [[1, 'carpma'], [1, 'sertles'], [5, 'kabarcik'], [9, 'yaprak'], [14, 'emme'], [19, 'sutopu'], [25, 'taszirh'], [31, 'orman'], [38, 'hortum'], [46, 'gunes']],
   camur: [[1, 'carpma'], [1, 'kum'], [5, 'kabarcik'], [9, 'camurtopu'], [15, 'sertles'], [21, 'sutopu'], [27, 'heyelan'], [34, 'deprem'], [42, 'tufan']],
-  kukla: [[1, 'dokunus'], [1, 'hirlama'], [6, 'ninni'], [11, 'tirmalama'], [16, 'golgepence'], [22, 'kabus'], [28, 'golgetopu'], [35, 'kukreme'], [43, 'ruhfirtina']],
-  yarasa: [[1, 'isirik'], [1, 'kum'], [5, 'esinti'], [10, 'dokunus'], [15, 'sesdalgasi'], [20, 'emme'], [26, 'golgepence'], [32, 'havakesici'], [38, 'golgetopu'], [45, 'ruhfirtina']],
+  kukla: [[1, 'dokunus'], [1, 'hirlama'], [6, 'ninni'], [11, 'tirmalama'], [16, 'golgepence'], [22, 'kabus'], [28, 'golgetopu'], [35, 'kukreme'], [38, 'ciglik'], [44, 'otealem']],
+  yarasa: [[1, 'isirik'], [1, 'kum'], [5, 'esinti'], [9, 'sinsi'], [14, 'sesdalgasi'], [19, 'emme'], [24, 'karapence'], [30, 'havakesici'], [36, 'gecebicagi'], [44, 'karadelik']],
   ejdercik: [[1, 'carpma'], [1, 'hirlama'], [6, 'ejdernefes'], [12, 'hizli'], [18, 'isirik'], [24, 'ejderdans'], [30, 'ejderpence'], [38, 'kanat'], [46, 'ejderofke'], [54, 'superdarbe']],
   penguen: [[1, 'carpma'], [1, 'hirlama'], [5, 'kabarcik'], [9, 'buzruzgar'], [14, 'hizli'], [19, 'sutopu'], [25, 'sarkit'], [31, 'hortum'], [37, 'buzisini'], [45, 'tipi']],
-  baykus: [[1, 'carpma'], [1, 'ninni'], [5, 'esinti'], [10, 'dokunus'], [15, 'kanat'], [21, 'kabus'], [27, 'havakesici'], [33, 'golgetopu'], [40, 'kasirga'], [46, 'ruhfirtina']],
-  ugur: [[1, 'carpma'], [1, 'sertles'], [4, 'yaprak'], [8, 'cakil'], [12, 'emme'], [17, 'taszirh'], [23, 'kaya'], [29, 'orman'], [36, 'heyelan'], [44, 'gunes']],
+  baykus: [[1, 'carpma'], [1, 'ninni'], [5, 'esinti'], [10, 'zihin'], [15, 'kanat'], [21, 'odak'], [27, 'havakesici'], [33, 'kehanet'], [40, 'kasirga'], [46, 'ruhfirtina']],
+  ugur: [[1, 'carpma'], [1, 'sertles'], [4, 'yaprak'], [8, 'cakil'], [12, 'emme'], [17, 'metalpence'], [23, 'celikzirh'], [29, 'orman'], [36, 'demirkuyruk'], [44, 'metalpatlama']],
   kristal: [[1, 'ejdernefes'], [1, 'sertles'], [25, 'golgetopu'], [30, 'ejderpence'], [35, 'kristal'], [42, 'ruhfirtina'], [50, 'ejderofke']]
 };
 
@@ -297,20 +351,7 @@ const SOYLAR = [
       { g: 'uzun', bas: 1, k: 'boynuz', x: ['kristal', 'kanatBuyuk', 'tac'], goz: 'parlak', r: '#5a4ac8', kr: '#c8f0ff', boy: 1.18 }] }
 ];
 
-const TUR = {};
-const TUR_SIRA = [];
-SOYLAR.forEach((soy, si) => {
-  soy.ids.forEach((id, i) => {
-    const k = [1, 1.38, 1.75][i];
-    TUR[id] = {
-      id, ad: soy.ad[i], tip: Array.isArray(soy.tip) ? soy.tip[i] : soy.tip,
-      b: soy.b.map(v => Math.round(v * k)), exp: Math.round(soy.exp * [1, 2.2, 3.4][i]),
-      yak: Math.max(3, Math.round(soy.yak * [1, .5, .25][i])), og: soy.og, ac: soy.ac[i],
-      ev: i < 2 ? [soy.ids[i + 1], soy.ev[i]] : null, s: soy.s[i], asama: i + 1, soy: si, efsane: soy.efsane
-    };
-    TUR_SIRA.push(id);
-  });
-});
+// TUR tablosu yaratiklar.js içinde kurulur (yeni soylar ve efsanevilerle birlikte)
 
 const ESYA = {
   kure: { ad: 'Yakalama Küresi', fiyat: 200, ac: 'Vahşi yaratıkları yakalar.', kure: 1 },

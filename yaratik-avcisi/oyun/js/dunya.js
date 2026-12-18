@@ -240,6 +240,32 @@ for (const k in HARITALAR) {
   h.engel = h.engel || []; h.esya = h.esya || []; h.tetik = h.tetik || []; h.isinlar = h.isinlar || {};
   h.npc.forEach(n => { n.x0 = n.x; n.y0 = n.y; n.yon0 = n.yon; n.harita = k; });
 }
+vahsiGenislet(HARITALAR);
+// Efsanevi yaratıklar: Baron Karasis yenildikten sonra diyarın dört bir yanında uyanırlar
+const efsaneYakalandi = e => !!B()['ef_' + e.id];
+for (const e of EFSANEVI) {
+  const [hk, x, y] = e.yer;
+  HARITALAR[hk].npc.push({ id: 'ef_' + e.id, x, y, x0: x, y0: y, yon: 'asagi', yon0: 'asagi', harita: hk, ad: e.ad, yaratik: e.id,
+    gorunur: () => !!B().baron && !efsaneYakalandi(e), ozel: () => efsaneSavasi(e) });
+}
+async function efsaneSavasi(e) {
+  MUZIK.cal('perili');
+  for (let i = 0; i < 2; i++) { flasDunya(e.s.v || '#ffffff', 260); await bekle(320); }
+  await say(`${e.ad}: ...`);
+  await say(`Kadim ${e.ad} sana derin, ışıl ışıl gözlerle bakıyor. Etrafındaki hava titriyor...`);
+  const i = await menu(['Yaklaş', 'Geri çekil'], { iptal: true });
+  if (i !== 0) { MUZIK.cal(harita().muzik); return say('Sessizce geri çekildin.'); }
+  const s = await savas([yeniYaratik(e.id, 60)], null, { muzik: 'boss', efsane: true });
+  if (s === 'yakalandi') { B()['ef_' + e.id] = 1; await say(`Efsanevi ${e.ad} artık seninle! Diyarın gökyüzünde bir yıldız daha parladı.`); }
+  else if (s === 'kazandi') await say(`${e.ad} bir ışık patlamasıyla gözden kayboldu... ama gücü burada hâlâ hissediliyor. Yeniden ortaya çıkacak.`);
+  kaydet();
+}
+function efsaneIpucu() {
+  const kalan = EFSANEVI.filter(e => !efsaneYakalandi(e));
+  if (!kalan.length) return null;
+  const e = kalan[0];
+  return `${kalan.length} efsanevi yaratık hâlâ uyanık. Söylentiye göre ${e.ad}, ${HARITALAR[e.yer[0]].ad} civarında görülmüş.`;
+}
 
 // ------------------------------ HİKÂYE OLAYLARI ----------------------
 function hedefMetni() {
@@ -259,7 +285,7 @@ function hedefMetni() {
   if (!r('golge')) return 'Batıdaki Ayışığı Kasabası\'nda Usta Gölge\'yi yen.';
   if (!r('ejder')) return 'Kuzeydeki Ejder Zirvesi\'nde son usta Usta Ejder\'i yen.';
   if (!b.baron) return 'Gök Tapınağı\'na gir ve Baron Karasis\'i durdur!';
-  return 'Tüm yaratıkları yakalayıp Yaratık Defteri\'ni tamamla!';
+  return efsaneIpucu() || 'Tüm yaratıkları yakalayıp Yaratık Defteri\'ni tamamla!';
 }
 async function bilgeKonus() {
   const b = O.bayrak;
@@ -268,6 +294,8 @@ async function bilgeKonus() {
     await say('Bilge Ayşe: Kahramanım! Sis dağıldı ve kristaller yerlerine döndü. Hepsi senin sayende!');
     await say('Bilge Ayşe: Sana bir hediyem var. Laboratuvarda kalan diğer iki yaratık da seninle gelmek istiyor.');
     for (const id of ['kivilcik', 'damlacik', 'filizcik']) if (id !== O.baslangic) await yaratikVer(yeniYaratik(id, 5));
+    await say('Bilge Ayşe: Bir şey daha... Kristaller uyanınca diyarın kadim efsaneleri de uyandı. Zümrüdüanka, Şahmeran, Tulpar, Bozkurt...');
+    await say('Bilge Ayşe: Onları bulmak kolay değil. Ama bulursan, belki de seni yanlarında görmek isterler. Görev listene bakmayı unutma!');
     kaydet(); return;
   }
   const gor = Object.keys(O.gorulen).length, yak = Object.keys(O.yakalanan).length;
@@ -380,7 +408,8 @@ async function finalOlay() {
     'Sis kalktı. Diyarın gökyüzü yeniden masmavi.',
     'Ve sen... Yaratık Diyarı\'nın kahramanı oldun.',
     '— SON —',
-    'Oynadığın için teşekkürler!\nMaceran sürüyor: Tüm yaratıkları yakalayıp defterini tamamla.\nBilge Ayşe\'nin de sana bir sürprizi var!'
+    'Ama kristallerin ışığı, diyarın derinliklerinde uyuyan kadim efsaneleri de uyandırdı...',
+    'Oynadığın için teşekkürler!\nMaceran sürüyor: Efsanevi yaratıkları bul ve defterini tamamla.\nBilge Ayşe\'nin de sana bir sürprizi var!'
   ], 'final');
   MUZIK.cal(harita().muzik);
   kaydet();

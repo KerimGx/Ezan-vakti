@@ -76,7 +76,7 @@ async function say(metin, oto = 0) {
   ok.style.display = 'none';
 }
 function menu(secenekler, ayar2 = {}) {
-  const { iptal = true, sutun = 2, panel = false, baslik = '', icerik = '', baslangic = 0 } = ayar2;
+  const { iptal = true, sutun = 2, panel = false, baslik = '', icerik = '', baslangic = 0, aciklama = null } = ayar2;
   return new Promise(res => {
     dialogKapat();
     const kap = panel ? $('panel') : $('menu');
@@ -91,15 +91,25 @@ function menu(secenekler, ayar2 = {}) {
     const btns = secenekler.map((s, i) => {
       const o = typeof s === 'string' ? { html: s } : s;
       const bt = document.createElement('button'); bt.innerHTML = o.html; if (o.cls) bt.className = o.cls; if (o.stil) bt.setAttribute('style', o.stil); if (o.pasif) bt.classList.add('pasif');
-      bt.onclick = e => { e.stopPropagation(); bitir(i); }; liste.appendChild(bt); return bt;
+      bt.onclick = e => { e.stopPropagation(); bitir(i); }; liste.appendChild(bt);
+      bt.onpointerenter = e => { if (e.pointerType === 'mouse' && aktifMenu && aktifMenu.btns === btns) { aktifMenu.idx = i; vurgula(); } };
+      return bt;
     });
-    kap.appendChild(liste); kap.style.display = panel ? 'flex' : 'block';
+    kap.appendChild(liste);
+    let acik = null;
+    if (aciklama) { acik = document.createElement('div'); acik.className = 'maciklama'; kap.appendChild(acik); }
+    kap.style.display = panel ? 'flex' : 'block';
     let bitti = false;
     function bitir(i) { if (bitti) return; bitti = true; kap.style.display = 'none'; aktifMenu = null; bip(i < 0 ? 440 : 880, .05); res(i); }
-    aktifMenu = { btns, idx: Math.min(baslangic, Math.max(0, btns.length - 1)), sutun, iptal, bitir }; vurgula();
+    aktifMenu = { btns, idx: Math.min(baslangic, Math.max(0, btns.length - 1)), sutun, iptal, bitir, aciklama, acik }; vurgula();
   });
 }
-function vurgula() { if (!aktifMenu) return; aktifMenu.btns.forEach((bt, i) => bt.classList.toggle('sec', i === aktifMenu.idx)); const bt = aktifMenu.btns[aktifMenu.idx]; if (bt) bt.scrollIntoView({ block: 'nearest' }); }
+function vurgula() {
+  if (!aktifMenu) return;
+  aktifMenu.btns.forEach((bt, i) => bt.classList.toggle('sec', i === aktifMenu.idx));
+  const bt = aktifMenu.btns[aktifMenu.idx]; if (bt) bt.scrollIntoView({ block: 'nearest' });
+  if (aktifMenu.acik) aktifMenu.acik.innerHTML = aktifMenu.aciklama[aktifMenu.idx] || '';
+}
 const bilgi = (baslik, icerik) => menu([], { panel: true, baslik, icerik });
 function isimSor() {
   return new Promise(res => {
@@ -439,7 +449,7 @@ async function defterEkrani() {
   const gor = Object.keys(O.gorulen).length, yak = Object.keys(O.yakalanan).length;
   while (true) {
     const i = await menu(TUR_SIRA.map((t, k) => {
-      const no = String(k + 1).padStart(2, '0');
+      const no = String(k + 1).padStart(3, '0');
       if (O.yakalanan[t]) return { html: `<img src="${resimURL(t)}"><span>#${no} ${TUR[t].ad}</span>`, cls: 'defter' };
       if (O.gorulen[t]) return { html: `<img src="${resimURL(t, 1)}"><span>#${no} ${TUR[t].ad}</span>`, cls: 'defter' };
       return { html: `<div class="soru">?</div><span>#${no} ???</span>`, cls: 'defter' };
@@ -447,7 +457,7 @@ async function defterEkrani() {
     if (i < 0) return;
     const t = TUR_SIRA[i], T = TUR[t];
     if (!O.gorulen[t]) { await say('Bu yaratığı henüz görmedin.', 1100); continue; }
-    const soy = SOYLAR[T.soy].ids.map(x => O.gorulen[x] ? TUR[x].ad : '???').join(' → ');
+    const soy = T.tek ? '✨ Efsanevi — evrimleşmez' : SOYLAR[T.soy].ids.map(x => O.gorulen[x] ? TUR[x].ad : '???').join(' → ');
     await bilgi(T.ad, `<div style="display:flex;gap:10px;align-items:center"><img src="${resimURL(t, !O.yakalanan[t])}" style="width:96px;height:96px;image-rendering:pixelated"><div><b style="font-size:18px">${T.ad}</b><br>${tipEtiket(T.tip)}<br><small>${O.yakalanan[t] ? T.ac : 'Yakalarsan hakkında daha çok şey öğrenirsin.'}</small></div></div><div style="margin-top:8px"><b>Evrim:</b> ${soy}</div>`);
   }
 }
@@ -465,12 +475,12 @@ async function efektOynat(fx, kim) {
 }
 async function hpBekle(k) { const t0 = performance.now(); while (performance.now() - t0 < 2000) { const m = k === 'o' ? oA() : dA(); if (Math.abs(S.gHP[k] - m.hp) < .5) break; await bekle(16); } }
 function topSesi() { bip(900, .05); bip(500, .08, 'square', .05, .05); }
-async function savas(dTakim, eg) {
-  MUZIK.cal(eg ? (eg.muzik || 'egitmen') : 'savas');
+async function savas(dTakim, eg, ops = {}) {
+  MUZIK.cal(eg ? (eg.muzik || 'egitmen') : (ops.muzik || 'savas'));
   // geçiş efekti
   bip(330, .1); for (let i = 0; i < 3; i++) { await perde(.85, 70); await perde(0, 70); } await perde(1, 250);
   fxSifirla();
-  S = { d: dTakim, di: 0, eg, oi: O.takim.findIndex(m => m.hp > 0), mod: { o: sifirMod(), d: sifirMod() }, gHP: {}, dGoster: false, oGoster: false, egGoster: !!eg, benGoster: true, anim: null, kure: null, katilan: new Set(), arka: harita().arka };
+  S = { d: dTakim, di: 0, eg, oi: O.takim.findIndex(m => m.hp > 0), mod: { o: sifirMod(), d: sifirMod() }, gHP: {}, dGoster: false, oGoster: false, egGoster: !!eg, benGoster: true, anim: null, kure: null, katilan: new Set(), arka: harita().arka, efsane: !!ops.efsane };
   S.gHP.d = dA().hp; S.gHP.o = oA().hp; S.katilan.add(S.oi);
   durum = 'savas';
   await perde(0, 250);
@@ -479,7 +489,7 @@ async function savas(dTakim, eg) {
     await say(`${eg.ad} seni düelloya davet etti!`, 1400);
     S.egCikis = performance.now(); await bekle(300); S.egGoster = false;
     await say(`${eg.ad}, ${ad(dA())} gönderdi!`, 900);
-  } else await say(`Vahşi ${ad(dA())} ortaya çıktı!`, 600);
+  } else await say(`${ops.efsane ? 'Efsanevi' : 'Vahşi'} ${ad(dA())} ortaya çıktı!`, ops.efsane ? 1400 : 600);
   O.gorulen[dA().tur] = 1;
   S.dGoster = true; topSesi(); patla(KONUM.d, 10, ['#ffffff', '#ffe0a0'], 60, { sekil: 'yildiz' }); await anim('d', 'gir', 300);
   if (!eg) await bekle(500);
@@ -515,6 +525,16 @@ async function savas(dTakim, eg) {
   MUZIK.cal(harita().muzik);
   kaydet(); return sonuc;
 }
+function hamleAciklama(h) {
+  const H = HAMLE[h], p = [];
+  p.push(`<b style="color:${TIP[H.tip].renk}">▶ ${H.ad}</b> <span class="etk" style="background:${TIP[H.tip].renk}">${TIP[H.tip].ad}</span>`);
+  if (H.guc) p.push(`Güç <b>${H.guc}</b> · İsabet %${H.is || 95}`); else p.push(`İsabet %${(H.is || 95) + 5 > 100 ? 100 : (H.is || 95) + 5}`);
+  if (H.once) p.push('Önce vurur');
+  if (H.emme) p.push('Verdiği hasarın yarısını can olarak emer');
+  if (H.d) p.push(`${H.d[1] >= 1 ? '' : '%' + Math.round(H.d[1] * 100) + ' ihtimalle '}${DURUM[H.d[0]].ad.toLowerCase()} etkisi`);
+  if (H.st) { const [hd, st, dg, sn] = H.st; p.push(`${sn !== undefined && sn < 1 ? '%' + Math.round(sn * 100) + ' ihtimalle ' : ''}${hd === 'o' ? 'kendi' : 'rakibin'} ${STAT_AD[st]} ${dg > 0 ? '+' : ''}${dg}`); }
+  return p.join(' · ');
+}
 function etkinStat(kim) {
   const m = kim === 'o' ? oA() : dA(), st = stat(m), md = S.mod[kim];
   return { atk: st.atk * carpan(md.atk) * (m.durum === 'yanik' ? .5 : 1), def: st.def * carpan(md.def), spd: st.spd * carpan(md.spd) * (m.durum === 'felc' ? .5 : 1) };
@@ -530,7 +550,7 @@ async function turOyna() {
         const ip = et === 0 ? '<i class="ip ip0">Etkisiz</i>' : et > 1 ? '<i class="ip ip2">Çok etkili</i>' : et < 1 ? '<i class="ip ip1">Az etkili</i>' : '';
         const alt = H.guc ? `Güç ${H.guc}${H.is ? ' · %' + H.is : ''}` : (H.d ? DURUM[H.d[0]].ad : 'Güçlendirme');
         return { html: `<div class="hm"><b>${H.ad}</b><span>${TIP[H.tip].ad} · ${alt}</span></div>${ip}`, cls: 'hamleB', stil: `border-color:${renk};background:linear-gradient(90deg,${renk}33,#ffffff 70%)` };
-      }), { baslik: 'Hangi hamle?', baslangic: Math.min(S.sonHamle || 0, o.hamleler.length - 1) });
+      }), { baslik: 'Hangi hamle?', baslangic: Math.min(S.sonHamle || 0, o.hamleler.length - 1), aciklama: o.hamleler.map(hamleAciklama) });
       if (i >= 0) { S.sonHamle = i; eylem = { t: 'hamle', h: o.hamleler[i] }; }
     } else if (s === 1) {
       const ids = cantaListesi(true);
@@ -594,10 +614,10 @@ function dusmanHamle() {
   }
   return hs[Math.floor(Math.random() * hs.length)];
 }
-const onEk = kim => kim === 'd' ? (S.eg ? 'Rakip ' : 'Vahşi ') : '';
+const onEk = kim => kim === 'd' ? (S.eg ? 'Rakip ' : S.efsane ? 'Efsanevi ' : 'Vahşi ') : '';
 async function durumVer(kim, d) {
   const m = kim === 'o' ? oA() : dA();
-  if (m.hp <= 0 || m.durum || DURUM[d].bagisik === TUR[m.tur].tip) return false;
+  if (m.hp <= 0 || m.durum || DURUM[d].bagisik.includes(TUR[m.tur].tip)) return false;
   m.durum = d; if (d === 'uyku') m.uyku = rastgele(1, 3) + 1;
   await efektOynat('d_' + d, kim === 'o' ? 'd' : 'o');
   const metin = { yanik: 'yandı!', felc: 'felç oldu! Hareket etmekte zorlanabilir.', donma: 'buz kesti!', uyku: 'uykuya daldı!', zehir: 'zehirlendi!' }[d];
@@ -634,7 +654,7 @@ async function saldir(kim, hId) {
       return null;
     }
     if (H.d) {
-      if (h.durum || DURUM[H.d[0]].bagisik === TUR[h.tur].tip) { await say('Ama başarısız oldu!', 1000); return null; }
+      if (h.durum || DURUM[H.d[0]].bagisik.includes(TUR[h.tur].tip)) { await say('Ama başarısız oldu!', 1000); return null; }
       await efektOynat(H.fx, kim);
       await durumVer(hk, H.d[0]); return null;
     }
@@ -869,6 +889,16 @@ function dunyaCiz(now) {
     if (!gorunur(n)) continue;
     let nx = n.x * 16, ny = n.y * 16, k2 = 0;
     if (n.anim) { const k = Math.min(1, (now - n.anim.t0) / 180); nx += n.anim.dx * 16 * k; ny += n.anim.dy * 16 * k; k2 = k < .5 ? 1 : 0; if (k2) k2 = (Math.floor(now / 90) % 2) + 1; }
+    if (n.yaratik) {
+      varliklar.push({ y: ny, ciz: () => {
+        const z = Math.sin(now / 400) * 2, T = TUR[n.yaratik], v = T.s.v || '#ffffff';
+        x.globalAlpha = .25 + Math.sin(now / 250) * .1; elips(x, nx - cx + 8, ny - cy + 12, 14, 5, v); x.globalAlpha = 1;
+        elips(x, nx - cx + 8, ny - cy + 15, 8, 2.4, 'rgba(0,0,0,.28)');
+        x.drawImage(yaratikResmi(n.yaratik), nx - cx - 8, ny - cy - 18 + z, 32, 32);
+        if (Math.floor(now / 160) % 3 === 0) R(x, nx - cx + 8 + Math.sin(now / 90) * 12, ny - cy - 10 + Math.cos(now / 130) * 9, 1, 1, '#ffffff');
+      } });
+      continue;
+    }
     varliklar.push({ y: ny, ciz: () => {
       elips(x, nx - cx + 8, ny - cy + 15, 5, 1.6, 'rgba(0,0,0,.22)');
       x.drawImage(kisiResmi(n.stil, n.yon, k2), nx - cx, ny - cy - 5);

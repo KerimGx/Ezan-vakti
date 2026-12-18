@@ -74,6 +74,20 @@ input{user-select:text!important;-webkit-user-select:text!important}
 .rozet{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;color:#999;gap:3px}
 .rozet span{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8 0 18%,transparent 20%),var(--r);border:3px solid #aaa;box-shadow:0 2px 0 #0003}
 .rozet.var{color:#2e2a48}.rozet.var span{border-color:#e8c050;box-shadow:0 0 8px #e8c05099,0 2px 0 #0003}
+
+/* v4: seçili öğe çok belirgin */
+@keyframes secNabiz{0%,100%{box-shadow:0 0 0 3px #ffd23a,0 0 14px 4px #ffb80099}50%{box-shadow:0 0 0 3px #ffd23a,0 0 22px 8px #ffb800cc}}
+.mliste button{position:relative}
+.mliste button.sec{outline:3px solid #2a1f48!important;outline-offset:2px;animation:secNabiz 1s ease-in-out infinite;transform:scale(1.035);z-index:2;filter:brightness(1.06)}
+.mliste button.sec::before{content:'▶';position:absolute;left:-14px;top:50%;transform:translateY(-50%);color:#2a1f48;font-size:14px;text-shadow:0 0 3px #fff;animation:secOk .6s ease-in-out infinite alternate}
+@keyframes secOk{from{left:-15px}to{left:-10px}}
+.mliste button.hamleB.sec{border-left-width:12px}
+.mliste button.hamleB.sec .hm b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.mliste button.kom.sec{outline:3px solid #2a1f48!important;transform:scale(1.06)}
+.mliste{padding-left:12px}
+.maciklama{margin-top:8px;padding:7px 10px;border-radius:8px;background:#fffbe8;border:2px solid #e8d48a;font-size:clamp(12px,3.5vw,15px);line-height:1.35;color:#3a3020;min-height:22px}
+.maciklama .etk{font-size:11px}
+#panel .mliste{padding-left:14px;padding-right:6px;padding-top:4px}
 </style>
 </head>
 <body>
@@ -97,6 +111,7 @@ input{user-select:text!important;-webkit-user-select:text!important}
 <script src="js/veri.js"></script>
 <script src="js/muzik.js"></script>
 <script src="js/grafik.js"></script>
+<script src="js/yaratiklar.js"></script>
 <script src="js/efekt.js"></script>
 <script src="js/harita_veri.js"></script>
 <script src="js/dunya.js"></script>
