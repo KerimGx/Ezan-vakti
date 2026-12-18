@@ -57,7 +57,10 @@ function yeniYaratik(tur, lv) {
   const m = { tur, lv, xp: gerekenTP(lv), hamleler: [], durum: null };
   soyVer(m);
   const liste = OGRENME[TUR[tur].og].filter(h => h[0] <= lv).map(h => h[1]);
-  m.hamleler = [...new Set(liste)].slice(-4);
+  const essiz = [...new Set(liste)], vur = essiz.filter(h => HAMLE[h].guc), dur = essiz.filter(h => !HAMLE[h].guc);
+  // en az 3 saldırı hamlesi (varsa), en yeni öğrenilenler öncelikli
+  const sec = [...vur.slice(-3), ...dur.slice(-1)]; for (const h of essiz.slice().reverse()) if (sec.length < 4 && !sec.includes(h)) sec.push(h);
+  m.hamleler = essiz.filter(h => sec.includes(h)).slice(-4);
   m.hp = stat(m).hp; return m;
 }
 const ad = m => TUR[m.tur].ad;
@@ -163,7 +166,7 @@ function isimSor() {
 // ------------------------------ GİRİŞ --------------------------------
 function yonBas(d) {
   sesBaslat();
-  if (aktifMenu) { const m = aktifMenu, n = m.btns.length; if (!n) return; m.idx = (m.idx + { yukari: -m.sutun, asagi: m.sutun, sol: -1, sag: 1 }[d] + n) % n; vurgula(); bip(520, .03); return; }
+  if (aktifMenu) { const m = aktifMenu, n = m.btns.length; if (!n) { const ic = document.querySelector('#panel .icerik'); if (ic && (d === 'yukari' || d === 'asagi')) ic.scrollBy({ top: d === 'asagi' ? 70 : -70, behavior: 'smooth' }); return; } m.idx = (m.idx + { yukari: -m.sutun, asagi: m.sutun, sol: -1, sag: 1 }[d] + n) % n; vurgula(); bip(520, .03); return; }
   tus[d] = 1;
 }
 function aBas() {
@@ -420,13 +423,16 @@ function soyTablo(m, st) {
 }
 function yaratikBilgi(m) {
   const st = stat(m), t = TUR[m.tur], sonraki = gerekenTP(m.lv + 1) - m.xp;
-  return `<div style="display:flex;gap:10px;align-items:center"><img src="${resimURL(m.tur)}" style="width:96px;height:96px;image-rendering:pixelated"><div><b style="font-size:18px">${t.ad}</b> Sv.${m.lv}<br>${tipEtiket(t.tip)} ${durumRozet(m)}<br><small>${t.ac}</small></div></div>
-  <div style="margin-top:8px">${soyTablo(m, st)}⭐ Sonraki seviyeye: ${Math.max(0, sonraki)} TP${t.ev ? `<br>🔮 Seviye ${t.ev[1]}'de ${TUR[t.ev[0]].ad}'a evrimleşir` : '<br>🌟 Son evrim aşaması'}</div>
-  <div style="margin-top:8px"><b>Hamleler</b><br>${m.hamleler.map(h => `${HAMLE[h].ad} ${tipEtiket(HAMLE[h].tip)} <small>${HAMLE[h].guc ? 'Güç ' + HAMLE[h].guc : 'Durum'}</small>`).join('<br>')}</div>`;
+  const hamle = h => { const H = HAMLE[h]; return `<div class="yhamle" style="--t:${TIP[H.tip].renk}"><b>${H.ad}</b> ${tipEtiket(H.tip)}<br><small>${hamleAciklama(h).split(' · ').slice(1).join(' · ') || 'Durum hamlesi'}</small></div>`; };
+  const sonraki2 = (OGRENME[t.og] || []).filter(([lv, h]) => lv > m.lv && !m.hamleler.includes(h)).slice(0, 3).map(([lv, h]) => `Sv.${lv} ${HAMLE[h].ad}`).join(' · ');
+  return `<div class="ybilgi"><div class="ybas"><img src="${resimURL(m.tur)}"><div><b style="font-size:1.15em">${t.ad}</b> Sv.${m.lv}<br>${tipEtiket(t.tip)} ${durumRozet(m)}<br><small>${t.ac}</small></div></div>
+  <div class="yham"><b>⚔️ Hamleler</b>${m.hamleler.map(hamle).join('')}${sonraki2 ? `<small style="color:#7a6a4a">📜 Yakında: ${sonraki2}</small>` : ''}</div>
+  <div class="ysoy">${soyTablo(m, st)}⭐ Sonraki seviyeye: ${Math.max(0, sonraki)} TP${t.ev ? `<br>🔮 Seviye ${t.ev[1]}'de ${TUR[t.ev[0]].ad}'a evrimleşir` : '<br>🌟 Son evrim aşaması'}</div></div>`;
 }
 async function anaMenu() {
   while (true) {
-    const i = await menu(['🐾 Takım', '🎒 Çanta', '📖 Yaratık Defteri', '🎯 Görev', '🏅 Rozetler', '⚙️ Ayarlar', '💾 Kaydet', '✖ Kapat'], { panel: true, sutun: 2, baslik: `${O.isim} · 💰 ${O.para} akçe` });
+    const yatayMi = innerWidth > innerHeight;
+    const i = await menu(['🐾 Takım', '🎒 Çanta', '📖 Yaratık Defteri', '🎯 Görev', '🏅 Rozetler', '⚙️ Ayarlar', '💾 Kaydet', yatayMi ? '📱 Dikey oyna' : '📱 Yatay oyna', '✖ Kapat'], { panel: true, sutun: 2, baslik: `${O.isim} · 💰 ${O.para} akçe` });
     if (i === 0) await takimEkrani();
     else if (i === 1) await cantaEkrani();
     else if (i === 2) await defterEkrani();
@@ -434,6 +440,7 @@ async function anaMenu() {
     else if (i === 4) await rozetEkrani();
     else if (i === 5) await ayarEkrani();
     else if (i === 6) { kaydet(); bip(880); await say('Oyun kaydedildi!'); }
+    else if (i === 7) { ayar.yon = yatayMi ? 'dikey' : 'yatay'; ayarKaydet(); yonUygula(); if (!(window.Android && Android.yonAyarla)) await say('Telefonunu yan çevir; oyun yatay düzene kendiliğinden geçer.'); }
     else return;
   }
 }
@@ -532,15 +539,14 @@ async function savas(dTakim, eg, ops = {}) {
   if (eg) {
     S.egAnim = performance.now();
     await say(`${eg.ad} seni düelloya davet etti!`, 1400);
-    S.egCikis = performance.now(); await bekle(300); S.egGoster = false;
-    await say(`${eg.ad}, ${ad(dA())} gönderdi!`, 900);
-  } else await say(`${ops.efsane ? 'Efsanevi' : 'Vahşi'} ${ad(dA())} ortaya çıktı!`, ops.efsane ? 1400 : 600);
+    await Promise.all([say(`${eg.ad}, ${ad(dA())} gönderdi!`, 1300), kureyleGonder('d')]);
+  } else {
+    await vahsiGiris(!!ops.efsane);
+    await say(`${ops.efsane ? 'Efsanevi' : 'Vahşi'} ${ad(dA())} ortaya çıktı!`, ops.efsane ? 1400 : 700);
+  }
   O.gorulen[dA().tur] = 1;
-  S.dGoster = true; topSesi(); patla(KONUM.d, 10, ['#ffffff', '#ffe0a0'], 60, { sekil: 'yildiz' }); await anim('d', 'gir', 300);
-  if (!eg) await bekle(500);
-  S.benCikis = performance.now(); await bekle(250); S.benGoster = false;
-  S.oGoster = true; topSesi(); patla(KONUM.o, 10, ['#ffffff', '#ffe0a0'], 60, { sekil: 'yildiz' }); anim('o', 'gir', 300);
-  await say(`Haydi ${ad(oA())}!`, 800);
+  await Promise.all([say(`Haydi ${ad(oA())}!`, 1300), kureyleGonder('o')]);
+  await bekle(250);
   let sonuc = null;
   while (!sonuc) sonuc = await turOyna();
   // ---- sonuç
@@ -558,6 +564,7 @@ async function savas(dTakim, eg, ops = {}) {
     await say('Son dinlendiğin yerde kendine geldin. Yaratıkların iyileşti ama akçelerinin yarısını kaybettin.');
     kaydet(); return sonuc;
   }
+  if (sonuc === 'kazandi' && S.oGoster && oA() && oA().hp > 0) { zaferEfekti(); await anim('o', 'sevinc', 800); }
   if (sonuc === 'kazandi' && eg) {
     MUZIK.cal('zafer');
     S.egGoster = true; S.egAnim = performance.now(); S.egCikis = null;
@@ -575,6 +582,9 @@ function hamleAciklama(h) {
   p.push(`<b style="color:${TIP[H.tip].renk}">▶ ${H.ad}</b> <span class="etk" style="background:${TIP[H.tip].renk}">${TIP[H.tip].ad}</span>`);
   if (H.guc) p.push(`Güç <b>${H.guc}</b> · İsabet %${H.is || 95}`); else p.push(`İsabet %${(H.is || 95) + 5 > 100 ? 100 : (H.is || 95) + 5}`);
   if (H.once) p.push('Önce vurur');
+  if (H.cok) p.push(`${H.cok[0]}-${H.cok[1]} kez vurur`);
+  if (H.sifa) p.push(`Canının %${Math.round(H.sifa * 100)}'ini iyileştirir`);
+  if (H.geri) p.push(`Verdiği hasarın %${Math.round(H.geri * 100)}'i kadar geri teper`);
   if (H.emme) p.push('Verdiği hasarın yarısını can olarak emer');
   if (H.d) p.push(`${H.d[1] >= 1 ? '' : '%' + Math.round(H.d[1] * 100) + ' ihtimalle '}${DURUM[H.d[0]].ad.toLowerCase()} etkisi`);
   if (H.st) { const [hd, st, dg, sn] = H.st; p.push(`${sn !== undefined && sn < 1 ? '%' + Math.round(sn * 100) + ' ihtimalle ' : ''}${hd === 'o' ? 'kendi' : 'rakibin'} ${STAT_AD[st]} ${dg > 0 ? '+' : ''}${dg}`); }
@@ -625,9 +635,9 @@ async function turOyna() {
     if (Math.random() < sans) { bip(440, .08); bip(330, .1, 'square', .05, .08); await say('Güvenle kaçtın!', 900); return 'kacti'; }
     await say('Kaçamadın!', 1000);
   } else if (eylem.t === 'degis') {
-    await say(`${ad(o)}, geri dön!`, 700); S.oGoster = false;
+    await Promise.all([say(`${ad(o)}, geri dön!`, 900), geriCagir('o')]);
     S.oi = eylem.i; S.mod.o = sifirMod(); S.gHP.o = oA().hp; S.katilan.add(S.oi);
-    S.oGoster = true; topSesi(); anim('o', 'gir', 300); await say(`Haydi ${ad(oA())}!`, 800);
+    await Promise.all([say(`Haydi ${ad(oA())}!`, 1100), kureyleGonder('o', true)]);
   } else if (eylem.t === 'kure') {
     if (await kureAt(eylem.id)) return 'yakalandi';
   }
@@ -646,6 +656,8 @@ async function turOyna() {
 }
 function dusmanHamle() {
   const d = dA(), o = oA(), hs = d.hamleler;
+  const sifaH = hs.find(h => HAMLE[h].sifa);
+  if (sifaH && d.hp < stat(d).hp * .4 && Math.random() < .6) return sifaH;
   const durumHamle = hs.filter(h => HAMLE[h].d && !HAMLE[h].guc);
   if (durumHamle.length && !o.durum && Math.random() < .25) return durumHamle[0];
   if (Math.random() < 0.75) {
@@ -688,6 +700,14 @@ async function saldir(kim, hId) {
   await say(`${on}${ad(a)}, ${H.ad} kullandı!`, 800);
   if (Math.random() * 100 >= (H.is || 95) + (H.guc ? 0 : 5)) { await say(`${on}${ad(a)} ıskaladı!`, 1000); return null; }
   if (!H.guc) {
+    if (H.sifa) {
+      const mx = stat(a).hp; if (a.hp >= mx) { await say('Ama canı zaten dolu!', 1000); return null; }
+      await anim(kim, 'durum', 300); await efektOynat(H.fx, kim);
+      const ic = Math.max(1, Math.floor(mx * H.sifa)); a.hp = Math.min(mx, a.hp + ic); melodi([660, 880]);
+      darbeYazi('+' + ic, kim === 'd' ? 146 : 58, kim === 'd' ? 54 : 128, '#8aff9a', 1);
+      await hpBekle(kim); await say(`${on}${ad(a)} ${ic} can kazandı!`, 1000);
+      return null;
+    }
     if (H.st) {
       const [hedef, st, deg] = H.st, tk = hedef === 'o' ? kim : hk, hm = tk === kim ? a : h;
       const eski = S.mod[tk][st], yeni = Math.max(-6, Math.min(6, eski + deg));
@@ -707,11 +727,14 @@ async function saldir(kim, hId) {
   }
   const etki = H.guc ? ((ETKI[H.tip] || {})[TUR[h.tur].tip] ?? 1) : 1;
   if (etki === 0) { await say(`${onEk(hk)}${ad(h)} üzerinde hiçbir etkisi yok!`, 1200); return null; }
+  await hazirlik(kim, H.tip, H.guc);
   await anim(kim, 'vur', 200);
   await efektOynat(H.fx, kim);
   const as = etkinStat(kim), hs = etkinStat(hk);
   const stab = H.tip === TUR[a.tur].tip ? 1.5 : 1, kritik = Math.random() < 1 / 16;
-  const hasar = Math.max(1, Math.floor((Math.floor((2 * a.lv / 5 + 2) * H.guc * as.atk / hs.def / 50) + 2) * stab * etki * (kritik ? 1.5 : 1) * (0.85 + Math.random() * 0.15)));
+  const vurus = H.cok ? rastgele(H.cok[0], H.cok[1]) : 1;
+  for (let v = 1; v < vurus; v++) { await bekle(60); await efektOynat(H.fx, kim); }
+  const hasar = Math.max(1, Math.floor((Math.floor((2 * a.lv / 5 + 2) * H.guc * as.atk / hs.def / 50) + 2) * stab * etki * (kritik ? 1.5 : 1) * (0.85 + Math.random() * 0.15))) * vurus;
   const oran = hasar / stat(h).hp, hx = hk === 'd' ? 146 : 58, hy = hk === 'd' ? 54 : 128;
   vurusDarbesi(hk, KONUM[hk], oran, etki, kritik, TIP[H.tip].renk);
   darbeSesi(oran, etki, kritik);
@@ -725,10 +748,16 @@ async function saldir(kim, hId) {
   await bekle(Math.max(0, DARBE.donma - performance.now()));
   anim(hk, 'hasar', 420);
   await hpBekle(hk); await bekle(120);
+  if (vurus > 1) await say(`${vurus} kez vurdu!`, 800);
   if (kritik) await say('Kritik vuruş!', 800);
   if (etki > 1) await say('Çok etkili!', 800);
   else if (etki < 1) await say('Pek etkili değil...', 800);
   if (H.emme && a.hp > 0) { const ic = Math.max(1, Math.floor(hasar / 2)); a.hp = Math.min(stat(a).hp, a.hp + ic); await say(`${on}${ad(a)} ${ic} can emdi!`, 900); }
+  if (H.geri && a.hp > 0) {
+    const gt = Math.max(1, Math.floor(hasar * H.geri)); a.hp = Math.max(0, a.hp - gt); anim(kim, 'hasar', 300);
+    await hpBekle(kim); await say(`${on}${ad(a)} geri tepmeden ${gt} hasar aldı!`, 900);
+    if (a.hp <= 0) return kim === 'd' ? dusmanBayildi() : oyuncuBayildi();
+  }
   if (h.hp <= 0) return hk === 'd' ? dusmanBayildi() : oyuncuBayildi();
   if (H.d && Math.random() < H.d[1]) await durumVer(hk, H.d[0]);
   if (H.st && Math.random() < (H.st[3] ?? 1)) {
@@ -762,7 +791,7 @@ async function dusmanBayildi() {
   }
   if (S.eg && S.di < S.d.length - 1) {
     S.di++; S.mod.d = sifirMod(); S.gHP.d = dA().hp; O.gorulen[dA().tur] = 1; S.katilan = new Set([S.oi]);
-    await say(`${S.eg.ad}, ${ad(dA())} gönderdi!`, 1000); S.dGoster = true; topSesi(); patla(KONUM.d, 10, ['#ffffff', '#ffe0a0'], 60, { sekil: 'yildiz' }); await anim('d', 'gir', 300);
+    await Promise.all([say(`${S.eg.ad}, ${ad(dA())} gönderdi!`, 1200), kureyleGonder('d', true)]);
     return 'kes';
   }
   return 'kazandi';
@@ -775,7 +804,7 @@ async function oyuncuBayildi() {
   let i;
   do { i = await menu(O.takim.map(yaratikSatiri), { panel: true, sutun: 1, baslik: 'Sıradaki yaratığını seç', iptal: false }); } while (O.takim[i].hp <= 0);
   S.oi = i; S.mod.o = sifirMod(); S.gHP.o = oA().hp; S.katilan.add(i);
-  S.oGoster = true; topSesi(); anim('o', 'gir', 300); await say(`Haydi ${ad(oA())}!`, 800);
+  await Promise.all([say(`Haydi ${ad(oA())}!`, 1100), kureyleGonder('o', true)]);
   return 'kes';
 }
 async function xpVer(m, x, sessiz) {
@@ -785,6 +814,7 @@ async function xpVer(m, x, sessiz) {
   while (m.lv < 100 && m.xp >= gerekenTP(m.lv + 1)) {
     const eskiMax = stat(m).hp; m.lv++; m.hp += stat(m).hp - eskiMax;
     melodi([659, 784, 988], .1);
+    if (S && S.oGoster && oA() === m) seviyeEfekti();
     await say(`${ad(m)} seviye ${m.lv} oldu!`, 1200);
     for (const [l, h] of OGRENME[TUR[m.tur].og]) if (l === m.lv) await hamleOgren(m, h);
     const ev = TUR[m.tur].ev; if (ev && m.lv >= ev[1]) m.evrim = true;
@@ -1160,6 +1190,10 @@ function savasCiz(now) {
       if (an.tur === 'bayil') { dy = k * 28; alfa = 1 - k; }
       if (an.tur === 'gir') { const s = .3 + .7 * k; return { dx: 0, dy: 0, gor: true, alfa: 1, olcek: s }; }
       if (an.tur === 'durum') dy = -Math.abs(Math.sin(k * Math.PI * 2)) * 6;
+      if (an.tur === 'kay') { dx = (1 - k) * (1 - k) * 110 * (kim === 'd' ? 1 : -1); dy = -Math.abs(Math.sin(k * Math.PI * 3)) * 4 * (1 - k); }
+      if (an.tur === 'geri') return { dx: 0, dy: -k * 6, gor: true, alfa: 1, olcek: Math.max(.04, 1 - k * k) };
+      if (an.tur === 'sevinc') dy = -Math.abs(Math.sin(k * Math.PI * 3)) * 10;
+      if (an.tur === 'guc') { dx = Math.sin(k * 60) * 1.2; dy = -Math.sin(k * Math.PI) * 3; }
     }
     return { dx, dy, gor, alfa, olcek: 1 };
   };

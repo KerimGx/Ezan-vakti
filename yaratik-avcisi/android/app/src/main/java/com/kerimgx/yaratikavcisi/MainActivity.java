@@ -36,7 +36,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void yonAyarla(final String yon) {
             runOnUiThread(() -> {
-                int o = ActivityInfo.SCREEN_ORIENTATION_FULL_USER;
+                int o = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR;
                 if ("dikey".equals(yon)) o = ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT;
                 else if ("yatay".equals(yon)) o = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
                 setRequestedOrientation(o);

@@ -207,6 +207,7 @@ const ARK = {
   yunus: () => [{ g: 'yunus', form: 1, goz: 'parlak' }, { g: 'yunus', form: 2 }, { g: 'yunus', form: 3, goz: 'parlayan', x: ['tac'], boy: 1.1 }],
   balina: () => [{ g: 'balina', form: 1, goz: 'parlak' }, { g: 'balina', form: 2 }, { g: 'balina', form: 3, goz: 'kizgin', boy: 1.2 }]
 };
+if (typeof EK_ARK !== 'undefined') Object.assign(ARK, EK_ARK);
 // Arketip + renk -> 3 aşamalı görünüm. Renk evrimle koyulaşır ve gizemli bir parıltı (v) kazanır.
 function arkUret(ark, r, kr, v, o = {}) {
   return ARK[ark](o).map((s, i) => {
@@ -427,13 +428,15 @@ const YENI_SOY = [
   [['Ayıcık', 'Bozayı', 'Dağayısı'], 'normal', 'ayi', '#8a6a4a', '#e8d0b0', '#ffd040', 'guclu', ['orman', 'zirve'], ['Bal bulduğunda dünyayı unutur.', 'Ormanda yürüdüğünde ağaçlar bile yol verir.', 'Dağların sahibi; kükremesi vadileri titretir.']]
 ];
 const slug = s => s.toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u').replace(/â/g, 'a').replace(/[^a-z0-9]/g, '');
+if (typeof EK_SOY !== 'undefined') YENI_SOY.push(...EK_SOY);
+const EK_AMFIBI = new Set();
 const YASAM = {}; // id0 -> yaşam alanları
 const SU_SOY = new Set(); // yalnızca suda yaşayan soylar (olta ile)
 YENI_SOY.forEach(([adlar, tip, ark, r, kr, v, profil, yer, ac, o = {}], i) => {
   const ids = adlar.map(slug), t3 = Array.isArray(tip) ? tip[2] : tip, t1 = Array.isArray(tip) ? tip[0] : tip;
   const h = (i * 7919) % 5, og = 'oto_' + ids[0];
   OGRENME[og] = ogrenmeUret(t1, t3, o.nadir);
-  YASAM[ids[0]] = yer; if (o.su) SU_SOY.add(ids[0]);
+  YASAM[ids[0]] = yer; if (o.su) SU_SOY.add(ids[0]); if (o.amfibi) EK_AMFIBI.add(ids[0]);
   SOYLAR.push({ ids, ad: adlar, tip, b: PROFIL[profil].map((x, j) => x + ((h + j) % 3) * 2 - 2), ev: o.nadir ? [30, 48] : [16 + h, 33 + h], og, yak: o.nadir ? 45 : 190 - h * 10, exp: o.nadir ? 72 : 58 + h, ac, s: arkUret(ark, r, kr, v, o), nadir: o.nadir });
 });
 

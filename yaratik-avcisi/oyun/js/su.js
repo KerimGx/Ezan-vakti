@@ -9,7 +9,7 @@
 // Yalnızca suda yaşayan eski soylar (yeni su soyları SU_SOY'a yaratiklar.js'te eklenir)
 ['yilancik', 'balikcik', 'pusbaligi', 'agucuk', 'ahtapotcuk', 'derinisik', 'mercancik'].forEach(id => SU_SOY.add(id));
 // Karada da yaşayabilen su yaratıkları (amfibiler)
-const AMFIBI = new Set(['damlacik', 'fokurtu', 'foki', 'kaplumbik', 'kabukcuk', 'salyancik', 'camurcuk', 'pengucuk']);
+const AMFIBI = new Set(['damlacik', 'fokurtu', 'foki', 'kaplumbik', 'kabukcuk', 'salyancik', 'camurcuk', 'pengucuk', ...EK_AMFIBI]);
 const soyKoku = id => SOYLAR[TUR[id].soy].ids[0];
 const suYaratigi = id => SU_SOY.has(soyKoku(id));
 
@@ -28,6 +28,16 @@ const SU_TABLO = {
   perili: [['pusbaligi', 44, 48, 26], ['derinisik', 44, 48, 20], ['vatozcuk', 45, 48, 16], ['agucuk', 45, 48, 14], ['incicik', 45, 48, 12], ['yunuscuk', 45, 48, 12]],
   zirve: [['atcik', 48, 53, 22], ['yilancik', 48, 53, 20], ['balinacik', 49, 53, 16], ['yunuscuk', 49, 53, 16], ['incicik', 49, 53, 14], ['mercancik', 48, 53, 12]]
 };
+
+// v7: yeni su soyları
+(function () {
+  const ek = { kasaba: [['kagitgemi', 3, 6, 10]], cayir: [['kagitgemi', 4, 7, 8], ['istakozcuk', 5, 7, 6]], orman: [['kalamarcik', 8, 10, 6], ['kunduzcuk', 7, 10, 12]],
+    liman: [['kalamarcik', 12, 17, 12], ['istakozcuk', 12, 17, 12], ['kagitgemi', 12, 16, 8], ['yuzgeccik', 14, 17, 6]], sahil: [['yuzgeccik', 15, 20, 10], ['kalamarcik', 15, 20, 10], ['istakozcuk', 15, 20, 8], ['sarmalcik', 16, 20, 5]],
+    magara: [['sarmalcik', 19, 25, 14], ['kalamarcik', 20, 25, 8]], yayla: [['kagitgemi', 30, 38, 10], ['istakozcuk', 32, 38, 8]], karli: [['buzkupu', 32, 38, 22], ['yuzgeccik', 34, 38, 6]],
+    simsek: [['akimcik', 38, 43, 14], ['yuzgeccik', 40, 43, 8]], bataklik: [['akimcik', 40, 46, 16], ['kunduzcuk', 40, 46, 12], ['kalamarcik', 42, 46, 8]], perili: [['kagitgemi', 44, 48, 12], ['kalamarcik', 45, 48, 10]],
+    zirve: [['buzkupu', 48, 53, 12], ['sarmalcik', 48, 53, 10], ['yuzgeccik', 49, 53, 10], ['istakozcuk', 48, 53, 8]] };
+  for (const k in ek) for (const v of ek[k]) if (TUR[v[0]]) SU_TABLO[k].push(v);
+})();
 
 // Suyu olmayan bölgelere gölet: çevresi yürünebilir düz zeminden seçilen dikdörtgen
 const GOLET = { orman: [5, 3], perili: [4, 3], karli: [5, 3], simsek: [4, 3], zirve: [5, 3] };

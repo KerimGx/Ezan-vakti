@@ -5,6 +5,15 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v7 yenilikleri
+- **Yaratık bilgi ekranı düzeldi:** Hamleler artık en üstte; her hamlenin tipi, gücü, isabeti ve etkisi yazıyor, sıradaki öğrenilecek hamleler de görünüyor. İçerik kaydırılabiliyor (parmakla ya da yukarı/aşağı tuşlarıyla); yatay ekranda iki sütun.
+- **Yatay oynama:** Telefonun otomatik döndürme kilidi açık olmasa bile oyun yan çevrilince döner. Ana menüde tek dokunuşla "📱 Yatay oyna / Dikey oyna" seçeneği var. Yatay ekranda menüler ve paneller geniş açılır, yön tuşlarını örtmez.
+- **500 yaratık:** 52 yeni evrim soyu (156 yeni yaratık), her biri kendine ait yeni bir beden planıyla: Tesla kulesi, mıknatıs, şimşek ruhu, kırkayak, zürafa, hava balonu, deve, tavus kuşu, cin lambası, lale, kum saati, semaver, top, kovan, çini vazo, bukalemun, hilal, kalkan, yel değirmeni, kalamar, köpekbalığı, hayalet kadırga, ıstakoz, buzdağı, amonit, kunduz, yusufçuk, peygamberdevesi, kuyrukluyıldız, gezegen, kum kurdu, nar, kabak, sargılı, cadı kazanı, kale, dişli çark, yanardağ, gökkuşağı, yatağan, bağlama, üzüm, usturlap, ayna, uçan halı, kar küresi, çan, mehter kösü ve büyü kitabı. Her biri 3 aşamada biçim değiştirir.
+- **Daha çok Elektrik türü:** 9 yeni Elektrik soyu (Bobincik → Teslahan, Mıknacık → Manyetar, Çakımcık → Gökçakan, Voltayak, Dikenvolt, Kıvılkarınca, Direkçik, Uçançık → Zeplinhan, Akımcık → Gerilimtimsah) ve 12 yeni elektrik hamlesi (Plazma Topu, Volt Hücumu, Manyetik Fırtına, Tesla Kafesi, Şarj...).
+- **Yetenekler çeşitlendi:** 90'a yakın yeni hamle; çok vuruşlu (Tokat, Tohum Yağmuru), geri tepmeli (Öfke Nöbeti, Volt Hücumu), can yenileyen (Dinlenme, Kök Salma, Su Halkası, Meditasyon) hamleler. Artık her soyun kendine özgü bir öğrenme listesi var: tipine, ikinci tipine ve bedenine (kanat, pençe, boynuz, diken, kabuk, kuyruk) göre farklı hamleler öğrenir.
+- **Savaş animasyonları:** Savaş başında eğitmen (ve sen) küreyi fırlatır; küre yay çizip yere değer, seker, havada açılır ve yaratık ışıktan bir siluet olarak çıkar. Vahşi yaratıklar yaprakların arasından kayarak gelir, efsaneviler karanlık ve şimşekle belirir. Yaratık değiştirirken kırmızı ışınla geri çağırma, güçlü hamlelerden önce tip renginde güç toplama, seviye atlayınca ışık halkaları, kazanınca sevinç zıplaması.
+- **Evrim gösterisi:** Yaratığın tipine göre parçacık fırtınası (ateşte alevler, suda kabarcıklar, elektrikte şimşekler, buzda kar...), etrafında kapanıp çatlayan kristal koza, patlama ve evrim sonrası güç artışı özeti.
+
 ## v6 yenilikleri
 - **Yatay ekran:** Telefonu yan çevirince oyun ortada, yön tuşları solda, savaş yazıları ve A/B tuşları sağda olacak şekilde yeniden dizilir. Ayarlar'dan "Ekran yönü: Otomatik / Hep yatay / Hep dikey" seçilebilir.
 - **Soy Değeri (IV), Mizaç ve Emek Puanı (EV):** Her yaratık 0–31 arası gizli soy değerleriyle doğar, 12 mizaçtan birini taşır (bir değeri %10 artırır, birini %10 azaltır) ve yendiği yaratıkların en güçlü yanından emek puanı toplar (değer başına 252, toplam 510). Bilgi ekranında hepsi tablo hâlinde görünür.
@@ -22,7 +31,7 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 - **Belirgin vuruşlar:** Darbe anında kısa duraksama, beyaz parlama, geri savrulma, darbe yıldızı, kıvılcımlar, güçlü ekran sarsıntısı, uçuşan hasar sayıları ("KRİTİK!", "ÇOK ETKİLİ!") ve can çubuğunda kırmızı iz.
 - **Hikâye:** Gri Sis örgütü, efsanevi Kristal Ejderi'nin dört kristalini çalmaya çalışıyor. Rakibin Deniz ile birlikte sekiz ustayı yen ve diyarı kurtar.
 - **14 bölge:** Gündoğdu Kasabası, Çayır Yolu, Fısıltı Ormanı, Liman Kenti, Sahil Yolu, Kristal Mağarası, Kızıl Volkan, Karlı Zirve, Rüzgâr Yaylası, Şimşekkent, Sisli Bataklık, Ayışığı Kasabası, Ejder Zirvesi ve Gök Tapınağı.
-- **344 yaratık:** 111 evrim soyu (her biri 3 aşama) ve **11 efsanevi yaratık**. Evrimler gerçekten dönüşür: her aşamada boyut, gövde yapısı ve süsler belirgin biçimde değişir.
+- **500 yaratık:** 163 evrim soyu (her biri 3 aşama) ve **11 efsanevi yaratık**. Evrimler gerçekten dönüşür: her aşamada boyut, gövde yapısı ve süsler belirgin biçimde değişir.
 - **15 tip:** Normal, Ateş, Su, Bitki, Rüzgâr, Taş, Elektrik, Buz, Ruh, Ejder, **Hayalet, Karanlık, Zehir, Metal, Peri**. Hayalet türler yarı saydam, efsaneviler ışıltılı çizilir.
 - **Efsaneviler:** Zümrüdüanka, Şahmeran, Tulpar, Bozkurt, Karakoncolos, Tepegöz, Yelbeğen, Umay, Erlik, Ayaz Ata ve Su İyesi. Baron Karasis yenildikten sonra diyarın dört bir yanında uyanırlar; her birinin kendine özel hamlesi vardır.
 - **8 arena ustası ve 8 rozet**, 30'dan fazla eğitmen, Sis komutanları ve finalde efsanevi Kristal Ejderi.

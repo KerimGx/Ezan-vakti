@@ -319,13 +319,13 @@ function yaratikCiz(g, s, arka, tip) {
   const atesli = tip === 'ates' || (tip === 'ejder' && s.ku === 'alev');
   const iris = (TIP[tip] || TIP.normal).renk;
   const V = s.v || acik(iris, .35);
-  const bp = s.bas ? (BAS_YER[s.g] || [0, -8, .9]) : s.g === 'totem' ? [0, 10 - ((s.kat || 3) - 1) * 11, .72] : (YUZ[s.g] || [0, 1, 1]);
+  const bp = s.yz ? s.yz : s.bas ? (BAS_YER[s.g] || [0, -8, .9]) : s.g === 'totem' ? [0, 10 - ((s.kat || 3) - 1) * 11, .72] : (YUZ[s.g] || [0, 1, 1]);
   const [hx, hy, hs] = bp;
   const basUzayi = fn => { g.save(); g.translate(hx, hy); g.scale(hs, hs); fn(); g.restore(); };
   const kay = (t, fn) => { const o = t[s.g] || [0, 0]; g.save(); g.translate(o[0], o[1]); fn(); g.restore(); };
   const sirtta = fn => kay(SIRT, fn), kuyrukta = fn => kay(KUYRUK, fn);
   const by = s.bas && !BAS_YER[s.g] ? 4 : 0; // gövde süsleri için kayma
-  const yeniG = ['dortayak', 'insan', 'golem', 'dik', 'yilan', 'orumcek', 'yengec', 'denizanasi', 'goz', 'gem', 'agac', 'alev', 'ahtapot', 'maske', 'kukuleta', 'balik', 'yildiz', 'totem', 'sandik', 'fincan', 'kardan', 'kirpibalik', 'denizati', 'vatoz', 'istiridye', 'yunus', 'balina'].includes(s.g);
+  const yeniG = ['dortayak', 'insan', 'golem', 'dik', 'yilan', 'orumcek', 'yengec', 'denizanasi', 'goz', 'gem', 'agac', 'alev', 'ahtapot', 'maske', 'kukuleta', 'balik', 'yildiz', 'totem', 'sandik', 'fincan', 'kardan', 'kirpibalik', 'denizati', 'vatoz', 'istiridye', 'yunus', 'balina'].includes(s.g) || (typeof EK_GOVDE !== 'undefined' && !!EK_GOVDE[s.g]);
   // ================= EN ARKA: AURA, AĞ, PELERİN =================
   if (var_('isinlar')) {
     for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2 + .1, u = i % 2 ? 22 : 28; cokgen(g, [Math.cos(a - .13) * 9, Math.sin(a - .13) * 9 - 3, Math.cos(a) * u, Math.sin(a) * u - 3, Math.cos(a + .13) * 9, Math.sin(a + .13) * 9 - 3], i % 2 ? acik(V, .45) : V); }
@@ -464,7 +464,8 @@ function yaratikCiz(g, s, arka, tip) {
   const ayak = (x0, y0, rx, ry) => { gElips(g, x0, y0, rx, ry, D); for (let i = -1; i <= 1; i++) R(g, x0 + i * rx * .45 - .3, y0 + ry * .3, .7, ry * .6, golgeR(D, .7)); };
   const kolCiz = (sx, renk, kalin = 3.2, uz = 7.5) => { g.save(); g.translate(10.5 * sx, -4); g.rotate(.28 * sx); gElips(g, 0, uz * .7, kalin, uz, renk); gElips(g, 0, uz * 1.55, kalin * .95, kalin * .85, s.elC || golgeR(renk, .9)); g.restore(); };
   if (yeniG) {
-    switch (s.g) {
+    if (typeof EK_GOVDE !== 'undefined' && EK_GOVDE[s.g]) EK_GOVDE[s.g](g, s, { Rr, K, D, V, arka, var_ });
+    else switch (s.g) {
       case 'dortayak': {
         const D2 = golgeR(Rr, .78);
         bacak(g, 12.5, 4, 15, 4.4, D2); bacak(g, -5, 4, 15, 4.4, D2);

@@ -147,6 +147,24 @@ body{background:#141a3c}
 #savasAlan #menu .mbaslik{padding:0 6px 2px}
 #savasAlan{padding-top:4px}
 }
+/* v7: kaydırılabilir bilgi paneli + yaratık bilgi düzeni */
+#panel .icerik{overflow-y:auto;flex:0 1 auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#panel .mliste:empty{display:none}
+.ybas{display:flex;gap:10px;align-items:center}
+.ybas img{width:84px;height:84px;image-rendering:pixelated;flex:none}
+.yham{margin:6px 0 4px}
+.yhamle{border-left:4px solid var(--t);background:#ffffffa0;padding:3px 7px;margin:4px 0;border-radius:6px;line-height:1.25}
+.yhamle small{color:#5a4a3a}
+.ysoy{margin-top:4px}
+@media (orientation:landscape){
+#panel{position:fixed;top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom);left:min(max(calc((100vw - 100dvh) / 4 + 82px),calc(50vw - 340px)),calc(50vw - 50dvh));right:min(max(calc((100vw - 100dvh) / 4 + 82px),calc(50vw - 340px)),calc(50vw - 50dvh));z-index:40;border-radius:0 0 12px 12px;box-shadow:0 0 0 3px #e8c060,0 6px 30px #0008}
+#panel .icerik{font-size:clamp(12px,2vw,15px)}
+.ybilgi{display:grid;grid-template-columns:1fr 1fr;gap:2px 14px;align-items:start}
+.ybas{grid-column:1/3}
+.ybas img{width:64px;height:64px}
+.yham{grid-column:1;grid-row:2;margin-top:2px}
+.ysoy{grid-column:2;grid-row:2}
+}
 </style>
 </head>
 <body>
@@ -172,8 +190,10 @@ body{background:#141a3c}
 <script src="js/muzik.js"></script>
 <script src="js/grafik.js"></script>
 <script src="js/osmanli.js"></script>
+<script src="js/govde.js"></script>
 <script src="js/yaratiklar.js"></script>
 <script src="js/efekt.js"></script>
+<script src="js/yetenek.js"></script>
 <script src="js/harita_veri.js"></script>
 <script src="js/dunya.js"></script>
 <script src="js/su.js"></script>
@@ -181,5 +201,6 @@ body{background:#141a3c}
 <script src="js/oyun.js"></script>
 <script src="js/guzel.js"></script>
 <script src="js/kimlik.js"></script>
+<script src="js/anim.js"></script>
 </body>
 </html>
