@@ -6,12 +6,14 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 `apk/YaratikDiyari.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
 ## Özellikler
-- **Hikâye:** Gri Sis örgütü, efsanevi Kristal Ejderi'nin dört kristalini çalmaya çalışıyor. Rakibin Deniz ile birlikte diyarı kurtar.
-- **9 bölge:** Gündoğdu Kasabası, Çayır Yolu, Fısıltı Ormanı, Dalgakent Limanı, Güneşli Sahil, Yankı Mağarası, Kor Dağı, Ayaz Köyü ve Gök Tapınağı.
-- **60 yaratık:** 20 evrim soyu, her birinde 3 aşama. 10 tip (Normal, Ateş, Su, Bitki, Rüzgâr, Taş, Elektrik, Buz, Ruh, Ejder).
-- **~55 hamle:** Her hamlenin kendi görsel efekti var (parçacıklar, ışınlar, şimşekler, ekran sarsıntısı). Yanık, felç, donma, uyku ve zehir durumları.
-- **Müzik:** Her bölge, savaş, eğitmen, patron, zafer ve evrim için 16 özgün chiptune parça (WebAudio ile üretilir).
-- **24 eğitmen, 4 arena ustası, 4 rozet** ve finalde efsanevi Kristal Ejderi.
+- **Hikâye:** Gri Sis örgütü, efsanevi Kristal Ejderi'nin dört kristalini çalmaya çalışıyor. Rakibin Deniz ile birlikte sekiz ustayı yen ve diyarı kurtar.
+- **14 bölge:** Gündoğdu Kasabası, Çayır Yolu, Fısıltı Ormanı, Liman Kenti, Sahil Yolu, Kristal Mağarası, Kızıl Volkan, Karlı Zirve, Rüzgâr Yaylası, Şimşekkent, Sisli Bataklık, Ayışığı Kasabası, Ejder Zirvesi ve Gök Tapınağı.
+- **96 yaratık:** 32 evrim soyu, her birinde 3 aşama. 10 tip (Normal, Ateş, Su, Bitki, Rüzgâr, Taş, Elektrik, Buz, Ruh, Ejder).
+- **8 arena ustası ve 8 rozet**, 30'dan fazla eğitmen, Sis komutanları ve finalde efsanevi Kristal Ejderi.
+- **~63 hamle:** Her hamlenin kendi görsel efekti var. Yanık, felç, donma, uyku ve zehir durumları.
+- **Atmosfer:** Gece kasabasında lamba ışıkları ve ateş böcekleri, bataklıkta sis, mağarada karanlık, gezinen bulut gölgeleri, kar ve kül.
+- **Müzik:** 20 özgün chiptune parça (WebAudio ile üretilir).
+- Yaratık yakalamak da takıma tecrübe puanı (TP) kazandırır (yenmenin yarısı kadar).
 - Yaratık Defteri, market, Şifa Evi, yaratık kutusu, otomatik kayıt.
 
 ## Kontroller

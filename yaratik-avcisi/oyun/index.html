@@ -52,13 +52,35 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 #panel .mliste.defterler{grid-template-columns:repeat(3,1fr)}
 input{user-select:text!important;-webkit-user-select:text!important}
 #dialog{white-space:pre-line}
+/* --- v3 arayüz --- */
+#dialog{border:3px solid #2e2a48;box-shadow:0 0 0 3px #fffdf4 inset,0 0 0 5px #c9bfa4 inset,0 4px 0 #0006;padding:14px 16px 18px;background:linear-gradient(#fffdf6,#f4eedd)}
+#dad{position:absolute;top:-15px;left:12px;background:linear-gradient(#5a4ad8,#3a2e98);color:#fff;font-weight:800;font-size:clamp(12px,3.5vw,15px);padding:3px 12px;border-radius:8px;border:2px solid #fffdf4;box-shadow:0 2px 0 #0005;display:none}
+#menu{border:3px solid #2e2a48;box-shadow:0 0 0 3px #fffdf4 inset,0 4px 0 #0006;background:linear-gradient(#fffdf6,#f2ecdc)}
+.mliste button{box-shadow:0 2px 0 #0002;transition:transform .05s}
+.mliste button:active{transform:translateY(1px)}
+.mliste button.sec{border-color:#e0533d;background:#fff1e6;box-shadow:0 0 0 2px #e0533d55,0 2px 0 #0002}
+.mliste button.kom{justify-content:center;font-weight:800;color:#fff;border:0;text-shadow:0 1px 0 #0006;min-height:48px;box-shadow:0 3px 0 #0004 inset,0 -3px 0 #0003 inset}
+.mliste button.kom.k1{background:linear-gradient(#ee6a52,#c8402e)}.mliste button.kom.k2{background:linear-gradient(#f0b840,#c88a18)}.mliste button.kom.k3{background:linear-gradient(#5cc070,#2e9048)}.mliste button.kom.k4{background:linear-gradient(#5a9ae8,#2e64b8)}
+.mliste button.kom.sec{outline:3px solid #2e2a48;outline-offset:1px;filter:brightness(1.1);border:0}
+.mliste button.hamleB{border-width:2px 2px 2px 7px;border-style:solid}
+.hm{display:flex;flex-direction:column;line-height:1.15;text-align:left}.hm span{font-size:11px;color:#5a5670;font-weight:600}
+.kom .hm span{color:#fff;opacity:.92}
+.ip{margin-left:auto;font-style:normal;font-size:10px;font-weight:800;padding:2px 5px;border-radius:5px;color:#fff;white-space:nowrap}.ip2{background:#2e9e4a}.ip1{background:#8a8a9a}.ip0{background:#3a3a4a}
+#panel{background:linear-gradient(#2e2a52f4,#1e1a38f8)}
+#panel .pust b{text-shadow:0 2px 0 #0006}
+#panel .icerik{box-shadow:0 3px 0 #0004}
+#panel .mliste button{background:linear-gradient(#ffffff,#f6f2e8)}
+.rozetler{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.rozet{display:flex;flex-direction:column;align-items:center;font-size:11px;font-weight:700;color:#999;gap:3px}
+.rozet span{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8 0 18%,transparent 20%),var(--r);border:3px solid #aaa;box-shadow:0 2px 0 #0003}
+.rozet.var{color:#2e2a48}.rozet.var span{border-color:#e8c050;box-shadow:0 0 8px #e8c05099,0 2px 0 #0003}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="ekran">
     <canvas id="c" width="768" height="768"></canvas>
-    <div id="dialog"><span id="dmetin"></span><span id="dok">▼</span></div>
+    <div id="dialog"><div id="dad"></div><span id="dmetin"></span><span id="dok">▼</span></div>
     <div id="menu"></div>
     <div id="panel"></div>
   </div>
