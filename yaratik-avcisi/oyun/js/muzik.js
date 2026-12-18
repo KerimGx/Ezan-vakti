@@ -43,6 +43,10 @@ const PARCALAR = {
     m: 'C5 E5 G5 C6 - - G5 - | A5 - C6 - F5 - A5 - | B5 - D6 - G5 - B5 - | C6 - - - . . . .' },
   evrim: { bpm: 110, bas: 'kok', davul: 'yok', akor: 'C Am F G',
     m: 'C5 E5 G5 C6 E6 C6 G5 E5 | A4 C5 E5 A5 C6 A5 E5 C5 | F4 A4 C5 F5 A5 F5 C5 A4 | G4 B4 D5 G5 B5 G5 D5 B4' },
+  konak: { bpm: 92, bas: 'kok', davul: 'sakin', dalga: 'triangle', akor: 'A Gm A Dm A Gm A A',
+    m: 'A4 - A#4 C#5 D5 - E5 - | F5 E5 D5 C#5 A#4 - A4 - | G4 - A#4 - D5 - C#5 A#4 | A4 - - - . . E4 - | A4 C#5 E5 - F5 - E5 D5 | D5 - A#4 - G4 - A#4 - | C#5 - E5 D5 C#5 - A#4 C#5 | A4 - - - . . . .' },
+  mehter: { bpm: 104, bas: 'pompa', davul: 'yuruyus', akor: 'D Gm D A D Gm A D',
+    m: 'D5 - D5 - F#5 - G5 - | A5 - - G5 F#5 - D#5 - | D5 - G5 - A#5 - A5 G5 | A5 - - - . . A4 - | D5 D#5 F#5 - G5 - A5 - | A#5 - A5 G5 F#5 - G5 - | A5 - G5 - F#5 - D#5 - | D5 - - - D5 - . .' },
   final: { bpm: 104, bas: 'yuruyen', davul: 'yuruyus', akor: 'F G Em Am Dm G C C',
     m: 'A5 - G5 - F5 - C5 - | D5 - E5 - F5 - G5 - | G5 - - - E5 - B4 - | C5 - E5 - A5 - - - | F5 - A5 - D6 - C6 - | B5 - A5 - G5 - D5 - | E5 - G5 - C6 - - - | C6 - - - . . . .' }
 };

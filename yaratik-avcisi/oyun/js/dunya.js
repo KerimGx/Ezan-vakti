@@ -3,36 +3,36 @@
 //  Dünya: bölgeler, karakterler, eğitmenler ve hikâye olayları
 // =====================================================================
 const STIL = {
-  bilge: { sac: '#d8d8d8', sacTip: 'uzun', ust: '#f4f4f4', alt: '#5a5a6a' },
-  deniz: { sac: '#2a4a8a', sacTip: 'diken', ust: '#2a8a6a', alt: '#3a3a3a', canta: '#8a4a2a' },
-  anne: { sac: '#7a3a1a', sacTip: 'uzun', ust: '#e07a8a', alt: '#5a4a6a' },
+  bilge: { osm: 1, sac: '#d8d8d8', sacTip: 'uzun', ust: '#f4f4f4', alt: '#5a5a6a', sapka: '#3a6aa8', sapkaTip: 'yemeni', kaftan: '#2a5a8a' },
+  deniz: { osm: 1, sac: '#2a4a8a', sacTip: 'diken', ust: '#f4efe4', alt: '#3a3a3a', canta: '#8a4a2a', yelek: '#2a8a6a', kusak: '#c8402e' },
+  anne: { osm: 1, sac: '#7a3a1a', sacTip: 'uzun', ust: '#f4e8d8', alt: '#5a4a6a', sapka: '#e07a8a', sapkaTip: 'yemeni', kaftan: '#c8607a' },
   sis: { sac: '#3a3a3a', ust: '#6a6a78', alt: '#3a3a48', sapka: '#4a4a58', sapkaTip: 'bere', maske: '#9a9aa8', amblem: '#c8c8d8' },
   komutan: { sac: '#2a2a2a', ust: '#4a4a5a', alt: '#2a2a3a', pelerin: '#6a6a7a', sapka: '#2a2a3a', sapkaTip: 'bere', amblem: '#e8c050' },
   baron: { sac: '#e8e8f0', sacTip: 'uzun', ust: '#2a1a3a', alt: '#1a1a2a', pelerin: '#5a2a7a', amblem: '#e8c050' },
-  dalga: { sac: '#1a5aa8', sacTip: 'atkuyrugu', ust: '#3a8ae8', alt: '#2a4a8a' },
-  demir: { sac: '#3a3a3a', ust: '#8a7a5a', alt: '#4a3a2a', sapka: '#e8c030', sakal: true },
+  dalga: { osm: 1, sac: '#1a5aa8', sacTip: 'atkuyrugu', ust: '#f4f4f8', alt: '#2a4a8a', yelek: '#3a8ae8', kusak: '#f4f4f8' },
+  demir: { osm: 1, sac: '#3a3a3a', ust: '#8a7a5a', alt: '#4a3a2a', sapka: '#5a4636', sapkaTip: 'kalpak', yelek: '#5a4a3a', kusak: '#a8432c', sakal: true },
   alev: { sac: '#c8301a', sacTip: 'diken', ust: '#e86a2a', alt: '#3a2a2a' },
   kirag: { sac: '#e8f4ff', sacTip: 'uzun', ust: '#7ac8e0', alt: '#e8f0f8' },
   cocuk: { sac: '#5a3a1a', ust: '#e05a8a', alt: '#4a4a6a' },
-  yasli: { sac: '#dddddd', sacTip: 'kel', ust: '#8a6a4a', alt: '#4a3a2a', sakal: true },
+  yasli: { osm: 1, sac: '#dddddd', sacTip: 'kel', ust: '#f4efe4', alt: '#4a3a2a', sakal: true, sapka: '#5a4a3a', sapkaTip: 'kavuk', kaftan: '#6a5a4a' },
   balikci: { sac: '#2a2a2a', ust: '#4a8a5a', alt: '#3a4a5a', sapka: '#d8c070' },
-  kiz: { sac: '#e8b040', sacTip: 'uzun', ust: '#d66ad0', alt: '#5a4a8a' },
-  genc: { sac: '#2a1a0a', sacTip: 'diken', ust: '#4a7ad8', alt: '#3a3a4a', sapka: '#3a8a3a' },
+  kiz: { osm: 1, sac: '#8a4a1a', sacTip: 'uzun', ust: '#f4e8f0', alt: '#5a4a8a', yelek: '#d66ad0', kusak: '#f0c040' },
+  genc: { osm: 1, sac: '#2a1a0a', sacTip: 'diken', ust: '#f4efe4', alt: '#3a3a4a', sapka: '#c8302a', sapkaTip: 'fes', yelek: '#3a8a3a', kusak: '#e8b030' },
   avci: { sac: '#7a2a1a', sacTip: 'atkuyrugu', ust: '#3a9a6a', alt: '#4a3a2a' },
   kampci: { sac: '#3a2a1a', ust: '#c06a2a', alt: '#4a4a3a', sapka: '#6a4a2a', canta: '#4a6a3a' },
   yuzucu: { sac: '#e8a040', sacTip: 'atkuyrugu', ust: '#e84a6a', alt: '#e84a6a' },
   madenci: { sac: '#3a2a1a', ust: '#7a6a5a', alt: '#3a3a3a', sapka: '#e8c030', sakal: true },
   dagci: { sac: '#5a3a2a', sacTip: 'atkuyrugu', ust: '#c84a3a', alt: '#3a3a4a', canta: '#4a5a8a' },
   kayakci: { sac: '#e8d8a0', ust: '#e8e8f0', alt: '#3a5a9a', sapka: '#e84a4a', sapkaTip: 'bere' },
-  satici: { sac: '#4a3a2a', ust: '#3c6fd0', alt: '#3a3a4a', sapka: '#3c6fd0' },
-  bekci: { sac: '#3a3a3a', ust: '#8a6a3a', alt: '#4a3a2a', sapka: '#6a4a2a', sakal: true },
-  hemsire: { sac: '#e88aa8', sacTip: 'uzun', ust: '#ffffff', alt: '#f0a0b8' },
+  satici: { osm: 1, sac: '#4a3a2a', ust: '#f4efe4', alt: '#3a3a4a', sapka: '#c8302a', sapkaTip: 'fes', yelek: '#3c6fd0', kusak: '#e8b030', sakal: true },
+  bekci: { osm: 1, sac: '#3a3a3a', ust: '#f4efe4', alt: '#4a3a2a', sapkaTip: 'bork', kaftan: '#2a4a8a', kusak: '#e8b030', sakal: true },
+  hemsire: { osm: 1, sac: '#5a3a2a', sacTip: 'uzun', ust: '#ffffff', alt: '#f0a0b8', sapka: '#f4f4f8', sapkaTip: 'yemeni', kaftan: '#e48aa6' },
   volt: { sac: '#f8e040', sacTip: 'diken', ust: '#2a2a3a', alt: '#e8c020', amblem: '#f8e040' },
   yosun: { sac: '#3a7a3a', sacTip: 'uzun', ust: '#6a9a3a', alt: '#4a3a2a', sapka: '#8a6a3a' },
   golge: { sac: '#8a5ac8', sacTip: 'uzun', ust: '#2a1a3a', alt: '#1a1a2a', pelerin: '#4a2a6a' },
-  ejderusta: { sac: '#2a2a5a', sacTip: 'atkuyrugu', ust: '#5a4ad8', alt: '#2a2a4a', pelerin: '#3a2a8a', amblem: '#e8c050' },
+  ejderusta: { osm: 1, sac: '#2a2a5a', sacTip: 'atkuyrugu', ust: '#f4efe4', alt: '#2a2a4a', pelerin: '#3a2a8a', sapka: '#5a4ad8', sapkaTip: 'kavuk', kaftan: '#4a3ac8', kusak: '#e8c050' },
   bilimci: { sac: '#5a5a5a', ust: '#ffffff', alt: '#3a3a5a', amblem: '#5a9ae8' },
-  coban: { sac: '#6a4a2a', ust: '#a8743a', alt: '#4a4a3a', sapka: '#d8c070', sakal: true },
+  coban: { osm: 1, sac: '#6a4a2a', ust: '#a8743a', alt: '#4a4a3a', sapka: '#5a4636', sapkaTip: 'kalpak', yelek: '#6a5038', sakal: true },
   medyum: { sac: '#2a1a3a', sacTip: 'uzun', ust: '#7a3a8a', alt: '#3a1a4a', sapka: '#5a2a6a', sapkaTip: 'bere' },
   kesis: { sac: '#dddddd', sacTip: 'kel', ust: '#d86a2a', alt: '#a84a1a' }
 };
@@ -82,16 +82,16 @@ const HARITALAR = {
   liman: {
     ad: 'Liman Kenti', zemin: '.', kenar: 'T', muzik: 'sehir', arka: 'sahil', guney: 'orman', dogu: 'sahil', magaza: 'liman',
     npc: [
-      { id: 'dalga', x: 12, y: 5, yon: 'asagi', stil: STIL.dalga, ad: 'Usta Dalga', egitmen: { gorus: 0, muzik: 'boss', takim: [['fokurtu', 15], ['foki', 16], ['golkurbaga', 19]], para: 2000, rozet: 'dalga', sozler: ['Liman Arenası\'na hoş geldin! Ben Usta Dalga.', 'Denizler kadar derin ve dalgalar kadar güçlüyüm. Hazır mısın?'], yenilgi: 'Harika bir savaştı! Dalga Rozeti\'ni hak ettin!', sonra: 'Sis Örgütü\'nün üssü Kristal Mağarası\'ndaymış. Doğudaki Sahil Yolu\'ndan git!' } },
+      { id: 'dalga', x: 12, y: 5, yon: 'asagi', stil: STIL.dalga, ad: 'Usta Dalga', egitmen: { gorus: 0, muzik: 'boss', takim: [['fokurtu', 15], ['foki', 16], ['golkurbaga', 19]], para: 2000, rozet: 'dalga', sozler: ['Liman Er Meydanı\'na hoş geldin! Ben Usta Dalga.', 'Denizler kadar derin ve dalgalar kadar güçlüyüm. Hazır mısın?'], yenilgi: 'Harika bir savaştı! Dalga Rozeti\'ni hak ettin!', sonra: 'Sis Örgütü\'nün üssü Kristal Mağarası\'ndaymış. Doğudaki Sahil Yolu\'ndan git!' } },
       { id: 'bekci', x: 17, y: 9, yon: 'sag', stil: STIL.bekci, sozler: ['Sahil Yolu tehlikeli. Usta Dalga\'nın rozeti olmayan geçemez!'], ozel: () => rozetSayisi() >= 1 ? say('Bekçi: Dalga Rozeti! Geçebilirsin, iyi yolculuklar!') : say('Bekçi: Sahil Yolu tehlikeli. Usta Dalga\'nın rozeti olmayan geçemez!') },
       { id: 'sis4', x: 20, y: 4, yon: 'sol', stil: STIL.sis, ad: 'Sis Askeri', gorunur: () => !O.yenilen.sis4, egitmen: { gorus: 2, takim: [['pilcik', 15], ['kazicik', 16]], para: 700, sozler: ['Balıkçının teknesini arıyorduk... Deniz Kristali burada bir yerde olmalı!'], yenilgi: 'Planımız suya düştü!', sonrasi: async () => { await say('Sis Askeri: Hah! Önemli değil. Komutan Duman, Toprak Kristali\'ni çoktan mağarada buldu!'); await say('Sis Askeri kaçtı!'); } } },
       { id: 'balikci2', x: 22, y: 4, yon: 'sol', stil: STIL.balikci, sozler: ['Balıkçı: Sağ ol evlat! O gri adamlar teknemi didik didik etti.', 'Balıkçı: Deniz Kristali\'ni Usta Dalga koruyor. Merak etme, güvende!'] },
-      { id: 'kiz2', x: 6, y: 14, yon: 'asagi', stil: STIL.kiz, sozler: ['Arena\'daki Usta Dalga su tipi yaratıklar kullanır.', 'Bitki ya da elektrik tipi bir yaratığın varsa işin kolay!'] },
-      { id: 'hemsire', x: 5, y: 8, yon: 'asagi', stil: STIL.hemsire, sozler: ['Şifa Evi\'ne girip yaratıklarını iyileştirebilirsin.', 'Ayrıca fıskiyenin suyu da yorgunluğu alır derler!'] }
+      { id: 'kiz2', x: 6, y: 14, yon: 'asagi', stil: STIL.kiz, sozler: ['Er Meydanı\'ndaki Usta Dalga su tipi yaratıklar kullanır.', 'Bitki ya da elektrik tipi bir yaratığın varsa işin kolay!'] },
+      { id: 'hemsire', x: 5, y: 8, yon: 'asagi', stil: STIL.hemsire, sozler: ['Şifahane\'ye girip yaratıklarını iyileştirebilirsin. Kubbeli bina orası.', 'Ayrıca mermer çeşmenin suyu da yorgunluğu alır derler!'] }
     ],
     engel: [{ x: 18, y: 8, aktif: () => rozetSayisi() < 1, olay: () => say('Bekçi: Dur! Sahil Yolu tehlikeli. Önce Usta Dalga\'yı yenip rozetini al!') }, { x: 18, y: 9, aktif: () => rozetSayisi() < 1, olay: () => say('Bekçi: Dur! Sahil Yolu tehlikeli. Önce Usta Dalga\'yı yenip rozetini al!') }],
     esya: [{ id: 'l1', x: 16, y: 11, esya: 'super', adet: 1 }],
-    tabela: { '11,17': 'LİMAN KENTİ — Denizin kalbi. Arena kuzeyde.' }
+    tabela: { '11,17': 'LİMAN KENTİ — Denizin kalbi. Er Meydanı kuzeyde, Şifahane ve Çarşı batıda.' }
   },
   sahil: {
     ad: 'Sahil Yolu', zemin: 'K', kenar: 'T', muzik: 'sahil', arka: 'sahil', bati: 'liman',
@@ -137,7 +137,7 @@ const HARITALAR = {
     ad: 'Karlı Zirve', zemin: 'N', kenar: 'n', muzik: 'kar', arka: 'kar', ortam: 'kar', guney: 'volkan', kuzey: 'yayla', magaza: 'karli',
     vahsi: [['kartopu', 32, 36, 25], ['buzayi', 35, 38, 10], ['foki', 32, 35, 12], ['buzfok', 35, 38, 10], ['golgecan', 34, 37, 12], ['firtinakus', 34, 38, 12], ['ruhfener', 36, 38, 10], ['pamukkulak', 33, 36, 9], ['pengucuk', 32, 35, 14], ['buzpengu', 35, 38, 8]],
     npc: [
-      { id: 'kirag', x: 5, y: 22, yon: 'asagi', stil: STIL.kirag, ad: 'Usta Kırağı', egitmen: { gorus: 0, muzik: 'boss', takim: [['buzfok', 37], ['buzayi', 38], ['golgecan', 38], ['kutupdev', 41]], para: 5000, rozet: 'kirag', sozler: ['Buzyaka Arenası\'na hoş geldin. Ben Usta Kırağı.', 'Karın sessizliği, buzun keskinliği... İkisini de hissedeceksin!'], yenilgi: 'Buzlarım eridi... Kırağı Rozeti senin!', sonra: 'Dört rozetin var! Yayla Bekçisi artık seni kuzeye geçirir. Gök Tapınağı\'na girmek içinse sekiz rozet gerekiyor.' } },
+      { id: 'kirag', x: 5, y: 22, yon: 'asagi', stil: STIL.kirag, ad: 'Usta Kırağı', egitmen: { gorus: 0, muzik: 'boss', takim: [['buzfok', 37], ['buzayi', 38], ['golgecan', 38], ['kutupdev', 41]], para: 5000, rozet: 'kirag', sozler: ['Buzyaka Er Meydanı\'na hoş geldin. Ben Usta Kırağı.', 'Karın sessizliği, buzun keskinliği... İkisini de hissedeceksin!'], yenilgi: 'Buzlarım eridi... Kırağı Rozeti senin!', sonra: 'Dört rozetin var! Yayla Bekçisi artık seni kuzeye geçirir. Gök Tapınağı\'na girmek içinse sekiz rozet gerekiyor.' } },
       { id: 'satici2', x: 14, y: 22, yon: 'asagi', stil: STIL.satici, ad: 'Gezgin Satıcı', ozel: () => market() },
       { id: 'can', x: 17, y: 9, yon: 'sol', stil: STIL.kayakci, ad: 'Kayakçı Can', egitmen: { gorus: 4, takim: [['kartopu', 34], ['buzayi', 35]], para: 1400, sozler: ['Pistten çekil! Ya da savaş!'], yenilgi: 'Düştüm, kalktım, yine kaybettim!', sonra: 'Zirvenin üstünde dev bir tapınak var. Hiç içine giren olmamış.' } },
       { id: 'deniz3', x: 10, y: 6, yon: 'asagi', stil: STIL.deniz, ad: 'Deniz', gorunur: () => B().deniz2 && !B().deniz3, ozel: () => deniz3Olay() },
@@ -164,10 +164,10 @@ const HARITALAR = {
     ad: 'Şimşekkent', zemin: '.', kenar: 'T', muzik: 'sehir', arka: 'sehir', bati: 'yayla', kuzey: 'bataklik', magaza: 'ust',
     vahsi: [['robocuk', 38, 41, 30], ['robotek', 41, 43, 10], ['pilcik', 38, 40, 15], ['sarjor', 40, 43, 10], ['balikcik', 38, 41, 15], ['voltbalik', 41, 43, 10], ['citircik', 38, 40, 10]],
     npc: [
-      { id: 'volt', x: 17, y: 4, yon: 'asagi', stil: STIL.volt, ad: 'Usta Volt', egitmen: { gorus: 0, muzik: 'boss', takim: [['sarjor', 44], ['voltbalik', 45], ['simsekkirpi', 45], ['titanbot', 46], ['megavolt', 48]], para: 6000, rozet: 'volt', sozler: ['Şimşekkent Arenası\'na hoş geldin! Ben Usta Volt!', 'Bu şehrin bütün ışıkları benim yaratıklarımın enerjisiyle yanar. Çarpılmaya hazır ol!'], yenilgi: 'Şok oldum! Volt Rozeti senin!', sonra: 'Sis Örgütü kuzeydeki Sisli Bataklık\'ta bir şeyler çeviriyor. Dikkatli ol!' } },
+      { id: 'volt', x: 17, y: 4, yon: 'asagi', stil: STIL.volt, ad: 'Usta Volt', egitmen: { gorus: 0, muzik: 'boss', takim: [['sarjor', 44], ['voltbalik', 45], ['simsekkirpi', 45], ['titanbot', 46], ['megavolt', 48]], para: 6000, rozet: 'volt', sozler: ['Şimşekkent Er Meydanı\'na hoş geldin! Ben Usta Volt!', 'Bu şehrin bütün ışıkları benim yaratıklarımın enerjisiyle yanar. Çarpılmaya hazır ol!'], yenilgi: 'Şok oldum! Volt Rozeti senin!', sonra: 'Sis Örgütü kuzeydeki Sisli Bataklık\'ta bir şeyler çeviriyor. Dikkatli ol!' } },
       { id: 'nil', x: 5, y: 8, yon: 'sag', stil: STIL.bilimci, ad: 'Bilimci Nil', egitmen: { gorus: 4, takim: [['robotek', 43], ['sarjor', 43]], para: 1800, sozler: ['Robotlarımın verimlilik testine katılır mısın? Katılacaksın!'], yenilgi: 'Hesaplarımda hata var!', sonra: 'Robocuklar şehrin parkındaki çimenlerde dolaşır. Hurda ararlar.' } },
       { id: 'efe', x: 20, y: 13, yon: 'sol', stil: STIL.kampci, ad: 'Teknisyen Efe', egitmen: { gorus: 4, takim: [['voltbalik', 43], ['simsekkirpi', 44]], para: 1800, sozler: ['Kabloları tamir ediyordum. Ara vermek iyi olur!'], yenilgi: 'Sigortalar attı...', sonra: 'Voltbalık suda yaşar ama elektrik tipidir. İlginç değil mi?' } },
-      { id: 'hemsire2', x: 4, y: 6, yon: 'asagi', stil: STIL.hemsire, sozler: ['Şifa Evi kırmızı çatılı bina. Market de mavi çatılı olan!', 'Şehrin lambaları yaratıklar sayesinde hiç sönmez.'] },
+      { id: 'hemsire2', x: 4, y: 6, yon: 'asagi', stil: STIL.hemsire, sozler: ['Şifahane kubbeli bina. Çarşı da küçük kubbeli, tenteli olan!', 'Şehrin lambaları yaratıklar sayesinde hiç sönmez.'] },
       { id: 'cocuk2', x: 13, y: 16, yon: 'sol', stil: STIL.cocuk, sozler: ['Usta Volt çok havalı! Saçları hep diken diken!', 'Taş tipi yaratıklara elektrik hiç işlemez. Bunu bil!'] }
     ],
     esya: [{ id: 'si1', x: 22, y: 8, esya: 'superKure', adet: 3 }, { id: 'si2', x: 1, y: 17, esya: 'sifaOtu', adet: 2 }],
@@ -177,7 +177,7 @@ const HARITALAR = {
     ad: 'Sisli Bataklık', zemin: 'j', kenar: 'T', muzik: 'bataklik', arka: 'bataklik', ortam: 'sis', guney: 'simsek', bati: 'perili', magaza: 'ust',
     vahsi: [['salyancik', 40, 43, 15], ['kabukcan', 43, 46, 10], ['camurcuk', 40, 43, 15], ['balcikdev', 43, 46, 10], ['golkurbaga', 42, 45, 12], ['sporcuk', 42, 45, 12], ['yarasacik', 40, 43, 10], ['gecekanat', 43, 46, 8], ['fokurtu', 40, 42, 8]],
     npc: [
-      { id: 'yosun', x: 11, y: 4, yon: 'asagi', stil: STIL.yosun, ad: 'Usta Yosun', egitmen: { gorus: 0, muzik: 'boss', takim: [['kabukcan', 47], ['balcikdev', 47], ['mantarbaba', 48], ['bataklikral', 49], ['yosunkale', 51]], para: 7000, rozet: 'yosun', sozler: ['Bataklık Arenası\'na hoş geldin. Ben Usta Yosun.', 'Bataklık sabırlıdır; kökler yavaş ama derin büyür. Bakalım sen ne kadar dayanıklısın!'], yenilgi: 'Köklerim söküldü... Yosun Rozeti senin!', sonra: 'Batıdaki Ayışığı Kasabası\'nda hiç güneş doğmaz. Orada Usta Gölge seni bekler.' } },
+      { id: 'yosun', x: 11, y: 4, yon: 'asagi', stil: STIL.yosun, ad: 'Usta Yosun', egitmen: { gorus: 0, muzik: 'boss', takim: [['kabukcan', 47], ['balcikdev', 47], ['mantarbaba', 48], ['bataklikral', 49], ['yosunkale', 51]], para: 7000, rozet: 'yosun', sozler: ['Bataklık Er Meydanı\'na hoş geldin. Ben Usta Yosun.', 'Bataklık sabırlıdır; kökler yavaş ama derin büyür. Bakalım sen ne kadar dayanıklısın!'], yenilgi: 'Köklerim söküldü... Yosun Rozeti senin!', sonra: 'Batıdaki Ayışığı Kasabası\'nda hiç güneş doğmaz. Orada Usta Gölge seni bekler.' } },
       { id: 'pus', x: 1, y: 15, yon: 'sag', stil: STIL.komutan, ad: 'Komutan Pus', gorunur: () => !B().pus, egitmen: { gorus: 3, muzik: 'boss', takim: [['gecekanat', 46], ['balcikdev', 46], ['kabusdev', 47]], para: 4500, sozler: ['Bu sisi ben yaydım! Bataklıktan kimse geçemez!', 'Ben Komutan Pus! Baron, kristallerin gücünü Gök Tapınağı\'nda topluyor. Seni ona ulaştırmayacağım!'], yenilgi: 'Sisim... dağılıyor...', sonrasi: () => pusSonrasi() } },
       { id: 'tuna', x: 8, y: 13, yon: 'sag', stil: STIL.balikci, ad: 'Balıkçı Tuna', egitmen: { gorus: 3, takim: [['bataklikral', 45], ['voltbalik', 45]], para: 2000, sozler: ['Bu sisli sularda en iyi balıkçı benim!'], yenilgi: 'Oltam çamura saplandı...', sonra: 'Salyancıklar yağmurdan sonra kabuklarından çıkar.' } },
       { id: 'sis10', x: 15, y: 7, yon: 'sol', stil: STIL.sis, ad: 'Sis Askeri', egitmen: { gorus: 3, takim: [['golgecan', 45], ['balcikdev', 45]], para: 2000, sozler: ['Sisin içinde kaybolmak ister misin?'], yenilgi: 'Ben kayboldum galiba...', sonra: 'Komutan Pus batı çıkışını tutuyor.' } },
@@ -192,7 +192,7 @@ const HARITALAR = {
     ad: 'Ayışığı Kasabası', zemin: '.', kenar: 't', muzik: 'perili', arka: 'perili', ortam: 'gece', dogu: 'bataklik', kuzey: 'zirve', magaza: 'ust',
     vahsi: [['golgecan', 45, 48, 18], ['ruhfener', 45, 48, 16], ['kuklacan', 45, 48, 18], ['bezbebek', 40, 44, 10], ['gecekanat', 45, 48, 14], ['gecebaykus', 45, 48, 14], ['hayaletcik', 40, 43, 10]],
     npc: [
-      { id: 'golge', x: 15, y: 5, yon: 'asagi', stil: STIL.golge, ad: 'Usta Gölge', egitmen: { gorus: 0, muzik: 'boss', takim: [['kuklacan', 51], ['gecekanat', 51], ['ruhfener', 52], ['kabusdev', 53], ['kuklausta', 55]], para: 8000, rozet: 'golge', sozler: ['Ayışığı Arenası\'na hoş geldin... Ben Usta Gölge.', 'Gölgeler her yerdedir; ışığın olduğu her yerde. Korkunu yenebilecek misin?'], yenilgi: 'Işığın gölgelerimi dağıttı... Gölge Rozeti senin.', sonra: 'Kuzeydeki Ejder Zirvesi\'nde son usta, Usta Ejder bekliyor.' } },
+      { id: 'golge', x: 15, y: 5, yon: 'asagi', stil: STIL.golge, ad: 'Usta Gölge', egitmen: { gorus: 0, muzik: 'boss', takim: [['kuklacan', 51], ['gecekanat', 51], ['ruhfener', 52], ['kabusdev', 53], ['kuklausta', 55]], para: 8000, rozet: 'golge', sozler: ['Ayışığı Er Meydanı\'na hoş geldin... Ben Usta Gölge.', 'Gölgeler her yerdedir; ışığın olduğu her yerde. Korkunu yenebilecek misin?'], yenilgi: 'Işığın gölgelerimi dağıttı... Gölge Rozeti senin.', sonra: 'Kuzeydeki Ejder Zirvesi\'nde son usta, Usta Ejder bekliyor.' } },
       { id: 'leyla', x: 13, y: 7, yon: 'sol', stil: STIL.medyum, ad: 'Medyum Leyla', egitmen: { gorus: 3, takim: [['kuklacan', 49], ['golgecan', 49]], para: 2200, sozler: ['Kartlarım geleceğini gösteriyor... Bir yenilgi görüyorum!'], yenilgi: 'Kartlarım yanılmış!', sonra: 'Bezbebekler eski oyuncaklara ruh girmesiyle doğarmış.' } },
       { id: 'cemil', x: 1, y: 18, yon: 'sag', stil: STIL.yasli, ad: 'Mezarcı Cemil', egitmen: { gorus: 2, takim: [['ruhfener', 48], ['gecebaykus', 48], ['hayaletcik', 47]], para: 2200, sozler: ['Gece yarısı mezarlıkta ne işin var?'], yenilgi: 'Hayaletler bile senden korkar!', sonra: 'Gecebaykuşlar burada nöbet tutar.' } },
       { id: 'sis11', x: 18, y: 14, yon: 'asagi', stil: STIL.sis, ad: 'Sis Askeri', egitmen: { gorus: 2, takim: [['kabusdev', 49], ['gecekanat', 49]], para: 2300, sozler: ['Karanlık bizim dostumuz!'], yenilgi: 'Biri ışıkları açsın!', sonra: 'Baron tapınakta tören hazırlığında...' } },
@@ -273,7 +273,7 @@ function hedefMetni() {
   if (!b.deniz1) return 'Bilge Ayşe ile konuş.';
   if (!b.deniz2) return 'Kuzeydeki Çayır Yolu\'ndan geçerek Fısıltı Ormanı\'na git.';
   if (!b.sis3) return 'Fısıltı Ormanı\'ndaki tapınağa git ve Sis Örgütü\'nü durdur.';
-  if (!r('dalga')) return 'Liman Kenti\'ndeki Arena\'da Usta Dalga\'yı yen.';
+  if (!r('dalga')) return 'Liman Kenti\'ndeki Er Meydanı\'nda Usta Dalga\'yı yen.';
   if (!r('kaya')) return 'Sahil Yolu\'nun doğusundaki Kristal Mağarası\'nda Usta Demir\'i bul.';
   if (!b.duman) return 'Kristal Mağarası\'nın kuzey çıkışındaki Komutan Duman\'ı durdur.';
   if (!r('alev')) return 'Kızıl Volkan\'ın eteğindeki Kor Köyü\'nde Usta Alev\'i yen.';
@@ -292,7 +292,7 @@ async function bilgeKonus() {
   if (b.baron && !b.yumurta) {
     b.yumurta = 1;
     await say('Bilge Ayşe: Kahramanım! Sis dağıldı ve kristaller yerlerine döndü. Hepsi senin sayende!');
-    await say('Bilge Ayşe: Sana bir hediyem var. Laboratuvarda kalan diğer iki yaratık da seninle gelmek istiyor.');
+    await say('Bilge Ayşe: Sana bir hediyem var. Konakta kalan diğer iki yaratık da seninle gelmek istiyor.');
     for (const id of ['kivilcik', 'damlacik', 'filizcik']) if (id !== O.baslangic) await yaratikVer(yeniYaratik(id, 5));
     await say('Bilge Ayşe: Bir şey daha... Kristaller uyanınca diyarın kadim efsaneleri de uyandı. Zümrüdüanka, Şahmeran, Tulpar, Bozkurt...');
     await say('Bilge Ayşe: Onları bulmak kolay değil. Ama bulursan, belki de seni yanlarında görmek isterler. Görev listene bakmayı unutma!');
@@ -322,7 +322,7 @@ async function deniz1Olay() {
   await say('5 Yakalama Küresi ve 3 İksir aldın!');
   await say('Bilge Ayşe: Son zamanlarda "Sis Örgütü" adında bir grup, efsanevi dört kristali çalmaya çalışıyormuş.');
   await say('Bilge Ayşe: Fısıltı Ormanı\'ndaki tapınaktan tuhaf haberler geliyor. Lütfen git ve neler olduğunu öğren!');
-  await say('Bilge Ayşe: Yaratıkların yorulursa Şifa Evi\'ne (kırmızı çatı) ya da evine uğra. Market\'te (mavi çatı) alışveriş yapabilirsin.');
+  await say('Bilge Ayşe: Yaratıkların yorulursa kubbeli Şifahane\'ye ya da evine uğra. Çarşı\'dan alışveriş yapabilirsin. Binaların hepsine girebilirsin, konak sakinleri güzel hikâyeler anlatır!');
   await say('Bilge Ayşe: Ne yapacağını unutursan MENÜ\'deki "Görev" bölümüne bak. Haydi, yolun açık olsun!');
   kaydet();
 }

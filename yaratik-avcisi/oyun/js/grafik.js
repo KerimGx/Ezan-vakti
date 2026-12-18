@@ -1043,4 +1043,4 @@ function kisiResmi(st, yon, kare) {
   pikselle(c, [0x22, 0x1c, 0x2e], 100);
   return KISI_ON[anahtar] = c;
 }
-const OYUNCU_STIL = { sac: '#5a3a1a', sacTip: 'kisa', ust: '#3b6fd8', alt: '#2e3a5a', sapka: '#d0383a', sapkaLogo: '#ffffff', canta: '#e8b030' };
+let OYUNCU_STIL = { sac: '#5a3a1a', sacTip: 'kisa', ust: '#3b6fd8', alt: '#2e3a5a', sapka: '#d0383a', sapkaLogo: '#ffffff', canta: '#e8b030' };

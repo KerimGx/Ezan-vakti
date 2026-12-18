@@ -5,7 +5,7 @@
 const FX = { p: [], isin: [], simsek: [], flas: null, sars: null };
 const rnd = (a, b) => a + Math.random() * (b - a);
 const sonra = (ms, f) => setTimeout(f, ms);
-function fxSifirla() { FX.p.length = 0; FX.isin.length = 0; FX.simsek.length = 0; FX.flas = null; FX.sars = null; }
+function fxSifirla() { FX.p.length = 0; FX.isin.length = 0; FX.simsek.length = 0; FX.flas = null; FX.sars = null; if (typeof darbeSifirla === 'function') darbeSifirla(); }
 function parcacik(o) {
   FX.p.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, ax: 0, ay: 0, yas: 0, omur: .6, boy: 2, buyu: 0, renk: '#fff', sekil: 'daire', rot: 0, vr: 0, solma: 1 }, o));
 }
@@ -143,6 +143,7 @@ const EFEKT = {
 };
 
 function fxGuncelle(dt) {
+  if (typeof DARBE !== 'undefined' && performance.now() < DARBE.donma) return;
   const s = dt / 1000;
   for (let i = FX.p.length - 1; i >= 0; i--) {
     const p = FX.p[i]; p.yas += s;
@@ -178,6 +179,7 @@ function fxCiz(g, now) {
     switch (p.sekil) {
       case 'daire': if (p.parlak) elips(g, x, y, b + 2, b + 2, 'rgba(255,255,200,.35)'); if (p.kenarR) elips(g, x, y, b + 1, b + 1, p.kenarR); elips(g, x, y, b, b, p.renk); break;
       case 'kare': R(g, x - b / 2, y - b / 2, b, b, p.renk); break;
+      case 'darbe': { const n = 10, pts = []; for (let i = 0; i < n * 2; i++) { const a = i / (n * 2) * Math.PI * 2 + p.yas * 3, r = i % 2 ? b * .42 : b * (i % 4 === 0 ? 1.15 : .9); pts.push(x + Math.cos(a) * r, y + Math.sin(a) * r); } cokgen(g, pts, p.renk); const ic = []; for (let i = 0; i < pts.length; i += 2) ic.push(x + (pts[i] - x) * .55, y + (pts[i + 1] - y) * .55); cokgen(g, ic, '#ffffff'); break; }
       case 'halka': g.strokeStyle = p.renk; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, b, 0, Math.PI * 2); g.stroke(); break;
       case 'yildiz': R(g, x - b, y - .5, b * 2, 1, p.renk); R(g, x - .5, y - b, 1, b * 2, p.renk); R(g, x - 1, y - 1, 2, 2, '#ffffff'); break;
       case 'cizgi': { const u = (p.uzun || 10) * Math.min(1, k * 3); g.strokeStyle = p.renk; g.lineWidth = p.boy; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(p.aci || 0) * u, y + Math.sin(p.aci || 0) * u); g.stroke(); break; }
@@ -205,4 +207,66 @@ function flasCiz(g, now) {
   const f = FX.flas; if (!f) return;
   const k = (now - f.t0) / f.sure; if (k > 1) { FX.flas = null; return; }
   g.globalAlpha = f.guc * (1 - k); R(g, 0, 0, 192, 192, f.renk); g.globalAlpha = 1;
+}
+
+// =====================================================================
+//  v5 — belirgin vuruşlar: duraksama (hit-stop), beyaz parlama, geri
+//  savrulma, darbe yıldızı, kıvılcımlar ve uçuşan hasar sayıları
+// =====================================================================
+const DARBE = { donma: 0, yazilar: [], beyaz: null, itme: null };
+function darbeSifirla() { DARBE.donma = 0; DARBE.yazilar.length = 0; DARBE.beyaz = null; DARBE.itme = null; }
+function vurusDarbesi(hk, h, oran, etki, kritik, renk = '#ffffff') {
+  const now = performance.now(), guc = Math.min(1, oran * 2.2), buyuk = kritik || etki > 1;
+  DARBE.donma = now + 70 + guc * 70 + (buyuk ? 70 : 0);
+  DARBE.beyaz = { kim: hk, t0: now, sure: 120 + guc * 60 };
+  DARBE.itme = { kim: hk, t0: now, sure: 340, guc: 6 + guc * 9 + (buyuk ? 3 : 0) };
+  parcacik({ x: h.x, y: h.y, sekil: 'darbe', boy: 7 + guc * 4, buyu: 90 + guc * 90, omur: .2, renk, solma: 1 });
+  parcacik({ x: h.x, y: h.y, sekil: 'halka', boy: 5, buyu: 130 + guc * 80, omur: .3, renk: '#ffffff' });
+  if (buyuk) parcacik({ x: h.x, y: h.y, sekil: 'halka', boy: 3, buyu: 200, omur: .36, renk: kritik ? '#ffd23a' : '#ff7a3a' });
+  const n = 8 + Math.round(guc * 6);
+  for (let i = 0; i < n; i++) {
+    const a = i / n * Math.PI * 2 + rnd(-.15, .15), v = rnd(130, 210) * (1 + guc * .4);
+    parcacik({ x: h.x + Math.cos(a) * 6, y: h.y + Math.sin(a) * 6, vx: Math.cos(a) * v, vy: Math.sin(a) * v, sekil: 'cizgi', uzun: 9 + guc * 10, aci: a, boy: 1.6 + guc, omur: .2, renk: i % 2 ? '#ffffff' : renk });
+  }
+  patla(h, 8 + Math.round(guc * 14), ['#ffffff', '#fff6a0', renk], 120 + guc * 80, { ay: 220, boy: 1.6 });
+  sars(3 + guc * 6 + (buyuk ? 3 : 0), 240 + guc * 220);
+  flas(buyuk ? '#fff4d0' : '#ffffff', 100, .3 + (buyuk ? .25 : 0) + guc * .15);
+}
+function darbeYazi(m, x, y, renk, boy = 1, gecikme = 0) { x = Math.max(34, Math.min(158, x)); DARBE.yazilar.push({ m, x, y, renk, boy, t0: performance.now() + gecikme, sure: 950 }); }
+function darbeYazilariCiz(g, now) {
+  DARBE.yazilar = DARBE.yazilar.filter(y => now - y.t0 < y.sure);
+  for (const y of DARBE.yazilar) {
+    const t = now - y.t0; if (t < 0) continue;
+    const k = t / y.sure, pop = t < 110 ? 1 + (1 - t / 110) * .8 : 1, yuk = -Math.min(1, t / 400) * 12 - k * 4;
+    const boy = 9 * y.boy * pop;
+    g.globalAlpha = k > .75 ? (1 - k) / .25 : 1;
+    g.font = `900 ${boy}px system-ui, sans-serif`; g.textAlign = 'center'; g.lineJoin = 'round';
+    g.strokeStyle = '#1a1028'; g.lineWidth = boy / 3.2; g.strokeText(y.m, y.x, y.y + yuk);
+    g.fillStyle = y.renk; g.fillText(y.m, y.x, y.y + yuk);
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.fillText(y.m, y.x, y.y + yuk - boy * .08);
+    g.fillStyle = y.renk; g.save(); g.beginPath(); g.rect(y.x - 60, y.y + yuk - boy * .25, 120, boy); g.clip(); g.fillText(y.m, y.x, y.y + yuk); g.restore();
+    g.globalAlpha = 1;
+  }
+}
+const BEYAZ_ON = new WeakMap();
+function beyazSiluet(img) {
+  let c = BEYAZ_ON.get(img); if (c) return c;
+  c = tuval(img.width, img.height); const x = c.getContext('2d');
+  x.drawImage(img, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+  BEYAZ_ON.set(img, c); return c;
+}
+function darbeOfset(kim, now) {
+  const t = DARBE.itme; if (!t || t.kim !== kim) return [0, 0];
+  const k = (now - t.t0) / t.sure; if (k >= 1) { DARBE.itme = null; return [0, 0]; }
+  const e = Math.pow(1 - k, 2.2), yon = kim === 'd' ? 1 : -1;
+  return [yon * t.guc * e, -yon * t.guc * .35 * e];
+}
+function darbeBeyaz(kim, now) { const b = DARBE.beyaz; return !!b && b.kim === kim && now - b.t0 < b.sure; }
+function darbeSesi(oran, etki, kritik) {
+  if (typeof bip !== 'function') return;
+  const g2 = Math.min(1, oran * 2);
+  bip(110 - g2 * 30, .16 + g2 * .08, 'square', .09); bip(70, .22, 'sawtooth', .07, .015);
+  bip(etki > 1 ? 1320 : 880, .05, 'square', .035, .01);
+  if (kritik) { bip(1568, .08, 'square', .04, .09); bip(2093, .1, 'square', .035, .16); }
+  if (etki > 1) bip(196, .25, 'sawtooth', .06, .05);
 }

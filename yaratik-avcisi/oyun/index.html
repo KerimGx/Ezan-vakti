@@ -88,6 +88,21 @@ input{user-select:text!important;-webkit-user-select:text!important}
 .maciklama{margin-top:8px;padding:7px 10px;border-radius:8px;background:#fffbe8;border:2px solid #e8d48a;font-size:clamp(12px,3.5vw,15px);line-height:1.35;color:#3a3020;min-height:22px}
 .maciklama .etk{font-size:11px}
 #panel .mliste{padding-left:14px;padding-right:6px;padding-top:4px}
+/* v5: Osmanlı çini ve tezhip süslemeleri */
+#dialog{border:3px solid #1d2f66;background:linear-gradient(#fffbf0,#f6ecd6);box-shadow:0 0 0 2px #e8c060 inset,0 0 0 4px #fffbf0 inset,0 0 0 5px #2a9aa8 inset,0 4px 0 #0007}
+#dialog::before,#menu::before{content:'';position:absolute;left:10px;right:10px;top:-7px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,#2a46a0 0 6px,#26a6b4 6px 10px,#f6f8ff 10px 12px,#d2402c 12px 14px,#f6f8ff 14px 16px,#26a6b4 16px 20px);box-shadow:0 1px 0 #0004}
+#dialog::after,#menu::after{content:'❀';position:absolute;right:8px;top:3px;color:#c8902a;font-size:12px;opacity:.85}
+#dad{background:linear-gradient(#2a46a0,#1d2f66);border:2px solid #e8c060;box-shadow:0 2px 0 #0006,0 0 0 1px #1d2f66}
+#menu{border:3px solid #1d2f66;background:linear-gradient(#fffbf0,#f4e9d0);box-shadow:0 0 0 2px #e8c060 inset,0 0 0 4px #fffbf0 inset,0 4px 0 #0007}
+#panel{background:radial-gradient(circle at 50% 0,#2a3a7af0,#141a3cf8 70%),#141a3c}
+#panel .pust b{color:#ffe8a8}
+#panel .pust button{background:linear-gradient(#d2402c,#a02a1e);border:2px solid #e8c060}
+#panel .icerik{border:2px solid #e8c060;background:linear-gradient(#fffbf0,#f6ecd6)}
+#tA{background:radial-gradient(circle at 35% 30%,#ee6a52,#b8341e);border:3px solid #e8c060}
+#tB{background:radial-gradient(circle at 35% 30%,#3a5ac8,#1d2f66);border:3px solid #e8c060;color:#fff}
+#dpad div{background:#1d2f66;color:#e8d8a8}#dpad .orta{background:#1d2f66}#dpad div.bas{background:#2a46a0}
+#tMenu{background:#1d2f66;color:#e8d8a8;border:2px solid #e8c060}
+body{background:#141a3c}
 </style>
 </head>
 <body>
@@ -111,10 +126,12 @@ input{user-select:text!important;-webkit-user-select:text!important}
 <script src="js/veri.js"></script>
 <script src="js/muzik.js"></script>
 <script src="js/grafik.js"></script>
+<script src="js/osmanli.js"></script>
 <script src="js/yaratiklar.js"></script>
 <script src="js/efekt.js"></script>
 <script src="js/harita_veri.js"></script>
 <script src="js/dunya.js"></script>
+<script src="js/icmekan.js"></script>
 <script src="js/oyun.js"></script>
 </body>
 </html>

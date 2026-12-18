@@ -6,6 +6,9 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 `apk/YaratikDiyari.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
 ## Özellikler
+- **Osmanlı ve Türk mitolojisi esintisi (v5):** Kubbeli şifahaneler, çini panolar, kafesli pencereli cumbalı konaklar, tenteli bedesten çarşıları, tuğ ve sancaklı Er Meydanları (arenalar), kaldırım taşlı sokaklar, servi ağaçları, lale tarhları ve mermer çeşmeler. Fesli, kavuklu, yemenili, börklü karakterler; para birimi akçe.
+- **Binaların içine girilebilir:** 27 bina, her birinin özenle döşenmiş iç mekânı var: kilimler, sedirler, mangallar, ocaklar, kitaplıklar, Emanet Sandığı, şifa havuzu. Konak sakinleri Dede Korkut, Tepegöz, Umay Ana, Ergenekon, Şahmeran, Nasreddin Hoca ve Karagöz-Hacivat gibi hikâyeler anlatır, ilk ziyarette hediye verir. Ustalar artık Er Meydanı'nın içinde bekler.
+- **Belirgin vuruşlar:** Darbe anında kısa duraksama, beyaz parlama, geri savrulma, darbe yıldızı, kıvılcımlar, güçlü ekran sarsıntısı, uçuşan hasar sayıları ("KRİTİK!", "ÇOK ETKİLİ!") ve can çubuğunda kırmızı iz.
 - **Hikâye:** Gri Sis örgütü, efsanevi Kristal Ejderi'nin dört kristalini çalmaya çalışıyor. Rakibin Deniz ile birlikte sekiz ustayı yen ve diyarı kurtar.
 - **14 bölge:** Gündoğdu Kasabası, Çayır Yolu, Fısıltı Ormanı, Liman Kenti, Sahil Yolu, Kristal Mağarası, Kızıl Volkan, Karlı Zirve, Rüzgâr Yaylası, Şimşekkent, Sisli Bataklık, Ayışığı Kasabası, Ejder Zirvesi ve Gök Tapınağı.
 - **326 yaratık:** 105 evrim soyu (her biri 3 aşama) ve **11 efsanevi yaratık**. Evrimler gerçekten dönüşür: her aşamada boyut, gövde yapısı ve süsler belirgin biçimde değişir.
@@ -14,7 +17,7 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 - **8 arena ustası ve 8 rozet**, 30'dan fazla eğitmen, Sis komutanları ve finalde efsanevi Kristal Ejderi.
 - **100'den fazla hamle:** Her hamlenin kendi görsel efekti var. Yanık, felç, donma, uyku ve zehir durumları.
 - **Atmosfer:** Gece kasabasında lamba ışıkları ve ateş böcekleri, bataklıkta sis, mağarada karanlık, gezinen bulut gölgeleri, kar ve kül.
-- **Müzik:** 20 özgün chiptune parça (WebAudio ile üretilir).
+- **Müzik:** 22 özgün chiptune parça (WebAudio ile üretilir); iç mekânlarda hicaz makamında bir ezgi, Er Meydanlarında mehter esintili bir marş.
 - Yaratık yakalamak da takıma tecrübe puanı (TP) kazandırır (yenmenin yarısı kadar).
 - Savaşta seçili hamle parlak çerçeve ve ▶ işaretiyle vurgulanır; altta tipi, gücü, isabeti ve etkisi yazar.
 - Yaratık Defteri, market, Şifa Evi, yaratık kutusu, otomatik kayıt.
@@ -25,7 +28,7 @@ Klavyede: ok tuşları / WASD, Z = A, X = B, M = menü.
 
 ## Geliştirme
 - `oyun/` — oyunun kendisi (HTML + JS). Tarayıcıda `oyun/index.html` açılarak da oynanabilir.
-  - `js/veri.js` tipler, hamleler, eşyalar · `js/yaratiklar.js` yaratık soyları, efsaneviler ve tasarımları · `js/muzik.js` müzik · `js/grafik.js` piksel grafik üretimi · `js/efekt.js` hamle efektleri · `js/dunya.js` haritalar, NPC'ler, hikâye · `js/oyun.js` oyun motoru
+  - `js/veri.js` tipler, hamleler, eşyalar · `js/yaratiklar.js` yaratık soyları, efsaneviler ve tasarımları · `js/muzik.js` müzik · `js/grafik.js` piksel grafik üretimi · `js/osmanli.js` Osmanlı esintili binalar, iç mekân karoları ve kıyafetler · `js/icmekan.js` bina iç mekânları ve sakinleri · `js/efekt.js` hamle efektleri · `js/dunya.js` haritalar, NPC'ler, hikâye · `js/oyun.js` oyun motoru
 - `araclar/haritalar.py` — haritaları üretip doğrular, `oyun/js/harita_veri.js` dosyasını yazar.
 - `android/` — WebView tabanlı Android projesi. Derleme:
   ```
