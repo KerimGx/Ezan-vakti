@@ -1,12 +1,12 @@
 "use strict";
 // =====================================================================
-//  v6 — YARATIK KİMLİKLERİ
+//  v6 — OTTOMON KİMLİKLERİ
 //  Her soy kendine özgü bir imza taşır:
 //   • Desen: çizgi, kaplan, benek, halka, kilim baklavası, pul, dalga... (gövde rengine işlenir)
 //   • Oran: bazı soylar tıknaz, bazıları uzun boylu
 //   • Siluet: aynı gövde/kulak/kuyruk kalıbını paylaşan soylara farklı kulak, kuyruk ve süs
 //  Evrimde imza büyür: 1. aşamada yalnızca sırtta silik, 2. aşamada tam desen,
-//  3. aşamada desen parıltıyla uyanır ve yaratığı gizemli bir hale sarar.
+//  3. aşamada desen parıltıyla uyanır ve ottomonu gizemli bir hale sarar.
 // =====================================================================
 
 for (const o of [RESIM, YERLESIM, URL_ON]) for (const k in o) delete o[k];
@@ -131,7 +131,7 @@ function desenUygula(c, T) {
   }
   g.putImageData(id, 0, 0);
 }
-// 3. aşama: yaratığın çevresinde gizemli, yumuşak bir hale
+// 3. aşama: ottomonun çevresinde gizemli, yumuşak bir hale
 function haleUygula(c, renk) {
   const W = c.width, H = c.height, g = c.getContext('2d'), id = g.getImageData(0, 0, W, H), d = id.data, k = new Uint8ClampedArray(d), iv = rgb(renk);
   const op = (x, y) => x >= 0 && y >= 0 && x < W && y < H && k[(y * W + x) * 4 + 3] > 0;
@@ -151,10 +151,64 @@ yaratikYerlesim = function (tur) {
   const d = g.getImageData(0, 0, 170, 170).data; let x0 = 170, x1 = 0, y0 = 170, y1 = 0;
   for (let y = 0; y < 170; y++) for (let x = 0; x < 170; x++) if (d[(y * 170 + x) * 4 + 3] > 110) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 < x0) { x0 = x1 = 85; y0 = y1 = 95; }
-  const f = Math.min(1, 60 / (x1 - x0 + 1), 57 / (y1 - y0 + 1));
+  const boyut = Math.max(x1 - x0 + 1, y1 - y0 + 1), hedef = T.tek ? 46 : [30, 40, 48][T.asama - 1] || 40;
+  const f = Math.min(Math.max(1, hedef / boyut), 60 / (x1 - x0 + 1), 57 / (y1 - y0 + 1));
   const taban = UCAN.includes(T.s.g) || T.s.ucan ? 58 : 61.5;
   return YERLESIM[tur] = { k: k * f, sx, sy, ox: 32 - f * ((x0 + x1) / 2 - 85), oy: taban - f * (y1 - 95) };
 };
+let ROTUS = true;
+// ---- v8 rötuş: delik/çıkıntı temizliği, gürültü azaltma ve hacimli ışık ----
+function rotus(c) {
+  const W = c.width, H = c.height, g = c.getContext('2d'), id = g.getImageData(0, 0, W, H), d = id.data;
+  const A = (x, y) => x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3] > 0;
+  const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  // 1) tek piksellik delikleri doldur, tek piksellik çıkıntıları sil
+  for (let gec = 0; gec < 2; gec++) {
+    const sil = [], dol = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const n = N4.filter(([dx, dy]) => A(x + dx, y + dy)).length;
+      if (A(x, y) && n <= 1) sil.push(x, y); else if (!A(x, y) && n >= 3) dol.push(x, y);
+    }
+    for (let i = 0; i < sil.length; i += 2) d[(sil[i + 1] * W + sil[i]) * 4 + 3] = 0;
+    for (let i = 0; i < dol.length; i += 2) {
+      const x = dol[i], y = dol[i + 1], j = (y * W + x) * 4; let r = 0, gg = 0, bb = 0, n = 0;
+      for (const [dx, dy] of N4) if (A(x + dx, y + dy)) { const k = ((y + dy) * W + x + dx) * 4; r += d[k]; gg += d[k + 1]; bb += d[k + 2]; n++; }
+      if (n) { d[j] = r / n; d[j + 1] = gg / n; d[j + 2] = bb / n; d[j + 3] = 255; }
+    }
+  }
+  // 2) gürültü azaltma: çevresindeki 3-4 komşu aynı renkteyken tek başına farklı olan pikseli o renge çek
+  const k = new Uint8ClampedArray(d), fark = (i, j) => Math.abs(k[i] - k[j]) + Math.abs(k[i + 1] - k[j + 1]) + Math.abs(k[i + 2] - k[j + 2]);
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+    const i = (y * W + x) * 4; if (!k[i + 3]) continue;
+    const kom = N4.map(([dx, dy]) => ((y + dy) * W + x + dx) * 4).filter(j => k[j + 3]);
+    if (kom.length < 4) continue;
+    if (kom.every(j => fark(i, j) > 60)) {
+      const ref = kom.find(j => kom.filter(q => fark(j, q) < 30).length >= 3);
+      if (ref !== undefined) { d[i] = k[ref]; d[i + 1] = k[ref + 1]; d[i + 2] = k[ref + 2]; }
+    }
+  }
+  // 3) hacim: kenara uzaklık alanından yüzey eğimi; sol-üst ışık, sağ-alt yumuşak gölge
+  const D = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) D[y * W + x] = A(x, y) ? 99 : 0;
+  for (let gec = 0; gec < 2; gec++) {
+    const yon = gec ? -1 : 1;
+    for (let y = gec ? H - 1 : 0; gec ? y >= 0 : y < H; y += yon) for (let x = gec ? W - 1 : 0; gec ? x >= 0 : x < W; x += yon) {
+      const i = y * W + x; if (!D[i]) continue;
+      const a = (x - yon >= 0 && x - yon < W) ? D[i - yon] : 0, b2 = (y - yon >= 0 && y - yon < H) ? D[i - yon * W] : 0;
+      D[i] = Math.min(D[i], a + 1, b2 + 1);
+    }
+  }
+  const dd = (x, y) => x >= 0 && y >= 0 && x < W && y < H ? D[y * W + x] : 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const v = D[y * W + x]; if (!v || v > 5) continue;
+    const gx = dd(x + 1, y) - dd(x - 1, y), gy = dd(x, y + 1) - dd(x, y - 1), l = Math.hypot(gx, gy) || 1;
+    // yüzey normali içe doğru gradyanın tersi; ışık sol-üstten
+    const isik = ((gx / l) * .62 + (gy / l) * .78), guc = (1 - (v - 1) / 5) * .25, i = (y * W + x) * 4;
+    if (isik > .15) { const t = guc * isik; d[i] += (255 - d[i]) * t; d[i + 1] += (250 - d[i + 1]) * t; d[i + 2] += (235 - d[i + 2]) * t; }
+    else if (isik < -.25) { const t = guc * -isik * .9; d[i] = d[i] * (1 - t) + 30 * t; d[i + 1] = d[i + 1] * (1 - t) + 22 * t; d[i + 2] = d[i + 2] * (1 - t) + 60 * t; }
+  }
+  g.putImageData(id, 0, 0); return c;
+}
 yaratikResmi = function (tur, arka = false, golge = false) {
   const anahtar = tur + (arka ? 'A' : '') + (golge || '');
   if (RESIM[anahtar]) return RESIM[anahtar];
@@ -162,7 +216,7 @@ yaratikResmi = function (tur, arka = false, golge = false) {
   g.translate(Y.ox, Y.oy); g.scale(Y.k * (Y.sx || 1), Y.k * (Y.sy || 1));
   yaratikCiz(g, T.s, arka, T.tip);
   g.setTransform(1, 0, 0, 1, 0, 0);
-  if (!golge) { const a = g.getImageData(0, 0, 64, 64), dd = a.data; for (let i = 3; i < dd.length; i += 4) dd[i] = dd[i] > 110 ? 255 : 0; g.putImageData(a, 0, 0); desenUygula(c, T); }
+  if (!golge) { const a = g.getImageData(0, 0, 64, 64), dd = a.data; for (let i = 3; i < dd.length; i += 4) dd[i] = dd[i] > 110 ? 255 : 0; g.putImageData(a, 0, 0); desenUygula(c, T); if (ROTUS) rotus(c); }
   const hay = T.tip === 'hayalet';
   const sz = hay && (UCAN.includes(T.s.g) || T.s.ucan) && !(T.s.x || []).includes('mum');
   yaratikPikselle(c, golge, { hayalet: sz, kontur: hay ? karisim(T.s.v || '#c8b8ff', '#ffffff', .1) : null, isilti: T.efsane ? (T.s.v || '#ffe88a') : null });

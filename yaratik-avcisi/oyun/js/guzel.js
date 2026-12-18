@@ -16,7 +16,7 @@ const ARKA_TEMA = {
 };
 const _eskiArkaPlan = arkaPlan;
 const ARKA_GUZEL = {};
-// Olta savaşı: açık deniz, yaratık suyun içinden çıkar, oyuncu iskelede
+// Olta savaşı: açık deniz, ottomon suyun içinden çıkar, oyuncu iskelede
 function denizArka() {
   const c = tuval(192, 192), x = c.getContext('2d'), r = tohum(4242);
   const gk = x.createLinearGradient(0, 0, 0, 70); gk.addColorStop(0, '#4a9ae8'); gk.addColorStop(1, '#cfeeff'); x.fillStyle = gk; x.fillRect(0, 0, 192, 70);

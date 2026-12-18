@@ -1,7 +1,7 @@
 "use strict";
 // =====================================================================
-//  v7 ANİMASYONLAR: savaşa küreyle yaratık gönderme, geri çağırma,
-//  vahşi yaratık girişi, saldırı öncesi güç toplama, seviye ve zafer
+//  v7 ANİMASYONLAR: savaşa küreyle ottomon gönderme, geri çağırma,
+//  vahşi ottomon girişi, saldırı öncesi güç toplama, seviye ve zafer
 //  efektleri, tipe göre zenginleşen evrim gösterisi.
 // =====================================================================
 
@@ -20,7 +20,7 @@ function atisTopuCiz(x, px, py, olcek, aci, kapak, renk = '#e8443a') {
   x.restore();
 }
 
-// Yaratığı küreyle sahaya gönder: eğitmen fırlatır → küre yay çizer → yere değip seker → havada açılır → ışıktan yaratık çıkar
+// Ottomonu küreyle sahaya gönder: eğitmen fırlatır → küre yay çizer → yere değip seker → havada açılır → ışıktan ottomon çıkar
 async function kureyleGonder(kim, ara = false) {
   if (!S) return;
   const o = kim === 'o', m = o ? oA() : dA();
@@ -61,7 +61,7 @@ async function geriCagir(kim) {
   if (o) S.oGoster = false; else S.dGoster = false;
   S.girBeyaz = null;
 }
-// Vahşi yaratık çalıların arasından fırlar ve sahaya kayarak gelir
+// Vahşi ottomon çalıların arasından fırlar ve sahaya kayarak gelir
 async function vahsiGiris(efsane) {
   const K = KONUM.d;
   if (efsane) {
@@ -157,7 +157,7 @@ const EVRIM_TEMA = {
     const x = b, Y = TUR[E.yeni], tip = Y.tip, V = Y.s.v || TIP[tip].renk, t = Math.min(1, (now - E.t0) / 3200);
     if (!E.bitti) {
       if (Math.random() < .55 + t * .4) (EVRIM_TEMA[tip] || EVRIM_TEMA.normal)(96, 84, t);
-      // kristal koza: son anlarda yaratığın etrafında kapanır ve çatlar
+      // kristal koza: son anlarda ottomonun etrafında kapanır ve çatlar
       if (t > .55) {
         const k = Math.min(1, (t - .55) / .3), w = 54 * (1.4 - k * .4), h = 62 * (1.4 - k * .4);
         x.globalAlpha = .25 + k * .45; x.globalCompositeOperation = 'lighter';

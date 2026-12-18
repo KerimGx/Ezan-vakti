@@ -1,14 +1,14 @@
 "use strict";
 // =====================================================================
-//  v6 — SU YARATIKLARI VE OLTA
-//  • Yalnızca suda yaşayan yaratıklar çimende çıkmaz; olta ile tutulur.
+//  v6 — SU OTTOMONLARI VE OLTA
+//  • Yalnızca suda yaşayan ottomonlar çimende çıkmaz; olta ile tutulur.
 //  • Hem karada hem suda yaşayabilenler (amfibiler) çimende de, suda da çıkar.
 //  • Suyu olmayan bazı bölgelere gölet eklenir.
 // =====================================================================
 
 // Yalnızca suda yaşayan eski soylar (yeni su soyları SU_SOY'a yaratiklar.js'te eklenir)
 ['yilancik', 'balikcik', 'pusbaligi', 'agucuk', 'ahtapotcuk', 'derinisik', 'mercancik'].forEach(id => SU_SOY.add(id));
-// Karada da yaşayabilen su yaratıkları (amfibiler)
+// Karada da yaşayabilen su ottomonları (amfibiler)
 const AMFIBI = new Set(['damlacik', 'fokurtu', 'foki', 'kaplumbik', 'kabukcuk', 'salyancik', 'camurcuk', 'pengucuk', ...EK_AMFIBI]);
 const soyKoku = id => SOYLAR[TUR[id].soy].ids[0];
 const suYaratigi = id => SU_SOY.has(soyKoku(id));
@@ -41,7 +41,7 @@ const SU_TABLO = {
 
 // Suyu olmayan bölgelere gölet: çevresi yürünebilir düz zeminden seçilen dikdörtgen
 const GOLET = { orman: [5, 3], perili: [4, 3], karli: [5, 3], simsek: [4, 3], zirve: [5, 3] };
-const YURUNUR = new Set('.gPFKBCvuNGmIXdjz0_:~=@'.split('')), OT_KARO = 'gGuz';
+const YURUNUR = new Set('.gPFKBCvuNGmIXdjz0_:~=@?'.split('')), OT_KARO = 'gGuz';
 function goletKaz(k, gw, gh) {
   const h = HARITALAR[k]; if (!h) return;
   for (let y = 0; y < h.H; y++) for (let x = 0; x < h.W; x++) if (h.m[y][x] === 'W') return; // zaten suyu var
@@ -62,7 +62,7 @@ function goletKaz(k, gw, gh) {
 }
 for (const k in GOLET) for (const [gw, gh] of [GOLET[k], [4, 2], [3, 2]]) { goletKaz(k, gw, gh); if (HARITALAR[k].golet) break; }
 
-// Çimen tablolarından yalnızca-su yaratıklarını çıkar; çimendeki amfibileri olta tablosuna da ekle
+// Çimen tablolarından yalnızca-su ottomonlarını çıkar; çimendeki amfibileri olta tablosuna da ekle
 for (const k in HARITALAR) {
   const h = HARITALAR[k]; if (h.ic) continue;
   if (h.vahsi) {
@@ -86,7 +86,7 @@ function suAsama(kok, lv) {
   n.ad = 'Balıkçı Hasan Reis'; n.stil = { osm: 1, sac: '#d8d0c0', sacTip: 'kisa', ust: '#e8e0cc', alt: '#3a4a5a', sapka: '#3a5a8a', sapkaTip: 'kalpak', yelek: '#2a6a8a', kusak: '#c8402e', sakal: 1 };
   n.ozel = async () => {
     if (!O.bayrak.olta) {
-      await say('Balıkçı Hasan Reis: Hoş geldin evlat! Bu sularda ne yaratıklar yaşar bilsen...');
+      await say('Balıkçı Hasan Reis: Hoş geldin evlat! Bu sularda ne ottomonlar yaşar bilsen...');
       await say('Balıkçı Hasan Reis: Suda yaşayanlar karaya hiç çıkmaz; onları ancak oltayla tutabilirsin.');
       await say('Balıkçı Hasan Reis: Al, babamdan kalma bu oltayı sana veriyorum. Bereketli olsun!');
       O.bayrak.olta = 1; melodi([523, 659, 784, 1047], .12);
@@ -94,10 +94,10 @@ function suAsama(kok, lv) {
       await say('Balıkçı Hasan Reis: Şamandıra suya batınca hemen A\'ya bas! Geç kalırsan kaçar.');
       kaydet(); return;
     }
-    const s = ['Balıkçı Hasan Reis: Şamandıra dalınca çabuk ol! Su yaratıkları sabırsızdır.',
+    const s = ['Balıkçı Hasan Reis: Şamandıra dalınca çabuk ol! Su ottomonları sabırsızdır.',
       'Balıkçı Hasan Reis: Denizde yunuslar, göllerde denizatları... Her suyun kendi sakinleri var.',
       'Balıkçı Hasan Reis: Kurbağalar ve kaplumbağalar hem karada hem suda yaşar; onları çimende de görürsün.',
-      'Balıkçı Hasan Reis: Sırtında ada taşıyan bir balina görmüşler... Ummanbaba derler ona.'];
+      'Balıkçı Hasan Reis: Sırtında ada taşıyan bir balina görmüşler... Ummanata derler ona.'];
     await say(s[Math.floor(Math.random() * s.length)]);
   };
 })();

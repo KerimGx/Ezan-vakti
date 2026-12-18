@@ -240,7 +240,17 @@ m.ps([(8, 4), (13, 14), (19, 23)], 'k')
 m.p(9, 23, 'S')
 H['zirve'] = m
 
-# ---------------- DOĞRULAMA ----------------
+# @@GENISLET@@
+# =====================================================================
+#  GENİŞLETME: her çekirdek harita, etrafına yeni bölgelerle büyütülür.
+#  Çekirdek (eski harita) aynen korunur, (L, T) kadar kaydırılır.
+#  Her yeni bölgenin çekirdeğe tek bir kapısı vardır: böylece hikâye
+#  engelleri (bekçiler, komutanlar) yan yoldan aşılamaz.
+# =====================================================================
+import random
+
+GECER = GECER | {'?'}
+OYULUR = set('TntxUVcRYf')
 BAGLANTI = {
     'kasaba': [('kuzey', 'cayir')], 'cayir': [('kuzey', 'orman'), ('guney', 'kasaba')],
     'orman': [('kuzey', 'liman'), ('guney', 'cayir')], 'liman': [('guney', 'orman'), ('dogu', 'sahil')],
@@ -249,6 +259,40 @@ BAGLANTI = {
     'bataklik': [('guney', 'simsek'), ('bati', 'perili')], 'perili': [('dogu', 'bataklik'), ('kuzey', 'zirve')],
     'zirve': [('guney', 'perili'), ('kuzey', 'tapinak')], 'tapinak': [('guney', 'zirve')],
 }
+T_ = lambda **k: k
+TEMA = {
+    'kasaba': T_(z='.', d='T', k='T', ot=None, su='W', cicek='F', kaya='R', deko='', cati='rbhlyo', ev=7, cim='g', sira=(10, 6, 10, 10)),
+    'cayir': T_(z='.', d='T', k='T', ot='g', su='W', cicek='F', kaya='R', deko='', cati='rhy', ev=2, sira=(8, 6, 8, 6)),
+    'orman': T_(z='.', d='T', k='T', ot='g', su=None, cicek='F', kaya='R', deko='', cati='o', ev=1, sira=(8, 6, 8, 6)),
+    'liman': T_(z='.', d='T', k='T', ot=None, su='W', cicek='F', kaya=None, deko='e', cati='rbyhl', ev=6, sira=(8, 6, 0, 6)),
+    'sahil': T_(z='K', d='T', k='T', ot='g', su='W', cicek=None, kaya='R', deko='Y', cati='hy', ev=2, sira=(0, 0, 0, 9)),
+    'magara': T_(z='C', d='c', k='c', ot=None, su='W', cicek=None, kaya='R', deko='k', cati='', ev=0, sira=(6, 6, 6, 6)),
+    'volkan': T_(z='v', d='V', k='V', ot='u', su='L', cicek=None, kaya='R', deko='', cati='o', ev=1, sira=(7, 6, 7, 6)),
+    'karli': T_(z='N', d='n', k='n', ot='G', su=None, cicek=None, kaya='R', deko='', cati='ab', ev=2, sira=(7, 6, 7, 6)),
+    'tapinak': T_(z='m', d='U', k='U', ot='g', su=None, cicek=None, kaya=None, deko='pk', cati='', ev=0, sira=(6, 6, 6, 4)),
+    'yayla': T_(z='.', d='T', k='T', ot='g', su='W', cicek='F', kaya='R', deko='', cati='rh', ev=2, sira=(7, 6, 7, 6)),
+    'simsek': T_(z='.', d='T', k='T', ot='g', su=None, cicek='F', kaya=None, deko='e', cati='rbaly', ev=5, sira=(8, 6, 8, 6)),
+    'bataklik': T_(z='j', d='T', k='T', ot='z', su='s', cicek=None, kaya=None, deko='', cati='a', ev=1, sira=(7, 6, 7, 6)),
+    'perili': T_(z='.', d='t', k='t', ot='g', su=None, cicek=None, kaya=None, deko='Ze', cati='lo', ev=2, sira=(7, 6, 7, 6)),
+    'zirve': T_(z='d', d='x', k='x', ot='g', su=None, cicek=None, kaya='R', deko='', cati='ao', ev=1, sira=(7, 6, 7, 6)),
+}
+YER_AD = {
+    'kasaba': ['Bağlar Mahallesi', 'Değirmen Sokağı', 'Çınaraltı', 'Kuyubaşı', 'Gül Bahçesi'],
+    'cayir': ['Gelincik Tarlası', 'Arı Yolu', 'Papatya Çayırı', 'Söğütlü Dere'],
+    'orman': ['Yaşlı Meşe Patikası', 'Baykuş Korusu', 'Mantar Vadisi', 'Ladin Yolu'],
+    'liman': ['Balıkçılar Çarşısı', 'Kayıkhane Sokağı', 'Martı Mahallesi', 'Fener Yolu'],
+    'sahil': ['Kumsal Obası', 'Midye Koyu', 'Martı Kayalığı'],
+    'magara': ['Yankı Galerisi', 'Damlataş Salonu', 'Mavi Kristal Dehlizi', 'Derin Kuyu'],
+    'volkan': ['Kül Ovası', 'Kükürt Pınarı', 'Bazalt Sütunları', 'Kor Vadisi'],
+    'karli': ['Ayaz Geçidi', 'Buz Şelalesi', 'Kızak Yolu', 'Kartal Tepesi'],
+    'tapinak': ['Gök Bahçesi', 'Yıldız Revakı', 'Bulut Avlusu', 'Sessiz Sütunlar'],
+    'yayla': ['Çoban Çeşmesi', 'Kekik Yamacı', 'Yayla Obası', 'Rüzgâr Tepesi'],
+    'simsek': ['Bakır Mahallesi', 'Bobin Sokağı', 'Kıvılcım Meydanı', 'Atölyeler'],
+    'bataklik': ['Sazlık', 'Kurbağa Gölü', 'Sisli Kıyı', 'Çürük Kütükler'],
+    'perili': ['Eski Mezarlık', 'Fener Sokağı', 'Baykuş Kulesi', 'Sessiz Bağ'],
+    'zirve': ['Kartal Yuvası', 'Ejder Basamakları', 'Bulut Geçidi', 'Rüzgâr Kayalığı'],
+}
+YON_D = {'kuzey': (0, -1), 'guney': (0, 1), 'bati': (-1, 0), 'dogu': (1, 0)}
 
 
 def acik_kenar(m, yon):
@@ -258,38 +302,328 @@ def acik_kenar(m, yon):
     if yon == 'dogu': return [(m.W - 1, y) for y in range(m.H) if m.g[y][m.W - 1] in GECER]
 
 
+def bfs(g, W, H, bas, gec=GECER):
+    gor = {bas}; q = deque([bas])
+    while q:
+        x, y = q.popleft()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            n = (x + dx, y + dy)
+            if 0 <= n[0] < W and 0 <= n[1] < H and n not in gor and g[n[1]][n[0]] in gec:
+                gor.add(n); q.append(n)
+    return gor
+
+
+ENGEL = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'engeller.json'))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'engeller.json')) else {}
+
+
+def genislet(ad, cek, tema, seed):
+    L, T, R, B = tema['sira']
+    tutulu = set((x + L, y + T) for x, y in ENGEL.get(ad, []))
+    rnd = random.Random(seed)
+    cw, ch = cek.W, cek.H
+    W, Hh = cw + L + R, ch + T + B
+    m = M(W, Hh, tema['z'], tema['k'])
+    g = m.g
+    for y in range(ch):
+        for x in range(cw):
+            g[T + y][L + x] = cek.g[y][x]
+    icinde = lambda x, y: L <= x < L + cw and T <= y < T + ch
+    kenar = lambda x, y: x == 0 or y == 0 or x == W - 1 or y == Hh - 1
+    ayrilmis = set()  # özellik konmayacak hücreler
+    # kıyı devamı: çekirdek kenarındaki su dışarı uzar
+    for x in range(cw):
+        if cek.g[0][x] == 'W':
+            for y in range(0, T): g[y][L + x] = 'W'; ayrilmis.add((L + x, y))
+        if cek.g[ch - 1][x] == 'W':
+            for y in range(T + ch, Hh): g[y][L + x] = 'W'; ayrilmis.add((L + x, y))
+    for y in range(ch):
+        if cek.g[y][0] == 'W':
+            for x in range(0, L): g[T + y][x] = 'W'; ayrilmis.add((x, T + y))
+        if cek.g[y][cw - 1] == 'W':
+            for x in range(L + cw, W): g[T + y][x] = 'W'; ayrilmis.add((x, T + y))
+    # çıkış koridorları (duvarla çevrili)
+    for yon, _ in BAGLANTI.get(ad, []):
+        dx, dy = YON_D[yon]
+        hucreler = acik_kenar(cek, yon)
+        kalin = {'kuzey': T, 'guney': B, 'bati': L, 'dogu': R}[yon]
+        if not kalin: continue
+        for (x, y) in hucreler:
+            chh = cek.g[y][x]
+            bx, by = L + x, T + y
+            for k in range(1, kalin + 1):
+                nx, ny = bx + dx * k, by + dy * k
+                g[ny][nx] = chh; ayrilmis.add((nx, ny))
+                for sx, sy in ((dy, dx), (-dy, -dx)):  # yanlar
+                    wx, wy = nx + sx, ny + sy
+                    if 0 <= wx < W and 0 <= wy < Hh and (wx - bx * 0, wy) and not icinde(wx, wy) and (wx, wy) not in ayrilmis:
+                        if not (yon in ('kuzey', 'guney') and (wx - L, ) and any(wx == L + h[0] for h in hucreler)) and \
+                           not (yon in ('bati', 'dogu') and any(wy == T + h[1] for h in hucreler)):
+                            g[wy][wx] = tema['d']; ayrilmis.add((wx, wy))
+    # köşe ayırıcıları: sol/sağ bölgeler üst/alt bölgelerden ayrılır
+    for (x0, x1) in ((1, L - 1), (L + cw, W - 2)):
+        if x1 < x0: continue
+        for x in range(x0, x1 + 1):
+            for y in (T, T + ch - 1):
+                if T > 0 and y == T or B > 0 and y == T + ch - 1:
+                    if (x, y) not in ayrilmis or g[y][x] != 'W':
+                        if g[y][x] != 'W': g[y][x] = tema['d']
+                        ayrilmis.add((x, y))
+    # bölgeler
+    serbest = lambda x, y: not icinde(x, y) and not kenar(x, y) and (x, y) not in ayrilmis and g[y][x] in GECER
+    gor, bolgeler = set(), []
+    for y in range(Hh):
+        for x in range(W):
+            if (x, y) in gor or not serbest(x, y): continue
+            comp = {(x, y)}; q = deque([(x, y)]); gor.add((x, y))
+            while q:
+                a, b2 = q.popleft()
+                for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    n = (a + ddx, b2 + ddy)
+                    if 0 <= n[0] < W and 0 <= n[1] < Hh and n not in gor and serbest(*n):
+                        gor.add(n); comp.add(n); q.append(n)
+            bolgeler.append(comp)
+    ek = {'gizli': [], 'npcYer': [], 'tabela': {}, 'gizliEsya': [], 'kapilar': [], 'sandik': [], 'meyve': []}
+    adlar = YER_AD[ad][:]; rnd.shuffle(adlar)
+    gizli_konuldu = False
+    bolgeler.sort(key=len, reverse=True)
+    zemin_cek = tema['z']
+    for bi, comp in enumerate(bolgeler):
+        if len(comp) < 14:
+            for (x, y) in comp: g[y][x] = tema['d']
+            continue
+        cx = sum(p[0] for p in comp) / len(comp); cy = sum(p[1] for p in comp) / len(comp)
+        # kapı adayları
+        adaylar = []
+        for (x, y) in comp:
+            for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                bx, by = x + ddx, y + ddy
+                if not icinde(bx, by): continue
+                yol, ok = [], False
+                for k in range(0, 7 if tema['z'] == 'C' else 4):
+                    px, py = bx + ddx * k, by + ddy * k
+                    if not icinde(px, py): break
+                    c = g[py][px]
+                    if c in GECER:
+                        ok = k > 0; break
+                    if c not in OYULUR: break
+                    yol.append((px, py))
+                if ok and yol:
+                    hedef = (bx + ddx * len(yol), by + ddy * len(yol))
+                    if g[hedef[1]][hedef[0]] in 'SQ': continue
+                    if any((hedef[0] + a, hedef[1] + b3) in tutulu for a, b3 in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))): continue
+                    p = abs(x - cx) + abs(y - cy) + len(yol) * 3 + rnd.random()
+                    adaylar.append((p, (x, y), yol))
+        if not adaylar:
+            for (x, y) in comp: g[y][x] = tema['d']
+            continue
+        adaylar.sort(key=lambda a: a[0])
+        _, kapi, yol = adaylar[0]
+        for (px, py) in yol: g[py][px] = zemin_cek
+        ek['kapilar'].append([kapi[0], kapi[1]])
+        # iç şerit: çekirdeğe komşu hücreler boş kalır
+        serit = set(p for p in comp if any(icinde(p[0] + a, p[1] + b2) for a, b2 in ((1, 0), (-1, 0), (0, 1), (0, -1))))
+        serit.add(kapi)
+        bos = set(comp)
+        x_min = min(p[0] for p in comp); x_max = max(p[0] for p in comp)
+        y_min = min(p[1] for p in comp); y_max = max(p[1] for p in comp)
+        hedefler = []  # erişilmesi gereken hücreler (kapı önleri, gizli girişleri)
+
+        def baglimi():
+            ulas = bfs(g, W, Hh, kapi)
+            for p in bos:
+                if g[p[1]][p[0]] in GECER and p not in ulas: return False
+            for p in hedefler:
+                if p not in ulas: return False
+            return True
+
+        def koy(hucreler, hedef_ek=()):
+            eski = [(x, y, g[y][x]) for (x, y, _) in hucreler]
+            for (x, y, c) in hucreler: g[y][x] = c
+            for p in hedef_ek: hedefler.append(p)
+            ok = baglimi()
+            if not ok:
+                for (x, y, c) in eski: g[y][x] = c
+                for _ in hedef_ek: hedefler.pop()
+                return False
+            for (x, y, _) in hucreler: bos.discard((x, y))
+            return True
+
+        def alan_uygun(x0, y0, w, h, pay=1):
+            for y in range(y0 - pay, y0 + h + pay):
+                for x in range(x0 - pay, x0 + w + pay):
+                    if (x, y) not in bos: return False
+                    if pay and (x, y) in serit and (y0 <= y < y0 + h and x0 <= x < x0 + w): return False
+            for y in range(y0, y0 + h):
+                for x in range(x0, x0 + w):
+                    if (x, y) in serit: return False
+            return True
+
+        def dene(w, h, yap, n=160, pay=1):
+            for _ in range(n):
+                x0 = rnd.randint(x_min, max(x_min, x_max - w + 1)); y0 = rnd.randint(y_min, max(y_min, y_max - h + 1))
+                if not alan_uygun(x0, y0, w, h, pay): continue
+                r = yap(x0, y0)
+                if r: return r
+            return None
+
+        # tabela: kapının yanında
+        bolge_ad = adlar[bi % len(adlar)]
+        for (a, b2) in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            sx, sy = kapi[0] + a, kapi[1] + b2
+            if (sx, sy) in bos and (sx, sy) not in serit and not icinde(sx, sy):
+                if koy([(sx, sy, 'S')]):
+                    ek['tabela']['%d,%d' % (sx, sy)] = bolge_ad; break
+        # gizli bahçe (haritada bir tane, en büyük bölgede)
+        if not gizli_konuldu:
+            for (gw, gh, gp) in ((8, 6, 1), (7, 6, 1), (7, 5, 1), (6, 5, 1), (7, 5, 0), (6, 5, 0), (5, 5, 0), (6, 4, 0)):
+                def gizli(x0, y0, gw=gw, gh=gh):
+                    hucre = []
+                    for y in range(y0, y0 + gh):
+                        for x in range(x0, x0 + gw):
+                            duvar = x in (x0, x0 + gw - 1) or y in (y0, y0 + gh - 1)
+                            hucre.append((x, y, tema['d'] if duvar else (tema['ot'] or tema['z'])))
+                    # giriş: çekirdeğe en yakın kenarın ortası
+                    secenek = [((x0 + gw // 2, y0), (0, -1)), ((x0 + gw // 2, y0 + gh - 1), (0, 1)), ((x0, y0 + gh // 2), (-1, 0)), ((x0 + gw - 1, y0 + gh // 2), (1, 0))]
+                    secenek.sort(key=lambda s: abs(s[0][0] + s[1][0] - (L + cw / 2)) + abs(s[0][1] + s[1][1] - (T + ch / 2)))
+                    for (gx, gy), (ox, oy) in secenek:
+                        dis = (gx + ox, gy + oy)
+                        if dis not in bos: continue
+                        h2 = [(x, y, '?' if (x, y) == (gx, gy) else c) for (x, y, c) in hucre]
+                        ic = [(x, y) for (x, y, c) in h2 if c not in (tema['d'], '?')]
+                        kose = [(x0 + 1, y0 + 1), (x0 + gw - 2, y0 + 1), (x0 + 1, y0 + gh - 2), (x0 + gw - 2, y0 + gh - 2)]
+                        kose.sort(key=lambda p: -(abs(p[0] - gx) + abs(p[1] - gy)))
+                        san, mey = kose[0], kose[1]
+                        h2 = [(x, y, '[' if (x, y) == san else ']' if (x, y) == mey else c) for (x, y, c) in h2]
+                        if koy(h2, [(gx, gy)]):
+                            ek['gizli'].append([x0 + 1, y0 + 1, x0 + gw - 2, y0 + gh - 2])
+                            ek['sandik'].append([san[0], san[1], 1]); ek['meyve'].append([mey[0], mey[1]])
+                            return True
+                    return None
+                if dene(gw, gh, gizli, 260, pay=gp):
+                    gizli_konuldu = True; break
+        # evler
+        cati = tema['cati']
+        for i in range(tema['ev'] if bi < 4 else 0):
+            if not cati: break
+            def ev(x0, y0):
+                w = 5 if rnd.random() < .5 else 4
+                c = cati[rnd.randrange(len(cati))]
+                kx = x0 + rnd.randrange(1, w - 1)
+                hucre = [(x, y, c) for y in range(y0, y0 + 2) for x in range(x0, x0 + w)] + [(x, y0 + 2, 'E' if x == kx else 'w') for x in range(x0, x0 + w)]
+                on = (kx, y0 + 3)
+                if on not in bos: return None
+                if koy(hucre, [on]): return True
+                return None
+            dene(5, 3, ev, 140)
+        # su birikintisi
+        if tema['su']:
+            for i in range(1 if rnd.random() < .7 else 2):
+                def gol(x0, y0):
+                    w, h = rnd.randint(3, 5), rnd.randint(2, 3)
+                    return koy([(x, y, tema['su']) for y in range(y0, y0 + h) for x in range(x0, x0 + w)]) or None
+                dene(5, 3, gol, 80)
+        # çimen tarlaları
+        if tema['ot']:
+            for i in range(3):
+                def cim(x0, y0):
+                    w, h = rnd.randint(3, 6), rnd.randint(2, 3)
+                    return koy([(x, y, tema['ot']) for y in range(y0, y0 + h) for x in range(x0, x0 + w)]) or None
+                dene(6, 3, cim, 80, pay=0)
+        # koru / kaya kümeleri
+        for i in range(3):
+            def koru(x0, y0):
+                w, h = rnd.randint(2, 3), 2
+                return koy([(x, y, tema['d']) for y in range(y0, y0 + h) for x in range(x0, x0 + w)]) or None
+            dene(3, 2, koru, 60)
+        # meyve çalısı ve sandık (bölge başına şansla)
+        if rnd.random() < .6:
+            def meyve(x0, y0):
+                if koy([(x0, y0, ']')]): ek['meyve'].append([x0, y0]); return True
+            dene(1, 1, meyve, 60)
+        if rnd.random() < .45:
+            def sandik(x0, y0):
+                if koy([(x0, y0, '[')]): ek['sandik'].append([x0, y0, 0]); return True
+            dene(1, 1, sandik, 60)
+        # tek tek süsler
+        deko = (tema['cicek'] or '') * 3 + (tema['kaya'] or '') * 2 + tema['deko'] * 2 + tema['d'] * 2
+        if deko:
+            for i in range(max(3, len(comp) // 18)):
+                c = deko[rnd.randrange(len(deko))]
+                def tek(x0, y0, c=c):
+                    gec = c in GECER
+                    if gec: g[y0][x0] = c; bos.discard((x0, y0)); return True
+                    return koy([(x0, y0, c)]) or None
+                dene(1, 1, tek, 30, pay=0)
+        # gizli eşya: şeride bakan bir kaya ya da ağaç
+        ulas = bfs(g, W, Hh, kapi)
+        adaygz = [(x, y) for y in range(y_min, y_max + 1) for x in range(x_min, x_max + 1)
+                  if g[y][x] in (tema['d'], 'R') and not kenar(x, y) and not icinde(x, y) and any((x + a, y + b2) in ulas for a, b2 in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+        rnd.shuffle(adaygz)
+        for p in adaygz[:1 + (len(comp) > 120)]: ek['gizliEsya'].append([p[0], p[1]])
+        # NPC yerleri: kesme noktası olmayan, düz görüşlü hücreler
+        hucreler = [p for p in bos if g[p[1]][p[0]] in GECER and p not in serit and p != kapi]
+        rnd.shuffle(hucreler)
+        sec = 0; npc_blok = {}
+        for p in hucreler[:60]:
+            if sec >= 6: break
+            eski = g[p[1]][p[0]]
+            if any(abs(p[0] - q[0]) + abs(p[1] - q[1]) < 4 for q in ek['npcYer']): continue
+            g[p[1]][p[0]] = 'T'
+            for q in npc_blok: g[q[1]][q[0]] = 'T'
+            ulas = bfs(g, W, Hh, kapi)
+            ok = all((q in ulas) for q in bos if q != p and q not in npc_blok and g[q[1]][q[0]] in GECER) and all(q in ulas for q in hedefler)
+            for q in npc_blok: g[q[1]][q[0]] = npc_blok[q]
+            g[p[1]][p[0]] = eski
+            if not ok: continue
+            # kapı önlerine komşu olmasın
+            if any(abs(p[0] - q[0]) + abs(p[1] - q[1]) <= 1 for q in hedefler): continue
+            en, yon = 0, 'asagi'
+            for yn, (a, b2) in (('yukari', (0, -1)), ('asagi', (0, 1)), ('sol', (-1, 0)), ('sag', (1, 0))):
+                k = 0
+                while k < 6 and g[p[1] + b2 * (k + 1)][p[0] + a * (k + 1)] in GECER: k += 1
+                if k > en: en, yon = k, yn
+            ek['npcYer'].append([p[0], p[1], yon, en]); sec += 1; npc_blok[p] = eski
+    ek['gizliKaro'] = tema['d']
+    return m, ek
+
+
+CEK = dict(H)
+OFS, EK = {}, {}
+for ad in list(H.keys()):
+    tema = TEMA[ad]
+    seed = sum(ord(c) * (i + 3) for i, c in enumerate(ad)) * 7919
+    m, ek = genislet(ad, CEK[ad], tema, seed)
+    H[ad] = m; OFS[ad] = [tema['sira'][0], tema['sira'][1]]; EK[ad] = ek
+
+# ---------------- DOĞRULAMA ----------------
 hata = 0
 TERS = {'kuzey': 'guney', 'guney': 'kuzey', 'dogu': 'bati', 'bati': 'dogu'}
 for ad, bs in BAGLANTI.items():
     for yon, hedef in bs:
         a = acik_kenar(H[ad], yon); b = acik_kenar(H[hedef], TERS[yon])
-        ka = [p[0] if yon in ('kuzey', 'guney') else p[1] for p in a]
-        kb = [p[0] if yon in ('kuzey', 'guney') else p[1] for p in b]
+        if yon in ('kuzey', 'guney'):
+            ka = [p[0] - OFS[ad][0] for p in a]; kb = [p[0] - OFS[hedef][0] for p in b]
+        else:
+            ka = [p[1] - OFS[ad][1] for p in a]; kb = [p[1] - OFS[hedef][1] for p in b]
         if ka != kb:
             print('KENAR UYUMSUZ', ad, yon, hedef, ka, kb); hata += 1
 
 for ad, m in H.items():
-    # tüm geçilebilir alanlar tek parça mı?
     hucre = [(x, y) for y in range(m.H) for x in range(m.W) if m.g[y][x] in GECER]
     if not hucre: continue
-    gor = {hucre[0]}; q = deque([hucre[0]])
-    while q:
-        x, y = q.popleft()
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            n = (x + dx, y + dy)
-            if 0 <= n[0] < m.W and 0 <= n[1] < m.H and n not in gor and m.g[n[1]][n[0]] in GECER:
-                gor.add(n); q.append(n)
+    gor = bfs(m.g, m.W, m.H, hucre[0])
     kopuk = [c for c in hucre if c not in gor]
     if kopuk:
         print('KOPUK ALAN', ad, kopuk[:12], len(kopuk)); hata += 1
 
 out = {k: v.satirlar() for k, v in H.items()}
 hedef = os.path.join(os.path.dirname(__file__), '..', 'oyun', 'js', 'harita_veri.js')
-os.makedirs(os.path.dirname(hedef), exist_ok=True)
 with open(hedef, 'w', encoding='utf-8') as f:
     f.write('// Otomatik üretildi: araclar/haritalar.py\nconst HARITA_SATIR = ' + json.dumps(out, ensure_ascii=False, indent=1) + ';\n')
+    f.write('const HARITA_OFS = ' + json.dumps(OFS) + ';\n')
+    f.write('const HARITA_EK = ' + json.dumps(EK, ensure_ascii=False) + ';\n')
 if '-g' in sys.argv:
     for k, v in out.items():
-        print(k); print('\n'.join(v)); print()
+        print(k, len(v[0]), 'x', len(v)); print('\n'.join(v)); print()
 print('hata:', hata)
 sys.exit(1 if hata else 0)

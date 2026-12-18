@@ -1,6 +1,6 @@
 "use strict";
 // =====================================================================
-//  YARATIK DİYARI — veri: tipler, hamleler, yaratıklar, eşyalar
+//  OTTOMON DİYARI — veri: tipler, hamleler, ottomonlar, eşyalar
 // =====================================================================
 const TIP = {
   normal: { ad: 'Normal', renk: '#9a9a78' }, ates: { ad: 'Ateş', renk: '#ee7a30' },
@@ -345,7 +345,7 @@ const SOYLAR = [
       { g: 'kure', k: 'anten', x: ['ugur', 'sinek'], r: '#d83a34', kr: '#3a3448', boy: 1.05 },
       { g: 'kure', bas: 1, k: 'anten', x: ['ugur', 'zirh'], goz: 'kizgin', r: '#b8302e', kr: '#3a3448', boy: 1.14 }] },
   { ids: ['kristalcik', 'kristalkanat', 'kristalejder'], ad: ['Kristalcik', 'Kristalkanat', 'Kristalejder'], tip: 'ejder', b: [70, 70, 70, 70], ev: [40, 55], og: 'kristal', yak: 3, exp: 90, efsane: 1,
-    ac: ['Kristal Ejderi\'nin yavrusu. Seni annesi sanıyor.', 'Kanatları gökkuşağı gibi ışık saçar.', 'Dört kristalin gücünü taşıyan efsanevi ejder.'],
+    ac: ['Billur Ejderi\'nin yavrusu. Seni annesi sanıyor.', 'Kanatları gökkuşağı gibi ışık saçar.', 'Dört kristalin gücünü taşıyan efsanevi ejder.'],
     s: [{ g: 'yuvarlak', x: ['kristal'], goz: 'parlak', r: '#9a8ae8', kr: '#e8f0ff' },
       { g: 'uzun', bas: 1, k: 'boynuz', x: ['kristal', 'kanat'], goz: 'parlak', r: '#7a6ad8', kr: '#d8f0ff', boy: 1.05 },
       { g: 'uzun', bas: 1, k: 'boynuz', x: ['kristal', 'kanatBuyuk', 'tac'], goz: 'parlak', r: '#5a4ac8', kr: '#c8f0ff', boy: 1.18 }] }
@@ -354,14 +354,17 @@ const SOYLAR = [
 // TUR tablosu yaratiklar.js içinde kurulur (yeni soylar ve efsanevilerle birlikte)
 
 const ESYA = {
-  kure: { ad: 'Yakalama Küresi', fiyat: 200, ac: 'Vahşi yaratıkları yakalar.', kure: 1 },
+  kure: { ad: 'Yakalama Küresi', fiyat: 200, ac: 'Vahşi ottomonları yakalar.', kure: 1 },
   superKure: { ad: 'Süper Küre', fiyat: 600, ac: 'Yakalama şansı daha yüksek.', kure: 1.6 },
   ultraKure: { ad: 'Ultra Küre', fiyat: 1200, ac: 'En güçlü yakalama küresi.', kure: 2.3 },
   iksir: { ad: 'İksir', fiyat: 150, ac: '20 can verir.', can: 20 },
   super: { ad: 'Süper İksir', fiyat: 400, ac: '60 can verir.', can: 60 },
   hiper: { ad: 'Hiper İksir', fiyat: 900, ac: '200 can verir.', can: 200 },
   sifaOtu: { ad: 'Şifa Otu', fiyat: 250, ac: 'Yanık, felç, donma, uyku ve zehri iyileştirir.', sifa: 1 },
-  canlandir: { ad: 'Canlandırıcı', fiyat: 900, ac: 'Bayılan yaratığı yarı canla kaldırır.', canlandir: 1 }
+  canlandir: { ad: 'Canlandırıcı', fiyat: 900, ac: 'Bayılan ottomonu yarı canla kaldırır.', canlandir: 1 },
+  dut: { ad: 'Dut', fiyat: 60, ac: 'Çalıdan toplanan tatlı dut. 30 can verir.', can: 30 },
+  ahududu: { ad: 'Ahududu', fiyat: 180, ac: 'Mis kokulu ahududu. 70 can verir.', can: 70 },
+  alic: { ad: 'Alıç', fiyat: 200, ac: 'Ekşi alıç; zehir, yanık, felç, donma ve uykuyu giderir.', sifa: 1 }
 };
 const MAGAZA = {
   kasaba: ['kure', 'iksir', 'sifaOtu'],

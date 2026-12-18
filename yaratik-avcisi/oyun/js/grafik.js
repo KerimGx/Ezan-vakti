@@ -1,6 +1,6 @@
 "use strict";
 // =====================================================================
-//  Grafik: piksel karolar (otomatik kenar), yaratıklar, karakterler
+//  Grafik: piksel karolar (otomatik kenar), ottomonlar, karakterler
 // =====================================================================
 function tuval(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function elips(g, x, y, rx, ry, c) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), 0, 0, Math.PI * 2); g.fill(); }
@@ -271,7 +271,7 @@ function karoGetir(h, x, y, kare) {
   return c;
 }
 
-// ------------------------------ YARATIKLAR ----------------------------
+// ------------------------------ OTTOMONLAR ----------------------------
 function karisim(a, b, t) { const x = rgb(a), y = rgb(b); return hexle(x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t); }
 // Renk tonlu gölge (morumsu) ve sıcak ışık
 const golgeR = (c, f = .72) => karisim(koyu(c, f), '#3a2a6a', .18);
@@ -996,7 +996,7 @@ function yaratikCiz(g, s, arka, tip) {
     if (var_('dikis')) { g.strokeStyle = '#5a3a4a'; g.lineWidth = .7; g.beginPath(); g.moveTo(-9, fy - 5); g.lineTo(-6, fy - 7); g.moveTo(-8.5, fy - 7); g.lineTo(-6.5, fy - 4.5); g.stroke(); }
   });
 }
-// Yaratık için piksel son işlem: renk tonlu kontur, kenar ışığı ve gölgesi; hayaletlerde saydam etek, efsanevilerde ışıltı
+// Ottomon için piksel son işlem: renk tonlu kontur, kenar ışığı ve gölgesi; hayaletlerde saydam etek, efsanevilerde ışıltı
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 function yaratikPikselle(c, golge, o = {}) {
   const W = c.width, H = c.height, g = c.getContext('2d'), id = g.getImageData(0, 0, W, H), d = id.data;
@@ -1041,7 +1041,7 @@ function yaratikPikselle(c, golge, o = {}) {
 }
 const RESIM = {}, YERLESIM = {};
 function asamaOlcek(T) { return (T.tek ? 1.3 : [.8, 1.04, 1.3][T.asama - 1]) * (T.s.boy || 1) * 1.2; }
-// Yaratığı 64x64 içine sığdır, ayakları zemine oturt
+// Ottomonu 64x64 içine sığdır, ayakları zemine oturt
 function yaratikYerlesim(tur) {
   if (YERLESIM[tur]) return YERLESIM[tur];
   const T = TUR[tur], c = tuval(170, 170), g = c.getContext('2d'), k = asamaOlcek(T);
@@ -1049,7 +1049,8 @@ function yaratikYerlesim(tur) {
   const d = g.getImageData(0, 0, 170, 170).data; let x0 = 170, x1 = 0, y0 = 170, y1 = 0;
   for (let y = 0; y < 170; y++) for (let x = 0; x < 170; x++) if (d[(y * 170 + x) * 4 + 3] > 110) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
   if (x1 < x0) { x0 = x1 = 85; y0 = y1 = 95; }
-  const f = Math.min(1, 60 / (x1 - x0 + 1), 57 / (y1 - y0 + 1));
+  const boyut = Math.max(x1 - x0 + 1, y1 - y0 + 1), hedef = T.tek ? 46 : [30, 40, 48][T.asama - 1] || 40;
+  const f = Math.min(Math.max(1, hedef / boyut), 60 / (x1 - x0 + 1), 57 / (y1 - y0 + 1));
   const taban = UCAN.includes(T.s.g) || T.s.ucan ? 58 : 61.5;
   return YERLESIM[tur] = { k: k * f, ox: 32 - f * ((x0 + x1) / 2 - 85), oy: taban - f * (y1 - 95) };
 }

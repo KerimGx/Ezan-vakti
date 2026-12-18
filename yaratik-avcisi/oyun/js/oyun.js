@@ -1,6 +1,6 @@
 "use strict";
 // =====================================================================
-//  YARATIK DİYARI: KRİSTAL EFSANESİ — oyun motoru
+//  OTTOMON DİYARI: KRİSTAL EFSANESİ — oyun motoru
 // =====================================================================
 const $ = id => document.getElementById(id);
 const bekle = ms => new Promise(r => setTimeout(r, ms));
@@ -10,12 +10,12 @@ const KAYIT = 'yaratikDiyari_kayit_v2', AYAR = 'yaratikDiyari_ayar';
 let O = null, S = null, E = null, HK = null;
 let durum = 'baslik', kilit = false, hareket = null, adimSay = 0, perdeA = 0, banner = null, carpmaSes = 0, flasD = null;
 let ayar = Object.assign({ muzik: true, ses: true }, (() => { try { return JSON.parse(localStorage.getItem(AYAR)) || {}; } catch (e) { return {}; } })());
-const varsayilan = () => ({ isim: 'Kaşif', harita: 'kasaba', x: 10, y: 12, yon: 'sol', takim: [], kutu: [], canta: { kure: 0, iksir: 0 }, para: 1000, yenilen: {}, bayrak: {}, gorulen: {}, yakalanan: {}, alinan: {}, rozet: [], sonSifa: { harita: 'kasaba', x: 3, y: 5 }, baslangic: null, sure: 0 });
+const varsayilan = () => ({ v8: 1, isim: 'Kaşif', harita: 'kasaba', x: 10 + HARITA_OFS.kasaba[0], y: 12 + HARITA_OFS.kasaba[1], yon: 'sol', takim: [], kutu: [], canta: { kure: 0, iksir: 0 }, para: 1000, yenilen: {}, bayrak: {}, gorulen: {}, yakalanan: {}, alinan: {}, rozet: [], sonSifa: { harita: 'kasaba', x: 3 + HARITA_OFS.kasaba[0], y: 5 + HARITA_OFS.kasaba[1] }, baslangic: null, sure: 0 });
 const harita = () => HARITALAR[O.harita];
 const ETIKET = {
 };
 
-// ------------------------------ YARATIK -----------------------------
+// ------------------------------ OTTOMON -----------------------------
 const gerekenTP = lv => Math.floor(4 * lv ** 3 / 5);
 // --- Soy Değeri (IV), Emek Puanı (EV) ve Mizaç (Nature) ---
 const STAT4 = ['hp', 'atk', 'def', 'spd'];
@@ -41,7 +41,7 @@ function stat(m) {
   const f = (v, k) => { let x = ham(v, k) + 5; if (mz.art !== mz.az) { if (mz.art === k) x = Math.floor(x * 1.1); if (mz.az === k) x = Math.floor(x * .9); } return x; };
   return { hp: ham(b[0], 'hp') + m.lv + 10, atk: f(b[1], 'atk'), def: f(b[2], 'def'), spd: f(b[3], 'spd') };
 }
-// Yenilen yaratığın en güçlü yanından Emek Puanı kazanılır
+// Yenilen ottomonun en güçlü yanından Emek Puanı kazanılır
 function emekVer(m, d) {
   soyVer(m); const T = TUR[d.tur], en = T.b.indexOf(Math.max(...T.b)), k = STAT4[en];
   const miktar = T.tek ? 3 : T.asama;
@@ -95,7 +95,7 @@ const tus = { yukari: 0, asagi: 0, sol: 0, sag: 0, B: 0 };
 function tusSifirla() { for (const k in tus) tus[k] = 0; document.querySelectorAll('.bas').forEach(e => e.classList.remove('bas')); }
 function dialogKapat() { $('dialog').style.display = 'none'; }
 const kisiAdi = t => t.replace(/\{isim\}/g, O ? O.isim : '');
-// Savaşta yazı kutuları ekranın altındaki kontrol alanına iner; yaratıklar hiç örtülmez
+// Savaşta yazı kutuları ekranın altındaki kontrol alanına iner; ottomonlar hiç örtülmez
 function yerlestir(el) { const sv = durum === 'savas'; $('app').classList.toggle('savasta', sv); const hedef = sv ? $('savasAlan') : $('ekran'); if (el.parentNode !== hedef) hedef.appendChild(el); }
 async function say(metin, oto = 0) {
   metin = kisiAdi(metin);
@@ -150,7 +150,7 @@ const bilgi = (baslik, icerik) => menu([], { panel: true, baslik, icerik });
 function isimSor() {
   return new Promise(res => {
     const p = $('panel');
-    p.innerHTML = `<div class="pust"><b>Adın ne?</b></div><div class="icerik">Yaratık Diyarı'nda seni hangi isimle tanısınlar?<br><br>
+    p.innerHTML = `<div class="pust"><b>Adın ne?</b></div><div class="icerik">Ottomon Diyarı'nda seni hangi isimle tanısınlar?<br><br>
       <input id="isimGir" maxlength="10" value="" placeholder="Kaşif" style="font:inherit;font-size:20px;width:100%;padding:8px;border-radius:8px;border:2px solid #3a3552" autocomplete="off"></div>
       <div class="mliste" style="grid-template-columns:1fr"><button id="isimTamam">✔ Tamam</button></div>`;
     p.style.display = 'flex';
@@ -210,7 +210,20 @@ addEventListener('contextmenu', e => e.preventDefault());
 
 // ------------------------------ KAYIT --------------------------------
 function kaydet() { try { localStorage.setItem(KAYIT, JSON.stringify(O)); } catch (e) { } }
-function yukle() { try { const k = localStorage.getItem(KAYIT); if (!k) return null; const v = Object.assign(varsayilan(), JSON.parse(k)); for (const m of [...v.takim, ...v.kutu]) { soyVer(m); m.hp = Math.min(m.hp, stat(m).hp); } return v; } catch (e) { return null; } }
+function yukle() { try { const k = localStorage.getItem(KAYIT); if (!k) return null; const ham = JSON.parse(k), v = Object.assign(varsayilan(), ham); if (!ham.v8) kayitTasi(v); for (const m of [...v.takim, ...v.kutu]) { soyVer(m); m.hp = Math.min(m.hp, stat(m).hp); } return v; } catch (e) { return null; } }
+// v8 öncesi kayıtlar: haritalar büyüdüğü için konumlar kaydırılır
+function kayitTasi(v) {
+  const icAnahtar = (hk, x, y) => { const of = HARITA_OFS[hk] || [0, 0]; return `ic_${hk}_${x + of[0]}_${y + of[1]}`; };
+  const tasi = o => {
+    if (!o || !o.harita) return;
+    const m = o.harita.match(/^ic_([a-z]+)_(\d+)_(\d+)$/);
+    if (m) o.harita = icAnahtar(m[1], +m[2], +m[3]);
+    else { const of = HARITA_OFS[o.harita] || [0, 0]; o.x += of[0]; o.y += of[1]; }
+  };
+  tasi(v); tasi(v.sonSifa);
+  for (const key of Object.keys(v.alinan || {})) { const m = key.match(/^ic_([a-z]+)_(\d+)_(\d+)(_.*)$/); if (m) v.alinan[icAnahtar(m[1], +m[2], +m[3]) + m[4]] = 1; }
+  v.v8 = 1;
+}
 function ayarKaydet() { try { localStorage.setItem(AYAR, JSON.stringify(ayar)); } catch (e) { } }
 
 // ------------------------------ PERDE ---------------------------------
@@ -228,7 +241,7 @@ async function olay(fn) {
 }
 const YON = { yukari: [0, -1], asagi: [0, 1], sol: [-1, 0], sag: [1, 0] };
 const TERS = { yukari: 'asagi', asagi: 'yukari', sol: 'sag', sag: 'sol' };
-const GECER = new Set('.gPFKBCvuNGmIXdjz0_:~=@'.split(''));
+const GECER = new Set('.gPFKBCvuNGmIXdjz0_:~=@?'.split(''));
 const OTLUK = 'gGuz';
 function karoAl(h, x, y) { if (y < 0 || y >= h.H || x < 0 || x >= h.W) return null; return h.m[y][x]; }
 const gorunur = n => !n.gorunur || n.gorunur();
@@ -265,9 +278,17 @@ async function haritaGir(hedef, x, y, yon) {
 }
 async function gecis(hedef, yonu) {
   await perde(1, 200);
-  const h2 = HARITALAR[hedef];
-  let x = O.x, y = O.y;
+  const h1 = harita(), h2 = HARITALAR[hedef], o1 = h1.ofs || [0, 0], o2 = h2.ofs || [0, 0];
+  let x = O.x - o1[0] + o2[0], y = O.y - o1[1] + o2[1];
   if (yonu === 'kuzey') y = h2.H - 1; if (yonu === 'guney') y = 0; if (yonu === 'dogu') x = 0; if (yonu === 'bati') x = h2.W - 1;
+  if (!GECER.has(karoAl(h2, x, y))) { // güvenlik: kenardaki en yakın açık hücre
+    let en = null;
+    for (let i = 0; i < Math.max(h2.W, h2.H); i++) for (const d of [i, -i]) {
+      const nx = yonu === 'kuzey' || yonu === 'guney' ? x + d : x, ny = yonu === 'dogu' || yonu === 'bati' ? y + d : y;
+      if (!en && GECER.has(karoAl(h2, nx, ny))) en = [nx, ny];
+    }
+    if (en) [x, y] = en;
+  }
   await haritaGir(hedef, x, y);
   await perde(0, 200);
   banner = { m: h2.ad, son: performance.now() + 2400 };
@@ -356,22 +377,22 @@ async function sifaUygula() {
   O.sonSifa = { harita: O.harita, x: O.x, y: O.y }; kaydet();
 }
 async function cesme() {
-  await say('Şifa Çeşmesi\'nin berrak suyu yaratıklarını tazeliyor...');
-  await sifaUygula(); await say('Yaratıkların tamamen iyileşti!');
+  await say('Şifa Çeşmesi\'nin berrak suyu ottomonlarını tazeliyor...');
+  await sifaUygula(); await say('Ottomonların tamamen iyileşti!');
 }
 async function kapi(t) {
   if (t === 'H') return sifaEvi();
   if (t === 'M') return market();
   if (t === 'J') return say('Laboratuvarın kapısı kilitli. Bilge Ayşe dışarıda çalışıyor.');
-  if (t === 'D') { await say('Annen: Hoş geldin {isim}! Biraz dinlen, yaratıkların da dinlensin.'); await sifaUygula(); return say('Yaratıkların tamamen iyileşti!'); }
+  if (t === 'D') { await say('Annen: Hoş geldin {isim}! Biraz dinlen, ottomonların da dinlensin.'); await sifaUygula(); return say('Ottomonların tamamen iyileşti!'); }
   if (t === 'A') return say('Arena\'nın ustası kapının önünde bekliyor.');
   if (t === 'E') return say(['Kapı kilitli. İçeriden radyo sesi geliyor.', 'Kimse yok gibi görünüyor.', 'Kapıda "Rahatsız etmeyin" yazıyor.'][(O.x + O.y) % 3]);
 }
 async function sifaEvi() {
-  await say('Şifacı Sevgi Hatun: Şifahane\'ye hoş geldin! Yaratıklarını iyileştireyim mi?');
+  await say('Şifacı Sevgi Hatun: Şifahane\'ye hoş geldin! Ottomonlarını iyileştireyim mi?');
   while (true) {
     const i = await menu(['💖 İyileştir', '📦 Sandık', '🚪 Çık'], { sutun: 3 });
-    if (i === 0) { await sifaUygula(); await say('Yaratıkların tamamen iyileşti. Geçmiş olsun, yine bekleriz!'); return; }
+    if (i === 0) { await sifaUygula(); await say('Ottomonların tamamen iyileşti. Geçmiş olsun, yine bekleriz!'); return; }
     if (i === 1) { await kutuEkrani(); continue; }
     return;
   }
@@ -385,7 +406,7 @@ async function kutuEkrani() {
       const j = await menu(O.kutu.map(yaratikSatiri), { panel: true, baslik: 'Sandıktan al', sutun: 1 });
       if (j >= 0) { const m = O.kutu.splice(j, 1)[0]; O.takim.push(m); await say(`${ad(m)} takıma katıldı!`); kaydet(); }
     } else if (i === 1) {
-      if (O.takim.length <= 1) { await say('Takımında en az bir yaratık kalmalı.'); continue; }
+      if (O.takim.length <= 1) { await say('Takımında en az bir ottomon kalmalı.'); continue; }
       const j = await menu(O.takim.map(yaratikSatiri), { panel: true, baslik: 'Sandığa koy', sutun: 1 });
       if (j >= 0) { const m = O.takim.splice(j, 1)[0]; O.kutu.push(m); await say(`${ad(m)} sandığa kondu.`); kaydet(); }
     } else return;
@@ -432,15 +453,16 @@ function yaratikBilgi(m) {
 async function anaMenu() {
   while (true) {
     const yatayMi = innerWidth > innerHeight;
-    const i = await menu(['🐾 Takım', '🎒 Çanta', '📖 Yaratık Defteri', '🎯 Görev', '🏅 Rozetler', '⚙️ Ayarlar', '💾 Kaydet', yatayMi ? '📱 Dikey oyna' : '📱 Yatay oyna', '✖ Kapat'], { panel: true, sutun: 2, baslik: `${O.isim} · 💰 ${O.para} akçe` });
+    const i = await menu(['🐾 Takım', '🎒 Çanta', '📖 Ottomon Defteri', '🎯 Görev', '🗺️ Harita', '🏅 Rozetler', '⚙️ Ayarlar', '💾 Kaydet', yatayMi ? '📱 Dikey oyna' : '📱 Yatay oyna', '✖ Kapat'], { panel: true, sutun: 2, baslik: `${O.isim} · 💰 ${O.para} akçe` });
     if (i === 0) await takimEkrani();
     else if (i === 1) await cantaEkrani();
     else if (i === 2) await defterEkrani();
     else if (i === 3) await bilgi('🎯 Görev', `<b>Şu anki hedefin:</b><br><br>${hedefMetni()}`);
-    else if (i === 4) await rozetEkrani();
-    else if (i === 5) await ayarEkrani();
-    else if (i === 6) { kaydet(); bip(880); await say('Oyun kaydedildi!'); }
-    else if (i === 7) { ayar.yon = yatayMi ? 'dikey' : 'yatay'; ayarKaydet(); yonUygula(); if (!(window.Android && Android.yonAyarla)) await say('Telefonunu yan çevir; oyun yatay düzene kendiliğinden geçer.'); }
+    else if (i === 4) await haritaEkrani();
+    else if (i === 5) await rozetEkrani();
+    else if (i === 6) await ayarEkrani();
+    else if (i === 7) { kaydet(); bip(880); await say('Oyun kaydedildi!'); }
+    else if (i === 8) { ayar.yon = yatayMi ? 'dikey' : 'yatay'; ayarKaydet(); yonUygula(); if (!(window.Android && Android.yonAyarla)) await say('Telefonunu yan çevir; oyun yatay düzene kendiliğinden geçer.'); }
     else return;
   }
 }
@@ -449,17 +471,19 @@ async function rozetEkrani() {
   await bilgi('🏅 Kâşif Kartı', `<b>${O.isim}</b><br>💰 ${O.para} akçe · 📖 ${Object.keys(O.yakalanan).length}/${TUR_SIRA.length} · ⏱ ${Math.floor(sure / 60)} sa ${sure % 60} dk<br><br>` +
     `<b>Rozetler: ${O.rozet.length}/${ROZETLER.length}</b><div class="rozetler">` +
     ROZETLER.map(r => { const v = O.rozet.includes(r.id); return `<div class="rozet ${v ? 'var' : ''}"><span style="--r:${v ? r.renk : '#bbb'}"></span>${v ? r.ad.replace(' Rozeti', '') : '???'}</div>`; }).join('') + '</div>' +
-    (O.bayrak.baron ? '<br>🏆 <b>Yaratık Diyarı\'nın Kahramanı</b>' : ''));
+    (O.bayrak.baron ? '<br>🏆 <b>Ottomon Diyarı\'nın Kahramanı</b>' : ''));
 }
 function yonUygula() { try { if (window.Android && Android.yonAyarla) Android.yonAyarla(ayar.yon || 'oto'); } catch (e) { } }
 yonUygula();
 async function ayarEkrani() {
   while (true) {
     const YONAD = { oto: 'Otomatik (telefonu çevir)', dikey: 'Hep dikey', yatay: 'Hep yatay' };
-    const i = await menu([`🎵 Müzik: ${ayar.muzik ? 'Açık' : 'Kapalı'}`, `🔊 Ses efektleri: ${ayar.ses ? 'Açık' : 'Kapalı'}`, `📱 Ekran yönü: ${YONAD[ayar.yon || 'oto']}`, '↩️ Geri'], { panel: true, sutun: 1, baslik: '⚙️ Ayarlar' });
+    const i = await menu([`🎵 Müzik: ${ayar.muzik ? 'Açık' : 'Kapalı'}`, `🔊 Ses efektleri: ${ayar.ses ? 'Açık' : 'Kapalı'}`, `📱 Ekran yönü: ${YONAD[ayar.yon || 'oto']}`, `🐾 Peşimden yürüyen ottomon: ${ayar.takip === false ? 'Kapalı' : 'Açık'}`, `🌗 Gün döngüsü (gerçek saat): ${ayar.gun === false ? 'Kapalı' : 'Açık'}`, '↩️ Geri'], { panel: true, sutun: 1, baslik: '⚙️ Ayarlar' });
     if (i === 0) { ayar.muzik = !ayar.muzik; MUZIK.sesAyari(ayar.muzik); ayarKaydet(); }
     else if (i === 1) { ayar.ses = !ayar.ses; ayarKaydet(); }
     else if (i === 2) { const sira = ['oto', 'yatay', 'dikey']; ayar.yon = sira[(sira.indexOf(ayar.yon || 'oto') + 1) % 3]; ayarKaydet(); yonUygula(); }
+    else if (i === 3) { ayar.takip = ayar.takip === false; ayarKaydet(); }
+    else if (i === 4) { ayar.gun = ayar.gun === false; ayarKaydet(); }
     else return;
   }
 }
@@ -476,10 +500,10 @@ async function takimEkrani() {
 const cantaListesi = savasta => Object.keys(ESYA).filter(id => O.canta[id] > 0 && (savasta || !ESYA[id].kure));
 async function esyaKullan(id, m) {
   const max = stat(m).hp, E2 = ESYA[id];
-  if (E2.canlandir) { if (m.hp > 0) { await say('Bu yaratık bayılmamış.'); return false; } m.hp = Math.floor(max / 2); }
-  else if (E2.sifa) { if (!m.durum) { await say('Bu yaratığın bir rahatsızlığı yok.'); return false; } m.durum = null; }
+  if (E2.canlandir) { if (m.hp > 0) { await say('Bu ottomon bayılmamış.'); return false; } m.hp = Math.floor(max / 2); }
+  else if (E2.sifa) { if (!m.durum) { await say('Bu ottomonun bir rahatsızlığı yok.'); return false; } m.durum = null; }
   else {
-    if (m.hp <= 0) { await say('Bayılmış yaratıkta iksir işe yaramaz.'); return false; }
+    if (m.hp <= 0) { await say('Bayılmış ottomonda iksir işe yaramaz.'); return false; }
     if (m.hp >= max) { await say('Canı zaten dolu.'); return false; }
     m.hp = Math.min(max, m.hp + E2.can);
   }
@@ -508,7 +532,7 @@ async function defterEkrani() {
     }), { panel: true, sutun: 3, baslik: `📖 Defter — 👁 ${gor} · ✅ ${yak}/${TUR_SIRA.length}` });
     if (i < 0) return;
     const t = TUR_SIRA[i], T = TUR[t];
-    if (!O.gorulen[t]) { await say('Bu yaratığı henüz görmedin.', 1100); continue; }
+    if (!O.gorulen[t]) { await say('Bu ottomonu henüz görmedin.', 1100); continue; }
     const soy = T.tek ? '✨ Efsanevi — evrimleşmez' : SOYLAR[T.soy].ids.map(x => O.gorulen[x] ? TUR[x].ad : '???').join(' → ');
     await bilgi(T.ad, `<div style="display:flex;gap:10px;align-items:center"><img src="${resimURL(t, !O.yakalanan[t])}" style="width:96px;height:96px;image-rendering:pixelated"><div><b style="font-size:18px">${T.ad}</b><br>${tipEtiket(T.tip)}<br><small>${O.yakalanan[t] ? T.ac : 'Yakalarsan hakkında daha çok şey öğrenirsin.'}</small></div></div><div style="margin-top:8px"><b>Evrim:</b> ${soy}</div>`);
   }
@@ -554,14 +578,14 @@ async function savas(dTakim, eg, ops = {}) {
     if (eg && eg.kaybedilebilir) {
       await perde(1, 300); durum = 'dunya'; S = null; fxSifirla(); iyilestir(); MUZIK.cal(harita().muzik); await perde(0, 300); return sonuc;
     }
-    await say('Savaşacak yaratığın kalmadı...'); await say('Gözlerin karardı!');
+    await say('Savaşacak ottomonun kalmadı...'); await say('Gözlerin karardı!');
     await perde(1, 600);
     O.para = Math.floor(O.para / 2); iyilestir();
     npcSifirla(harita());
     const sf = O.sonSifa;
     O.harita = sf.harita; O.x = sf.x; O.y = sf.y; O.yon = 'asagi'; durum = 'dunya'; S = null; fxSifirla(); MUZIK.cal(harita().muzik); ortamSifirla();
     await perde(0, 400);
-    await say('Son dinlendiğin yerde kendine geldin. Yaratıkların iyileşti ama akçelerinin yarısını kaybettin.');
+    await say('Son dinlendiğin yerde kendine geldin. Ottomonların iyileşti ama akçelerinin yarısını kaybettin.');
     kaydet(); return sonuc;
   }
   if (sonuc === 'kazandi' && S.oGoster && oA() && oA().hp > 0) { zaferEfekti(); await anim('o', 'sevinc', 800); }
@@ -614,7 +638,7 @@ async function turOyna() {
       if (i < 0) continue;
       const id = ids[i];
       if (ESYA[id].kure) {
-        if (S.eg) { await say('Başka bir eğitmenin yaratığını yakalayamazsın!', 1500); continue; }
+        if (S.eg) { await say('Başka bir eğitmenin ottomonunu yakalayamazsın!', 1500); continue; }
         eylem = { t: 'kure', id };
       } else {
         const j = await menu(O.takim.map(yaratikSatiri), { panel: true, sutun: 1, baslik: `${ESYA[id].ad} kime?` });
@@ -802,7 +826,7 @@ async function oyuncuBayildi() {
   await say(`${ad(o)} bayıldı!`, 1100);
   if (!O.takim.some(m => m.hp > 0)) return 'kaybetti';
   let i;
-  do { i = await menu(O.takim.map(yaratikSatiri), { panel: true, sutun: 1, baslik: 'Sıradaki yaratığını seç', iptal: false }); } while (O.takim[i].hp <= 0);
+  do { i = await menu(O.takim.map(yaratikSatiri), { panel: true, sutun: 1, baslik: 'Sıradaki ottomonunu seç', iptal: false }); } while (O.takim[i].hp <= 0);
   S.oi = i; S.mod.o = sifirMod(); S.gHP.o = oA().hp; S.katilan.add(i);
   await Promise.all([say(`Haydi ${ad(oA())}!`, 1100), kureyleGonder('o', true)]);
   return 'kes';
@@ -828,7 +852,7 @@ async function hamleOgren(m, h) {
   if (i < 4) { const eski = m.hamleler[i]; m.hamleler[i] = h; await say(`1, 2 ve... Puf! ${ad(m)}, ${HAMLE[eski].ad} hamlesini unuttu ve ${HAMLE[h].ad} hamlesini öğrendi!`); }
   else await say(`${ad(m)}, ${HAMLE[h].ad} hamlesini öğrenmedi.`);
 }
-// Küre animasyonu: fırlat → yaratığa çarp → sekip havada dur → kapak açılır, ışık yaratığı içine çeker → kapanır → yere düşüp seker → sallanır
+// Küre animasyonu: fırlat → ottomona çarp → sekip havada dur → kapak açılır, ışık ottomonu içine çeker → kapanır → yere düşüp seker → sallanır
 const KURE_TEPE = { x: 126, y: 14 }, KURE_YER = { x: 144, y: 70 };
 function kureFaz(faz, sure) { S.kure.faz = faz; S.kure.ft = performance.now(); S.kure.fs = sure; return bekle(sure); }
 function kurePoz(now) {
@@ -848,7 +872,7 @@ function kurePoz(now) {
 function kureCiz(x, now) {
   const K = S.kure, P = kurePoz(now);
   const kr = { kure: '#e8443a', superKure: '#3a7ae8', ultraKure: '#2a2a2a' }[K.renk] || '#e8443a';
-  // ışık huzmesi (kapak açıkken yaratığa)
+  // ışık huzmesi (kapak açıkken ottomona)
   if (K.faz === 'ac' && P.kapak > .5) {
     const t = Math.min(1, (now - K.ft) / K.fs);
     x.globalAlpha = .35 + .25 * Math.sin(now / 40); x.globalCompositeOperation = 'lighter';
@@ -908,7 +932,7 @@ async function kureAt(kureId) {
     await say(`Mizacı: ${MIZAC[soyVer(d).mizac].ad}. ${soyYorumu(d)}.`, 1300);
     const yeni = !O.yakalanan[d.tur];
     O.yakalanan[d.tur] = 1; O.gorulen[d.tur] = 1;
-    if (yeni) await say(`${ad(d)} Yaratık Defteri'ne kaydedildi!`, 1300);
+    if (yeni) await say(`${ad(d)} Ottomon Defteri'ne kaydedildi!`, 1300);
     // Yakalamak da tecrübe kazandırır (savaşla yenmenin yarısı kadar)
     const kazanc = Math.max(1, Math.floor(TUR[d.tur].exp * d.lv / 4 * .5));
     for (let i = 0; i < O.takim.length; i++) {
@@ -1066,6 +1090,7 @@ function dunyaCiz(now) {
     const t = karoAl(h, O.x, O.y);
     if (!hareket && OTLUK.includes(t)) x.drawImage(karoGetir(h, O.x, O.y, kare), 0, 10, 16, 6, px - cx, py - cy + 10, 16, 6);
   } });
+  if (typeof ekVarliklar === 'function') ekVarliklar(varliklar, x, h, cx, cy, now);
   varliklar.sort((a, c) => a.y - c.y).forEach(v => v.ciz());
   // gezinen bulut gölgeleri (açık hava)
   if (!h.ortam || h.ortam === 'yaprak' || h.ortam === 'kar') {
@@ -1356,8 +1381,8 @@ async function baslat() {
 async function yeniOyun() {
   O = varsayilan();
   await hikayeEkrani([
-    'Uzak bir diyarda, insanlar ve yaratıklar barış içinde yaşardı.',
-    'Bu barışı, Gök Tapınağı\'nda uyuyan efsanevi Kristal Ejderi\'nin dört kristali korurdu:\nOrman, Deniz, Toprak ve Ateş.',
+    'Uzak bir diyarda, insanlar ve ottomonlar barış içinde yaşardı.',
+    'Bu barışı, Gök Tapınağı\'nda uyuyan efsanevi Billur Ejderi\'nin dört kristali korurdu:\nOrman, Deniz, Toprak ve Ateş.',
     'Ama bir gün, ülkenin üstüne gri bir sis çökmeye başladı...',
     'Sisin ardında, kristalleri ele geçirmek isteyen gizemli bir örgüt vardı.',
     'Ve Gündoğdu Kasabası\'nda yaşayan genç bir kâşif, büyük maceraya atılmak üzereydi...'
@@ -1366,14 +1391,14 @@ async function yeniOyun() {
   durum = 'dunya'; MUZIK.cal('kasaba');
   await perde(0, 400);
   await say('Bilge Ayşe: Ah, işte geldin {isim}! Seni bekliyordum.');
-  await say('Bilge Ayşe: Ben Bilge Ayşe. Yıllardır bu diyarın yaratıklarını inceliyorum.');
-  await say('Bilge Ayşe: Bu da torunum Deniz. O da bugün ilk yaratığını alacak.');
+  await say('Bilge Ayşe: Ben Bilge Ayşe. Yıllardır bu diyarın ottomonlarını inceliyorum.');
+  await say('Bilge Ayşe: Bu da torunum Deniz. O da bugün ilk ottomonunu alacak.');
   await say('Deniz: Selam {isim}! Hazırsan başlayalım. Ben senden sonra seçeceğim!');
-  await say('Bilge Ayşe: Sana üç yaratık gösteriyorum. Birini seç, en yakın dostun olacak!');
+  await say('Bilge Ayşe: Sana üç ottomon gösteriyorum. Birini seç, en yakın dostun olacak!');
   const sec = ['kivilcik', 'damlacik', 'filizcik'];
   let secilen = null;
   while (!secilen) {
-    const i = await menu(sec.map(t => ({ cls: 'kart', html: `<div class="ust"><img src="${resimURL(t)}"><div><b style="font-size:17px">${TUR[t].ad}</b><br>${tipEtiket(TUR[t].tip)}</div></div><span style="font-size:13px;color:#555">${TUR[t].ac} Evrimleri: ${TUR[TUR[t].ev[0]].ad} → ${TUR[TUR[TUR[t].ev[0]].ev[0]].ad}</span>` })), { panel: true, sutun: 1, iptal: false, baslik: 'İlk yaratığını seç!' });
+    const i = await menu(sec.map(t => ({ cls: 'kart', html: `<div class="ust"><img src="${resimURL(t)}"><div><b style="font-size:17px">${TUR[t].ad}</b><br>${tipEtiket(TUR[t].tip)}</div></div><span style="font-size:13px;color:#555">${TUR[t].ac} Evrimleri: ${TUR[TUR[t].ev[0]].ad} → ${TUR[TUR[TUR[t].ev[0]].ev[0]].ad}</span>` })), { panel: true, sutun: 1, iptal: false, baslik: 'İlk ottomonunu seç!' });
     const j = await menu(['Evet!', 'Hayır, başkası'], { iptal: false, baslik: `${TUR[sec[i]].ad} (${TIP[TUR[sec[i]].tip].ad} tipi) seçilsin mi?` });
     if (j === 0) secilen = sec[i];
   }

@@ -103,7 +103,7 @@ input{user-select:text!important;-webkit-user-select:text!important}
 #dpad div{background:#1d2f66;color:#e8d8a8}#dpad .orta{background:#1d2f66}#dpad div.bas{background:#2a46a0}
 #tMenu{background:#1d2f66;color:#e8d8a8;border:2px solid #e8c060}
 body{background:#141a3c}
-/* v5.2: savaşta yazılar ekran ile tuşlar arasındaki ayrı alana; ne yaratıklar ne A/B tuşları örtülür */
+/* v5.2: savaşta yazılar ekran ile tuşlar arasındaki ayrı alana; ne ottomonlar ne A/B tuşları örtülür */
 #savasAlan{display:none;position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;padding:12px 8px 4px;background:linear-gradient(#1d2f66,#141a3c);border-top:3px solid #e8c060;box-shadow:0 -1px 0 #2a9aa8,inset 0 6px 10px #0005}
 #savasAlan::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:repeating-linear-gradient(90deg,#2a46a0 0 6px,#26a6b4 6px 10px,#f6f8ff 10px 12px,#d2402c 12px 14px,#f6f8ff 14px 16px,#26a6b4 16px 20px);opacity:.8}
 #app.savasta #savasAlan{display:block}
@@ -147,7 +147,7 @@ body{background:#141a3c}
 #savasAlan #menu .mbaslik{padding:0 6px 2px}
 #savasAlan{padding-top:4px}
 }
-/* v7: kaydırılabilir bilgi paneli + yaratık bilgi düzeni */
+/* v7: kaydırılabilir bilgi paneli + ottomon bilgi düzeni */
 #panel .icerik{overflow-y:auto;flex:0 1 auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #panel .mliste:empty{display:none}
 .ybas{display:flex;gap:10px;align-items:center}
@@ -192,6 +192,7 @@ body{background:#141a3c}
 <script src="js/osmanli.js"></script>
 <script src="js/govde.js"></script>
 <script src="js/yaratiklar.js"></script>
+<script src="js/isimler.js"></script>
 <script src="js/efekt.js"></script>
 <script src="js/yetenek.js"></script>
 <script src="js/harita_veri.js"></script>
@@ -202,5 +203,6 @@ body{background:#141a3c}
 <script src="js/guzel.js"></script>
 <script src="js/kimlik.js"></script>
 <script src="js/anim.js"></script>
+<script src="js/eylem.js"></script>
 </body>
 </html>

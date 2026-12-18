@@ -5,8 +5,27 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v8 yenilikleri
+- **Büyüyen dünya:** Bütün haritalar büyüdü. Başlangıç kasabası 40×33 kare, diğer bölgeler 32–40 kare genişliğinde. Her bölgenin çevresinde yeni mahalleler, korular, göletler, çiçek tarlaları ve uzun otluklar var. Haritalar arası geçişler korundu.
+- **Evler:** Her bölgede yeni evler var; hepsine girilebiliyor ve içlerinde sohbet edilecek ev halkı yaşıyor (toplam 82 iç mekân).
+- **Gizli bahçeler:** Her bölgede, duvar gibi görünen ağaçların arasından geçilen gizli bir bahçe var. İçinde değerli eşyalı bir sandık, meyve çalısı ve daha güçlü, evrimleşmiş vahşi ottomonlar çıkan otlar bulunuyor. Bahçe bulunana kadar haritada görünmez.
+- **Yeni eylemler:**
+  - **Sandık açmak:** İçinden ilerlemene göre eşya ve akçe çıkar.
+  - **Meyve toplamak:** Çalılardan dut, ahududu ve alıç toplanır; çalılar zamanla yeniden meyve verir.
+  - **Ağaç sallamak:** Ağaçtan meyve, akçe kesesi ya da vahşi bir ottomon düşebilir.
+  - **Saklı eşyalar:** Kaya ve ağaç diplerinde parıldayan eşyalar bulunur.
+  - **Peşinden yürüyen ottomon:** Takımındaki ilk ottomon seni takip eder; ona dönüp konuşabilirsin. Ayarlardan kapatılabilir.
+  - **Köylü istekleri:** Her bölgede bir sakin belirli türden bir ottomon görmek ister; gösterirsen ödül verir.
+  - **Bölge haritası:** Menüdeki "🗺️ Harita", yenilmemiş eğitmenleri, sandıkları ve çıkışları gösterir.
+  - **Tabelalar ve kalabalık:** Bölgelere tabelalar, 38 yeni eğitmen ve 37 yeni sakin eklendi.
+- **Gün döngüsü:** Telefonun saatine göre akşam kızıllığı ve fenerli gece karanlığı gelir (ayarlardan kapatılabilir).
+- **Ottomon:** Oyunda artık "yaratık" değil, her yerde "ottomon" yazıyor.
+- **Yeni isimler:** 151 evrim soyu, "-cık/-cik" ekli isimler yerine daha zarif adlar aldı (Kıvılay → Alazbörü → Kızılbörü, Billur → Billurkanat → Billurejder…). Kayıtlı oyunlar etkilenmez.
+- **Çizim rötuşu:** Bütün ottomon çizimlerinde tek piksellik delikler ve çıkıntılar temizlendi, desen gürültüsü azaltıldı ve sol üstten ışık alan hacimli gölgelendirme eklendi. Çok küçük kalan ilk aşamalar büyütüldü.
+- **Eski kayıtlar:** Eski kayıt otomatik olarak yeni harita düzenine taşınır.
+
 ## v7 yenilikleri
-- **Yaratık bilgi ekranı düzeldi:** Hamleler artık en üstte; her hamlenin tipi, gücü, isabeti ve etkisi yazıyor, sıradaki öğrenilecek hamleler de görünüyor. İçerik kaydırılabiliyor (parmakla ya da yukarı/aşağı tuşlarıyla); yatay ekranda iki sütun.
+- **Ottomon bilgi ekranı düzeldi:** Hamleler artık en üstte; her hamlenin tipi, gücü, isabeti ve etkisi yazıyor, sıradaki öğrenilecek hamleler de görünüyor. İçerik kaydırılabiliyor (parmakla ya da yukarı/aşağı tuşlarıyla); yatay ekranda iki sütun.
 - **Yatay oynama:** Telefonun otomatik döndürme kilidi açık olmasa bile oyun yan çevrilince döner. Ana menüde tek dokunuşla "📱 Yatay oyna / Dikey oyna" seçeneği var. Yatay ekranda menüler ve paneller geniş açılır, yön tuşlarını örtmez.
 - **500 yaratık:** 52 yeni evrim soyu (156 yeni yaratık), her biri kendine ait yeni bir beden planıyla: Tesla kulesi, mıknatıs, şimşek ruhu, kırkayak, zürafa, hava balonu, deve, tavus kuşu, cin lambası, lale, kum saati, semaver, top, kovan, çini vazo, bukalemun, hilal, kalkan, yel değirmeni, kalamar, köpekbalığı, hayalet kadırga, ıstakoz, buzdağı, amonit, kunduz, yusufçuk, peygamberdevesi, kuyrukluyıldız, gezegen, kum kurdu, nar, kabak, sargılı, cadı kazanı, kale, dişli çark, yanardağ, gökkuşağı, yatağan, bağlama, üzüm, usturlap, ayna, uçan halı, kar küresi, çan, mehter kösü ve büyü kitabı. Her biri 3 aşamada biçim değiştirir.
 - **Daha çok Elektrik türü:** 9 yeni Elektrik soyu (Bobincik → Teslahan, Mıknacık → Manyetar, Çakımcık → Gökçakan, Voltayak, Dikenvolt, Kıvılkarınca, Direkçik, Uçançık → Zeplinhan, Akımcık → Gerilimtimsah) ve 12 yeni elektrik hamlesi (Plazma Topu, Volt Hücumu, Manyetik Fırtına, Tesla Kafesi, Şarj...).

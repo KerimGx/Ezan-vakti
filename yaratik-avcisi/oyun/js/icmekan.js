@@ -37,17 +37,17 @@ const IC_ZEMIN = { sifahane: ':', carsi: '_', yuva: '_', konak: '_', ev: '_', ar
 const ANLATI = [
   ['Ozan Dede', 'yasli', ['Kopuzumu duyuyor musun? Dede Korkut boylarını anlatırım ben.', 'Basat, tek gözlü Tepegöz\'ü yenmek için onun tek zayıf yerini bulmuş: gözünü!', 'Derler ki Tepegöz hâlâ dağlarda bir yerde uyuyor... Baron yenilince uyanacakmış.']],
   ['Nine', 'nine', ['Gel evladım, otur şöyle sedire. Bir çay koyayım.', 'Umay Ana bebekleri ve anneleri korur. Beşiklerin başında kanatlı bir kuş gibi bekler.', 'Gökte bir kuş süzüldüğünü görürsen, belki de odur...']],
-  ['Kervancı Yusuf', 'tuccar', ['İpek Yolu\'nu baştan başa dolaştım, ama böyle yaratıklar hiçbir diyarda yok!', 'Kaf Dağı\'nın ardında Zümrüdüanka yaşarmış. Yüzlerce yıl yaşar, sonra küllerinden doğarmış.', 'Kızıl Volkan\'ın tepesinde bir kanat sesi duymuştum... Kimseye söyleme.']],
-  ['Hattat Selim', 'hattat', ['Kamış kalemle yazı yazmak sabır ister. Yaratık yetiştirmek de öyle.', 'Ergenekon\'da demir dağı eriten atalarımıza yolu bir bozkurt göstermiş.', 'Fısıltı Ormanı\'nda gümüş yeleli bir kurt görülürmüş, gece yarısı uluyan...']],
-  ['Kahveci Rıfat', 'kahveci', ['Bir fincan kahvenin kırk yıl hatırı vardır, bilirsin.', 'Nasreddin Hoca eşeğine ters binmiş. "Hocam neden ters bindin?" demişler. "Ben ters binmedim, eşek ters duruyor!" demiş.', 'Hah hah! Yaratıklarını da böyle güldürmeyi unutma.']],
-  ['Ebru Ustası Leman', 'kiz2', ['Suyun üstüne boyaları serpip kâğıda aktarırım. Her ebru tektir, yaratıklar gibi!', 'Sisli Bataklık\'ta Şahmeran\'ın saklı bahçesi varmış. Yılanların şahı, yarı insan yarı yılan...', 'Sırrını kimseye söylemeyene şifa bilgisini öğretirmiş.']],
+  ['Kervancı Yusuf', 'tuccar', ['İpek Yolu\'nu baştan başa dolaştım, ama böyle ottomonlar hiçbir diyarda yok!', 'Kaf Dağı\'nın ardında Zümrüdüanka yaşarmış. Yüzlerce yıl yaşar, sonra küllerinden doğarmış.', 'Kızıl Volkan\'ın tepesinde bir kanat sesi duymuştum... Kimseye söyleme.']],
+  ['Hattat Selim', 'hattat', ['Kamış kalemle yazı yazmak sabır ister. Ottomon yetiştirmek de öyle.', 'Ergenekon\'da demir dağı eriten atalarımıza yolu bir bozkurt göstermiş.', 'Fısıltı Ormanı\'nda gümüş yeleli bir kurt görülürmüş, gece yarısı uluyan...']],
+  ['Kahveci Rıfat', 'kahveci', ['Bir fincan kahvenin kırk yıl hatırı vardır, bilirsin.', 'Nasreddin Hoca eşeğine ters binmiş. "Hocam neden ters bindin?" demişler. "Ben ters binmedim, eşek ters duruyor!" demiş.', 'Hah hah! Ottomonlarını da böyle güldürmeyi unutma.']],
+  ['Ebru Ustası Leman', 'kiz2', ['Suyun üstüne boyaları serpip kâğıda aktarırım. Her ebru tektir, ottomonlar gibi!', 'Sisli Bataklık\'ta Şahmeran\'ın saklı bahçesi varmış. Yılanların şahı, yarı insan yarı yılan...', 'Sırrını kimseye söylemeyene şifa bilgisini öğretirmiş.']],
   ['Balıkçı Reis', 'reis', ['Denizde fırtına çıktığında Su İyesi\'ne dua ederiz.', 'Her suyun bir iyesi vardır derler. Pınarın, gölün, denizin...', 'Sahil Yolu\'nun kuzeyindeki kayalıklarda bazen mavi bir ışık parlar.']],
   ['Çoban Ali', 'coban', ['Yaylada sürülerimi otlatırken bir at gördüm; kanatları vardı!', 'Tulpar derler ona. Kahramanların kanatlı atıdır, rüzgârdan hızlı koşar.', 'Rüzgâr Yaylası\'nda iz sürersen belki sen de görürsün.']],
-  ['Karagözcü Hayri', 'hattat', ['Perdeyi kurdum, mumu yaktım! Karagöz ile Hacivat birazdan çıkar.', 'Hacivat: "Ah, Karagöz\'üm! Yaratık Diyarı ne güzel bir yer." Karagöz: "Güzel ama her çalıdan bir yaratık fırlıyor!"', 'Hah hah! Gölge oyunu en çok Ayışığı Kasabası\'nda sevilir.']],
+  ['Karagözcü Hayri', 'hattat', ['Perdeyi kurdum, mumu yaktım! Karagöz ile Hacivat birazdan çıkar.', 'Hacivat: "Ah, Karagöz\'üm! Ottomon Diyarı ne güzel bir yer." Karagöz: "Güzel ama her çalıdan bir ottomon fırlıyor!"', 'Hah hah! Gölge oyunu en çok Ayışığı Kasabası\'nda sevilir.']],
   ['Yaşlı Avcı', 'yasli', ['Karlı Zirve\'de kış hiç bitmez. Ayaz Ata dolaşır oralarda.', 'Ak sakallı, buz nefesli bir ihtiyar... İyilere hediye, kötülere ayaz getirir.', 'Bir de Yelbeğen var, çok başlı dev. Gök Tapınağı\'nın yakınında yaşarmış.']],
-  ['Kâhin Kadın', 'kahin', ['Gök Tanrı\'nın, Ülgen\'in ve Erlik\'in hikâyesini bilir misin?', 'Ülgen gökte, Erlik yeraltında hüküm sürer. Erlik\'in yaratıkları karanlıkta parlar.', 'Kristal Mağarası\'nın derinliklerinde yeraltının kapısı varmış...']],
+  ['Kâhin Kadın', 'kahin', ['Gök Tanrı\'nın, Ülgen\'in ve Erlik\'in hikâyesini bilir misin?', 'Ülgen gökte, Erlik yeraltında hüküm sürer. Erlik\'in ottomonları karanlıkta parlar.', 'Kristal Mağarası\'nın derinliklerinde yeraltının kapısı varmış...']],
   ['Kilimci Fatma', 'nine', ['Her kilimin bir dili var. Bu "elibelinde" motifi bereketi anlatır.', 'Bu "koçboynuzu" ise güç ve kahramanlık demek.', 'Al bakalım, yolunda işine yarar!']],
-  ['Hezarfen Hayranı', 'genc2', ['Hezârfen Ahmed Çelebi kanat takıp Galata Kulesi\'nden uçmuş, bilir misin?', 'Ben de rüzgâr yaratıklarımla bir gün uçacağım!', 'Rüzgâr tipine karşı taş ve elektrik iyi gelir; ama metal onu durdurur.']],
+  ['Hezarfen Hayranı', 'genc2', ['Hezârfen Ahmed Çelebi kanat takıp Galata Kulesi\'nden uçmuş, bilir misin?', 'Ben de rüzgâr ottomonlarımla bir gün uçacağım!', 'Rüzgâr tipine karşı taş ve elektrik iyi gelir; ama metal onu durdurur.']],
   ['Karakoncolos Avcısı', 'bekci2', ['Zemheri ayında gece dışarı çıkma! Karakoncolos dolaşır.', 'Kapıyı çalıp seslenir, adını bilirse çağırır... Cevap verme sakın!', 'Ayışığı Kasabası\'nın batısındaki mezarlıkta görülmüş...']]
 ];
 const HEDIYE = ['iksir', 'kure', 'super', 'superKure', 'canlandir', 'sifaOtu', 'kure'];
@@ -77,7 +77,7 @@ function icMekanKur() {
   for (const k in HARITALAR) {
     const h = HARITALAR[k]; if (h.ic) continue;
     h.binalar = binalariBul(h);
-    if (h.binalar.length >= 3) h.m = h.m.map(r => r.map(c => c === 'P' ? '0' : c)); // kasabalarda kaldırım
+    if (h.binalar.filter(b => b.tip !== 'ev').length >= 2) h.m = h.m.map(r => r.map(c => c === 'P' ? '0' : c)); // kasabalarda kaldırım
     for (const b of h.binalar) {
       const tip = b.tip, anahtar = `ic_${k}_${b.x}_${b.y}`;
       let sab = IC_SABLON[tip];
@@ -107,7 +107,7 @@ function icMekanKur() {
         const anne = h.npc.find(n => n.id === 'anne');
         if (anne) { h.npc.splice(h.npc.indexOf(anne), 1); Object.assign(anne, { x: 6, y: 5, x0: 6, y0: 5, yon: 'sol', yon0: 'sol', harita: anahtar, stil: Object.assign({}, anne.stil, { osm: 1, sapka: '#e07a8a', sapkaTip: 'yemeni', kaftan: '#c8607a' }), ozel: () => anneKonus() }); ic.npc.push(anne); }
       } else if (tip === 'konak') {
-        npc({ id: anahtar + '_k', x: 5, y: 2, stil: ESNAF_STIL.katip, ad: 'Kâtip Efendi', sozler: ['Kâtip Efendi: Burası Bilge Ayşe\'nin konağı. Diyarın bütün yaratık kayıtları bu raflarda.', 'Kâtip Efendi: Takiyüddin Efendi zamanında gökyüzünü bu usturlapla gözlerlermiş.', 'Kâtip Efendi: Rafları incele; eski kitaplarda efsanevi yaratıkların izleri yazılı.'] });
+        npc({ id: anahtar + '_k', x: 5, y: 2, stil: ESNAF_STIL.katip, ad: 'Kâtip Efendi', sozler: ['Kâtip Efendi: Burası Bilge Ayşe\'nin konağı. Diyarın bütün ottomon kayıtları bu raflarda.', 'Kâtip Efendi: Takiyüddin Efendi zamanında gökyüzünü bu usturlapla gözlerlermiş.', 'Kâtip Efendi: Rafları incele; eski kitaplarda efsanevi ottomonların izleri yazılı.'] });
       } else if (tip === 'ev') {
         const say2 = ic.W >= 10 ? 2 : 1, yerler = [[6, 3], [3, 4], [7, 5], [4, 5]].filter(([x, y]) => x < ic.W - 1 && y < ic.H - 1 && IC_YER.includes(ic.m[y + 1][x]));
         for (let i = 0; i < say2 && i < yerler.length; i++) {
@@ -141,12 +141,12 @@ function hekimSozleri(r) {
     'Hekimbaşı: Ruh tipine karanlık ve hayalet hamleleri çok etkilidir.'
   ];
   const i = Math.floor(r() * t.length);
-  return ['Hekimbaşı: İbn-i Sina\'nın kitaplarını okuyarak yetiştim. Yaratıklar da insanlar gibi şifaya muhtaçtır.', t[i], t[(i + 2) % t.length]];
+  return ['Hekimbaşı: İbn-i Sina\'nın kitaplarını okuyarak yetiştim. Ottomonlar da insanlar gibi şifaya muhtaçtır.', t[i], t[(i + 2) % t.length]];
 }
 async function anneKonus() {
-  await say('Annen: Hoş geldin {isim}! Biraz dinlen, yaratıkların da dinlensin.');
-  await sifaUygula(); await say('Yaratıkların tamamen iyileşti!');
-  await say(['Annen: Sofrada mercimek çorbası var, soğumadan iç!', 'Annen: Yaratıklarını iyi besle ve onlara iyi davran, olur mu?', 'Annen: Yorulursan eve gel, sıcak bir çorba hazır!'][Math.floor(Math.random() * 3)]);
+  await say('Annen: Hoş geldin {isim}! Biraz dinlen, ottomonların da dinlensin.');
+  await sifaUygula(); await say('Ottomonların tamamen iyileşti!');
+  await say(['Annen: Sofrada mercimek çorbası var, soğumadan iç!', 'Annen: Ottomonlarını iyi besle ve onlara iyi davran, olur mu?', 'Annen: Yorulursan eve gel, sıcak bir çorba hazır!'][Math.floor(Math.random() * 3)]);
 }
 async function sakinKonus(id, a, hediye) {
   for (const s of a[2]) await say(`${a[0]}: ${s}`);
@@ -157,22 +157,22 @@ async function sakinKonus(id, a, hediye) {
 }
 // Kitaplık ve eşya yazıları
 const KITAP = [
-  'Eski bir kitap: "Gök Tanrı\'nın kızı Umay, iyiliği korur. Peri yaratıklarının ışığı ondan gelir."',
+  'Eski bir kitap: "Gök Tanrı\'nın kızı Umay, iyiliği korur. Peri ottomonlarının ışığı ondan gelir."',
   'Bir el yazması: "Zümrüdüanka küllerinden doğar. Ateşi ne söner ne yakar."',
   'Kitapta bir harita: Kaf Dağı\'nın ardında, bulutların üstünde altın bir kuş resmi var.',
   'Dede Korkut Kitabı: "Ağız açmayınca göñül şâd olmaz..." Yanında Tepegöz\'ün bir çizimi var.',
   'Bir yaprak: "Şahmeran\'ın sırrını tutan, şifanın sırrına erer."',
   'Bir defter: "Bozkurt, kayıp yolcuları Ergenekon\'dan çıkarır. Gümüş yelesi ay ışığında parlar."',
-  'Yıldız cetveli: Takiyüddin\'in gözlemleri. Kenarlarda yaratık burçları çizilmiş!',
-  'Bir şiir: "Kuşlar dahi bilir yuvası nerde, sen de bil yaratığının gönlünü..."'
+  'Yıldız cetveli: Takiyüddin\'in gözlemleri. Kenarlarda ottomon burçları çizilmiş!',
+  'Bir şiir: "Kuşlar dahi bilir yuvası nerde, sen de bil ottomonunun gönlünü..."'
 ];
 async function icEtkilesim(t, x, y) {
   const h = harita();
   if (t === '1') { const n = npcBul(h, x + YON[O.yon][0], y + YON[O.yon][1]); if (n) return konus(n); return say('Cilalı ceviz bir tezgâh.'); }
   if (t === '2' || t === 'i') return say(KITAP[(x * 3 + y * 5 + O.x) % KITAP.length]);
-  if (t === '7') { await say('Sedef kakmalı Emanet Sandığı. Yaratıklarını burada saklayabilirsin.'); return kutuEkrani(); }
-  if (t === '9') { await say('Şifa havuzunun berrak suyu yaratıklarını tazeliyor...'); await sifaUygula(); return say('Yaratıkların tamamen iyileşti!'); }
-  if (t === '<') { await say('Yumuşacık yorganın altına girip biraz kestirdin...'); await sifaUygula(); return say('Dinlendin! Yaratıkların tamamen iyileşti.'); }
+  if (t === '7') { await say('Sedef kakmalı Emanet Sandığı. Ottomonlarını burada saklayabilirsin.'); return kutuEkrani(); }
+  if (t === '9') { await say('Şifa havuzunun berrak suyu ottomonlarını tazeliyor...'); await sifaUygula(); return say('Ottomonların tamamen iyileşti!'); }
+  if (t === '<') { await say('Yumuşacık yorganın altına girip biraz kestirdin...'); await sifaUygula(); return say('Dinlendin! Ottomonların tamamen iyileşti.'); }
   if (t === '4') return say('İnce belli bardaklarda tavşan kanı çay. Mis gibi kokuyor!');
   if (t === '5') return say('Saksıda rengârenk laleler. Lale Devri\'nden kalma bir tür olmalı.');
   if (t === '6') return say('Pirinç mangalda közler çıtırdıyor. İçerisi sıcacık.');
@@ -181,7 +181,7 @@ async function icEtkilesim(t, x, y) {
   if (t === '8') return say('Mermer sütun, ince bir altın işlemeyle süslenmiş.');
   if (t === '*') return say('Çuvallarda baharat, küplerde zeytinyağı var.');
   if (t === '|') return say('Tuğ ve sancak. Er meydanının şanını taşıyor.');
-  if (t === '>') return say('Rahlenin üstünde açık bir kitap: "Yaratık Diyarı Tarihi, Cilt I"');
+  if (t === '>') return say('Rahlenin üstünde açık bir kitap: "Ottomon Diyarı Tarihi, Cilt I"');
   if (t === '+') return say('Pirinç bir usturlap. Yıldızların yerini ölçmeye yarıyor.');
   if (t === '^') return say('İznik çinisi. Laleler, karanfiller ve mavi kıvrımlar...');
   if (t === '%') return say('Duvarda el dokuması bir kilim asılı.');

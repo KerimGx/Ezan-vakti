@@ -46,10 +46,10 @@ const HARITALAR = {
     ad: 'Gündoğdu Kasabası', zemin: '.', kenar: 'T', muzik: 'kasaba', arka: 'cayir', kuzey: 'cayir', magaza: 'kasaba',
     npc: [
       { id: 'bilge', x: 6, y: 12, yon: 'asagi', stil: STIL.bilge, ad: 'Bilge Ayşe', ozel: () => bilgeKonus() },
-      { id: 'deniz0', x: 8, y: 12, yon: 'asagi', stil: STIL.deniz, ad: 'Deniz', gorunur: () => !B().deniz1, sozler: ['Deniz: Dedemin araştırmaları bitmek bilmiyor. Hadi, yaratığımızı seçelim!'] },
-      { id: 'anne', x: 16, y: 12, yon: 'sol', stil: STIL.anne, ad: 'Annen', sozler: ['Annen: Yorulursan eve gel, sıcak bir çorba hazır!', 'Annen: Yaratıklarını iyi besle ve onlara iyi davran, olur mu?'] },
-      { id: 'cocuk', x: 16, y: 6, yon: 'sol', stil: STIL.cocuk, sozler: ['Çimenlerde yürürken vahşi yaratıklar karşına çıkabilir!', 'Önce yaratığı zayıflat, sonra küre at. Canı ne kadar azsa yakalamak o kadar kolay!'] },
-      { id: 'balikci', x: 12, y: 15, yon: 'yukari', stil: STIL.balikci, sozler: ['Su, ateşi söndürür. Ateş, bitkiyi yakar. Bitki de suyu emer!', 'Elektrik, taşa hiç işlemez. Taş tipi yaratıklar yere sağlam basar.'] }
+      { id: 'deniz0', x: 8, y: 12, yon: 'asagi', stil: STIL.deniz, ad: 'Deniz', gorunur: () => !B().deniz1, sozler: ['Deniz: Dedemin araştırmaları bitmek bilmiyor. Hadi, ottomonumuzu seçelim!'] },
+      { id: 'anne', x: 16, y: 12, yon: 'sol', stil: STIL.anne, ad: 'Annen', sozler: ['Annen: Yorulursan eve gel, sıcak bir çorba hazır!', 'Annen: Ottomonlarını iyi besle ve onlara iyi davran, olur mu?'] },
+      { id: 'cocuk', x: 16, y: 6, yon: 'sol', stil: STIL.cocuk, sozler: ['Çimenlerde yürürken vahşi ottomonlar karşına çıkabilir!', 'Önce ottomonu zayıflat, sonra küre at. Canı ne kadar azsa yakalamak o kadar kolay!'] },
+      { id: 'balikci', x: 12, y: 15, yon: 'yukari', stil: STIL.balikci, sozler: ['Su, ateşi söndürür. Ateş, bitkiyi yakar. Bitki de suyu emer!', 'Elektrik, taşa hiç işlemez. Taş tipi ottomonlar yere sağlam basar.'] }
     ],
     tabela: { '11,6': 'GÜNDOĞDU KASABASI — Güneşin ilk doğduğu yer.' }
   },
@@ -58,8 +58,8 @@ const HARITALAR = {
     vahsi: [['pofuduk', 2, 4, 30], ['esintik', 2, 4, 25], ['kozacik', 2, 4, 20], ['kedicik', 3, 5, 15], ['fokurtu', 3, 5, 10], ['aricik', 3, 5, 12], ['ugurcuk', 3, 5, 12], ['kuzucuk', 3, 5, 8]],
     npc: [
       { id: 'elif', x: 7, y: 5, yon: 'sag', stil: STIL.kiz, ad: 'Gezgin Elif', egitmen: { gorus: 4, takim: [['fokurtu', 6], ['kozacik', 6]], para: 300, sozler: ['Hey! Gözlerimiz buluştu, demek ki savaşacağız!'], yenilgi: 'Vay be, çok güçlüsün!', sonra: 'Ormanda tuhaf gri kıyafetli adamlar dolaşıyormuş. Dikkatli ol!' } },
-      { id: 'ali', x: 12, y: 17, yon: 'sol', stil: STIL.genc, ad: 'Genç Ali', egitmen: { gorus: 4, takim: [['pofuduk', 4], ['esintik', 5]], para: 200, sozler: ['Yaratıklarım yeni yakalandı ama çok hevesliler!'], yenilgi: 'Olamaz! Kaybettim...', sonra: 'Daha çok çalışıp seni yeneceğim!' } },
-      { id: 'yasli', x: 13, y: 22, yon: 'asagi', stil: STIL.yasli, sozler: ['Gençken ben de yaratık avcısıydım...', 'Taş tipi; ateşi de rüzgârı da durdurur. Rüzgâr ise bitkileri savurur.'] },
+      { id: 'ali', x: 12, y: 17, yon: 'sol', stil: STIL.genc, ad: 'Genç Ali', egitmen: { gorus: 4, takim: [['pofuduk', 4], ['esintik', 5]], para: 200, sozler: ['Ottomonlarım yeni yakalandı ama çok hevesliler!'], yenilgi: 'Olamaz! Kaybettim...', sonra: 'Daha çok çalışıp seni yeneceğim!' } },
+      { id: 'yasli', x: 13, y: 22, yon: 'asagi', stil: STIL.yasli, sozler: ['Gençken ben de ottomon avcısıydım...', 'Taş tipi; ateşi de rüzgârı da durdurur. Rüzgâr ise bitkileri savurur.'] },
       { id: 'deniz2', x: 10, y: 1, yon: 'asagi', stil: STIL.deniz, ad: 'Deniz', gorunur: () => B().deniz1 && !B().deniz2, ozel: () => deniz2Olay() }
     ],
     engel: [{ x: 9, y: 1, aktif: () => B().deniz1 && !B().deniz2, olay: () => deniz2Olay() }, { x: 9, y: 0, aktif: () => !B().deniz2, olay: () => deniz2Olay() }, { x: 10, y: 0, aktif: () => !B().deniz2, olay: () => deniz2Olay() }],
@@ -86,8 +86,8 @@ const HARITALAR = {
       { id: 'bekci', x: 17, y: 9, yon: 'sag', stil: STIL.bekci, sozler: ['Sahil Yolu tehlikeli. Usta Dalga\'nın rozeti olmayan geçemez!'], ozel: () => rozetSayisi() >= 1 ? say('Bekçi: Dalga Rozeti! Geçebilirsin, iyi yolculuklar!') : say('Bekçi: Sahil Yolu tehlikeli. Usta Dalga\'nın rozeti olmayan geçemez!') },
       { id: 'sis4', x: 20, y: 4, yon: 'sol', stil: STIL.sis, ad: 'Sis Askeri', gorunur: () => !O.yenilen.sis4, egitmen: { gorus: 2, takim: [['pilcik', 15], ['kazicik', 16]], para: 700, sozler: ['Balıkçının teknesini arıyorduk... Deniz Kristali burada bir yerde olmalı!'], yenilgi: 'Planımız suya düştü!', sonrasi: async () => { await say('Sis Askeri: Hah! Önemli değil. Komutan Duman, Toprak Kristali\'ni çoktan mağarada buldu!'); await say('Sis Askeri kaçtı!'); } } },
       { id: 'balikci2', x: 22, y: 4, yon: 'sol', stil: STIL.balikci, sozler: ['Balıkçı: Sağ ol evlat! O gri adamlar teknemi didik didik etti.', 'Balıkçı: Deniz Kristali\'ni Usta Dalga koruyor. Merak etme, güvende!'] },
-      { id: 'kiz2', x: 6, y: 14, yon: 'asagi', stil: STIL.kiz, sozler: ['Er Meydanı\'ndaki Usta Dalga su tipi yaratıklar kullanır.', 'Bitki ya da elektrik tipi bir yaratığın varsa işin kolay!'] },
-      { id: 'hemsire', x: 5, y: 8, yon: 'asagi', stil: STIL.hemsire, sozler: ['Şifahane\'ye girip yaratıklarını iyileştirebilirsin. Kubbeli bina orası.', 'Ayrıca mermer çeşmenin suyu da yorgunluğu alır derler!'] }
+      { id: 'kiz2', x: 6, y: 14, yon: 'asagi', stil: STIL.kiz, sozler: ['Er Meydanı\'ndaki Usta Dalga su tipi ottomonlar kullanır.', 'Bitki ya da elektrik tipi bir ottomonun varsa işin kolay!'] },
+      { id: 'hemsire', x: 5, y: 8, yon: 'asagi', stil: STIL.hemsire, sozler: ['Şifahane\'ye girip ottomonlarını iyileştirebilirsin. Kubbeli bina orası.', 'Ayrıca mermer çeşmenin suyu da yorgunluğu alır derler!'] }
     ],
     engel: [{ x: 18, y: 8, aktif: () => rozetSayisi() < 1, olay: () => say('Bekçi: Dur! Sahil Yolu tehlikeli. Önce Usta Dalga\'yı yenip rozetini al!') }, { x: 18, y: 9, aktif: () => rozetSayisi() < 1, olay: () => say('Bekçi: Dur! Sahil Yolu tehlikeli. Önce Usta Dalga\'yı yenip rozetini al!') }],
     esya: [{ id: 'l1', x: 16, y: 11, esya: 'super', adet: 1 }],
@@ -99,7 +99,7 @@ const HARITALAR = {
     vahsi: [['fokurtu', 14, 18, 20], ['foki', 14, 18, 20], ['yilancik', 15, 17, 5], ['esintik', 15, 18, 10], ['firtinakus', 17, 19, 5], ['pilcik', 14, 17, 15], ['kazicik', 15, 18, 15], ['kedicik', 15, 17, 10], ['balikcik', 14, 17, 16], ['salyancik', 14, 16, 8], ['pengucuk', 14, 16, 5]],
     npc: [
       { id: 'ece', x: 8, y: 8, yon: 'asagi', stil: STIL.yuzucu, ad: 'Yüzücü Ece', egitmen: { gorus: 3, takim: [['foki', 16], ['fokurtu', 17]], para: 700, sozler: ['Denizin tadını çıkarıyordum ki sen geldin!'], yenilgi: 'Suya düştüm resmen!', sonra: 'Mağara doğuda, kayalıkların içinde.' } },
-      { id: 'riza', x: 18, y: 6, yon: 'asagi', stil: STIL.balikci, ad: 'Balıkçı Rıza', egitmen: { gorus: 4, takim: [['yilancik', 17], ['fokurtu', 16]], para: 800, sozler: ['Oltama bak! Bugün nadir bir yaratık yakaladım!'], yenilgi: 'Ağlarım boş kaldı...', sonra: 'Yılancık çok nadir bir yaratık. Büyüyünce ejdere dönüşürmüş!' } },
+      { id: 'riza', x: 18, y: 6, yon: 'asagi', stil: STIL.balikci, ad: 'Balıkçı Rıza', egitmen: { gorus: 4, takim: [['yilancik', 17], ['fokurtu', 16]], para: 800, sozler: ['Oltama bak! Bugün nadir bir ottomon yakaladım!'], yenilgi: 'Ağlarım boş kaldı...', sonra: 'Suyılan çok nadir bir ottomon. Büyüyünce ejdere dönüşürmüş!' } },
       { id: 'mert', x: 24, y: 8, yon: 'sol', stil: STIL.kampci, ad: 'Kampçı Mert', egitmen: { gorus: 4, takim: [['kazicik', 17], ['pilcik', 18]], para: 800, sozler: ['Kamp ateşimin başına izinsiz gelen kim?'], yenilgi: 'Ateşim söndü...', sonra: 'Mağarada gri adamlar gördüm. Bir şeyler kazıyorlardı.' } }
     ],
     esya: [{ id: 's1', x: 15, y: 3, esya: 'super', adet: 1 }, { id: 's2', x: 26, y: 11, esya: 'superKure', adet: 2 }],
@@ -127,7 +127,7 @@ const HARITALAR = {
       { id: 'satici', x: 5, y: 21, yon: 'asagi', stil: STIL.satici, ad: 'Gezgin Satıcı', ozel: () => market() },
       { id: 'sis6', x: 13, y: 10, yon: 'sol', stil: STIL.sis, ad: 'Sis Askeri', egitmen: { gorus: 3, takim: [['fenercik', 28], ['kozcuk', 29]], para: 1100, sozler: ['Burası çok sıcak ama emir emirdir!'], yenilgi: 'Erimiş gibiyim...', sonra: 'Komutan Kül Ateş Kristali\'ni almak için zirvede.' } },
       { id: 'sena', x: 7, y: 12, yon: 'sag', stil: STIL.dagci, ad: 'Dağcı Sena', egitmen: { gorus: 2, takim: [['kayadev', 29], ['simsekkirpi', 29]], para: 1100, sozler: ['Bu volkana tırmanan ilk kişi ben olacağım!'], yenilgi: 'Zirve uzakta kaldı...', sonra: 'Lav nehirlerine yaklaşma, botların erir!' } },
-      { id: 'kul', x: 10, y: 2, yon: 'asagi', stil: STIL.komutan, ad: 'Komutan Kül', gorunur: () => !B().kul, egitmen: { gorus: 2, muzik: 'boss', takim: [['alevkertenkele', 31], ['ruhfener', 32], ['ejderkor', 34]], para: 3500, sozler: ['Duman\'ı yenen çocuk sen misin?', 'Ben Komutan Kül! Ateş Kristali artık bizim. Seni küle çevireceğim!'], yenilgi: 'Küllerim savruldu...', sonrasi: async () => { B().kul = 1; await say('Komutan Kül: Dört kristalden üçü Baron\'da! Sonuncusu da çok yakında...'); await say('Komutan Kül: Gök Tapınağı\'nda Kristal Ejderi uyandığında tüm dünya sise gömülecek!'); await say('Komutan Kül kül olup rüzgârla dağıldı!'); } } }
+      { id: 'kul', x: 10, y: 2, yon: 'asagi', stil: STIL.komutan, ad: 'Komutan Kül', gorunur: () => !B().kul, egitmen: { gorus: 2, muzik: 'boss', takim: [['alevkertenkele', 31], ['ruhfener', 32], ['ejderkor', 34]], para: 3500, sozler: ['Duman\'ı yenen çocuk sen misin?', 'Ben Komutan Kül! Ateş Kristali artık bizim. Seni küle çevireceğim!'], yenilgi: 'Küllerim savruldu...', sonrasi: async () => { B().kul = 1; await say('Komutan Kül: Dört kristalden üçü Baron\'da! Sonuncusu da çok yakında...'); await say('Komutan Kül: Gök Tapınağı\'nda Billur Ejderi uyandığında tüm dünya sise gömülecek!'); await say('Komutan Kül kül olup rüzgârla dağıldı!'); } } }
     ],
     engel: [{ x: 11, y: 2, aktif: () => !B().kul, olay: () => { const n = HARITALAR.volkan.npc.find(n => n.id === 'kul'); n.yon = 'sag'; return egitmenSavasi(n); } }],
     esya: [{ id: 'v1', x: 2, y: 8, esya: 'hiper', adet: 1 }, { id: 'v2', x: 19, y: 13, esya: 'ultraKure', adet: 2 }],
@@ -152,7 +152,7 @@ const HARITALAR = {
     ad: 'Rüzgâr Yaylası', zemin: '.', kenar: 'T', muzik: 'yayla', arka: 'yayla', ortam: 'yaprak', guney: 'karli', dogu: 'simsek',
     vahsi: [['bulutkoc', 36, 40, 18], ['balarisi', 36, 40, 16], ['ugurbocek', 36, 39, 14], ['gecebaykus', 37, 40, 14], ['firtinakus', 37, 40, 10], ['kuzucuk', 30, 34, 10], ['aricik', 28, 32, 8], ['pamukkulak', 36, 39, 10]],
     npc: [
-      { id: 'oya', x: 7, y: 7, yon: 'sag', stil: STIL.kiz, ad: 'Yaylacı Oya', egitmen: { gorus: 4, takim: [['bulutkoc', 38], ['balarisi', 39]], para: 1600, sozler: ['Yaylanın rüzgârı yaratıklarımı çok güçlendirdi!'], yenilgi: 'Rüzgârım kesildi...', sonra: 'Doğudaki Şimşekkent\'te Usta Volt var. Elektrik tipine dikkat!' } },
+      { id: 'oya', x: 7, y: 7, yon: 'sag', stil: STIL.kiz, ad: 'Yaylacı Oya', egitmen: { gorus: 4, takim: [['bulutkoc', 38], ['balarisi', 39]], para: 1600, sozler: ['Yaylanın rüzgârı ottomonlarımı çok güçlendirdi!'], yenilgi: 'Rüzgârım kesildi...', sonra: 'Doğudaki Şimşekkent\'te Usta Volt var. Elektrik tipine dikkat!' } },
       { id: 'kaan', x: 12, y: 17, yon: 'sol', stil: STIL.genc, ad: 'Genç Kaan', egitmen: { gorus: 4, takim: [['firtinakus', 38], ['ugurbocek', 38], ['gecebaykus', 39]], para: 1600, sozler: ['Rakip arıyordum, tam zamanında geldin!'], yenilgi: 'Daha çok antrenman lazım...', sonra: 'Uğurböcekleri görene şans getirirmiş. Bana getirmedi ama!' } },
       { id: 'sis9', x: 17, y: 4, yon: 'asagi', stil: STIL.sis, ad: 'Sis Askeri', egitmen: { gorus: 1, takim: [['gecekanat', 39], ['sarjor', 39]], para: 1700, sozler: ['Baron\'un emriyle Şimşekkent\'in elektriğini çalacağız!'], yenilgi: 'Elektriğim kesildi!', sonra: 'Komutan Pus bataklıkta. Oradan kimse geçemez!' } },
       { id: 'coban', x: 5, y: 24, yon: 'yukari', stil: STIL.coban, sozler: ['Çoban Hüseyin: Kuzucuklarım bu yaylada otlar. Yünleri bulut kadar yumuşaktır!', 'Çoban Hüseyin: Büyüyünce Bulutkoç olur, sonra da fırtınaları yöneten Fırtınakoç!'] }
@@ -164,11 +164,11 @@ const HARITALAR = {
     ad: 'Şimşekkent', zemin: '.', kenar: 'T', muzik: 'sehir', arka: 'sehir', bati: 'yayla', kuzey: 'bataklik', magaza: 'ust',
     vahsi: [['robocuk', 38, 41, 30], ['robotek', 41, 43, 10], ['pilcik', 38, 40, 15], ['sarjor', 40, 43, 10], ['balikcik', 38, 41, 15], ['voltbalik', 41, 43, 10], ['citircik', 38, 40, 10]],
     npc: [
-      { id: 'volt', x: 17, y: 4, yon: 'asagi', stil: STIL.volt, ad: 'Usta Volt', egitmen: { gorus: 0, muzik: 'boss', takim: [['sarjor', 44], ['voltbalik', 45], ['simsekkirpi', 45], ['titanbot', 46], ['megavolt', 48]], para: 6000, rozet: 'volt', sozler: ['Şimşekkent Er Meydanı\'na hoş geldin! Ben Usta Volt!', 'Bu şehrin bütün ışıkları benim yaratıklarımın enerjisiyle yanar. Çarpılmaya hazır ol!'], yenilgi: 'Şok oldum! Volt Rozeti senin!', sonra: 'Sis Örgütü kuzeydeki Sisli Bataklık\'ta bir şeyler çeviriyor. Dikkatli ol!' } },
+      { id: 'volt', x: 17, y: 4, yon: 'asagi', stil: STIL.volt, ad: 'Usta Volt', egitmen: { gorus: 0, muzik: 'boss', takim: [['sarjor', 44], ['voltbalik', 45], ['simsekkirpi', 45], ['titanbot', 46], ['megavolt', 48]], para: 6000, rozet: 'volt', sozler: ['Şimşekkent Er Meydanı\'na hoş geldin! Ben Usta Volt!', 'Bu şehrin bütün ışıkları benim ottomonlarımın enerjisiyle yanar. Çarpılmaya hazır ol!'], yenilgi: 'Şok oldum! Volt Rozeti senin!', sonra: 'Sis Örgütü kuzeydeki Sisli Bataklık\'ta bir şeyler çeviriyor. Dikkatli ol!' } },
       { id: 'nil', x: 5, y: 8, yon: 'sag', stil: STIL.bilimci, ad: 'Bilimci Nil', egitmen: { gorus: 4, takim: [['robotek', 43], ['sarjor', 43]], para: 1800, sozler: ['Robotlarımın verimlilik testine katılır mısın? Katılacaksın!'], yenilgi: 'Hesaplarımda hata var!', sonra: 'Robocuklar şehrin parkındaki çimenlerde dolaşır. Hurda ararlar.' } },
       { id: 'efe', x: 20, y: 13, yon: 'sol', stil: STIL.kampci, ad: 'Teknisyen Efe', egitmen: { gorus: 4, takim: [['voltbalik', 43], ['simsekkirpi', 44]], para: 1800, sozler: ['Kabloları tamir ediyordum. Ara vermek iyi olur!'], yenilgi: 'Sigortalar attı...', sonra: 'Voltbalık suda yaşar ama elektrik tipidir. İlginç değil mi?' } },
-      { id: 'hemsire2', x: 4, y: 6, yon: 'asagi', stil: STIL.hemsire, sozler: ['Şifahane kubbeli bina. Çarşı da küçük kubbeli, tenteli olan!', 'Şehrin lambaları yaratıklar sayesinde hiç sönmez.'] },
-      { id: 'cocuk2', x: 13, y: 16, yon: 'sol', stil: STIL.cocuk, sozler: ['Usta Volt çok havalı! Saçları hep diken diken!', 'Taş tipi yaratıklara elektrik hiç işlemez. Bunu bil!'] }
+      { id: 'hemsire2', x: 4, y: 6, yon: 'asagi', stil: STIL.hemsire, sozler: ['Şifahane kubbeli bina. Çarşı da küçük kubbeli, tenteli olan!', 'Şehrin lambaları ottomonlar sayesinde hiç sönmez.'] },
+      { id: 'cocuk2', x: 13, y: 16, yon: 'sol', stil: STIL.cocuk, sozler: ['Usta Volt çok havalı! Saçları hep diken diken!', 'Taş tipi ottomonlara elektrik hiç işlemez. Bunu bil!'] }
     ],
     esya: [{ id: 'si1', x: 22, y: 8, esya: 'superKure', adet: 3 }, { id: 'si2', x: 1, y: 17, esya: 'sifaOtu', adet: 2 }],
     tabela: { '10,6': 'ŞİMŞEKKENT — Asla kararmayan şehir. Kuzey: Sisli Bataklık' }
@@ -196,7 +196,7 @@ const HARITALAR = {
       { id: 'leyla', x: 13, y: 7, yon: 'sol', stil: STIL.medyum, ad: 'Medyum Leyla', egitmen: { gorus: 3, takim: [['kuklacan', 49], ['golgecan', 49]], para: 2200, sozler: ['Kartlarım geleceğini gösteriyor... Bir yenilgi görüyorum!'], yenilgi: 'Kartlarım yanılmış!', sonra: 'Bezbebekler eski oyuncaklara ruh girmesiyle doğarmış.' } },
       { id: 'cemil', x: 1, y: 18, yon: 'sag', stil: STIL.yasli, ad: 'Mezarcı Cemil', egitmen: { gorus: 2, takim: [['ruhfener', 48], ['gecebaykus', 48], ['hayaletcik', 47]], para: 2200, sozler: ['Gece yarısı mezarlıkta ne işin var?'], yenilgi: 'Hayaletler bile senden korkar!', sonra: 'Gecebaykuşlar burada nöbet tutar.' } },
       { id: 'sis11', x: 18, y: 14, yon: 'asagi', stil: STIL.sis, ad: 'Sis Askeri', egitmen: { gorus: 2, takim: [['kabusdev', 49], ['gecekanat', 49]], para: 2300, sozler: ['Karanlık bizim dostumuz!'], yenilgi: 'Biri ışıkları açsın!', sonra: 'Baron tapınakta tören hazırlığında...' } },
-      { id: 'kiz3', x: 6, y: 6, yon: 'asagi', stil: STIL.kiz, sozler: ['Bu kasabada hiç güneş doğmaz. Ama ay ışığı çok güzel, değil mi?', 'Mezarlıktaki çimenlerde ruh tipi yaratıklar dolaşıyor...'] },
+      { id: 'kiz3', x: 6, y: 6, yon: 'asagi', stil: STIL.kiz, sozler: ['Bu kasabada hiç güneş doğmaz. Ama ay ışığı çok güzel, değil mi?', 'Mezarlıktaki çimenlerde ruh tipi ottomonlar dolaşıyor...'] },
       { id: 'satici4', x: 19, y: 6, yon: 'asagi', stil: STIL.satici, ad: 'Gezgin Satıcı', ozel: () => market() }
     ],
     esya: [{ id: 'p1', x: 20, y: 1, esya: 'hiper', adet: 2 }, { id: 'p2', x: 20, y: 20, esya: 'ultraKure', adet: 3 }, { id: 'p3', x: 2, y: 9, esya: 'canlandir', adet: 1 }],
@@ -212,8 +212,8 @@ const HARITALAR = {
       { id: 'sis12', x: 12, y: 22, yon: 'sol', stil: STIL.sis, ad: 'Sis Askeri', egitmen: { gorus: 2, takim: [['karanlikkanat', 52], ['titanbot', 52]], para: 2600, sozler: ['Zirveden öteye geçemezsin!'], yenilgi: 'Baron bana çok kızacak...', sonra: 'Tören neredeyse tamamlandı. Hah!' } },
       { id: 'deniz4', x: 10, y: 6, yon: 'asagi', stil: STIL.deniz, ad: 'Deniz', gorunur: () => B().deniz3 && !B().deniz4, ozel: () => deniz4Olay() },
       { id: 'satici5', x: 5, y: 20, yon: 'asagi', stil: STIL.satici, ad: 'Gezgin Satıcı', ozel: () => market() },
-      { id: 'kesis', x: 3, y: 9, yon: 'sag', stil: STIL.kesis, sozler: ['Keşiş: Efsaneye göre Kristal Ejderi bu dağın üstünde, gökyüzüne en yakın yerde uyur.', 'Keşiş: Yalnızca sekiz ustanın da onayını almış biri tapınağa girebilir.'] },
-      { id: 'bekci3', x: 12, y: 1, yon: 'sol', stil: STIL.bekci, ad: 'Zirve Bekçisi', ozel: () => rozetSayisi() >= 8 ? say('Zirve Bekçisi: Sekiz rozet... Sen gerçek bir kahramansın. Kristal Ejderi\'ni kurtar!') : say(`Zirve Bekçisi: Gök Tapınağı\'na yalnızca sekiz rozeti olanlar girebilir. Sende ${rozetSayisi()} tane var.`) }
+      { id: 'kesis', x: 3, y: 9, yon: 'sag', stil: STIL.kesis, sozler: ['Keşiş: Efsaneye göre Billur Ejderi bu dağın üstünde, gökyüzüne en yakın yerde uyur.', 'Keşiş: Yalnızca sekiz ustanın da onayını almış biri tapınağa girebilir.'] },
+      { id: 'bekci3', x: 12, y: 1, yon: 'sol', stil: STIL.bekci, ad: 'Zirve Bekçisi', ozel: () => rozetSayisi() >= 8 ? say('Zirve Bekçisi: Sekiz rozet... Sen gerçek bir kahramansın. Billur Ejderi\'ni kurtar!') : say(`Zirve Bekçisi: Gök Tapınağı\'na yalnızca sekiz rozeti olanlar girebilir. Sende ${rozetSayisi()} tane var.`) }
     ],
     tetik: [{ alan: [1, 7, 20, 8], aktif: () => B().deniz3 && !B().deniz4, olay: () => deniz4Olay() }],
     engel: [{ x: 10, y: 0, aktif: () => rozetSayisi() < 8, olay: () => say(`Zirve Bekçisi: Dur! Gök Tapınağı\'na yalnızca sekiz rozeti olanlar girebilir. Sende ${rozetSayisi()} tane var.`) }, { x: 11, y: 0, aktif: () => rozetSayisi() < 8, olay: () => say(`Zirve Bekçisi: Dur! Gök Tapınağı\'na yalnızca sekiz rozeti olanlar girebilir. Sende ${rozetSayisi()} tane var.`) }],
@@ -225,14 +225,26 @@ const HARITALAR = {
     vahsi: [['kasirgakartal', 52, 56, 8], ['gecefener', 52, 56, 6], ['kabusdev', 52, 56, 6], ['derinyilan', 52, 56, 8], ['yildirimkirpi', 52, 56, 6], ['megavolt', 52, 56, 6], ['kutupdev', 52, 56, 6], ['mantarbaba', 52, 56, 6], ['bulutbey', 52, 56, 6], ['aslanbey', 52, 56, 6], ['morsdev', 52, 56, 4], ['yeraltikral', 52, 56, 4], ['bataklikral', 52, 56, 4], ['dagzirh', 52, 56, 4],
       ['firtinakoc', 52, 56, 5], ['kraliceari', 52, 56, 5], ['titanbot', 52, 56, 4], ['firtinabalik', 52, 56, 4], ['yosunkale', 52, 56, 4], ['bataklikdev', 52, 56, 4], ['kuklausta', 52, 56, 4], ['karanlikkanat', 52, 56, 5], ['imparatorpengu', 52, 56, 4], ['bilgebaykus', 52, 56, 4], ['kalkanbocek', 52, 56, 4], ['gokejder', 54, 56, 2]],
     npc: [
-      { id: 'sis7', x: 6, y: 15, yon: 'sag', stil: STIL.sis, ad: 'Sis Askeri', egitmen: { gorus: 3, takim: [['kabusdev', 56], ['megavolt', 56]], para: 3500, sozler: ['Tören başlamak üzere! Kimse Baron\'u rahatsız edemez!'], yenilgi: 'Tören... bozulacak...', sonra: 'Baron, Kristal Ejderi\'ni uyandırıyor. Artık çok geç!' } },
+      { id: 'sis7', x: 6, y: 15, yon: 'sag', stil: STIL.sis, ad: 'Sis Askeri', egitmen: { gorus: 3, takim: [['kabusdev', 56], ['megavolt', 56]], para: 3500, sozler: ['Tören başlamak üzere! Kimse Baron\'u rahatsız edemez!'], yenilgi: 'Tören... bozulacak...', sonra: 'Baron, Billur Ejderi\'ni uyandırıyor. Artık çok geç!' } },
       { id: 'sis8', x: 13, y: 10, yon: 'sol', stil: STIL.sis, ad: 'Sis Askeri', egitmen: { gorus: 3, takim: [['gecefener', 57], ['bataklikral', 57]], para: 3500, sozler: ['Buraya kadar gelebildiğine inanamıyorum!'], yenilgi: 'Sis... dağılıyor...', sonra: 'Baron... onu yenemezsin...' } },
-      { id: 'baron', x: 10, y: 4, yon: 'asagi', stil: STIL.baron, ad: 'Baron Karasis', gorunur: () => !B().baron, egitmen: { gorus: 3, muzik: 'boss', takim: [['kabusdev', 60], ['karanlikkanat', 60], ['megavolt', 61], ['dagzirh', 61], ['denizejderi', 62], ['gecefener', 64]], para: 15000, sozler: ['Demek sen o meşhur çocuksun... Sekiz rozet, öyle mi?', 'Dört kristali topladım. Kristal Ejderi uyandığında bütün yaratıklar benim emrime girecek!', 'Dünya sonsuz bir sisin içinde, benim kurallarımla yaşayacak!', 'Önce seni ortadan kaldırayım. Gel bakalım!'], yenilgi: 'Hayır... HAYIR! Bu nasıl olur?!', sonrasi: () => finalOlay() } }
+      { id: 'baron', x: 10, y: 4, yon: 'asagi', stil: STIL.baron, ad: 'Baron Karasis', gorunur: () => !B().baron, egitmen: { gorus: 3, muzik: 'boss', takim: [['kabusdev', 60], ['karanlikkanat', 60], ['megavolt', 61], ['dagzirh', 61], ['denizejderi', 62], ['gecefener', 64]], para: 15000, sozler: ['Demek sen o meşhur çocuksun... Sekiz rozet, öyle mi?', 'Dört kristali topladım. Billur Ejderi uyandığında bütün ottomonlar benim emrime girecek!', 'Dünya sonsuz bir sisin içinde, benim kurallarımla yaşayacak!', 'Önce seni ortadan kaldırayım. Gel bakalım!'], yenilgi: 'Hayır... HAYIR! Bu nasıl olur?!', sonrasi: () => finalOlay() } }
     ],
     esya: [{ id: 't1', x: 2, y: 3, esya: 'hiper', adet: 2 }, { id: 't2', x: 17, y: 21, esya: 'canlandir', adet: 2 }],
     tabela: {}
   }
 };
+// v8: haritalar büyüdü. Eski (çekirdek) koordinatlar, haritanın kaydırma payı kadar ötelenir.
+for (const k in HARITALAR) {
+  const h = HARITALAR[k], [ox, oy] = HARITA_OFS[k] || [0, 0];
+  h.ofs = [ox, oy];
+  for (const n of h.npc) { n.x += ox; n.y += oy; }
+  for (const e of h.esya || []) { e.x += ox; e.y += oy; }
+  for (const e of h.engel || []) { e.x += ox; e.y += oy; }
+  for (const t of h.tetik || []) t.alan = [t.alan[0] + ox, t.alan[1] + oy, t.alan[2] + ox, t.alan[3] + oy];
+  const tasi = (o, f) => { const r = {}; for (const key in o) { const [x, y] = key.split(',').map(Number); r[(x + ox) + ',' + (y + oy)] = f ? f(o[key]) : o[key]; } return r; };
+  if (h.tabela) h.tabela = tasi(h.tabela);
+  if (h.isinlar) h.isinlar = tasi(h.isinlar, v => { const o2 = HARITA_OFS[v[0]] || [0, 0]; return [v[0], v[1] + o2[0], v[2] + o2[1], v[3]]; });
+}
 for (const k in HARITALAR) {
   const h = HARITALAR[k];
   h.satir = HARITA_SATIR[k]; h.W = h.satir[0].length; h.H = h.satir.length;
@@ -241,10 +253,70 @@ for (const k in HARITALAR) {
   h.npc.forEach(n => { n.x0 = n.x; n.y0 = n.y; n.yon0 = n.yon; n.harita = k; });
 }
 vahsiGenislet(HARITALAR);
-// Efsanevi yaratıklar: Baron Karasis yenildikten sonra diyarın dört bir yanında uyanırlar
+// ------------------------------ v8: YENİ BÖLGELER ------------------------------
+// Tabelalar, gizli bahçeler, saklı eşyalar ve yeni bölgelerin sakinleri/eğitmenleri
+const OTO_AD = ['Arda', 'Begüm', 'Cansu', 'Ecrin', 'Furkan', 'Gizem', 'Hakan', 'Irmak', 'Kerem', 'Lale', 'Murat', 'Nazlı', 'Onur', 'Pelin', 'Selin', 'Tolga', 'Umut', 'Yasemin', 'Zehra', 'Barış',
+  'Defne', 'Emre', 'Feride', 'Gökhan', 'Harun', 'İlkay', 'Kaya', 'Melis', 'Nehir', 'Ozan', 'Sarp', 'Tuğçe', 'Ufuk', 'Yiğit', 'Aslı', 'Batu', 'Ceren', 'Doruk', 'Elçin', 'Fırat', 'Güneş', 'Hande', 'İpek', 'Koray', 'Mina', 'Oğuz', 'Rana', 'Sinan', 'Toprak', 'Yaren'];
+const OTO_SINIF = {
+  kasaba: [], cayir: [['Gezgin', 'kiz'], ['Genç', 'genc'], ['Böcekçi', 'avci']], orman: [['Avcı', 'avci'], ['Kampçı', 'kampci'], ['Ormancı', 'yosun']],
+  liman: [['Denizci', 'balikci'], ['Yüzücü', 'yuzucu']], sahil: [['Yüzücü', 'yuzucu'], ['Balıkçı', 'balikci']], magara: [['Madenci', 'madenci'], ['Dağcı', 'dagci']],
+  volkan: [['Dağcı', 'dagci'], ['Ateşçi', 'alev'], ['Madenci', 'madenci']], karli: [['Kayakçı', 'kayakci'], ['Dağcı', 'dagci']], tapinak: [['Keşiş', 'kesis'], ['Medyum', 'medyum']],
+  yayla: [['Yaylacı', 'kiz'], ['Çoban', 'coban'], ['Genç', 'genc']], simsek: [['Bilimci', 'bilimci'], ['Teknisyen', 'kampci']], bataklik: [['Balıkçı', 'balikci'], ['Ormancı', 'yosun']],
+  perili: [['Medyum', 'medyum'], ['Mezarcı', 'yasli']], zirve: [['Ejderci', 'dagci'], ['Dağcı', 'kayakci']]
+};
+const OTO_SOZ = ['Yeni bölgeye hoş geldin! Önce benimle bir savaş!', 'Buraları benim antrenman yerim. Göster bakalım neler yapabildiğini!', 'Ottomonlarım sabırsızlanıyor!', 'Gözlerimiz buluştu, kaçış yok!',
+  'Bu patikadan geçen herkes benimle savaşır!', 'Gizli yerleri arıyorum ama önce seninle bir kozumuz var!', 'Rüzgâr bugün savaştan yana esiyor!'];
+const OTO_YEN = ['Hay aksi! Çok güçlüymüş.', 'Peki peki, kabul ediyorum, sen kazandın.', 'Ottomonlarımla daha çok çalışmalıyım.', 'Bu kadar hızlı biteceğini düşünmemiştim!', 'Vay be, harikaydın!'];
+const OTO_SONRA = ['Ağaçları sallarsan bazen bir şey düşer. Bazen de bir ottomon!', 'Kayaların ve ağaçların dibinde parıltı görürsen A ile incele.', 'Meyve çalıları bir süre sonra yeniden meyve verir.',
+  'Her bölgede ağaçların arasında gizli bir bahçe varmış diyorlar. Duvar gibi görünen bir yerden geçiliyormuş!', 'Sandıkları açmayı unutma, içlerinde güzel şeyler olur.', 'Menüdeki haritaya bakarak yolunu bulabilirsin.'];
+const SAKIN_SOZ = {
+  ortak: ['Bu mahalle yeni kuruldu, her yer pırıl pırıl.', 'Akşamları ottomonlar sokak lambalarının altında toplanır.', 'Ağaçları salla, bakalım ne düşecek!',
+    'Gizli bahçelerin girişi ağaç gibi görünürmüş. Yürümeye çalışmadan bilemezsin!', 'Meyve çalılarından topladığın meyveler ottomonlarını iyileştirir.',
+    'İlk ottomonun peşinden yürüyor, değil mi? Ne kadar tatlı!', 'Menüdeki 🗺️ Harita ile bütün bölgeyi görebilirsin.', 'Evlere girip sakinlerle konuş; bazen hediye verirler.'],
+  kasaba: ['Gündoğdu büyüdü! Yeni mahallelere bak, kuyunun başına git.', 'Bağlar Mahallesi\'nde yeni evler yapıldı.'],
+  liman: ['Fener Yolu\'ndan denizi seyretmek çok güzel.', 'Balıkçılar çarşısında her sabah taze balık var.']
+};
+function otoTakim(vahsi, seed, lvEk) {
+  const r = tohum(seed), v = (vahsi || []).filter(x => TUR[x[0]]);
+  if (!v.length) return null;
+  const n = 2 + Math.floor(r() * 2), t = [];
+  for (let i = 0; i < n; i++) { const s = v[Math.floor(r() * v.length)]; t.push([s[0], s[2] + lvEk + Math.floor(r() * 2)]); }
+  return t;
+}
+for (const k in HARITA_EK) {
+  const h = HARITALAR[k], ek = HARITA_EK[k]; if (!h) continue;
+  h.gizli = ek.gizli; h.gizliKaro = ek.gizliKaro; h.gizliEsya = []; h.yeniKapi = ek.kapilar;
+  for (const key in ek.tabela) h.tabela[key] = `${h.ad} — ${ek.tabela[key]}`;
+  const r = tohum(k.length * 977 + k.charCodeAt(0) * 31);
+  const HAVUZ = ['iksir', 'super', 'superKure', 'sifaOtu', 'kure', 'hiper', 'ultraKure', 'canlandir'];
+  ek.gizliEsya.forEach(([x, y], i) => h.gizliEsya.push({ id: `gz_${k}_${x}_${y}`, x, y, esya: HAVUZ[Math.min(HAVUZ.length - 1, Math.floor(r() * 4) + Math.floor(Object.keys(HARITALAR).indexOf(k) / 3))], adet: 1 + (r() < .3 ? 1 : 0) }));
+  // sakinler ve eğitmenler
+  const yer = ek.npcYer.slice().sort((a, b) => b[3] - a[3]);
+  const sinif = OTO_SINIF[k] || [];
+  const egSay = sinif.length ? Math.min(3, Math.floor(yer.length / 3)) : 0;
+  let i = 0;
+  for (; i < egSay; i++) {
+    const [x, y, yon] = yer[i], [unvan, stil] = sinif[i % sinif.length], ad = OTO_AD[(k.length * 7 + i * 11 + k.charCodeAt(1)) % OTO_AD.length];
+    const id = `oto_${k}_${i}`, seed = x * 131 + y * 17 + i, lvEk = (k === 'liman' ? -1 : 2) + i;
+    const kaynak = () => h.vahsi || (k === 'liman' ? HARITALAR.sahil.vahsi : null);
+    const takim = () => otoTakim(kaynak(), seed, lvEk) || [['kivilcik', 5]];
+    if (!h.vahsi && k !== 'liman') continue;
+    h.npc.push({ id, x, y, yon, stil: STIL[stil] || STIL.genc, ad: `${unvan} ${ad}`, egitmen: { gorus: 3, takim, para: 0, sozler: [OTO_SOZ[(seed >> 1) % OTO_SOZ.length]], yenilgi: OTO_YEN[seed % OTO_YEN.length], sonra: OTO_SONRA[(seed >> 2) % OTO_SONRA.length] } });
+    const e = h.npc[h.npc.length - 1].egitmen; Object.defineProperty(e, 'para', { get: () => Math.max(...takim().map(t => t[1])) * 45 });
+  }
+  const sakinSay = Math.min(yer.length - i, k === 'kasaba' || k === 'liman' || k === 'simsek' ? 5 : 2);
+  const stiller = ['cocuk', 'yasli', 'kiz', 'genc', 'balikci', 'kampci', 'coban', 'satici'];
+  for (let j = 0; j < sakinSay; j++) {
+    const [x, y, yon] = yer[i + j], havuz = [...(SAKIN_SOZ[k] || []), ...SAKIN_SOZ.ortak];
+    const a = (x * 7 + y * 3 + j) % havuz.length;
+    h.npc.push({ id: `sakin_${k}_${j}`, x, y, yon: ['asagi', 'sol', 'sag', 'yukari'][(x + y) % 4], stil: STIL[stiller[(x + j) % stiller.length]], sozler: [havuz[a], havuz[(a + 3) % havuz.length]] });
+  }
+}
+for (const k in HARITALAR) HARITALAR[k].npc.forEach(n => { if (n.x0 === undefined) { n.x0 = n.x; n.y0 = n.y; n.yon0 = n.yon; n.harita = k; } });
+// Efsanevi ottomonlar: Baron Karasis yenildikten sonra diyarın dört bir yanında uyanırlar
 const efsaneYakalandi = e => !!B()['ef_' + e.id];
 for (const e of EFSANEVI) {
-  const [hk, x, y] = e.yer;
+  const [hk, x0, y0] = e.yer, x = x0 + HARITALAR[hk].ofs[0], y = y0 + HARITALAR[hk].ofs[1];
   HARITALAR[hk].npc.push({ id: 'ef_' + e.id, x, y, x0: x, y0: y, yon: 'asagi', yon0: 'asagi', harita: hk, ad: e.ad, yaratik: e.id,
     gorunur: () => !!B().baron && !efsaneYakalandi(e), ozel: () => efsaneSavasi(e) });
 }
@@ -264,7 +336,7 @@ function efsaneIpucu() {
   const kalan = EFSANEVI.filter(e => !efsaneYakalandi(e));
   if (!kalan.length) return null;
   const e = kalan[0];
-  return `${kalan.length} efsanevi yaratık hâlâ uyanık. Söylentiye göre ${e.ad}, ${HARITALAR[e.yer[0]].ad} civarında görülmüş.`;
+  return `${kalan.length} efsanevi ottomon hâlâ uyanık. Söylentiye göre ${e.ad}, ${HARITALAR[e.yer[0]].ad} civarında görülmüş.`;
 }
 
 // ------------------------------ HİKÂYE OLAYLARI ----------------------
@@ -285,22 +357,22 @@ function hedefMetni() {
   if (!r('golge')) return 'Batıdaki Ayışığı Kasabası\'nda Usta Gölge\'yi yen.';
   if (!r('ejder')) return 'Kuzeydeki Ejder Zirvesi\'nde son usta Usta Ejder\'i yen.';
   if (!b.baron) return 'Gök Tapınağı\'na gir ve Baron Karasis\'i durdur!';
-  return efsaneIpucu() || 'Tüm yaratıkları yakalayıp Yaratık Defteri\'ni tamamla!';
+  return efsaneIpucu() || 'Tüm ottomonları yakalayıp Ottomon Defteri\'ni tamamla!';
 }
 async function bilgeKonus() {
   const b = O.bayrak;
   if (b.baron && !b.yumurta) {
     b.yumurta = 1;
     await say('Bilge Ayşe: Kahramanım! Sis dağıldı ve kristaller yerlerine döndü. Hepsi senin sayende!');
-    await say('Bilge Ayşe: Sana bir hediyem var. Konakta kalan diğer iki yaratık da seninle gelmek istiyor.');
+    await say('Bilge Ayşe: Sana bir hediyem var. Konakta kalan diğer iki ottomon da seninle gelmek istiyor.');
     for (const id of ['kivilcik', 'damlacik', 'filizcik']) if (id !== O.baslangic) await yaratikVer(yeniYaratik(id, 5));
     await say('Bilge Ayşe: Bir şey daha... Kristaller uyanınca diyarın kadim efsaneleri de uyandı. Zümrüdüanka, Şahmeran, Tulpar, Bozkurt...');
     await say('Bilge Ayşe: Onları bulmak kolay değil. Ama bulursan, belki de seni yanlarında görmek isterler. Görev listene bakmayı unutma!');
     kaydet(); return;
   }
   const gor = Object.keys(O.gorulen).length, yak = Object.keys(O.yakalanan).length;
-  await say(`Bilge Ayşe: Defterinde ${gor} yaratık gördün, ${yak} tanesini yakaladın. Toplam ${TUR_SIRA.length} tür var!`);
-  if (yak >= TUR_SIRA.length) { await say('Bilge Ayşe: İnanılmaz! Defteri tamamladın! Sen gerçek bir yaratık bilginisin! 🎉'); return; }
+  await say(`Bilge Ayşe: Defterinde ${gor} ottomon gördün, ${yak} tanesini yakaladın. Toplam ${TUR_SIRA.length} tür var!`);
+  if (yak >= TUR_SIRA.length) { await say('Bilge Ayşe: İnanılmaz! Defteri tamamladın! Sen gerçek bir ottomon bilginisin! 🎉'); return; }
   if (!O.canta.kure && !O.canta.superKure && !O.canta.ultraKure) { O.canta.kure = 5; melodi([880, 1175]); await say('Bilge Ayşe: Küren kalmamış! Al, sana 5 Yakalama Küresi.'); kaydet(); }
   await say('Bilge Ayşe: ' + hedefMetni());
 }
@@ -311,7 +383,7 @@ async function deniz1Olay() {
   await say('Deniz: Hadi, hemen bir deneme savaşı yapalım!');
   const s = await savas([yeniYaratik(rk, 5)], { ad: 'Deniz', id: 'deniz1', para: 300, yenilgi: 'Ne?! İlk savaşta yenildim!', stil: STIL.deniz, kaybedilebilir: true, muzik: 'egitmen' });
   B().deniz1 = 1;
-  if (s === 'kaybetti') await say('Deniz: Hahaha! Ben kazandım! Ama üzülme, yaratığın daha çok küçük.');
+  if (s === 'kaybetti') await say('Deniz: Hahaha! Ben kazandım! Ama üzülme, ottomonun daha çok küçük.');
   else await say('Deniz: Çok iyisin... Ama bir dahaki sefere ben kazanacağım!');
   iyilestir();
   await say('Deniz: Ben önden gidiyorum! Kuzeyde görüşürüz!');
@@ -322,20 +394,20 @@ async function deniz1Olay() {
   await say('5 Yakalama Küresi ve 3 İksir aldın!');
   await say('Bilge Ayşe: Son zamanlarda "Sis Örgütü" adında bir grup, efsanevi dört kristali çalmaya çalışıyormuş.');
   await say('Bilge Ayşe: Fısıltı Ormanı\'ndaki tapınaktan tuhaf haberler geliyor. Lütfen git ve neler olduğunu öğren!');
-  await say('Bilge Ayşe: Yaratıkların yorulursa kubbeli Şifahane\'ye ya da evine uğra. Çarşı\'dan alışveriş yapabilirsin. Binaların hepsine girebilirsin, konak sakinleri güzel hikâyeler anlatır!');
+  await say('Bilge Ayşe: Ottomonların yorulursa kubbeli Şifahane\'ye ya da evine uğra. Çarşı\'dan alışveriş yapabilirsin. Binaların hepsine girebilirsin, konak sakinleri güzel hikâyeler anlatır!');
   await say('Bilge Ayşe: Ne yapacağını unutursan MENÜ\'deki "Görev" bölümüne bak. Haydi, yolun açık olsun!');
   kaydet();
 }
 async function deniz2Olay() {
   const n = npcGetir('cayir', 'deniz2');
   n.unlem = true; await bekle(500); n.unlem = false;
-  await say('Deniz: Hey! Sonunda geldin! Ben de yaratıklarımı eğitiyordum.');
+  await say('Deniz: Hey! Sonunda geldin! Ben de ottomonlarımı eğitiyordum.');
   await say('Deniz: Hadi bakalım, ne kadar geliştiğini görelim!');
   const s = await savas([yeniYaratik('esintik', 9), yeniYaratik(rakipAsama(1), 11)], { ad: 'Deniz', id: 'deniz2', para: 600, yenilgi: 'Off! Yine mi kaybettim?!', stil: STIL.deniz, muzik: 'egitmen' });
   if (s !== 'kazandi') return;
   B().deniz2 = 1;
   await say('Deniz: Bu arada ormanda gri giysili tuhaf adamlar gördüm. Tapınağın oraya gidiyorlardı.');
-  await say('Deniz: Ben yaratık avına devam ediyorum. Sen git onlara bir bak! Görüşürüz!');
+  await say('Deniz: Ben ottomon avına devam ediyorum. Sen git onlara bir bak! Görüşürüz!');
   kaydet();
 }
 async function sis3Sonrasi() {
@@ -401,15 +473,15 @@ async function finalOlay() {
   await say('Sunağın üstünde kristalden bir yumurta belirdi... Çatlıyor!');
   for (let i = 0; i < 3; i++) { flasDunya('#c8a8ff', 250); bip(600 + i * 200, .15, 'triangle', .07); await bekle(400); }
   const m = yeniYaratik('kristalcik', 40);
-  await say('Yumurtadan Kristal Ejderi\'nin yavrusu, Kristalcik çıktı! Sana sevgiyle bakıyor.');
+  await say('Yumurtadan Billur Ejderi\'nin yavrusu, Billur çıktı! Sana sevgiyle bakıyor.');
   await yaratikVer(m);
   await hikayeEkrani([
     'Dört kristal yeniden tapınakta parlıyor.',
     'Sis kalktı. Diyarın gökyüzü yeniden masmavi.',
-    'Ve sen... Yaratık Diyarı\'nın kahramanı oldun.',
+    'Ve sen... Ottomon Diyarı\'nın kahramanı oldun.',
     '— SON —',
     'Ama kristallerin ışığı, diyarın derinliklerinde uyuyan kadim efsaneleri de uyandırdı...',
-    'Oynadığın için teşekkürler!\nMaceran sürüyor: Efsanevi yaratıkları bul ve defterini tamamla.\nBilge Ayşe\'nin de sana bir sürprizi var!'
+    'Oynadığın için teşekkürler!\nMaceran sürüyor: Efsanevi ottomonları bul ve defterini tamamla.\nBilge Ayşe\'nin de sana bir sürprizi var!'
   ], 'final');
   MUZIK.cal(harita().muzik);
   kaydet();

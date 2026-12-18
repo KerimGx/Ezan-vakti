@@ -1,6 +1,6 @@
 "use strict";
 // =====================================================================
-//  YARATIKLAR: evrim arketipleri, yeni soylar, efsaneviler, TUR tablosu
+//  OTTOMONLAR: evrim arketipleri, yeni soylar, efsaneviler, TUR tablosu
 //  Her evrim belirgin biçimde farklı bir beden planı kullanır:
 //  1. aşama küçük/sevimli, 2. aşama yeni gövde, 3. aşama iri ve gizemli.
 // =====================================================================
@@ -488,7 +488,7 @@ SOYLAR.forEach((soy, si) => {
   });
 });
 
-// ---------- Vahşi yaratık tablolarına yeni türleri ekle ----------
+// ---------- Vahşi ottomon tablolarına yeni türleri ekle ----------
 function vahsiGenislet(haritalar) {
   for (const id0 in YASAM) {
     const soy = SOYLAR[TUR[id0].soy];
