@@ -50,6 +50,10 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 #tMenu.bas{background:#5a5080}
 .defter .soru{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#aaa;background:#eee;border-radius:8px}
 #panel .mliste.defterler{grid-template-columns:repeat(3,1fr)}
+#panel .mliste.defterler{grid-auto-rows:max-content}
+#panel .mliste button.defter{min-height:92px;height:auto;flex-shrink:0;justify-content:center}
+#panel .mliste button.defter img{width:60px;height:60px}
+.defter .soru{width:60px!important;height:60px!important}
 input{user-select:text!important;-webkit-user-select:text!important}
 #dialog{white-space:pre-line}
 /* --- v3 arayüz --- */
@@ -202,6 +206,7 @@ body{background:#141a3c}
 <script src="js/oyun.js"></script>
 <script src="js/guzel.js"></script>
 <script src="js/kimlik.js"></script>
+<script src="js/cizim.js"></script>
 <script src="js/anim.js"></script>
 <script src="js/eylem.js"></script>
 </body>

@@ -89,7 +89,11 @@ const melodi = (notalar, ara = .12) => notalar.forEach((n, i) => bip(n, ara * .9
 
 // ------------------------------ ARAYÜZ -------------------------------
 const cv = $('c'), g = cv.getContext('2d');
-const buf = tuval(192, 192), b = buf.getContext('2d');
+// İki tampon: dünya 1× (hızlı), savaş/evrim/başlık 2× (ottomonlar ayrıntılı). Koordinatlar her ikisinde 192'lik.
+const buf1 = tuval(192, 192), b1 = buf1.getContext('2d'), buf2 = tuval(384, 384), b2 = buf2.getContext('2d'); b2.setTransform(2, 0, 0, 2, 0, 0);
+let buf = buf2, b = b2;
+function kucukResim(t) { return typeof yaratikKucuk === 'function' ? yaratikKucuk(t) : yaratikResmi(t); }
+function tamponSec() { const az = durum === 'dunya' || durum === 'hikaye'; buf = az ? buf1 : buf2; b = az ? b1 : b2; }
 let aCoz = null, aktifMenu = null;
 const tus = { yukari: 0, asagi: 0, sol: 0, sag: 0, B: 0 };
 function tusSifirla() { for (const k in tus) tus[k] = 0; document.querySelectorAll('.bas').forEach(e => e.classList.remove('bas')); }
@@ -1069,7 +1073,7 @@ function dunyaCiz(now) {
         const z = Math.sin(now / 400) * 2, T = TUR[n.yaratik], v = T.s.v || '#ffffff';
         x.globalAlpha = .25 + Math.sin(now / 250) * .1; elips(x, nx - cx + 8, ny - cy + 12, 14, 5, v); x.globalAlpha = 1;
         elips(x, nx - cx + 8, ny - cy + 15, 8, 2.4, 'rgba(0,0,0,.28)');
-        x.drawImage(yaratikResmi(n.yaratik), nx - cx - 8, ny - cy - 18 + z, 32, 32);
+        x.drawImage(kucukResim(n.yaratik), nx - cx - 8, ny - cy - 18 + z, 32, 32);
         if (Math.floor(now / 160) % 3 === 0) R(x, nx - cx + 8 + Math.sin(now / 90) * 12, ny - cy - 10 + Math.cos(now / 130) * 9, 1, 1, '#ffffff');
       } });
       continue;
@@ -1280,7 +1284,7 @@ function baslikCiz(now) {
   cokgen(x, [0, 150, 50, 90, 90, 130, 130, 80, 192, 140, 192, 192, 0, 192], '#5a3a7a');
   // ay ve uçan Zümrüdüanka
   elips(x, 150, 34, 13, 13, 'rgba(255,240,200,.25)'); elips(x, 150, 34, 9, 9, '#fff4d6'); elips(x, 147, 31, 2, 2, '#f0e0b8'); elips(x, 153, 37, 1.5, 1.5, '#f0e0b8');
-  { const t = (now / 9000) % 1, ax = -40 + t * 280, ay = 46 + Math.sin(t * 6.28) * 10; x.globalAlpha = .9; x.drawImage(yaratikResmi('zumruduanka'), ax, ay, 36, 36); x.globalAlpha = 1; }
+  { const t = (now / 9000) % 1, ax = -40 + t * 280, ay = 46 + Math.sin(t * 6.28) * 10; x.globalAlpha = .9; x.drawImage(kucukResim('zumruduanka'), ax, ay, 36, 36); x.globalAlpha = 1; }
   // kubbeli şehir silueti, servi ağaçları
   const sil = '#4a2e66';
   const kub = (cx, by, r) => { x.fillStyle = sil; x.beginPath(); x.ellipse(cx, by, r, r * .95, 0, Math.PI, 0); x.fill(); R(x, cx - .5, by - r - 5, 1, 5, sil); elips(x, cx, by - r - 2, 1.2, 1.2, sil); };
@@ -1337,7 +1341,7 @@ function dongu(now) {
   try {
     if (durum !== 'baslik' && durum !== 'hikaye' && !O) return;
     guncelle(dt); fxGuncelle(dt); if (durum === 'dunya' || durum === 'savas') ortamGuncelle(dt);
-    b.imageSmoothingEnabled = false; b.clearRect(0, 0, 192, 192);
+    tamponSec(); b.imageSmoothingEnabled = false; b.clearRect(0, 0, 192, 192);
     if (durum === 'baslik') baslikCiz(now);
     else if (durum === 'hikaye') hikayeCiz(now);
     else if (durum === 'dunya') dunyaCiz(now);

@@ -99,7 +99,7 @@ function ekVarliklar(varliklar, x, h, cx, cy, now) {
       varliklar.push({ y: fy - .5, ciz: () => {
         const zz = hareket ? -Math.abs(Math.sin(t * Math.PI)) * 2.5 : Math.sin(now / 320) * .8;
         elips(x, fx - cx + 8, fy - cy + 14.5, 6.5, 2, 'rgba(0,0,0,.25)');
-        const img = yaratikResmi(m.tur), s = 26;
+        const img = yaratikKucuk(m.tur), s = 26;
         x.save();
         if (TAKIP.sag) { x.translate(fx - cx + 8, 0); x.scale(-1, 1); x.drawImage(img, -s / 2, fy - cy - 10 + zz, s, s); }
         else x.drawImage(img, fx - cx + 8 - s / 2, fy - cy - 10 + zz, s, s);

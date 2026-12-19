@@ -106,7 +106,7 @@ function desenVar(tur, x, y, u, v) {
 }
 function desenUygula(c, T) {
   const s = T.s; if (!s.desen || T.tek) return;
-  const W = c.width, H = c.height, g = c.getContext('2d'), id = g.getImageData(0, 0, W, H), d = id.data;
+  const W = c.width, H = c.height, ol = W / 64, g = c.getContext('2d'), id = g.getImageData(0, 0, W, H), d = id.data;
   const ana = rgb(s.r), [ah, as, av] = rgbHsv(ana), kar = rgb(s.kr || '#ffffff');
   let x0 = W, x1 = 0, y0 = H, y1 = 0;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 110) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
@@ -124,7 +124,7 @@ function desenUygula(c, T) {
     const i = (y * W + x) * 4; if (d[i + 3] < 110) continue;
     const u = (x - x0) / (x1 - x0 + 1), v = (y - y0) / (y1 - y0 + 1);
     if (asama === 1 && v > .5) continue; // yavruda yalnızca sırtta silik iz
-    if (!desenVar(s.desen, x, y, u, v)) continue;
+    if (!desenVar(s.desen, Math.floor(x / ol), Math.floor(y / ol), u, v)) continue;
     const p = [d[i], d[i + 1], d[i + 2]]; if (!govde(p)) continue;
     const k = asama === 1 ? .45 : asama === 2 ? .8 : .9, isik = p[0] * .3 + p[1] * .59 + p[2] * .11, ref = ana[0] * .3 + ana[1] * .59 + ana[2] * .11, f = Math.max(.6, Math.min(1.25, isik / Math.max(1, ref)));
     d[i] = d[i] * (1 - k) + Math.min(255, dr[0] * f) * k; d[i + 1] = d[i + 1] * (1 - k) + Math.min(255, dr[1] * f) * k; d[i + 2] = d[i + 2] * (1 - k) + Math.min(255, dr[2] * f) * k;
@@ -158,7 +158,7 @@ yaratikYerlesim = function (tur) {
 };
 let ROTUS = true;
 // ---- v8 rötuş: delik/çıkıntı temizliği, gürültü azaltma ve hacimli ışık ----
-function rotus(c) {
+function rotus(c, temizlikYalniz = false) {
   const W = c.width, H = c.height, g = c.getContext('2d'), id = g.getImageData(0, 0, W, H), d = id.data;
   const A = (x, y) => x >= 0 && y >= 0 && x < W && y < H && d[(y * W + x) * 4 + 3] > 0;
   const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
@@ -187,6 +187,7 @@ function rotus(c) {
       if (ref !== undefined) { d[i] = k[ref]; d[i + 1] = k[ref + 1]; d[i + 2] = k[ref + 2]; }
     }
   }
+  if (temizlikYalniz) { g.putImageData(id, 0, 0); return c; }
   // 3) hacim: kenara uzaklık alanından yüzey eğimi; sol-üst ışık, sağ-alt yumuşak gölge
   const D = new Float32Array(W * H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) D[y * W + x] = A(x, y) ? 99 : 0;

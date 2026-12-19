@@ -5,6 +5,13 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v9 yenilikleri
+- **Ayrıntılı ottomon çizimleri:** 500 ottomonun hepsi artık iki kat çözünürlükte çiziliyor (ön görünüş 128×128, savaştaki sırt görünüşü 168×168). Savaş, evrim ve başlık ekranları bu ayrıntıyı gösterebilmek için 2× tamponla çiziliyor; dünya haritası hız için eskisi gibi kalıyor.
+- **El çizimi sprite tarzı:** Çizim sırasında her parça (gövde, baş, bacak, kol, kuyruk, kanat, göz) ayrı ayrı izleniyor. Önde duran büyük parçaların çevresine koyu iç kontur çekiliyor, dış kontur kalınlaştı. Işık sol üstten geliyor; soğuk tonlu gölge bantları ve parlama noktaları eklendi.
+- **Daha temiz desenler:** Kuşak ve sırt desenleri artık yalnızca gövdeye uygulanıyor (başın üstünden geçmiyor); pul ve baklava desenleri yumuşatıldı.
+- **Defter:** Hücreler büyüdü; ottomonlar artık kesilmeden, tam boy görünüyor.
+- Görülen ottomonların resimleri oyun boştayken arka planda hazırlanıyor, defter hızlı açılıyor.
+
 ## v8 yenilikleri
 - **Büyüyen dünya:** Bütün haritalar büyüdü. Başlangıç kasabası 40×33 kare, diğer bölgeler 32–40 kare genişliğinde. Her bölgenin çevresinde yeni mahalleler, korular, göletler, çiçek tarlaları ve uzun otluklar var. Haritalar arası geçişler korundu.
 - **Evler:** Her bölgede yeni evler var; hepsine girilebiliyor ve içlerinde sohbet edilecek ev halkı yaşıyor (toplam 82 iç mekân).

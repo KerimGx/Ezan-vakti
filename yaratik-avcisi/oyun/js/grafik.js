@@ -1014,6 +1014,7 @@ function yaratikPikselle(c, golge, o = {}) {
     const i = (y * W + x) * 4;
     if (k[i + 3]) {
       if (golge) { const v = golge === 'beyaz' ? 255 : 46; d[i] = d[i + 1] = d[i + 2] = v; if (golge !== 'beyaz') d[i + 2] = 70; continue; }
+      if (o.duz) continue;
       let f = 1;
       if (!op(x + 1, y + 1)) f = .8; else if (!op(x + 2, y + 2) && !op(x + 1, y + 2)) f = .9;
       if (f < 1) { d[i] = k[i] * f + 18 * (1 - f); d[i + 1] = k[i + 1] * f + 8 * (1 - f); d[i + 2] = k[i + 2] * f + 46 * (1 - f); }
