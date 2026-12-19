@@ -37,7 +37,7 @@ function denizArka() {
   for (const px of [12, 92]) { R(x, px, 150, 5, 30, '#5a3a1e'); R(x, px, 150, 2, 30, '#7a5230'); }
   for (let i = 0; i < 7; i++) { const yy = 136 + i * 4; R(x, 0, yy, 104 - i * 2, 4, i % 2 ? '#a8743a' : '#b8844a'); R(x, 0, yy + 3, 104 - i * 2, 1, '#6a4424'); }
   R(x, 0, 135, 106, 1, '#d8a868');
-  const vg = x.createRadialGradient(96, 100, 70, 96, 100, 150); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(8,6,28,.35)'); x.fillStyle = vg; x.fillRect(-OX, -OY, LW, LH);
+  const vg = x.createRadialGradient(96, 100, 70, 96, 100, 150); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(8,6,28,.35)'); x.fillStyle = vg; x.fillRect(...TR());
   return c;
 }
 arkaPlan = function (ad2) {
@@ -96,10 +96,10 @@ arkaPlan = function (ad2) {
   };
   platform(144, 72, 38, 9); platform(52, 150, 48, 11);
   // ortam ışığı ve vinyet
-  if (T.karanlik) { x.fillStyle = `rgba(10,6,30,${T.karanlik})`; x.fillRect(-OX, -OY, LW, LH); }
+  if (T.karanlik) { x.fillStyle = `rgba(10,6,30,${T.karanlik})`; x.fillRect(...TR()); }
   if (T.isik) { x.globalCompositeOperation = 'lighter'; for (const [lx, ly, lr] of [[144, 60, 46], [52, 138, 58]]) { const lg = x.createRadialGradient(lx, ly, 2, lx, ly, lr); lg.addColorStop(0, T.isik + '30'); lg.addColorStop(1, T.isik + '00'); x.fillStyle = lg; x.fillRect(lx - lr, ly - lr, lr * 2, lr * 2); } x.globalCompositeOperation = 'source-over'; }
   const vg = x.createRadialGradient(96, 100, 70, 96, 100, 150); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(8,6,28,.38)');
-  x.fillStyle = vg; x.fillRect(-OX, -OY, LW, LH);
+  x.fillStyle = vg; x.fillRect(...TR());
   return ARKA_GUZEL[ad2] = c;
 };
 
@@ -192,5 +192,5 @@ isikTonu = function (x, h) {
     }
   }
   const ek = Math.max(LW, LH) / 192, vg = x.createRadialGradient(96, 96 + (LH - 192) / 2 - OY, 80 * ek, 96, 96 + (LH - 192) / 2 - OY, 150 * ek); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, o === 'gece' || o === 'karanlik' ? 'rgba(4,2,20,.45)' : 'rgba(20,14,40,.26)');
-  x.fillStyle = vg; x.fillRect(-OX, -OY, LW, LH);
+  x.fillStyle = vg; x.fillRect(...TR());
 };

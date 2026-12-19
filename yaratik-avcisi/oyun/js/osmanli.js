@@ -543,7 +543,7 @@ function isikTonu(x, h) {
   x.save();
   x.globalCompositeOperation = 'soft-light';
   x.fillStyle = o === 'gece' || o === 'karanlik' ? 'rgba(80,90,200,.35)' : o === 'kar' ? 'rgba(200,220,255,.3)' : o === 'kul' ? 'rgba(255,120,60,.35)' : 'rgba(255,214,150,.38)';
-  x.fillRect(-OX, -OY, LW, LH);
+  x.fillRect(...TR());
   x.restore();
 }
 // Belirgin uzun otlar (çalılık): koyu taban, sık ve uzun yapraklar, açık uçlar, rüzgârda salınım

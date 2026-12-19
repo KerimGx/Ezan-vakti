@@ -153,7 +153,7 @@ function dunyaCiz25(now) {
   const kare = Math.floor(now / 260);
   x.setTransform(2, 0, 0, 2, 0, 0);
   // gökyüzü (ufuk görünmez ama kenar sisi için zemin rengi)
-  x.fillStyle = h.ic ? '#140c0a' : '#9ac8e8'; x.fillRect(-OX, -OY, LW, LH);
+  x.fillStyle = h.ic ? '#140c0a' : '#9ac8e8'; x.fillRect(...TR());
   if (!h.ic && ufukY() > -OY) { // v17: dikey tam ekranda ufkun üstünde gökyüzü ve uzak tepeler
     const uy = ufukY(), o = h.ortam, gece = o === 'gece' || o === 'karanlik';
     const gk = x.createLinearGradient(0, -OY, 0, uy); gk.addColorStop(0, gece ? '#0c0a28' : o === 'kul' ? '#5a2a20' : '#5aa8e8'); gk.addColorStop(1, gece ? '#3a2a5a' : o === 'kul' ? '#c8603a' : o === 'kar' ? '#e8f2fc' : '#d8eefa');
@@ -277,10 +277,10 @@ function dunyaCiz25(now) {
   if (h.ortam === 'karanlik') isikKatmani(x, 'rgba(10,6,14,.86)', [[...oyuncuIsik, 56], ...isikKaynaklari(h, cx, cy, kare)], '#7ae8f8');
   if (h.ortam === 'gece') isikKatmani(x, 'rgba(18,14,52,.62)', [[...oyuncuIsik, 42], ...isikKaynaklari(h, cx, cy, kare)], '#ffd890');
   if (h.ic) isikKatmani(x, 'rgba(36,18,8,.30)', [[...oyuncuIsik, 46], ...isikKaynaklari(h, cx, cy, kare)], '#ffc870');
-  if (h.ortam === 'sis') { x.fillStyle = 'rgba(200,214,190,.14)'; x.fillRect(-OX, -OY, LW, LH); }
-  if (h.ortam === 'kul') { x.fillStyle = 'rgba(255,80,20,.08)'; x.fillRect(-OX, -OY, LW, LH); }
-  if (h.ortam === 'kar') { x.fillStyle = 'rgba(200,225,255,.06)'; x.fillRect(-OX, -OY, LW, LH); }
-  x.drawImage(vinyet(), -OX, -OY, LW, LH);
+  if (h.ortam === 'sis') { x.fillStyle = 'rgba(200,214,190,.14)'; x.fillRect(...TR()); }
+  if (h.ortam === 'kul') { x.fillStyle = 'rgba(255,80,20,.08)'; x.fillRect(...TR()); }
+  if (h.ortam === 'kar') { x.fillStyle = 'rgba(200,225,255,.06)'; x.fillRect(...TR()); }
+  x.drawImage(vinyet(), ...TR());
   return true;
 }
 window.DUNYA25 = now => p25Aktif() ? dunyaCiz25(now) : false;
@@ -351,7 +351,7 @@ function miniCiz(now) {
   g.restore();
   yazi('🗺', X + W - 4, Y + H + 1, 4, '#ffe8a8', 'center');
 }
-dunyaHUD = (function (eski) { return function (now) { eski(now); if (durum === 'dunya') { g._st(4, 0, 0, 4, 8 * OX, 0); miniCiz(now); g.setTransform(4, 0, 0, 4, 0, 0); } }; })(dunyaHUD);
+dunyaHUD = (function (eski) { return function (now) { eski(now); if (durum === 'dunya') { g._st(4, 0, 0, 4, 8 * RX, 0); miniCiz(now); g.setTransform(4, 0, 0, 4, 0, 0); } }; })(dunyaHUD);
 
 // gezilen kentler ve hızlı yolculuk (cami kapısına)
 haritaGir = (function (eski) {
@@ -376,7 +376,7 @@ async function hizliYolculuk() {
 }
 cv.addEventListener('pointerdown', e => {
   if (durum !== 'dunya' || kilit || aktifMenu || hareket || !O || harita().ic || ayar.mini === false) return;
-  const r = cv.getBoundingClientRect(), lx = (e.clientX - r.left) / r.width * LW - 2 * OX, ly = (e.clientY - r.top) / r.height * LH; // mini harita ekranın üstüne yapışık
+  const r = cv.getBoundingClientRect(), lx = (e.clientX - r.left) / r.width * RLW - 2 * RX, ly = (e.clientY - r.top) / r.height * RLH; // mini harita ekranın üstüne yapışık
   if (lx >= MINI.x - 3 && lx <= MINI.x + MINI.w + 3 && ly >= MINI.y - 3 && ly <= MINI.y + MINI.h + 5) { e.preventDefault(); sesBaslat(); olay(hizliYolculuk); }
 });
 

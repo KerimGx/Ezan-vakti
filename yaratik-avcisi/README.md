@@ -5,6 +5,13 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v17.1
+
+- **Daha dar görüş alanı:** Dünyada kamera yaklaşık %28 daha yakın; karakter, binalar ve yollar daha büyük görünüyor, ekranda daha az alan görünüyor. Savaş ekranı aynı kaldı.
+- Dikey ekranda sol kenarda beliren açık renkli şerit düzeltildi.
+
+![v17.1 görüş alanı](ekran/v17-1-gorus-alani.png)
+
 ## v17 yenilikleri
 
 - **Tam ekran:** Oyun artık telefonun bütün ekranını kaplıyor; durum ve gezinme çubukları gizleniyor (kenardan kaydırınca geçici görünür). Dikeyde dünya yukarı doğru ufka ve gökyüzüne kadar uzanıyor, yatayda yanlara genişliyor. Savaş arenası da ekranın tamamına yayılıyor.
