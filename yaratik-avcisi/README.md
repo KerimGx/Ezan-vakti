@@ -5,6 +5,20 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v16 yenilikleri
+
+- **Yazısız hamleler:** Bir yetenek kullanıldığında savaş ekranında artık hiçbir yazı çıkmıyor. Büyük hamle adı şeridi, "X, Y kullandı!" mesajı ve uçuşan "KRİTİK!", "ÇOK ETKİLİ!", hasar sayısı yazıları kaldırıldı. Hamlenin tipi renkle, gücü efektle anlaşılıyor; can çubukları hasarı gösteriyor.
+- **2.5D hamle animasyonları:** Saldıran ottomon derinlikte rakibine doğru atılıyor. Oyuncu tarafı ileri giderken uzaklaşıp küçülüyor, rakip öne atılırken büyüyor. Gölgeler yaratıkla birlikte zeminde kayıyor, zıplayınca küçülüyor.
+- **Belirgin efektler:**
+  - Hamle başlarken saldıranın platformunda tip renginde bir zemin halkası ve ışık sütunu yükseliyor.
+  - Parçacıklar parlak bir ışıma (bloom) ile çiziliyor ve derinliğe göre ölçekleniyor: yakındakiler büyük, uzaktakiler küçük.
+  - Ateş topu, su topu gibi uçan mermilerin zeminde gölgesi var.
+  - Her vuruşta hedefin ayağında yere yatık bir şok dalgası ve zemin tozu oluşuyor; kamera darbe yönüne kısa bir itki yapıyor.
+  - Çok etkili vuruşlar tip renginde ışık patlaması ve çift şok halkasıyla, kritik vuruşlar altın yıldız patlamasıyla, az etkili vuruşlar sönük gri tozla belli oluyor.
+- Ekran sarsıntısı artık kameranın içinde yapılıyor; sarsılırken kenarlarda siyah boşluk kalmıyor.
+
+![v16 hamle efektleri](ekran/v16-hamle-efektleri.png)
+
 ## v15 yenilikleri
 
 - **2.5D savaş ekranı:** Arenanın zemini perspektifle çiziliyor: ufka doğru uzayan çimen, kum, karlı ova, kaldırım, mermer ya da kor zemin. Ottomonlar kalın, gölgeli 3D platformların üstünde duruyor. Yanlarda derinliğe göre büyüyüp küçülen ağaçlar, çam, palmiye, kaya, kristal, fener, mezar taşı ve sütunlar var. Uzak manzara ufukta pusa karışıyor.

@@ -164,6 +164,9 @@
     fx += Math.sin(t * .45) * 1.6; fy += Math.sin(t * .31) * 1;
     const an = S.anim;
     if (an && an.tur === 'vur') { const q = Math.min(1, (now - an.t0) / an.sure), p = Math.sin(q * Math.PI); z += .035 * p; const hx = an.kim === 'o' ? 144 : 52, hy = an.kim === 'o' ? 70 : 140; fx += (hx - fx) * .25 * p; fy += (hy - fy) * .25 * p; }
+    // vuruş anında kısa kamera itkisi (2.5D darbe hissi)
+    if (typeof DARBE !== 'undefined' && DARBE.itme) { const q = (now - DARBE.itme.t0) / DARBE.itme.sure; if (q >= 0 && q < 1) { const p = Math.pow(1 - q, 2); z += .045 * p; const hk = DARBE.itme.kim === 'd' ? [144, 60] : [52, 135]; fx += (hk[0] - fx) * .2 * p; fy += (hk[1] - fy) * .2 * p; } }
+    if (window.SARS25) { const [sx, sy] = SARS25(now); if (sx || sy) { z += (Math.abs(sx) + Math.abs(sy)) / 96; fx -= sx; fy -= sy; } }
     const m = 96 / z; fx = Math.max(m, Math.min(192 - m, fx)); fy = Math.max(m, Math.min(192 - m, fy));
     b.setTransform(2 * z, 0, 0, 2 * z, 2 * (96 - fx * z), 2 * (96 - fy * z));
     try { _oncekiSavasCiz(now); } finally { b.setTransform(2, 0, 0, 2, 0, 0); }

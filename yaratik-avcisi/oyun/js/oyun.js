@@ -730,7 +730,7 @@ async function saldir(kim, hId) {
   if (a.durum === 'felc' && Math.random() < .25) { await efektOynat('d_felc', hk); await say(`${on}${ad(a)} felç oldu! Hareket edemiyor!`, 1000); return null; }
   const H = HAMLE[hId];
   if (typeof hamleAfisi === 'function') hamleAfisi(kim, hId);
-  await say(`${on}${ad(a)}, ${H.ad} kullandı!`, 800);
+  await bekle(420); // v15: hamle adı yazısı yok; tip rengi aurası ve efektler gösterir
   if (Math.random() * 100 >= (H.is || 95) + (H.guc ? 0 : 5)) { await say(`${on}${ad(a)} ıskaladı!`, 1000); return null; }
   if (!H.guc) {
     if (H.sifa) {
@@ -781,10 +781,7 @@ async function saldir(kim, hId) {
   await bekle(Math.max(0, DARBE.donma - performance.now()));
   anim(hk, 'hasar', 420);
   await hpBekle(hk); await bekle(120);
-  if (vurus > 1) await say(`${vurus} kez vurdu!`, 800);
-  if (kritik) await say('Kritik vuruş!', 800);
-  if (etki > 1) await say('Çok etkili!', 800);
-  else if (etki < 1) await say('Pek etkili değil...', 800);
+  // v15: kritik / çok etkili / az etkili yazı yerine görsel olarak (vurusDarbesi) gösterilir
   if (H.emme && a.hp > 0) { const ic = Math.max(1, Math.floor(hasar / 2)); a.hp = Math.min(stat(a).hp, a.hp + ic); await say(`${on}${ad(a)} ${ic} can emdi!`, 900); }
   if (H.geri && a.hp > 0) {
     const gt = Math.max(1, Math.floor(hasar * H.geri)); a.hp = Math.max(0, a.hp - gt); anim(kim, 'hasar', 300);
@@ -1213,14 +1210,14 @@ function savasCiz(now) {
     for (let i = 0; i < 3; i++) { const bx = ((now * (.006 + i * .003) + i * 80) % 260) - 40, by2 = 8 + i * 13; x.globalAlpha = .85; for (const [dx, dy, rr] of [[0, 0, 5], [6, -2, 6], [12, 0, 5]]) elips(x, bx + dx, by2 + dy, rr, rr * .65, '#ffffff'); x.globalAlpha = 1; }
   }
   // gölgeler
-  if (S.dGoster) elips(x, 144, 72, 18, 3.5, 'rgba(20,10,40,.28)');
-  if (S.oGoster) elips(x, 52, 150, 26, 5, 'rgba(20,10,40,.28)');
   const an = S.anim, k = an ? Math.min(1, (now - an.t0) / an.sure) : 0;
   const ofs = kim => {
     let dx = 0, dy = 0, gor = true, alfa = 1;
     if (an && an.kim === kim) {
       const yon = kim === 'o' ? 1 : -1;
-      if (an.tur === 'vur') { dx = Math.sin(k * Math.PI) * 12 * yon; dy = -Math.sin(k * Math.PI) * 6 * yon; }
+      if (an.tur === 'vur') { const p = Math.sin(k * Math.PI); // v15: derinlikte rakibe doğru atılma
+        if (kim === 'o') return { dx: p * 24, dy: -p * 20, gor: true, alfa: 1, olcek: 1 - p * .16 };
+        return { dx: -p * 22, dy: p * 18, gor: true, alfa: 1, olcek: 1 + p * .18 }; }
       if (an.tur === 'hasar') { gor = Math.floor(k * 8) % 2 === 1; dx = Math.sin(k * 30) * 2; }
       if (an.tur === 'bayil') { dy = k * 28; alfa = 1 - k; }
       if (an.tur === 'gir') { const s = .3 + .7 * k; return { dx: 0, dy: 0, gor: true, alfa: 1, olcek: s }; }
@@ -1233,6 +1230,14 @@ function savasCiz(now) {
     return { dx, dy, gor, alfa, olcek: 1 };
   };
   const nefes = Math.round(Math.sin(now / 320));
+  // v15: gölge yaratıkla birlikte zeminde hareket eder; zıplayınca küçülür
+  const golge = (kim, gx, gy, rx, ry) => {
+    const f = ofs(kim), hava = an && an.kim === kim && ['durum', 'sevinc', 'guc', 'geri'].includes(an.tur);
+    const yuk = hava ? Math.max(0, -f.dy) : 0, sc = f.olcek * (1 - Math.min(.45, yuk / 30));
+    x.globalAlpha = f.alfa; elips(x, gx + f.dx, gy + (hava ? 0 : f.dy), rx * sc, ry * sc, 'rgba(20,10,40,.32)'); x.globalAlpha = 1;
+  };
+  if (S.dGoster && !(S.kure && S.kure.cek)) golge('d', 144, 72, 18, 3.5);
+  if (S.oGoster) golge('o', 52, 150, 26, 5);
   // eğitmen portreleri
   if (S.eg && S.egGoster) {
     const g0 = S.egAnim ? Math.min(1, (now - S.egAnim) / 400) : 1, c0 = S.egCikis ? Math.min(1, (now - S.egCikis) / 300) : 0;
