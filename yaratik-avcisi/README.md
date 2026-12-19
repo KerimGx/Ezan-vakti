@@ -5,6 +5,18 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v13 yenilikleri
+
+- **Bütün Ottomonlar baştan tasarlandı (174 soy, 500 tür).** Yeni, önden bakan, simetrik ve süslemeli bir fantastik yaratık stili geldi.
+- Gerçek eşyalar ya da hayvanlar artık birebir Ottomon olarak çizilmiyor (yüzlü semaver, mantar, kutu ve benzerleri yok). Gerçek dünyadan yalnızca **motif** alınıyor: boynuz, yele, kristal, alev tacı, rumi/çini desenleri gibi.
+- Her evrim aşaması belirgin biçimde farklı: 1. aşama küçük ve sevimli, 2. aşamada yeni uzuvlar ve yeni bir gövde biçimi, 3. aşama büyük, heybetli ve süslemeli.
+- Çok başlı Ottomonlarda (İkibaş, Beşbaş, Yelbegen…) ek başlar artık gerçekten görünüyor. Tepegöz tek gözlü.
+- Savaşta arkadan görünüşte karın deseni artık sırtta çizilmiyor.
+
+![v13 Ottomonlar 1](ekran/v13-ottomonlar-1.png)
+![v13 Ottomonlar 2](ekran/v13-ottomonlar-2.png)
+![v13 savaş](ekran/v13-savas.png)
+
 ## v12 yenilikleri
 
 - **Yeni çizim motoru:** Ottomon çizimleri baştan yazılan bir motorla (`js/tasarim.js`) yeniden çiziliyor. Eski şablonlu yüz ve gövdeler kaldırıldı.

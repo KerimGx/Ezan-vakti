@@ -613,6 +613,249 @@ const TS = {};
     bas(-r * .4, -r * 2.6 - 2, Object.assign({ iris: R.iris, goz: 'badem', kulak: 'anten' }, P.bas, { r: r * 1.05 }), R.ana, R);
     if (P.sus) susla(P.sus, { x: n * r * .7, y: -r * 1.5, r: r * 2, ust: -r * 3, R, hx: -r * .4, hy: -r * 2.6, hr: r });
   };
+  // =====================================================================
+  //  ÖN GÖRÜNÜM PLANI (v13): simetrik, önden duran fantastik yaratık
+  // =====================================================================
+  function sim(y) { // sağ yarı (üst ortadan alt ortaya) -> simetrik kapalı eğri
+    const n = y.length / 2, pts = y.slice();
+    for (let i = n - 1; i >= 0; i--) { if ((i === 0 || i === n - 1) && Math.abs(y[i * 2]) < .01) continue; pts.push(-y[i * 2], y[i * 2 + 1]); }
+    return egri(pts);
+  }
+  const IKI = [-1, 1];
+  function aynala(f) { f(1); G.save(); G.scale(-1, 1); f(-1); G.restore(); }
+  function govdeYol(sk, cy, w, h) {
+    switch (sk) {
+      case 'armut': return sim([0, cy - h, w * .55, cy - h * .9, w * .92, cy - h * .1, w, cy + h * .55, w * .7, cy + h, 0, cy + h]);
+      case 'kalkan': return sim([0, cy - h, w * .8, cy - h * .92, w, cy - h * .55, w * .85, cy + h * .1, w * .5, cy + h * .8, 0, cy + h]);
+      case 'damla': return sim([0, cy - h * 1.05, w * .45, cy - h * .55, w * .95, cy + h * .3, w * .75, cy + h * .9, 0, cy + h]);
+      case 'genis': return yumurta(0, cy, w * 1.15, h * .85, { alt: 1.12, ust: .95 });
+      case 'kum': return sim([0, cy - h, w * .85, cy - h * .7, w * .5, cy - h * .05, w * .95, cy + h * .5, w * .6, cy + h, 0, cy + h]);
+      case 'ruh': return sim([0, cy - h, w * .8, cy - h * .75, w, cy - h * .05, w * .9, cy + h * .55, w * .75, cy + h * 1.05, w * .5, cy + h * .7, w * .22, cy + h * 1.1, 0, cy + h * .8]);
+      case 'kare': return sim([0, cy - h, w * .9, cy - h * .95, w, cy - h * .6, w, cy + h * .7, w * .85, cy + h, 0, cy + h]);
+      default: return yumurta(0, cy, w, h, { alt: 1.04 });
+    }
+  }
+  function basYol(sk, y, r) {
+    switch (sk) {
+      case 'genis': return yumurta(0, y, r * 1.3, r * .86, { alt: 1.1 });
+      case 'sivri': return sim([0, y - r, r * .8, y - r * .85, r * 1.15, y - r * .1, r * .8, y + r * .55, r * .3, y + r * .95, 0, y + r]);
+      case 'uzun': return yumurta(0, y, r * .86, r * 1.15, { alt: 1.05 });
+      case 'koseli': return sim([0, y - r * 1.02, r * .95, y - r * .85, r * 1.15, y + r * .15, r * .8, y + r * .8, 0, y + r * .95]);
+      case 'yassi': return yumurta(0, y, r * 1.38, r * .78, { alt: 1.15 });
+      case 'ejder': return sim([0, y - r, r * .9, y - r * .8, r * 1.15, y + r * .05, r * .95, y + r * .5, r * .5, y + r * .9, 0, y + r * 1.05]);
+      default: return yumurta(0, y, r * 1.06, r, { alt: 1.04 });
+    }
+  }
+  // baş üstü çift parçalar (kulak/boynuz)
+  function tepeCift(tip, y, r, R, gen = 1) {
+    if (!tip) return;
+    for (const s of IKI) {
+      const X = s * r * .55 * gen, Y = y - r * .72, a = -Math.PI / 2 + s * .38;
+      switch (tip) {
+        case 'sivri': parca(sivri(X, Y + r * .2, a, r * 1.05, r * .36, -s * .06), R.ana, r * .35); if (!ARKA) dolu(sivri(X, Y + r * .18, a, r * .68, r * .17, -s * .06), R.ic[2]); break;
+        case 'kedi': parca(sivri(X * 1.15, Y + r * .25, -Math.PI / 2 + s * .5, r * .8, r * .45), R.ana, r * .35); if (!ARKA) dolu(sivri(X * 1.15, Y + r * .22, -Math.PI / 2 + s * .5, r * .5, r * .24), R.ic[2]); break;
+        case 'uzun': parca(kapsul(X * .8, Y + r * .2, X * .8 + s * r * .5, Y - r * 1.35, r * .28, r * .24), R.ana, r * .3); if (!ARKA) dolu(kapsul(X * .8, Y + r * .1, X * .8 + s * r * .47, Y - r * 1.2, r * .12, r * .11), R.ic[2]); break;
+        case 'sarkik': parca(yumurta(s * r * 1.05, y + r * .05, r * .32, r * .7, { alt: 1.25 }), R.uzak, r * .3); break;
+        case 'yuvarlak': parca(elips(s * r * .82, y - r * .7, r * .38, r * .36), R.ana, r * .3); if (!ARKA) dolu(elips(s * r * .82, y - r * .66, r * .2, r * .18), R.ic[2]); break;
+        case 'boynuz': boynuz(X, Y + r * .2, r * .5, -Math.PI / 2 + s * .42, -s * .32, R.aksan); break;
+        case 'uzunboynuz': boynuz(X, Y + r * .25, r * .75, -Math.PI / 2 + s * .55, -s * .4, R.aksan); break;
+        case 'koc': { const p = new Path2D(), x0 = s * r * .6, y0 = y - r * .55; p.moveTo(x0, y0); p.bezierCurveTo(x0 + s * r * .9, y0 - r * .7, x0 + s * r * 1.35, y0 + r * .3, x0 + s * r * .65, y0 + r * .75); p.lineTo(x0 + s * r * .5, y0 + r * .48); p.bezierCurveTo(x0 + s * r * 1.0, y0 + r * .2, x0 + s * r * .7, y0 - r * .3, x0 - s * r * .1, y0 + r * .3); p.closePath(); parca(p, R.aksan, r * .3, { desen: g => { for (let i = 0; i < 3; i++) cizgi(yayYol(x0 + s * r * (.4 + i * .25), y0 - r * .3, x0 + s * r * (.3 + i * .25), y0 + r * .1, 0), R.aksan[1], .5); } }); break; }
+        case 'geyik': { const bx = X * 1.1, by = Y + r * .1; boynuz(bx, by, r * .45, -Math.PI / 2 + s * .3, -s * .2, R.aksan); boynuz(bx + s * r * .3, by - r * .55, r * .3, -Math.PI / 2 + s * 1.1, 0, R.aksan); boynuz(bx + s * r * .1, by - r * .25, r * .28, -Math.PI / 2 - s * .25, 0, R.aksan); boynuz(bx + s * r * .45, by - r * .2, r * .25, -Math.PI / 2 + s * 1.4, 0, R.aksan); break; }
+        case 'kristal': kristal(X, Y + r * .25, r * .36, a, R.aksan); kristal(X + s * r * .3, Y + r * .4, r * .22, a + s * .5, R.aksan); break;
+        case 'alev': alev(X, Y + r * .35, r * .45, a - s * .05, R.ates); break;
+        case 'yaprak': yaprak(X, Y + r * .3, r * .5, -Math.PI / 2 + s * .6, R.bitki); break;
+        case 'anten': { const p = yayYol(s * r * .3, Y + r * .1, s * r * .75, Y - r * 1.05, -r * .25); cizgi(p, R.ana[0], 1.4); cizgi(p, R.ana[1], .7); parca(elips(s * r * .75, Y - r * 1.1, r * .2, r * .2), R.aksan, r * .2); break; }
+        case 'yuzgec': parca(egri([s * r * .85, y - r * .2, s * r * 1.55, y - r * .95, s * r * 1.45, y - r * .1, s * r * 1.05, y + r * .35]), R.aksan, r * .35, { desen: g => { for (let i = 0; i < 3; i++) cizgi(yayYol(s * r * 1.0, y - r * .0, s * r * (1.25 + i * .08), y - r * (.75 - i * .25), 0), R.aksan[1], .5); } }); break;
+        case 'kanatcik': for (let i = 0; i < 3; i++) parca(sivri(s * r * .9, y - r * (.1 + i * .25), s > 0 ? -.35 - i * .35 : Math.PI + .35 + i * .35, r * (.9 - i * .15), r * .18, s * .15), i === 1 ? R.aksan : R.ana, r * .2); break;
+        case 'simsek': simsek(X, Y + r * .25, r * .5, a, R.aksan); break;
+        case 'buz': kristal(X, Y + r * .25, r * .3, a, R.buz); kristal(X + s * r * .25, Y + r * .35, r * .2, a + s * .45, R.buz); break;
+        case 'yarasa': parca(sivri(X * 1.2, Y + r * .3, -Math.PI / 2 + s * .55, r * 1.25, r * .5, -s * .12), R.ana, r * .4); if (!ARKA) dolu(sivri(X * 1.2, Y + r * .25, -Math.PI / 2 + s * .55, r * .85, r * .28, -s * .12), R.ic[2]); break;
+        case 'tuy': parca(sivri(X * .7, Y + r * .15, -Math.PI / 2 + s * .22, r * 1.05, r * .2, s * .25), R.aksan, r * .2); break;
+      }
+    }
+  }
+  // baş üstü tek parça (orta)
+  function tepeTek(tip, y, r, R) {
+    if (!tip) return;
+    const Y = y - r * .92;
+    switch (tip) {
+      case 'tekboynuz': parca(sivri(0, Y + r * .15, -Math.PI / 2, r * 1.2, r * .22), R.aksan, r * .25, { desen: g => { for (let i = 1; i < 4; i++) cizgi(yayYol(-r * .18 + i * .04 * r, Y - i * r * .25, r * .18 - i * .04 * r, Y - i * r * .25 - r * .08, 0), R.aksan[1], .45); } }); break;
+      case 'alev': alev(-r * .05, Y + r * .3, r * .6, -Math.PI / 2, R.ates); break;
+      case 'filiz': cizgi(yayYol(0, Y + r * .2, r * .05, Y - r * .35, r * .1), R.bitki[1], 1.2); yaprak(0, Y - r * .3, r * .4, -Math.PI / 2 - .9, R.bitki); yaprak(0, Y - r * .3, r * .4, -Math.PI / 2 + .9, R.bitki2); break;
+      case 'cicek': cicek(0, Y - r * .05, r * .5, R); break;
+      case 'kristal': kristal(0, Y + r * .25, r * .45, -Math.PI / 2, R.aksan); break;
+      case 'tepelik': for (let i = -2; i <= 2; i++) parca(sivri(i * r * .12, Y + r * .25, -Math.PI / 2 + i * .32, r * (1.05 - Math.abs(i) * .15), r * .17, i * .05), i % 2 ? R.aksan : R.ana, r * .2); break;
+      case 'damla': parca(egri([0, Y - r * .85, r * .38, Y - r * .05, 0, Y + r * .25, -r * .38, Y - r * .05]), R.aksan, r * .35, { parla: [-r * .1, Y - r * .2, r * .08] }); break;
+      case 'yildiz': { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .2 : r * .45; pts.push(Math.cos(a) * rr, Y - r * .2 + Math.sin(a) * rr); } parca(cokgen(pts), R.aksan, r * .3, { gs: .3 }); break; }
+      case 'hilal': { const p = new Path2D(); p.arc(0, Y - r * .1, r * .5, Math.PI * .15, Math.PI * .85, true); p.arc(0, Y - r * .3, r * .4, Math.PI * .8, Math.PI * .2, false); p.closePath(); parca(p, R.aksan, r * .3); break; }
+      case 'mantar': parca(egri([-r * 1.45, y - r * .3, -r * 1.1, y - r * 1.25, 0, y - r * 1.65, r * 1.1, y - r * 1.25, r * 1.45, y - r * .3, 0, y - r * .55]), R.aksan, r * .9, { desen: g => { for (const [x, yy, k] of [[-r * .7, y - r * 1.05, .22], [r * .45, y - r * 1.3, .18], [r * .95, y - r * .7, .15], [-r * .1, y - r * .9, .13]]) dolu(elips(x, yy, r * k, r * k * .8), '#fbf8ff'); } }); break;
+      case 'sapka': parca(egri([-r * 1.15, y - r * .45, -r * .55, y - r * 1.05, 0, y - r * 2.0, r * .55, y - r * 1.05, r * 1.15, y - r * .45, 0, y - r * .6]), R.aksan, r * .7, { desen: g => cizgi(yayYol(-r * .9, y - r * .7, r * .9, y - r * .7, r * .15), R.aksan[3], 1) }); break;
+      case 'kavuk': parca(yumurta(0, y - r * .95, r * .95, r * .62, { alt: .7 }), rampa('#f4f0e8'), r * .6, { desen: g => { for (let i = -2; i <= 2; i++) cizgi(yayYol(i * r * .35 - r * .2, y - r * 1.4, i * r * .35 + r * .25, y - r * .5, 0), '#c8c0b0', .6); } }); parca(elips(0, y - r * 1.25, r * .22, r * .22), R.aksan, r * .2); break;
+      case 'buhar': for (let i = 0; i < 3; i++) cizgi(yayYol(-r * .3 + i * r * .3, Y + r * .1, -r * .2 + i * r * .3, Y - r * .9, (i % 2 ? 1 : -1) * r * .25), '#f4f4ff', 1.3); break;
+      case 'goz': { parca(elips(0, Y + r * .05, r * .32, r * .32), R.ana, r * .3); goz(0, Y + r * .05, r * .2, 'iri', R.iris); break; }
+      default: tac(0, y - r * .95, r * .8, tip, R);
+    }
+  }
+  function yuzCiz(P, hy, r, R) {
+    if (ARKA) return;
+    const Y = P.yuz || {}, stil = Y.goz || 'iri', gs = r * .33 * (Y.boy || 1), ex = r * .44 * (Y.ara || 1), ey = hy + r * (Y.gy ?? .02);
+    // burun/ağızlık
+    if (Y.burun === 'agizlik') { parca(yumurta(0, hy + r * .5, r * .5, r * .34), R.karin, r * .3, { cizgi: false, gs: .3 }); dolu(egri([-r * .13, hy + r * .3, r * .13, hy + r * .3, 0, hy + r * .43]), '#2a1a2a'); }
+    if (Y.burun === 'nokta') dolu(elips(0, hy + r * .32, r * .08, r * .06), '#2a1a2a');
+    if (Y.burun === 'gaga') { const gl = r * (Y.gaga || .6); parca(egri([-r * .28, hy + r * .2, r * .28, hy + r * .2, r * .05, hy + r * .25 + gl, -r * .05, hy + r * .25 + gl]), R.gaga, r * .25, { gs: .35 }); cizgi(yayYol(-r * .25, hy + r * .32, r * .25, hy + r * .32, r * .05), R.gaga[0], .6); }
+    if (Y.burun === 'hortum') { parca(kapsul(0, hy + r * .3, r * .15, hy + r * 1.35, r * .3, r * .18), R.ana, r * .25, { desen: g => { for (let i = 1; i < 4; i++) cizgi(yayYol(-r * .25, hy + r * (.4 + i * .25), r * .3, hy + r * (.4 + i * .25), r * .05), R.ana[1], .5); } }); }
+    if (Y.yanak) for (const s of IKI) dolu(elips(s * r * .72, hy + r * .38, r * .17, r * .1), karis(R.ana[2], '#ff6a8a', .45));
+    if (Y.desen === 'maske') { dolu(egri([-r * 1.0, ey - r * .25, 0, ey - r * .05, r * 1.0, ey - r * .25, r * .8, ey + r * .3, 0, ey + r * .15, -r * .8, ey + r * .3]), R.desen[1]); }
+    if (Y.desen === 'gozalti') for (const s of IKI) dolu(sivri(s * ex, ey + gs * .7, Math.PI / 2 + s * .3, r * .45, r * .08), R.aksan[2]);
+    // gözler
+    const sayi = Y.sayi || (stil === 'tek' ? 1 : 2);
+    if (sayi === 1) goz(0, ey, gs * 1.35, stil === 'iri' ? 'iri' : stil, R.iris, false, Y.kizgin);
+    else for (const s of IKI) goz(s * ex, ey, gs, stil, R.iris, false, Y.kizgin);
+    if (sayi === 3) goz(0, ey - r * .45, gs * .75, stil, R.iris, false, Y.kizgin);
+    if (sayi === 4) for (const s of IKI) goz(s * ex * .55, ey - r * .42, gs * .6, stil, R.iris, false, 0);
+    // ağız
+    const ay = hy + r * (Y.burun === 'agizlik' ? .58 : Y.burun === 'gaga' ? .9 : .48);
+    if (Y.burun !== 'gaga') {
+      const a = Y.agiz || 'gulum';
+      if (a === 'dis') { cizgi(yayYol(-r * .35, ay, r * .35, ay, r * .12), '#1c1428', .8); for (const s of IKI) dolu(cokgen([s * r * .22, ay + r * .05, s * r * .1, ay + r * .05, s * r * .17, ay + r * .32]), '#fbf8ff'); }
+      else if (a === 'genis') { dolu(yumurta(0, ay + r * .05, r * .42, r * .25, { ust: .3 }), '#5a1a2a'); dolu(elips(0, ay + r * .18, r * .2, r * .08), '#e86a7a'); for (const s of IKI) dolu(cokgen([s * r * .32, ay, s * r * .18, ay, s * r * .25, ay + r * .18]), '#fbf8ff'); }
+      else if (a === 'kiskac') { for (const s of IKI) parca(sivri(s * r * .25, ay - r * .05, Math.PI / 2 - s * .5, r * .5, r * .12, s * .3), R.aksan, r * .15); }
+      else agiz(r * .05, ay, r * .3, a, R.ana);
+    }
+    // alın
+    const A = Y.alin, aY = hy - r * .52;
+    if (A === 'tas') parca(cokgen([0, aY - r * .2, r * .14, aY, 0, aY + r * .18, -r * .14, aY]), R.aksan, r * .15, { gs: .4, is: .4 });
+    if (A === 'goz') { dolu(elips(0, aY, r * .2, r * .13), '#1c1428'); dolu(elips(0, aY, r * .15, r * .09), R.aksan[3]); dolu(elips(0, aY, r * .05, r * .08), '#1c1428'); }
+    if (A === 'hilal') { const p = new Path2D(); p.arc(0, aY, r * .17, Math.PI * .6, Math.PI * 1.9); p.arc(r * .06, aY - r * .03, r * .13, Math.PI * 1.8, Math.PI * .7, true); p.closePath(); dolu(p, R.aksan[3]); }
+    if (A === 'yildiz') { const pts = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .07 : r * .17; pts.push(Math.cos(a) * rr, aY + Math.sin(a) * rr); } dolu(cokgen(pts), R.aksan[3]); }
+    if (A === 'damla') dolu(egri([0, aY - r * .2, r * .1, aY + r * .05, 0, aY + r * .12, -r * .1, aY + r * .05]), R.aksan[3]);
+    if (A === 'cizgi') for (const s of IKI) dolu(sivri(s * r * .12, aY + r * .1, -Math.PI / 2 + s * .25, r * .35, r * .05), R.desen[1]);
+  }
+  // gövde deseni
+  function govdeDesen(tip, cy, w, h, R) {
+    if (!tip) return;
+    switch (tip) {
+      case 'serit': for (let i = -1; i <= 1; i++) for (const s of IKI) dolu(sivri(s * w * 1.05, cy + i * h * .42, s > 0 ? Math.PI : 0, w * .55, h * .12), R.desen[1]); break;
+      case 'benek': for (const [x, y, k] of [[-.55, -.3, .16], [.5, -.45, .13], [.6, .2, .17], [-.6, .35, .12], [0, -.65, .11]]) dolu(elips(x * w, cy + y * h, w * k, w * k * .85), R.desen[2]); break;
+      case 'halka': for (let i = -1; i <= 1; i++) dolu(yumurta(0, cy + i * h * .45, w * 1.1, h * .08), R.desen[1]); break;
+      case 'rumi': { const y0 = cy + h * .05, s = Math.min(w, h) * .55; dolu(egri([0, y0 + s, -s * .55, y0 + s * .1, -s * .45, y0 - s * .55, -s * .15, y0 - s * .2, 0, y0 - s * .75, s * .15, y0 - s * .2, s * .45, y0 - s * .55, s * .55, y0 + s * .1]), R.aksan[2]); dolu(egri([0, y0 + s * .55, -s * .2, y0, 0, y0 - s * .35, s * .2, y0]), R.aksan[4]); break; }
+      case 'yildiz': for (const [x, y] of [[-.5, -.3], [.45, -.5], [.2, .25], [-.35, .45], [.65, .1]]) { const X = x * w, Y = cy + y * h, q = w * .09; dolu(cokgen([X, Y - q * 2, X + q * .5, Y - q * .5, X + q * 2, Y, X + q * .5, Y + q * .5, X, Y + q * 2, X - q * .5, Y + q * .5, X - q * 2, Y, X - q * .5, Y - q * .5]), R.aksan[4]); } break;
+      case 'zirh': for (let i = 0; i < 3; i++) parca(egri([-w * .7, cy - h * .55 + i * h * .45, w * .7, cy - h * .55 + i * h * .45, w * .55, cy - h * .2 + i * h * .45, -w * .55, cy - h * .2 + i * h * .45]), R.aksan, h * .2, { gs: .35 }); break;
+      case 'damar': for (const s of IKI) cizgi(egri([s * w * .1, cy - h * .7, s * w * .45, cy - h * .2, s * w * .2, cy + h * .25, s * w * .55, cy + h * .7], false), R.aksan[3], 1.1); break;
+      case 'goz': for (const [x, y, k] of [[-.5, -.2, .2], [.5, -.2, .2], [0, .4, .24]]) { dolu(elips(x * w, cy + y * h, w * k, w * k * .7), R.aksan[2]); dolu(elips(x * w, cy + y * h, w * k * .45, w * k * .45), '#1c1428'); } break;
+      case 'elmas': parca(cokgen([0, cy - h * .35, w * .28, cy, 0, cy + h * .35, -w * .28, cy]), R.aksan, w * .25, { gs: .45, is: .35, parla: [-w * .06, cy - h * .12, w * .05] }); break;
+      case 'cini': { const s = Math.min(w, h) * .5; cizgi(elips(0, cy, s, s), R.aksan[1], 1); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; dolu(elips(Math.cos(a) * s * .55, cy + Math.sin(a) * s * .55, s * .22, s * .14, a), R.aksan[2]); } dolu(elips(0, cy, s * .25, s * .25), R.desen[2]); break; }
+      case 'kalp': dolu(egri([0, cy + h * .45, -w * .45, cy - h * .05, -w * .25, cy - h * .45, 0, cy - h * .2, w * .25, cy - h * .45, w * .45, cy - h * .05]), R.aksan[2]); break;
+      case 'simsek': for (const s of IKI) simsek(s * w * .55, cy - h * .3, w * .35, Math.PI / 2 - s * .4, R.aksan); break;
+      case 'pul': for (let j = 0; j < 4; j++) for (let i = -2; i <= 2; i++) cizgi(yayYol(i * w * .32 - w * .15 + (j % 2) * w * .16, cy - h * .5 + j * h * .32, i * w * .32 + w * .15 + (j % 2) * w * .16, cy - h * .5 + j * h * .32, w * .14), R.ana[1], .55); break;
+    }
+  }
+  // arka plan (gövde ardı)
+  function arkaCiz(tip, P, C, R) {
+    if (!tip) return;
+    const { hy, r, cy, w, h } = C;
+    switch (tip) {
+      case 'hale': { const p = elips(0, hy - r * .1, r * 1.75, r * 1.75); cizgi(p, R.aksan[1], 2.6); cizgi(p, R.aksan[3], 1.3); break; }
+      case 'isin': for (let i = 0; i < 9; i++) { const a = -Math.PI / 2 + (i - 4) * .36; parca(sivri(Math.cos(a) * r * .9, hy + Math.sin(a) * r * .9, a, r * (i % 2 ? .75 : 1.1), r * .22), i % 2 ? R.ana : R.aksan, r * .2); } break;
+      case 'yaka': { const pts = []; for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, rr = r * (i % 2 ? 1.35 : 1.85); pts.push(Math.cos(a) * rr, hy + r * .25 + Math.sin(a) * rr * .92); } parca(egri(pts), R.yele, r * 1.2, { gs: .18 }); break; }
+      case 'alevyaka': for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * .5; alev(Math.cos(a) * r * .8, hy + r * .2 + Math.sin(a) * r * .8, r * .6, a, R.ates); } break;
+      case 'yaprakyaka': for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + (i - 3.5) * .45; yaprak(Math.cos(a) * r * .75, hy + r * .2 + Math.sin(a) * r * .75, r * .55, a, i % 2 ? R.bitki : R.bitki2); } break;
+      case 'kristal': for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * .5; kristal(Math.cos(a) * r * .8, hy + Math.sin(a) * r * .8, r * (i % 2 ? .3 : .42), a, R.aksan); } break;
+      case 'kabuk': parca(yumurta(0, cy - h * .1, w * 1.35, h * 1.15, { ust: 1.1 }), R.aksan, w, { desen: g => { for (let i = -2; i <= 2; i++) cizgi(yayYol(i * w * .45, cy - h * 1.2, i * w * .6, cy + h * .9, 0), R.aksan[1], .7); } }); break;
+      case 'pelerin': parca(sim([0, cy - h * .9, w * 1.05, cy - h * .8, w * 1.45, cy + h * .7, w * 1.25, -0.5, 0, -1]), R.aksan, w, { gs: .25 }); break;
+      case 'disli': { const pts = [], n = 24, rr = r * 1.7; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, k = (i % 2 ? .82 : 1) * rr; pts.push(Math.cos(a) * k, hy + Math.sin(a) * k); } parca(cokgen(pts), R.aksan, rr, { gs: .2 }); dolu(elips(0, hy, rr * .62, rr * .62), R.aksan[0]); break; }
+      case 'yildiz': { const pts = []; for (let i = 0; i < 16; i++) { const a = -Math.PI / 2 + i * Math.PI / 8, k = i % 2 ? r * .9 : r * 2.0; pts.push(Math.cos(a) * k, hy + Math.sin(a) * k); } parca(cokgen(pts), R.aksan, r, { gs: .15 }); break; }
+      case 'diken': for (let i = 0; i < 7; i++) { const a = -Math.PI / 2 + (i - 3) * .42; parca(sivri(Math.cos(a) * w * .7, cy - h * .2 + Math.sin(a) * h * .8, a, w * (i % 2 ? .7 : 1.0), w * .2), R.aksan, w * .2, { gs: .3 }); } break;
+      case 'hilal': { const p = new Path2D(); p.arc(0, hy, r * 1.9, Math.PI * .1, Math.PI * .9, true); p.arc(0, hy - r * .35, r * 1.6, Math.PI * .85, Math.PI * .15, false); p.closePath(); parca(p, R.aksan, r * .5); break; }
+      case 'bulut': for (const [x, y, k] of [[-1.1, .3, .6], [1.1, .3, .6], [-.6, -.3, .7], [.6, -.3, .7], [0, -.55, .8]]) parca(elips(x * w * 1.1, cy + y * h, w * k, w * k * .8), R.karin, w * k, { gs: .12 }); break;
+      case 'su': for (const s of IKI) parca(egri([s * w * .5, cy + h * .9, s * w * 1.9, cy - h * .2, s * w * 1.3, cy - h * 1.1, s * w * 1.55, cy - h * .3, s * w * .9, cy + h * .5]), R.aksan, w * .4, { gs: .25 }); break;
+    }
+  }
+  function kolCiz(tip, P, C, R, on) {
+    if (!tip || tip === 'yok') return;
+    const { cy, w, h } = C, sx = w * .82, sy = cy - h * .35, L = (P.kolUz || 1) * h * .9, k = (P.kolKal || 1) * w * .22;
+    const poz = P.poz || 'yan';
+    for (const s of IKI) {
+      const ex = s * (sx + (poz === 'acik' ? L * .75 : poz === 'on' ? -L * .3 : L * .35)), ey = sy + (poz === 'acik' ? -L * .45 : L * .75);
+      if ((poz === 'on') !== !!on) continue;
+      if (tip === 'dokunac') { let px = s * sx, py = sy; for (let i = 0; i < 6; i++) { const t = (i + 1) / 6, nx = s * (sx + L * .5 * t) + Math.sin(t * 5) * w * .12 * s, ny = sy + L * t * 1.05; parca(kapsul(px, py, nx, ny, k * (1 - i * .12), k * (1 - (i + 1) * .12)), R.ana, k, { gs: .25, cizgi: i === 0 ? undefined : undefined }); px = nx; py = ny; } continue; }
+      if (tip === 'yaprak') { yaprak(s * sx, sy, L * .5, Math.atan2(ey - sy, ex - s * sx), R.bitki); continue; }
+      if (tip === 'kanat') { G.save(); if (s < 0) G.scale(-1, 1); kanat(sx * .8, sy + h * .1, L * .75, 'katli', R, false); G.restore(); continue; }
+      if (tip === 'alev') { alev(s * sx, sy, L * .4, Math.atan2(ey - sy, ex - s * sx), R.ates); continue; }
+      const kk = tip === 'kalin' ? k * 1.5 : tip === 'ince' ? k * .6 : k;
+      parca(kapsul(s * sx, sy, ex, ey, kk, kk * .85), R.ana, kk, { gs: .25 });
+      if (tip === 'kiskac') { G.save(); G.translate(ex, ey + kk * .5); if (s > 0) G.scale(-1, 1); kiskac(0, 0, w * .38, R.aksan); G.restore(); continue; }
+      const el = tip === 'kalin' ? kk * 1.35 : kk * 1.15;
+      parca(elips(ex, ey + kk * .3, el, el * .9), P.yumruk ? R.aksan : R.ana, el, { gs: .25 });
+      if (tip === 'pence' || tip === 'kalin') for (let i = -1; i <= 1; i++) dolu(sivri(ex + i * el * .5, ey + kk * .3 + el * .7, Math.PI / 2 + i * .25, el * .7, el * .17), '#fbf8ff');
+    }
+  }
+  function bacakCiz(tip, P, C, R) {
+    if (!tip || tip === 'yok') return;
+    const { cy, w, h, L } = C, hx = w * (P.bacakAra || .5), hipY = cy + h * .55;
+    if (tip === 'cok') { for (let i = 0; i < 3; i++) for (const s of IKI) { const x0 = s * w * (.3 + i * .25), p = new Path2D(); p.moveTo(x0, hipY - h * .2); p.quadraticCurveTo(s * w * (1.0 + i * .35), hipY - h * .6, s * w * (1.05 + i * .4), 0); cizgi(p, R.ana[0], 2.6); cizgi(p, R.ana[2], 1.3); } return; }
+    for (const s of IKI) {
+      const fx = s * hx * (tip === 'ince' ? 1.15 : 1.05), k = w * (tip === 'kalin' ? .36 : tip === 'ince' ? .14 : .26);
+      if (tip === 'ince') { const kx = s * hx * 1.35, ky = hipY + (0 - hipY) * .5; parca(kapsul(s * hx, hipY, kx, ky, k * 1.4, k), R.ana, k); parca(kapsul(kx, ky, fx, -k, k, k * .8), R.ana, k); }
+      else parca(kapsul(s * hx, hipY, fx, -k * .9, k, k * .95), R.ana, k, { gs: .25 });
+      const ay = tip === 'toynak' ? rampa('#4a3a3a') : R.ana;
+      parca(yumurta(fx + s * k * .15, -k * .55, k * 1.25, k * .62, { ust: 1.15 }), ay, k, { gs: .3 });
+      if (tip === 'pence' || P.pence) for (let i = -1; i <= 1; i++) dolu(sivri(fx + s * k * .15 + i * k * .55, -k * .2, Math.PI / 2, k * .5, k * .15), '#fbf8ff');
+    }
+  }
+  function kanatlar(tip, P, C, R) {
+    if (!tip) return;
+    const { cy, w, h } = C, s = (P.kanatBoy || 1) * h * 1.05, x0 = w * .35, y0 = cy - h * .45;
+    if (tip === 'alev') { for (const k of IKI) for (let i = 0; i < 3; i++) alev(k * (x0 + w * .3), y0 + i * h * .25, s * (.6 - i * .12), -Math.PI / 2 + k * (.7 + i * .35), R.ates); return; }
+    if (tip === 'kristal') { for (const k of IKI) for (let i = 0; i < 3; i++) kristal(k * x0, y0 + i * h * .2, s * (.4 - i * .08), -Math.PI / 2 + k * (.6 + i * .4), R.aksan); return; }
+    if (tip === 'yaprak') { for (const k of IKI) for (let i = 0; i < 3; i++) yaprak(k * x0, y0 + i * h * .2, s * (.55 - i * .1), -Math.PI / 2 + k * (.55 + i * .4), i % 2 ? R.bitki2 : R.bitki); return; }
+    if (tip === 'ruh') { for (const k of IKI) parca(egri([k * x0, y0, k * (x0 + s * 1.2), y0 - s * .7, k * (x0 + s * 1.05), y0 - s * .1, k * (x0 + s * 1.3), y0 + s * .25, k * (x0 + s * .6), y0 + s * .45]), R.aksan, s * .4, { gs: .2 }); return; }
+    if (tip === 'yelken') { for (const k of IKI) parca(egri([k * x0, y0 + h * .3, k * (x0 + s * .4), y0 - s * .9, k * (x0 + s * 1.1), y0 - s * .5, k * (x0 + s * .8), y0 + h * .4]), R.aksan, s * .4, { gs: .2, desen: g => { for (let i = 0; i < 3; i++) cizgi(yayYol(k * x0, y0 + h * .3, k * (x0 + s * (.4 + i * .25)), y0 - s * (.85 - i * .15), 0), R.aksan[1], .6); } }); return; }
+    aynala(() => kanat(x0, y0, s, tip, R, false));
+  }
+  function sonsus(liste, C, R) {
+    if (!liste) return;
+    const { hy, r, cy, w, h } = C;
+    susla(liste.filter(x => x !== 'aura'), { x: 0, y: cy, r: Math.max(w, h), ust: hy - r, R, hx: 0, hy, hr: r });
+    if (liste.includes('aura')) { G.save(); G.globalCompositeOperation = 'destination-over'; for (const [a0, a1, k] of [[2.3, 4.0, 1], [5.4, 7.1, 1], [3.7, 5.7, 1.12]]) { const p = new Path2D(); p.ellipse(0, (hy + cy) / 2, (w + r) * 1.15 * k, (cy - hy + h + r) * .72 * k, 0, a0, a1); cizgi(p, k > 1 ? R.aksan[2] : R.aksan[3], k > 1 ? .8 : 1.3); } G.restore(); }
+  }
+  PLAN.on = (P, R) => {
+    const g = P.govde || {}, sk = g.sekil || 'kure', w = (g.w || 9) * (P.boy || 1), h = (g.h || 9) * (P.boy || 1);
+    const bt = P.bacak || 'kisa', L = bt === 'yok' ? 0 : (P.bacakUz ?? 4) * (P.boy || 1);
+    const yilan = sk === 'yilan';
+    const cy = yilan ? -h * .55 - 1 : -(L + h * .82);
+    const b = P.bas || {}, r = (b.r || 8) * (P.boy || 1), birlesik = b.birlesik;
+    const hy = birlesik ? cy - h * .2 : yilan ? cy - h * 2.2 - r * .2 : cy - h * .78 - r * (P.boyun ?? .55);
+    const C = { hy, r, cy, w, h, L };
+    // 1) arka
+    arkaCiz(P.arka, P, C, R);
+    kanatlar(P.kanat, P, C, R);
+    if (P.kuyruk) { const ks = (P.kuyrukBoy || 1) * h * 1.15; kuyruk(P.kuyruk, w * .55, cy + h * .45, ks, R, -.6); if (P.ciftKuyruk) aynala(() => kuyruk(P.kuyruk, w * .55, cy + h * .45, ks, R, -.6)); }
+    if (P.basSayi > 1) for (const s of IKI) { const bx = s * w * 1.0, by = hy + r * .35, rr = r * .78; parca(kapsul(s * w * .5, cy - h * .3, bx, by, w * .28, rr * .45), R.ana, w * .28); G.save(); G.translate(bx, 0); tepeCift(b.kulak, by, rr, R, .9); parca(basYol(b.sekil, by, rr), R.ana, rr); G.restore(); if (!ARKA) { for (const q of IKI) goz(bx + q * rr * .38, by, rr * .3, (P.yuz || {}).goz === 'tek' ? 'keskin' : ((P.yuz || {}).goz || 'keskin'), R.iris); agiz(bx + rr * .05, by + rr * .5, rr * .28, (P.yuz || {}).agiz || 'dis', R.ana); } }
+    if (P.basSayi > 3) for (const s of IKI) { const bx = s * w * 1.55, by = hy + r * 1.2, rr = r * .62; parca(kapsul(s * w * .8, cy - h * .1, bx, by, w * .22, rr * .45), R.uzak, w * .22); G.save(); G.translate(bx, 0); parca(basYol(b.sekil, by, rr), R.uzak, rr); G.restore(); if (!ARKA) for (const q of IKI) goz(bx + q * rr * .38, by, rr * .3, 'keskin', R.iris); }
+    if (b.kulakArka !== false) tepeCift(b.kulak, hy, r, R, b.kulakAra);
+    // 2) bacaklar + gövde
+    if (yilan) {
+      for (let i = 0; i < 3; i++) { const yy = -h * (.55 + i * .95), ww = w * (1.25 - i * .22); parca(yumurta(0, yy, ww, h * .6), i % 2 ? R.uzak : R.ana, h * .6, { desen: g => { dolu(yumurta(0, yy + h * .3, ww * .7, h * .22), R.karin[2]); if (P.desen === 'pul' || P.desen === 'halka') govdeDesen(P.desen, yy, ww, h * .5, R); } }); }
+      parca(kapsul(0, -h * 2.4, 0, hy + r * .5, w * .45, w * .38), R.ana, w * .4, { desen: g => dolu(kapsul(0, -h * 2.4, 0, hy + r * .6, w * .22, w * .18), R.karin[2]) });
+    } else {
+      bacakCiz(bt, P, C, R);
+      const gp = govdeYol(sk, cy, w, h);
+      parca(gp, R.ana, Math.max(w, h), { desen: gg => { if (P.karin !== false && !ARKA) parca(yumurta(0, cy + h * .2, w * .58, h * .62), R.karin, w * .5, { cizgi: false, gs: .2 }); govdeDesen(P.desen, cy, w, h, R); if (P.sirt && P.sirt.length) {} } });
+      if (P.yumurtaKabuk) parca(egri([-w * 1.05, cy + h * .1, -w * .5, cy - h * .1, -w * .1, cy + h * .2, w * .4, cy - h * .15, w * 1.05, cy + h * .1, w * .95, cy + h * 1.0, -w * .95, cy + h * 1.0]), rampa('#f4ecd8'), w, { gs: .2 });
+    }
+    kolCiz(P.kol, P, C, R, false);
+    // 3) baş
+    if (!birlesik) {
+      if (P.yele) arkaCiz(P.yele === true ? 'yaka' : P.yele, P, C, R);
+      parca(basYol(b.sekil, hy, r), R.ana, r, { parla: [-r * .4, hy - r * .55, r * .13], desen: gg => { if (P.yuzDesen === 'karin') parca(yumurta(0, hy + r * .35, r * .75, r * .55), R.karin, r * .4, { cizgi: false, gs: .2 }); } });
+    }
+    if (b.kulakArka === false) tepeCift(b.kulak, hy, r, R, b.kulakAra);
+    tepeTek(b.tepe, hy, r, R);
+    yuzCiz(P, hy, r, R);
+    kolCiz(P.kol, P, C, R, true);
+    sonsus(P.sus, C, R);
+  };
   TS.PLAN = PLAN;
 
   // ---------------- desen (gövde içine, klip içinde) ----------------
