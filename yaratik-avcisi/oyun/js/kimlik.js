@@ -231,7 +231,7 @@ yaratikResmi = function (tur, arka = false, golge = false) {
 evrimCiz = function (now) {
   const x = b, Y = TUR[E.yeni], V = Y.s.v || TIP[Y.tip].renk;
   const t = Math.min(1, (now - E.t0) / 3200);
-  const gr = x.createRadialGradient(96, 84, 10, 96, 84, 140); gr.addColorStop(0, karisim('#2a2050', V, .25)); gr.addColorStop(1, '#0c0a1e'); x.fillStyle = gr; x.fillRect(0, 0, 192, 192);
+  const gr = x.createRadialGradient(96, 84, 10, 96, 84, 140); gr.addColorStop(0, karisim('#2a2050', V, .25)); gr.addColorStop(1, '#0c0a1e'); x.fillStyle = gr; x.fillRect(-OX, -OY, LW, LH);
   for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2 + now / (E.bitti ? 2400 : 900 - t * 500); x.globalAlpha = .18 + (E.bitti ? .1 : t * .25); x.fillStyle = i % 2 ? V : '#ffffff'; x.beginPath(); x.moveTo(96, 80); x.arc(96, 80, 170, a, a + Math.PI / 30); x.fill(); }
   x.globalAlpha = 1;
   if (!E.bitti) {
@@ -261,7 +261,7 @@ evrimCiz = function (now) {
     x.globalAlpha = .35 + Math.sin(now / 200) * .15; elips(x, 96, 80, 56, 54, V); x.globalAlpha = 1;
     x.drawImage(yaratikResmi(E.yeni), 32, 16 + z, 128, 128);
     if (Math.random() < .25) parcacik({ x: 96 + rnd(-56, 56), y: 80 + rnd(-50, 50), vy: -20, sekil: 'yildiz', boy: 2, renk: V, omur: .7 });
-    if (k < .45) { x.globalAlpha = 1 - k / .45; R(x, 0, 0, 192, 192, '#ffffff'); x.globalAlpha = 1; }
+    if (k < .45) { x.globalAlpha = 1 - k / .45; R(x, -OX, -OY, LW, LH, '#ffffff'); x.globalAlpha = 1; }
   }
   fxCiz(x, now);
 };

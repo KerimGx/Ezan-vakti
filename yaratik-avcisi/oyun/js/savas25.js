@@ -4,6 +4,7 @@
   const HZ = 58;                // ufuk çizgisi (mantıksal piksel)
   const W = 384;                // 2x çözünürlüklü arka plan tuvali
   const ARKA25 = {};
+  window.savas25Sifirla = () => { for (const k in ARKA25) delete ARKA25[k]; };
   const aktif = () => typeof ayar === 'undefined' || ayar.d25 !== false;
 
   // --- Zemin dokusu (128x128 döşenebilir), türe göre
@@ -66,7 +67,11 @@
 
   // --- Sahneyi kur
   function sahne(ad2) {
-    const T = ARKA_TEMA[ad2], c = tuval(W, W), x = c.getContext('2d'), r = tohum(ad2.length * 977 + 3);
+    // v17: tam ekran — sahne karenin dışına (yanlara / alta / üste) taşacak kadar geniş çizilir
+    const AX = OX + 12, AT = OYs + 12, AB = Math.max(0, LH - 192 - OYs) + 12, GW = 192 + 2 * AX, L = -AX, Bt = 192 + AB;
+    const CW = GW * 2, CH = (192 + AT + AB) * 2;
+    const T = ARKA_TEMA[ad2], c = tuval(CW, CH), x = c.getContext('2d'), r = tohum(ad2.length * 977 + 3);
+    const ST = () => x.setTransform(2, 0, 0, 2, 2 * AX, 2 * AT);
     x.imageSmoothingEnabled = false;
     const [pa, pu, pk] = T.p;
     // 1) Gökyüzü/uzak manzara: eski çizimden (platformlar hariç) sıkıştırılarak ufka oturtulur
@@ -76,37 +81,42 @@
       return eskiElips(g, ex, ey, rx, ry, cl);
     };
     let taban; try { if (ARKA_ON[ad2]) delete ARKA_ON[ad2]; taban = _eskiArkaPlan(ad2); } finally { elips = eskiElips; delete ARKA_ON[ad2]; }
-    x.drawImage(taban, 0, 0, 192, 92, 0, 0, W, (HZ + 4) * 2);
-    x.setTransform(2, 0, 0, 2, 0, 0);
+    x.drawImage(taban, 0, 0, 192, 2, 0, 0, CW, 2 * AT + 2);
+    x.drawImage(taban, 0, 0, 192, 92, 0, 2 * AT, CW, (HZ + 4) * 2);
+    ST();
     if (T.gunes) {
       const hg = x.createRadialGradient(28, 12, 2, 28, 12, 60); hg.addColorStop(0, 'rgba(255,250,215,.85)'); hg.addColorStop(.2, 'rgba(255,240,190,.3)'); hg.addColorStop(1, 'rgba(255,240,190,0)');
       x.fillStyle = hg; x.fillRect(0, 0, 192, HZ); elips(x, 28, 12, 6, 6, '#fff8d8'); elips(x, 28, 12, 4, 4, '#ffffff');
     }
     // ufukta uzak tepe silueti (pus rengiyle)
     const pusR = T.karanlik ? '#6a6488' : '#c8dcea';
-    x.fillStyle = koyu(pa, .85); x.globalAlpha = .55; x.beginPath(); x.moveTo(0, HZ + 2);
-    for (let i = 0; i <= 192; i += 3) x.lineTo(i, HZ - 2 - Math.abs(Math.sin(i / 17 + ad2.length)) * 4 - Math.abs(Math.sin(i / 7)) * 1.5);
-    x.lineTo(192, HZ + 2); x.fill(); x.globalAlpha = 1;
+    x.fillStyle = koyu(pa, .85); x.globalAlpha = .55; x.beginPath(); x.moveTo(L, HZ + 2);
+    for (let i = L; i <= 192 + AX; i += 3) x.lineTo(i, HZ - 2 - Math.abs(Math.sin(i / 17 + ad2.length)) * 4 - Math.abs(Math.sin(i / 7)) * 1.5);
+    x.lineTo(192 + AX, HZ + 2); x.fill(); x.globalAlpha = 1;
     // 2) Perspektif zemin: her satır dokudan derinliğe göre örneklenir
     const tx = doku(T, ad2.length * 311 + 9), N = 128, genis = tuval(N * 10, N), gx = genis.getContext('2d');
     for (let i = 0; i < 10; i++) gx.drawImage(tx, i * N, 0);
     x.setTransform(1, 0, 0, 1, 0, 0);
     const C = 5400, K = 58;
-    for (let Y = HZ * 2; Y < W; Y++) {
-      const d = Y / 2 - HZ + .5; // ufuktan uzaklık
-      const v = ((C / d) % N + N) % N, sw = Math.min(N * 10 - 2, 192 * K / d);
-      x.drawImage(genis, N * 5 - sw / 2, Math.floor(v), sw, 1, 0, Y, W, 1);
+    for (let Y = (HZ + AT) * 2; Y < CH; Y++) {
+      const d = Y / 2 - AT - HZ + .5; // ufuktan uzaklık
+      const v = ((C / d) % N + N) % N, sw = Math.min(N * 10 - 2, GW * K / d);
+      x.drawImage(genis, N * 5 - sw / 2, Math.floor(v), sw, 1, 0, Y, CW, 1);
     }
-    x.setTransform(2, 0, 0, 2, 0, 0);
+    ST();
     // uzak pus + yakın gölge (derinlik hissi)
     const pus = x.createLinearGradient(0, HZ - 3, 0, HZ + 34); pus.addColorStop(0, pusR); pus.addColorStop(.25, T.karanlik ? 'rgba(106,100,136,.55)' : 'rgba(220,234,244,.55)'); pus.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = pus; x.fillRect(0, HZ - 3, 192, 37);
-    const yg = x.createLinearGradient(0, 120, 0, 192); yg.addColorStop(0, 'rgba(10,8,30,0)'); yg.addColorStop(1, 'rgba(10,8,30,.28)');
-    x.fillStyle = yg; x.fillRect(0, 120, 192, 72);
+    x.fillStyle = pus; x.fillRect(L, HZ - 3, GW, 37);
+    const yg = x.createLinearGradient(0, 120, 0, Bt); yg.addColorStop(0, 'rgba(10,8,30,0)'); yg.addColorStop(1, 'rgba(10,8,30,.32)');
+    x.fillStyle = yg; x.fillRect(L, 120, GW, Bt - 120);
     // 3) Dekorlar (uzaktan yakına), gölgeli
     const tl = DEKOR_TUR[T.tur] || DEKOR_TUR.ot;
-    for (let i = 0; i < YER.length; i++) {
-      const [px, py] = YER[i], s = .35 + (py - HZ) / 60, sp = dekor(tl[i % tl.length], i + 1, T);
+    const yer = YER.slice();
+    if (AX > 30) yer.push([-AX * .45, 66], [192 + AX * .5, 68], [-AX * .75, 96], [192 + AX * .7, 104], [-AX * .35, 140], [192 + AX * .4, 176], [-AX * .8, 186]);
+    if (AB > 40) yer.push([-4, 192 + AB * .45], [196, 192 + AB * .3], [176, 192 + AB * .85]);
+    yer.sort((a, b2) => a[1] - b2[1]);
+    for (let i = 0; i < yer.length; i++) {
+      const [px, py] = yer[i], s = Math.min(2.4, .35 + (py - HZ) / 60), sp = dekor(tl[i % tl.length], i + 1, T);
       const w = 24 * s, h = 32 * s;
       x.globalAlpha = .3; elips(x, px + 2 * s, py, w * .42, w * .12, '#0a0820'); x.globalAlpha = 1;
       x.drawImage(sp, Math.round(px - w / 2), Math.round(py - h + 1), w, h);
@@ -136,18 +146,21 @@
     };
     disk(144, 72, 38, 9, 4); disk(52, 150, 48, 11, 7);
     // 5) Işık, karanlık ve vinyet
-    if (T.karanlik) { x.fillStyle = `rgba(10,6,30,${T.karanlik})`; x.fillRect(0, 0, 192, 192); }
+    if (T.karanlik) { x.fillStyle = `rgba(10,6,30,${T.karanlik})`; x.fillRect(L, -AT, GW, 192 + AT + AB); }
     if (T.isik) { x.globalCompositeOperation = 'lighter'; for (const [lx, ly, lr] of [[144, 62, 46], [52, 140, 60]]) { const lg = x.createRadialGradient(lx, ly, 2, lx, ly, lr); lg.addColorStop(0, T.isik + '30'); lg.addColorStop(1, T.isik + '00'); x.fillStyle = lg; x.fillRect(lx - lr, ly - lr, lr * 2, lr * 2); } x.globalCompositeOperation = 'source-over'; }
-    const vg = x.createRadialGradient(96, 104, 74, 96, 104, 150); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(8,6,28,.4)');
-    x.fillStyle = vg; x.fillRect(0, 0, 192, 192);
+    const ek = Math.max(GW, 192 + AT + AB) / 192, my = (Bt - AT) / 2;
+    const vg = x.createRadialGradient(96, my, 74 * ek, 96, my, 150 * ek); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(8,6,28,.4)');
+    x.fillStyle = vg; x.fillRect(L, -AT, GW, 192 + AT + AB);
+    c.ofs = [AX, AT]; c.pay = [AX - 12, AT - 12, AB - 12];
     return c;
   }
 
   const _oncekiArka = arkaPlan;
   arkaPlan = function (ad2) {
     if (!aktif() || ad2 === 'deniz' || !ARKA_TEMA[ad2]) return _oncekiArka(ad2);
-    if (ARKA25[ad2]) return ARKA25[ad2];
-    try { return ARKA25[ad2] = sahne(ad2); } catch (e) { console.warn('2.5D arena', e); return _oncekiArka(ad2); }
+    const key = ad2 + '|' + OX + '|' + OYs + '|' + LH;
+    if (ARKA25[key]) return ARKA25[key];
+    try { return ARKA25[key] = sahne(ad2); } catch (e) { console.warn('2.5D arena', e); return _oncekiArka(ad2); }
   };
 
   // --- Sinematik kamera: tüm savaş çizimi b tamponunda dönüşümle yapılır
@@ -159,7 +172,8 @@
     const k = Math.min(1, (now - camT) / 1100), e = 1 - Math.pow(1 - k, 3);
     let z = 1.03 + (1 - e) * .32;
     // giriş: rakibe odaklanıp sahneye açılır
-    let fx = 144 + (96 - 144) * e, fy = 74 + (100 - 74) * e;
+    const cy0 = LH / 2 - OY; // ekran merkezi (kare koordinatında)
+    let fx = 144 + (96 - 144) * e, fy = 74 + (cy0 - 74) * e;
     const t = now / 1000;
     fx += Math.sin(t * .45) * 1.6; fy += Math.sin(t * .31) * 1;
     const an = S.anim;
@@ -167,8 +181,9 @@
     // vuruş anında kısa kamera itkisi (2.5D darbe hissi)
     if (typeof DARBE !== 'undefined' && DARBE.itme) { const q = (now - DARBE.itme.t0) / DARBE.itme.sure; if (q >= 0 && q < 1) { const p = Math.pow(1 - q, 2); z += .045 * p; const hk = DARBE.itme.kim === 'd' ? [144, 60] : [52, 135]; fx += (hk[0] - fx) * .2 * p; fy += (hk[1] - fy) * .2 * p; } }
     if (window.SARS25) { const [sx, sy] = SARS25(now); if (sx || sy) { z += (Math.abs(sx) + Math.abs(sy)) / 96; fx -= sx; fy -= sy; } }
-    const m = 96 / z; fx = Math.max(m, Math.min(192 - m, fx)); fy = Math.max(m, Math.min(192 - m, fy));
-    b.setTransform(2 * z, 0, 0, 2 * z, 2 * (96 - fx * z), 2 * (96 - fy * z));
+    const AX = OX + 10, AT = OY + 10, AB = LH - 192 - OY + 10, hx = (96 + OX) / z, hy = (LH / 2) / z;
+    fx = Math.max(-AX + hx, Math.min(192 + AX - hx, fx)); fy = Math.max(-AT + hy, Math.min(192 + AB - hy, fy));
+    b.setTransform(2 * z, 0, 0, 2 * z, 2 * (96 - fx * z), 2 * (cy0 - fy * z));
     try { _oncekiSavasCiz(now); } finally { b.setTransform(2, 0, 0, 2, 0, 0); }
   };
 })();

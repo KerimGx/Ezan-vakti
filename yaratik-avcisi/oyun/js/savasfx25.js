@@ -66,6 +66,13 @@
     }
     // 3) ışıma: parçacıklar ve ışınlar parlak bir hale ile belirginleşir
     g.globalCompositeOperation = 'lighter';
+    for (const p of FX.p) { // mermi kuyruğu: incelen parlak iz
+      if (!p.mermi || !p.iz || p.iz.length < 4) continue;
+      const tip = temaBul(p), rk = tip === 'ates' ? '#ff9a3a' : hex(p.renk), n2 = p.iz.length / 2, s2 = derin(p.y);
+      g.lineCap = 'round';
+      for (let i = 1; i < n2; i++) { const t = i / n2; g.globalAlpha = .55 * t; g.strokeStyle = rk; g.lineWidth = Math.max(1, p.boy * 1.3 * t * s2); g.beginPath(); g.moveTo(p.iz[i * 2 - 2], p.iz[i * 2 - 1]); g.lineTo(p.iz[i * 2], p.iz[i * 2 + 1]); g.stroke(); }
+      g.globalAlpha = .9; g.drawImage(isikSprite(rk), p.x - p.boy * 3 * s2, p.y - p.boy * 3 * s2, p.boy * 6 * s2, p.boy * 6 * s2);
+    }
     let n = 0;
     for (const p of FX.p) {
       if (n++ > 160) break;
@@ -89,6 +96,80 @@
   const _yolla = yolla;
   yolla = function (k, h, sure, o = {}) { return _yolla(k, h, sure, Object.assign({ golge: 1 }, o)); };
 
+
+  // =================== v17: belirgin mermiler (hedefe giden ateş, su, yaprak...) ===================
+  const TEMA = {
+    ates: { sekil: 'alev', boy: 9, renk: '#ff8c1a' }, su: { sekil: 'daire', boy: 7, renk: '#4aa8f0', kenarR: '#d8f4ff', parlak: 1 },
+    bitki: { sekil: 'yaprak', boy: 7, renk: '#5fc84a', vr: 14 }, ruzgar: { sekil: 'halka', boy: 7, renk: '#c8f4ff' },
+    tas: { sekil: 'kaya', boy: 7, renk: '#a8865a', vr: 9 }, elektrik: { sekil: 'daire', boy: 6, renk: '#fff060', kenarR: '#e8a000', parlak: 1 },
+    buz: { sekil: 'sarkit', boy: 8, renk: '#c8f0ff' }, ruh: { sekil: 'daire', boy: 6, renk: '#ff7ac0', parlak: 1, kenarR: '#ffd0e8' },
+    ejder: { sekil: 'daire', boy: 7, renk: '#7a6aff', parlak: 1, kenarR: '#d8d0ff' }, hayalet: { sekil: 'daire', boy: 7, renk: '#9a7ae0', kenarR: '#3a2a6a' },
+    karanlik: { sekil: 'daire', boy: 7, renk: '#3a2a4a', kenarR: '#a080c0' }, zehir: { sekil: 'kabarcik', boy: 7, renk: '#c060e0' },
+    metal: { sekil: 'daire', boy: 6, renk: '#d8e0ee', kenarR: '#6a7a90', parlak: 1 }, peri: { sekil: 'yildiz', boy: 6, renk: '#ffb0e0' },
+    normal: { sekil: 'daire', boy: 6, renk: '#ffffff', parlak: 1, kenarR: '#c8c8b0' }
+  };
+  const temaBul = p => p.tip || (p.sekil === 'alev' ? 'ates' : p.sekil === 'kabarcik' ? 'su' : p.sekil === 'yaprak' ? 'bitki' : p.sekil === 'kaya' ? 'tas' : p.sekil === 'sarkit' || p.sekil === 'kar' ? 'buz' : null);
+  // tipin mermisini k'den h'ye fırlatır (hafif kavisle), süre ms
+  function mermiAt(tip, k, h, sure = 380) {
+    const T = TEMA[tip] || TEMA.normal, t = sure / 1000;
+    const p = Object.assign({ x: k.x, y: k.y + 4, vx: (h.x - k.x) / t, vy: (h.y - k.y) / t - 60, ay: 120 / t, omur: t, solma: 0, mermi: 1, tip, golge: 1,
+      aci: Math.atan2(h.y - k.y, h.x - k.x) }, T);
+    parcacik(p);
+    for (let i = 0; i < 8; i++) parcacik({ x: k.x, y: k.y + 4, vx: rnd(-60, 60), vy: rnd(-60, 20), omur: .3, boy: 2.5, renk: T.renk, sekil: 'yildiz' });
+    if (typeof bip === 'function') bip(tip === 'ates' ? 180 : tip === 'su' ? 300 : 420, .18, tip === 'elektrik' ? 'square' : 'sawtooth', .035);
+  }
+  window.mermiAt = mermiAt;
+  // mermilerin arkasından tipine uygun iz
+  function izBirak(p) {
+    const tip = temaBul(p), sp = Math.hypot(p.vx, p.vy) || 1, nx = -p.vx / sp, ny = -p.vy / sp, b0 = Math.max(2, p.boy);
+    const r = (a) => rnd(-a, a);
+    switch (tip) {
+      case 'ates':
+        alevP(p.x + r(2), p.y + r(2), nx * 40 + r(20), ny * 40 - 30 + r(10), rnd(.25, .45), b0 * rnd(.45, .75));
+        if (Math.random() < .5) parcacik({ x: p.x, y: p.y, vx: nx * 20 + r(10), vy: -25, sekil: 'toz', boy: b0 * .5, buyu: 6, omur: .6, renk: '#5a4a48' });
+        break;
+      case 'su': parcacik({ x: p.x + r(3), y: p.y + r(3), vx: nx * 30 + r(25), vy: ny * 30 + r(20), ay: 260, sekil: 'daire', boy: rnd(1, 2.2), omur: .45, renk: Math.random() < .5 ? '#d8f4ff' : '#5ab0f0' }); break;
+      case 'bitki': parcacik({ x: p.x, y: p.y, vx: nx * 30 + r(30), vy: ny * 30 + r(30), vr: r(12), rot: r(3), sekil: 'yaprak', boy: rnd(2, 3.2), omur: .5, renk: Math.random() < .5 ? '#7ad85a' : '#3a9a3a' }); break;
+      case 'tas': parcacik({ x: p.x, y: p.y, vx: nx * 30 + r(20), vy: ny * 20 + r(15), ay: 200, sekil: 'kaya', vr: r(8), boy: rnd(1.2, 2.4), omur: .45, renk: '#8a6a48', solma: 1 }); break;
+      case 'buz': parcacik({ x: p.x + r(3), y: p.y + r(3), vx: nx * 20 + r(20), vy: ny * 20 + r(20), vr: r(5), sekil: 'kar', boy: rnd(1.5, 2.8), omur: .55, renk: '#e8f8ff' }); break;
+      case 'elektrik': parcacik({ x: p.x + r(4), y: p.y + r(4), vx: r(70), vy: r(70), sekil: 'yildiz', boy: rnd(1.5, 3), omur: .2, renk: Math.random() < .5 ? '#fff470' : '#ffffff' });
+        if (Math.random() < .25) simsek(p.x, p.y, p.x + nx * 18 + r(6), p.y + ny * 18 + r(6), '#fff470', 120); break;
+      default: parcacik({ x: p.x + r(2), y: p.y + r(2), vx: nx * 25 + r(15), vy: ny * 25 + r(15), sekil: Math.random() < .6 ? 'daire' : 'yildiz', boy: b0 * rnd(.3, .55), omur: .4, renk: hex(p.renk) });
+    }
+  }
+  const _fxG = fxGuncelle;
+  fxGuncelle = function (dt) {
+    _fxG(dt);
+    if (typeof S === 'undefined' || !S || durum !== 'savas') return;
+    const n = FX.p.length;
+    for (let i = 0; i < n; i++) {
+      const p = FX.p[i]; if (!p || !p.mermi) continue;
+      (p.iz = p.iz || []).push(p.x, p.y); if (p.iz.length > 16) p.iz.splice(0, 2);
+      const say = p.boy >= 4 ? 2 : (Math.random() < .5 ? 1 : 0);
+      for (let j = 0; j < say && FX.p.length < 420; j++) izBirak(p);
+    }
+  };
+  // mermi işaretleme: hızlı, sönmeyen (solma 0) kısa ömürlü parçacıklar mermidir; bir kat iri çizilir
+  const _parc = parcacik;
+  parcacik = function (o) {
+    if (o && o.solma === 0 && !o.mermi && (o.vx || o.vy) && Math.hypot(o.vx || 0, o.vy || 0) > 150 && (o.omur || .6) < 1.2) { o.mermi = 1; o.golge = 1; o.boy = (o.boy || 2) * 1.5; }
+    return _parc(o);
+  };
+  // hedefe yol almayan büyülü hamleler önce tip mermisini fırlatır; temas hamlelerinde hız çizgileri
+  const TEMAS = new Set(['vurus', 'vurus2', 'pence', 'isirik', 'ezme', 'kuyruk', 'alevdisi', 'ejderpence', 'karapence', 'gecebicagi', 'metalpence', 'celikkanat', 'demirkuyruk', 'simsekdisi', 'buzdisi', 'dokunus', 'sinsi', 'kanat']);
+  const _eo = efektOynat;
+  efektOynat = async function (fx, kim) {
+    const A = typeof S !== 'undefined' && S && S.afis, f = EFEKT[fx];
+    if (A && f && A.H.guc && performance.now() - A.t0 < 4000 && !String(fx).startsWith('d_')) {
+      const k = KONUM[kim], h = KONUM[kim === 'o' ? 'd' : 'o'], src = String(f), c = (TIP[A.tip] || TIP.normal).renk;
+      if (TEMAS.has(fx)) {
+        for (let i = 0; i < 10; i++) { const t = i / 10; parcacik({ x: k.x + (h.x - k.x) * t + rnd(-8, 8), y: k.y + (h.y - k.y) * t + rnd(-8, 8), vx: (h.x - k.x) * 2.5, vy: (h.y - k.y) * 2.5, sekil: 'cizgi', uzun: 14, aci: Math.atan2(h.y - k.y, h.x - k.x), boy: 1.6, omur: .22, renk: i % 2 ? '#ffffff' : c }); }
+      } else if (!/yolla\(|h\.x - k\.x|isin\(|simsek\(/.test(src)) {
+        mermiAt(A.tip, k, h, 380); await bekle(360);
+      }
+    }
+    return _eo(fx, kim);
+  };
   // ---- Hamle başlarken: yazı yerine saldıranın platformunda tip renginde aura + ışık sütunu
   const _afis = hamleAfisi;
   hamleAfisi = function (kim, hId) {

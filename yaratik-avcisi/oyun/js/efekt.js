@@ -206,7 +206,7 @@ function sarsOfset(now) {
 function flasCiz(g, now) {
   const f = FX.flas; if (!f) return;
   const k = (now - f.t0) / f.sure; if (k > 1) { FX.flas = null; return; }
-  g.globalAlpha = f.guc * (1 - k); R(g, 0, 0, 192, 192, f.renk); g.globalAlpha = 1;
+  g.globalAlpha = f.guc * (1 - k); R(g, -OX - 160, -OY - 160, LW + 320, LH + 320, f.renk); g.globalAlpha = 1;
 }
 
 // =====================================================================

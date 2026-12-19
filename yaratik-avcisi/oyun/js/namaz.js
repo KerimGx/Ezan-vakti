@@ -101,11 +101,13 @@ dunyaHUD = function (now) {
     // sağ üst: şimdiki vakit ve sıradakine kalan süre
     const kil = kilindiMi(d), ad = d.aktif >= 0 ? (d.cuma ? 'Cuma' : VAKIT_AD[d.aktif]) : 'Kuşluk';
     const ust = `🕌 ${ad}${d.aktif >= 0 ? (kil ? ' ✓' : '') : ''}`, alt = `${VAKIT_EK[d.sonraki]} ${sureYaz(d.kalan)}`;
+    g._st ? g._st(4, 0, 0, 4, 8 * OX, 0) : 0; // v17: ekranın sağ üst köşesine yapışık
     g.font = 'bold 5.4px system-ui, sans-serif'; const w = Math.max(g.measureText(ust).width, g.measureText(alt).width) + 8;
     const x0 = 192 - w - 3, y0 = 3, vurgu = d.aktif >= 0 && !kil;
     g.globalAlpha = .9; kutuCiz(g, x0, y0, w, 15, 3, vurgu ? '#fff4d0' : '#fffdf4', vurgu ? '#b8862a' : '#3a3552', .8); g.globalAlpha = 1;
     yazi(ust, x0 + 4, y0 + 6.6, 5.4, vurgu ? '#7a4a12' : '#3a3552');
     yazi(alt, x0 + 4, y0 + 12.6, 4.6, '#5a5670');
+    g.setTransform(4, 0, 0, 4, 0, 0);
   }
   if (NZ_BANNER && now < NZ_BANNER.son) {
     const k = Math.max(0, Math.min(1, (NZ_BANNER.son - now) / 400, (now - (NZ_BANNER.son - 7000)) / 400));

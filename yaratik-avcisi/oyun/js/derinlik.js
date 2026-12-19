@@ -84,9 +84,11 @@ function susBul(h, ch, x, y) {
 
 // ----------------------------- zemin tuvali -----------------------------
 const ZT = { c: tuval(32, 32), key: '', ox: 0, oy: 0 };
+const ZMAX = 760; // v17: dikey tam ekranda en uzak zemin mesafesi (ötesi gökyüzü/sis)
+const ufukY = () => P25.hY + P25.K / ZMAX;
 function zeminTuvali(h, kare) {
-  const Ztop = P25.K / (0 - P25.hY), Zb = P25.K / (192 - P25.hY), sTop = P25.Z0 / Ztop;
-  const wyTop = P25.Fy + P25.Z0 - Ztop, wyBot = P25.Fy + P25.Z0 - Zb, yar = 96 / sTop + 16;
+  const Ztop = Math.min(ZMAX, P25.K / (Math.max(4, -OY - P25.hY))), Zb = P25.K / (192 + (LH - 192 - OY) - P25.hY), sTop = P25.Z0 / Ztop;
+  const wyTop = P25.Fy + P25.Z0 - Ztop, wyBot = P25.Fy + P25.Z0 - Zb, yar = (96 + OX) / sTop + 16;
   const tx0 = Math.floor((P25.Fx - yar) / 16), tx1 = Math.ceil((P25.Fx + yar) / 16), ty0 = Math.floor(wyTop / 16) - 1, ty1 = Math.ceil(wyBot / 16) + 1;
   const key = O.harita + '|' + tx0 + ',' + ty0 + ',' + tx1 + ',' + ty1 + '|' + kare;
   if (key !== ZT.key) {
@@ -104,11 +106,12 @@ function zeminTuvali(h, kare) {
 }
 function zeminCiz25(x) {
   const c = ZT.c;
-  for (let i = 0; i < 384; i++) {
+  const i0 = Math.max(-2 * OY, Math.ceil(2 * ufukY())), i1 = 2 * (LH - OY), gw = 192 + 2 * OX;
+  for (let i = i0; i < i1; i++) {
     const sy = (i + .5) / 2, Z = P25.K / (sy - P25.hY), s = P25.Z0 / Z;
     const wy = P25.Fy + P25.Z0 - Z, srcY = Math.floor(wy - ZT.oy);
     if (srcY < 0 || srcY >= c.height) continue;
-    x.drawImage(c, P25.Fx - 96 / s - ZT.ox, srcY, 192 / s, 1, 0, i / 2, 192, .5);
+    x.drawImage(c, P25.Fx - (96 + OX) / s - ZT.ox, srcY, gw / s, 1, -OX, i / 2, gw, .5);
   }
 }
 // zemine yatık bir dikdörtgen (gölge, ışık) çizer
@@ -150,11 +153,20 @@ function dunyaCiz25(now) {
   const kare = Math.floor(now / 260);
   x.setTransform(2, 0, 0, 2, 0, 0);
   // gökyüzü (ufuk görünmez ama kenar sisi için zemin rengi)
-  x.fillStyle = h.ic ? '#140c0a' : '#9ac8e8'; x.fillRect(0, 0, 192, 192);
+  x.fillStyle = h.ic ? '#140c0a' : '#9ac8e8'; x.fillRect(-OX, -OY, LW, LH);
+  if (!h.ic && ufukY() > -OY) { // v17: dikey tam ekranda ufkun üstünde gökyüzü ve uzak tepeler
+    const uy = ufukY(), o = h.ortam, gece = o === 'gece' || o === 'karanlik';
+    const gk = x.createLinearGradient(0, -OY, 0, uy); gk.addColorStop(0, gece ? '#0c0a28' : o === 'kul' ? '#5a2a20' : '#5aa8e8'); gk.addColorStop(1, gece ? '#3a2a5a' : o === 'kul' ? '#c8603a' : o === 'kar' ? '#e8f2fc' : '#d8eefa');
+    x.fillStyle = gk; x.fillRect(-OX, -OY, LW, uy + OY + 1);
+    const tepe = gece ? '#1e1838' : o === 'kar' ? '#c8d8ea' : o === 'kul' ? '#3a1a14' : '#7aa8c8';
+    x.fillStyle = tepe; x.beginPath(); x.moveTo(-OX, uy + 1);
+    for (let i = -OX; i <= 192 + OX; i += 4) { const wx = i + P25.Fx * .05; x.lineTo(i, uy - 3 - Math.abs(Math.sin(wx / 23)) * 7 - Math.abs(Math.sin(wx / 9)) * 2); }
+    x.lineTo(192 + OX, uy + 1); x.fill();
+  }
   const A = zeminTuvali(h, kare);
   zeminCiz25(x);
   // bina gölgeleri ve iç mekân ışık huzmesi
-  const gorunenBina = (h.binalar || []).filter(bn => bn.x * 16 < P25.Fx + 220 && (bn.x + bn.w) * 16 > P25.Fx - 220 && (bn.y + 3) * 16 > A.ty0 * 16 && bn.y * 16 < A.ty1 * 16 + 32);
+  const gorunenBina = (h.binalar || []).filter(bn => bn.x * 16 < P25.Fx + 220 + OX * 2 && (bn.x + bn.w) * 16 > P25.Fx - 220 - OX * 2 && (bn.y + 3) * 16 > A.ty0 * 16 && bn.y * 16 < A.ty1 * 16 + 32);
   x.save(); x.globalAlpha = .22;
   for (const bn of gorunenBina) yerDortgen(x, bn.x * 16 + 4, (bn.y + 3) * 16 - 2, (bn.x + bn.w) * 16 + 6, (bn.y + 3) * 16 + 7, '#101830');
   x.restore();
@@ -232,7 +244,8 @@ function dunyaCiz25(now) {
   for (const v of V) {
     const ax = v.ax !== undefined ? v.ax : P25.Fx, ay = v.ay !== undefined ? v.ay : v.y + 12;
     const [sx, sy, s] = proj(ax, ay);
-    if (sx < -70 || sx > 262 || sy < -4 || sy > 290) continue;
+    if (s < .5 && !v.kutu) continue; // çok uzaktaki küçük süsler çizilmez (hız)
+    if (sx < -70 - OX || sx > 262 + OX || sy < -4 - OY || sy < ufukY() + 2 || sy > 290 + LH - 192 - OY) continue;
     x.setTransform(2 * s, 0, 0, 2 * s, 2 * (sx - s * (ax - cx)), 2 * (sy - s * (ay - cy)));
     let sil = false;
     if (v.kutu && ay > py + 17) { // oyuncunun önünde ve onu örtüyorsa yarı saydam
@@ -247,8 +260,8 @@ function dunyaCiz25(now) {
   // ufuk sisi (derinlik)
   if (!h.ic) {
     const renk = h.ortam === 'gece' || h.ortam === 'karanlik' ? '20,24,60' : h.ortam === 'kar' ? '230,240,255' : h.ortam === 'kul' ? '120,60,40' : '200,226,250';
-    const gr = x.createLinearGradient(0, 0, 0, 74); gr.addColorStop(0, `rgba(${renk},.55)`); gr.addColorStop(1, `rgba(${renk},0)`);
-    x.fillStyle = gr; x.fillRect(0, 0, 192, 74);
+    const gr = x.createLinearGradient(0, -OY, 0, 74 - OY * .4); gr.addColorStop(0, `rgba(${renk},.55)`); gr.addColorStop(1, `rgba(${renk},0)`);
+    x.fillStyle = gr; x.fillRect(-OX, -OY, LW, 74 + OY * .6);
   }
   // bulut gölgeleri zeminde süzülür
   if (!h.ortam || h.ortam === 'yaprak' || h.ortam === 'kar') {
@@ -264,10 +277,10 @@ function dunyaCiz25(now) {
   if (h.ortam === 'karanlik') isikKatmani(x, 'rgba(10,6,14,.86)', [[...oyuncuIsik, 56], ...isikKaynaklari(h, cx, cy, kare)], '#7ae8f8');
   if (h.ortam === 'gece') isikKatmani(x, 'rgba(18,14,52,.62)', [[...oyuncuIsik, 42], ...isikKaynaklari(h, cx, cy, kare)], '#ffd890');
   if (h.ic) isikKatmani(x, 'rgba(36,18,8,.30)', [[...oyuncuIsik, 46], ...isikKaynaklari(h, cx, cy, kare)], '#ffc870');
-  if (h.ortam === 'sis') { x.fillStyle = 'rgba(200,214,190,.14)'; x.fillRect(0, 0, 192, 192); }
-  if (h.ortam === 'kul') { x.fillStyle = 'rgba(255,80,20,.08)'; x.fillRect(0, 0, 192, 192); }
-  if (h.ortam === 'kar') { x.fillStyle = 'rgba(200,225,255,.06)'; x.fillRect(0, 0, 192, 192); }
-  x.drawImage(vinyet(), 0, 0);
+  if (h.ortam === 'sis') { x.fillStyle = 'rgba(200,214,190,.14)'; x.fillRect(-OX, -OY, LW, LH); }
+  if (h.ortam === 'kul') { x.fillStyle = 'rgba(255,80,20,.08)'; x.fillRect(-OX, -OY, LW, LH); }
+  if (h.ortam === 'kar') { x.fillStyle = 'rgba(200,225,255,.06)'; x.fillRect(-OX, -OY, LW, LH); }
+  x.drawImage(vinyet(), -OX, -OY, LW, LH);
   return true;
 }
 window.DUNYA25 = now => p25Aktif() ? dunyaCiz25(now) : false;
@@ -338,7 +351,7 @@ function miniCiz(now) {
   g.restore();
   yazi('🗺', X + W - 4, Y + H + 1, 4, '#ffe8a8', 'center');
 }
-dunyaHUD = (function (eski) { return function (now) { eski(now); if (durum === 'dunya') miniCiz(now); }; })(dunyaHUD);
+dunyaHUD = (function (eski) { return function (now) { eski(now); if (durum === 'dunya') { g._st(4, 0, 0, 4, 8 * OX, 0); miniCiz(now); g.setTransform(4, 0, 0, 4, 0, 0); } }; })(dunyaHUD);
 
 // gezilen kentler ve hızlı yolculuk (cami kapısına)
 haritaGir = (function (eski) {
@@ -363,7 +376,7 @@ async function hizliYolculuk() {
 }
 cv.addEventListener('pointerdown', e => {
   if (durum !== 'dunya' || kilit || aktifMenu || hareket || !O || harita().ic || ayar.mini === false) return;
-  const r = cv.getBoundingClientRect(), lx = (e.clientX - r.left) / r.width * 192, ly = (e.clientY - r.top) / r.height * 192;
+  const r = cv.getBoundingClientRect(), lx = (e.clientX - r.left) / r.width * LW - 2 * OX, ly = (e.clientY - r.top) / r.height * LH; // mini harita ekranın üstüne yapışık
   if (lx >= MINI.x - 3 && lx <= MINI.x + MINI.w + 3 && ly >= MINI.y - 3 && ly <= MINI.y + MINI.h + 5) { e.preventDefault(); sesBaslat(); olay(hizliYolculuk); }
 });
 

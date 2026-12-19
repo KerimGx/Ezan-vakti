@@ -68,9 +68,9 @@ function afisCiz(g, now) {
     const t = now - A.t0, top = 2600; if (t > top) return;
     const a = (t < 250 ? t / 250 : 1) * (t > top - 600 ? (top - t) / 600 : 1);
     const c = (TIP[A.tip] || TIP.normal).renk, x = b;
-    const gr = x.createRadialGradient(96, 96, 70, 96, 96, 140);
+    const ek = Math.max(LW, LH) / 192, my = LH / 2 - OY, gr = x.createRadialGradient(96, my, 70 * ek, 96, my, 140 * ek);
     gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, c);
-    x.globalAlpha = .42 * a; x.fillStyle = gr; x.fillRect(0, 0, 192, 192); x.globalAlpha = 1;
+    x.globalAlpha = .42 * a; x.fillStyle = gr; x.fillRect(-OX - 160, -OY - 160, LW + 320, LH + 320); x.globalAlpha = 1;
   };
   // efekt başlarken hedefte tip renginde zemin halkası + hafif tip parlaması
   const eskiEfekt = efektOynat;

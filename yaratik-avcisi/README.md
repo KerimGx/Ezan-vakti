@@ -5,6 +5,18 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v17 yenilikleri
+
+- **Tam ekran:** Oyun artık telefonun bütün ekranını kaplıyor; durum ve gezinme çubukları gizleniyor (kenardan kaydırınca geçici görünür). Dikeyde dünya yukarı doğru ufka ve gökyüzüne kadar uzanıyor, yatayda yanlara genişliyor. Savaş arenası da ekranın tamamına yayılıyor.
+- **Saydam kontroller oyunun üzerinde:** Ayrı bir buton alanı yok. Joystick sol altta, A/B sağ altta, MENÜ altta ortada; hepsi yarı saydam ve basınca belirginleşiyor. Konuşma kutusu kontrollerin üstünde duruyor.
+- **Savaşta:** Kontroller gizleniyor; komut ve hamle menüsü sahnenin alt kısmında (yatayda sağda) yarı saydam bir alanda çıkıyor. Menüler köşedeki ✖ ile kapatılıyor.
+- **Belirgin mermiler:** Uzaktan saldırılar artık hedefe gerçekten uçarak gidiyor. Ateş, arkasında alev ve duman bırakan bir kuyruklu yıldız gibi; su damlalar saçarak, yaprak dönerek, kaya toz kaldırarak, buz kar taneleri bırakarak, elektrik kıvılcım ve şimşekle uçuyor. Mermilerin parlak bir kuyruğu ve zeminde gölgesi var. Yakın dövüş hamlelerinde saldırandan hedefe hız çizgileri çiziliyor.
+- Mini harita ve vakit göstergesi ekranın sağ üst köşesine yapışık.
+
+![v17 tam ekran dünya](ekran/v17-tam-ekran-dunya.png)
+![v17 tam ekran savaş](ekran/v17-tam-ekran-savas.png)
+![v17 mermiler](ekran/v17-mermiler.png)
+
 ## v16 yenilikleri
 
 - **Yazısız hamleler:** Bir yetenek kullanıldığında savaş ekranında artık hiçbir yazı çıkmıyor. Büyük hamle adı şeridi, "X, Y kullandı!" mesajı ve uçuşan "KRİTİK!", "ÇOK ETKİLİ!", hasar sayısı yazıları kaldırıldı. Hamlenin tipi renkle, gücü efektle anlaşılıyor; can çubukları hasarı gösteriyor.

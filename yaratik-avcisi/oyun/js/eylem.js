@@ -312,15 +312,15 @@ dunyaCiz = function (now) {
   const d = new Date(), e = gunEvresi(GUN_TEST !== null ? GUN_TEST : d.getHours() + d.getMinutes() / 60); if (!e) return;
   const x = b; x.save();
   if (e.tur === 'aksam' || e.tur === 'safak') {
-    x.globalCompositeOperation = 'soft-light'; x.fillStyle = e.tur === 'aksam' ? '#ff7a30' : '#ffb0c8'; x.globalAlpha = .55 * e.k + .15; x.fillRect(0, 0, 192, 192);
-    x.globalCompositeOperation = 'multiply'; x.globalAlpha = .25 + .4 * e.k; x.fillStyle = e.tur === 'aksam' ? '#ffb070' : '#e8c0e0'; x.fillRect(0, 0, 192, 192);
+    x.globalCompositeOperation = 'soft-light'; x.fillStyle = e.tur === 'aksam' ? '#ff7a30' : '#ffb0c8'; x.globalAlpha = .55 * e.k + .15; x.fillRect(-OX, -OY, LW, LH);
+    x.globalCompositeOperation = 'multiply'; x.globalAlpha = .25 + .4 * e.k; x.fillStyle = e.tur === 'aksam' ? '#ffb070' : '#e8c0e0'; x.fillRect(-OX, -OY, LW, LH);
   } else {
     const k = e.k, px = O.x * 16 + 8 - kamera.x + (hareket ? hareket.dx * 16 * hareket.t : 0), py = O.y * 16 + 8 - kamera.y + (hareket ? hareket.dy * 16 * hareket.t : 0);
     x.globalCompositeOperation = 'multiply'; x.globalAlpha = 1;
     const gr = x.createRadialGradient(px, py, 10, px, py, 120);
     gr.addColorStop(0, `rgba(255,236,190,1)`); gr.addColorStop(.35, `rgba(${Math.round(255 - 170 * k)},${Math.round(255 - 150 * k)},${Math.round(255 - 80 * k)},1)`);
     gr.addColorStop(1, `rgba(${Math.round(255 - 205 * k)},${Math.round(255 - 190 * k)},${Math.round(255 - 120 * k)},1)`);
-    x.fillStyle = gr; x.fillRect(0, 0, 192, 192);
+    x.fillStyle = gr; x.fillRect(-OX, -OY, LW, LH);
     // yıldız gibi parıldayan ateşböcekleri
     x.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 7; i++) {
