@@ -81,7 +81,10 @@ const BINA_ON = {};
 function binaResmi(b) {
   const anahtar = b.tip + b.w + b.ch + b.kapilar.join() + (b.renk || '');
   if (BINA_ON[anahtar]) return BINA_ON[anahtar];
-  const W = b.w * 16, c = tuval(W + 8, 48 + 26), g = c.getContext('2d'), ox = 4, oy = 26, alt = oy + 48;
+  if ((b.tip === 'cami' || b.tip === 'mescit') && typeof camiResmi === 'function') return BINA_ON[anahtar] = camiResmi(b);
+  // v10: 2× çözünürlük (dünya 2× tamponda çizilir); koordinatlar mantıksal piksel
+  const W = b.w * 16, c = tuval((W + 8) * 2, (48 + 26) * 2), g = c.getContext('2d'), ox = 4, oy = 26, alt = oy + 48;
+  g.scale(2, 2); c.ust = 26;
   const bos = new Set(b.kapilar);
   if (b.tip === 'ev' || b.tip === 'konak' || b.tip === 'yuva') {
     const boya = b.tip === 'konak' ? BOYA.l : (BOYA[b.ch] || BOYA.h), bK = koyu(boya, .78), bA = acik(boya, .3);
@@ -169,6 +172,7 @@ function binaResmi(b) {
     kemerKapi(g, gx + 1, oy + 25, gw - 2, 23, AHSAP, true);
     for (let yy = oy + 36; yy < alt - 1; yy += 4) for (let xx = gx + 3; xx < gx + gw - 3; xx += 4) R(g, xx, yy, 1, 1, '#2a2a30');
   }
+  if (typeof binaIncele === 'function') binaIncele(g, b, ox, oy, W);
   pikselle(c, KONTUR, 60);
   return BINA_ON[anahtar] = c;
 }
@@ -179,8 +183,8 @@ function binaGolge(g, b, cx, cy) {
 }
 
 // ----------------------------- iç mekân karoları ------------------------
-const IC_DUVAR = '#!^%&/$2';
-const IC_YER = '_:~=@';
+const IC_DUVAR = '#!^%&/$2çü';
+const IC_YER = '_:~=@ı';
 function icZemin(g, z, v, kare) {
   if (z === ':') { // mermer ve çini döşeme
     R(g, 0, 0, 16, 16, '#ddd5c4'); R(g, 0, 0, 16, 1, '#ece6d8'); R(g, 0, 15, 16, 1, '#bfb39e'); R(g, 15, 0, 1, 16, '#bfb39e'); R(g, 0, 0, 1, 16, '#ece6d8');
@@ -341,7 +345,7 @@ function icEsya(g, ch, m, v, kare, h) {
       R(g, 8, 2, 1, 8, ALTIN[0]); g.save(); g.translate(8, 6); g.rotate(kare * .3); R(g, -3, 0, 6, 1, ALTIN[3]); g.restore(); return;
   }
 }
-const IC_ESYA = '=13456789*|i<>+';
+const IC_ESYA = '=13456789*|i<>+şğâö';
 
 // ----------------------------- dış karo iyileştirmeleri ------------------
 const _eskiKaroYap = karoYap;

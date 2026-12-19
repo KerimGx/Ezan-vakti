@@ -93,7 +93,7 @@ const cv = $('c'), g = cv.getContext('2d');
 const buf1 = tuval(192, 192), b1 = buf1.getContext('2d'), buf2 = tuval(384, 384), b2 = buf2.getContext('2d'); b2.setTransform(2, 0, 0, 2, 0, 0);
 let buf = buf2, b = b2;
 function kucukResim(t) { return typeof yaratikKucuk === 'function' ? yaratikKucuk(t) : yaratikResmi(t); }
-function tamponSec() { const az = durum === 'dunya' || durum === 'hikaye'; buf = az ? buf1 : buf2; b = az ? b1 : b2; }
+function tamponSec() { const az = durum === 'hikaye'; buf = az ? buf1 : buf2; b = az ? b1 : b2; } // v10: dünya da 2× (karakter ve bina ayrıntısı)
 let aCoz = null, aktifMenu = null;
 const tus = { yukari: 0, asagi: 0, sol: 0, sag: 0, B: 0 };
 function tusSifirla() { for (const k in tus) tus[k] = 0; document.querySelectorAll('.bas').forEach(e => e.classList.remove('bas')); }
@@ -245,7 +245,7 @@ async function olay(fn) {
 }
 const YON = { yukari: [0, -1], asagi: [0, 1], sol: [-1, 0], sag: [1, 0] };
 const TERS = { yukari: 'asagi', asagi: 'yukari', sol: 'sag', sag: 'sol' };
-const GECER = new Set('.gPFKBCvuNGmIXdjz0_:~=@?'.split(''));
+const GECER = new Set('.gPFKBCvuNGmIXdjz0_:~=@?ı'.split(''));
 const OTLUK = 'gGuz';
 function karoAl(h, x, y) { if (y < 0 || y >= h.H || x < 0 || x >= h.W) return null; return h.m[y][x]; }
 const gorunur = n => !n.gorunur || n.gorunur();
@@ -457,16 +457,17 @@ function yaratikBilgi(m) {
 async function anaMenu() {
   while (true) {
     const yatayMi = innerWidth > innerHeight;
-    const i = await menu(['🐾 Takım', '🎒 Çanta', '📖 Ottomon Defteri', '🎯 Görev', '🗺️ Harita', '🏅 Rozetler', '⚙️ Ayarlar', '💾 Kaydet', yatayMi ? '📱 Dikey oyna' : '📱 Yatay oyna', '✖ Kapat'], { panel: true, sutun: 2, baslik: `${O.isim} · 💰 ${O.para} akçe` });
+    const i = await menu(['🐾 Takım', '🎒 Çanta', '📖 Ottomon Defteri', '🎯 Görev', '🗺️ Harita', '🏅 Rozetler', '🕌 Namaz', '⚙️ Ayarlar', '💾 Kaydet', yatayMi ? '📱 Dikey oyna' : '📱 Yatay oyna', '✖ Kapat'], { panel: true, sutun: 2, baslik: `${O.isim} · 💰 ${O.para} akçe` });
     if (i === 0) await takimEkrani();
     else if (i === 1) await cantaEkrani();
     else if (i === 2) await defterEkrani();
     else if (i === 3) await bilgi('🎯 Görev', `<b>Şu anki hedefin:</b><br><br>${hedefMetni()}`);
     else if (i === 4) await haritaEkrani();
     else if (i === 5) await rozetEkrani();
-    else if (i === 6) await ayarEkrani();
-    else if (i === 7) { kaydet(); bip(880); await say('Oyun kaydedildi!'); }
-    else if (i === 8) { ayar.yon = yatayMi ? 'dikey' : 'yatay'; ayarKaydet(); yonUygula(); if (!(window.Android && Android.yonAyarla)) await say('Telefonunu yan çevir; oyun yatay düzene kendiliğinden geçer.'); }
+    else if (i === 6) await namazMenusu();
+    else if (i === 7) await ayarEkrani();
+    else if (i === 8) { kaydet(); bip(880); await say('Oyun kaydedildi!'); }
+    else if (i === 9) { ayar.yon = yatayMi ? 'dikey' : 'yatay'; ayarKaydet(); yonUygula(); if (!(window.Android && Android.yonAyarla)) await say('Telefonunu yan çevir; oyun yatay düzene kendiliğinden geçer.'); }
     else return;
   }
 }
@@ -475,7 +476,7 @@ async function rozetEkrani() {
   await bilgi('🏅 Kâşif Kartı', `<b>${O.isim}</b><br>💰 ${O.para} akçe · 📖 ${Object.keys(O.yakalanan).length}/${TUR_SIRA.length} · ⏱ ${Math.floor(sure / 60)} sa ${sure % 60} dk<br><br>` +
     `<b>Rozetler: ${O.rozet.length}/${ROZETLER.length}</b><div class="rozetler">` +
     ROZETLER.map(r => { const v = O.rozet.includes(r.id); return `<div class="rozet ${v ? 'var' : ''}"><span style="--r:${v ? r.renk : '#bbb'}"></span>${v ? r.ad.replace(' Rozeti', '') : '???'}</div>`; }).join('') + '</div>' +
-    (O.bayrak.baron ? '<br>🏆 <b>Ottomon Diyarı\'nın Kahramanı</b>' : ''));
+    (O.bayrak.baron ? '<br>🏆 <b>Ottomon Diyarı\'nın Kahramanı</b>' : '') + (typeof namazKarti === 'function' ? namazKarti() : ''));
 }
 function yonUygula() { try { if (window.Android && Android.yonAyarla) Android.yonAyarla(ayar.yon || 'oto'); } catch (e) { } }
 yonUygula();
@@ -1039,7 +1040,7 @@ function ortamCiz(x) {
     if (tur === 'isilti') { const a = Math.sin(p.yas / p.omur * Math.PI); x.globalAlpha = a; R(x, Math.round(p.x) - 1, Math.round(p.y), 3, 1, '#f8e8ff'); R(x, Math.round(p.x), Math.round(p.y) - 1, 1, 3, '#f8e8ff'); x.globalAlpha = 1; }
   }
 }
-let kamera = { x: 0, y: 0 };
+let kamera = { x: 0, y: 0 }, NAMAZ_DURUS = null;
 function dunyaCiz(now) {
   const h = harita(), x = b;
   let px = O.x * 16, py = O.y * 16;
@@ -1051,7 +1052,7 @@ function dunyaCiz(now) {
   const kare = Math.floor(now / 260);
   const x0 = Math.floor(cx / 16), y0 = Math.floor(cy / 16);
   for (let y = y0; y <= y0 + 12; y++) for (let xx = x0; xx <= x0 + 12; xx++) x.drawImage(karoGetir(h, xx, y, kare), xx * 16 - cx, y * 16 - cy);
-  const gorunenBina = (h.binalar || []).filter(b => b.x * 16 - cx < 200 && (b.x + b.w) * 16 - cx > -8 && b.y * 16 - cy < 200 && (b.y + 3) * 16 - cy > -30);
+  const gorunenBina = (h.binalar || []).filter(b => b.x * 16 - cx < 200 && (b.x + b.w) * 16 - cx > -8 && b.y * 16 - cy < 200 && (b.y + 3) * 16 - cy > -80);
   for (const b of gorunenBina) binaGolge(x, b, cx, cy);
   if (h.ic) icIsikHuzmesi(x, h, cx, cy, now);
   // yerdeki eşyalar
@@ -1063,7 +1064,7 @@ function dunyaCiz(now) {
     R(x, ex + 4, ey + 7.5 - z, 8, 1, '#2a2238'); R(x, ex + 7, ey + 7 - z, 2, 2, '#ffffff');
   }
   // varlıklar
-  const varliklar = gorunenBina.map(b => ({ y: (b.y + 2) * 16 + 1, ciz: () => x.drawImage(binaResmi(b), b.x * 16 - 4 - cx, b.y * 16 - 26 - cy) }));
+  const varliklar = gorunenBina.map(b => ({ y: (b.y + 2) * 16 + 1, ciz: () => { const r = binaResmi(b); x.drawImage(r, b.x * 16 - 4 - cx, b.y * 16 - (r.ust || 26) - cy, r.width / 2, r.height / 2); } }));
   for (const n of h.npc) {
     if (!gorunur(n)) continue;
     let nx = n.x * 16, ny = n.y * 16, k2 = 0;
@@ -1080,7 +1081,7 @@ function dunyaCiz(now) {
     }
     varliklar.push({ y: ny, ciz: () => {
       elips(x, nx - cx + 8, ny - cy + 15, 5, 1.6, 'rgba(0,0,0,.22)');
-      x.drawImage(kisiResmi(n.stil, n.yon, k2), nx - cx, ny - cy - 5);
+      x.drawImage(kisiResmi(n.stil, n.yon, n.durus || k2), nx - cx, ny - cy - 5, 16, 20);
       if (n.unlem) { kutuCiz(x, nx - cx + 4, ny - cy - 17, 8, 10, 2, '#fff', '#222', 1); R(x, nx - cx + 7, ny - cy - 15, 2, 4, '#e03a3a'); R(x, nx - cx + 7, ny - cy - 10, 2, 1.5, '#e03a3a'); }
     } });
   }
@@ -1089,7 +1090,7 @@ function dunyaCiz(now) {
   varliklar.push({ y: py, ciz: () => {
     elips(x, px - cx + 8, py - cy + 15, zipla ? 4.4 : 5, 1.6, 'rgba(0,0,0,.22)');
     if (hareket) yuruTozu(x, px - cx, py - cy, ft, hareket, karoAl(h, O.x, O.y));
-    x.drawImage(kisiResmi(OYUNCU_STIL, O.yon, adim), px - cx, py - cy - 5 + zipla);
+    x.drawImage(kisiResmi(OYUNCU_STIL, O.yon, NAMAZ_DURUS || adim), px - cx, py - cy - 5 + zipla, 16, 20);
     oltaCiz(x, px - cx, py - cy, now);
     const t = karoAl(h, O.x, O.y);
     if (!hareket && OTLUK.includes(t)) x.drawImage(karoGetir(h, O.x, O.y, kare), 0, 10, 16, 6, px - cx, py - cy + 10, 16, 6);

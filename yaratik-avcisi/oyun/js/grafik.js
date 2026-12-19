@@ -59,7 +59,7 @@ function zeminCiz(g, z, v) {
 
 // ------------------------------ KAROLAR -------------------------------
 const CATI = { r: '#d0463c', b: '#3c6fd0', l: '#8a6ad0', h: '#e08a3c', a: '#6e7088', y: '#d8a838', o: '#a85a3a' };
-const KAPI = 'HMJDAE';
+const KAPI = 'HMJDAE)';
 function cimenTutam(g, x, y, renk, kare, uc) {
   const [ko, or, ac] = renk;
   const s = (kare % 2) ? 1 : 0;

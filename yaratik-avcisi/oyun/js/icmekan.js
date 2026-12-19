@@ -3,7 +3,7 @@
 //  Binalar ve iç mekânlar: her binanın içine girilebilir.
 //  Şifahane, çarşı dükkânı, konaklar, Bilge Konağı ve Er Meydanı (arena)
 // =====================================================================
-const BINA_TIP = { H: 'sifahane', M: 'carsi', A: 'arena', J: 'konak', D: 'yuva', E: 'ev' };
+const BINA_TIP = { H: 'sifahane', M: 'carsi', A: 'arena', J: 'konak', D: 'yuva', E: 'ev', ')': 'cami' };
 function binalariBul(h) {
   const gor = new Set(), list = [];
   for (let y = 0; y < h.H; y++) for (let x = 0; x < h.W; x++) {
@@ -14,7 +14,8 @@ function binalariBul(h) {
     const wy = y1 + 1, kapilar = [], kch = [];
     for (let xx = x; xx <= x1; xx++) { const t = h.m[wy] && h.m[wy][xx]; if (t && KAPI.includes(t)) { kapilar.push(xx - x); kch.push(t); } }
     if (!kapilar.length) continue;
-    list.push({ x, y, w: x1 - x + 1, ch, kapilar, kch: kch[0], tip: BINA_TIP[kch[0]] || 'ev' });
+    let tip = BINA_TIP[kch[0]] || 'ev'; if (tip === 'cami' && x1 - x + 1 < 5) tip = 'mescit';
+    list.push({ x, y, w: x1 - x + 1, ch, kapilar, kch: kch[0], tip });
   }
   return list;
 }
@@ -28,10 +29,13 @@ const IC_SABLON = {
   ev0: ['##########', '#^!%!!^&!#', '#33333___#', '#__~~~~__#', '#5_~~~~_4#', '#__~~~~__#', '#7______5#', '####==####'],
   ev1: ['##########', '#&!/!%!2!#', '#______i_#', '#_4__~~__#', '#____~~_6#', '#33_____5#', '#7_______#', '####==####'],
   ev2: ['########', '#%!/!^%#', '#3___i_#', '#3_~~__#', '#__~~_4#', '#5____7#', '###==###'],
+  // cami: mihrap (ç), minber (ş), vaaz kürsüsü (ğ), hat levhası (ü), halı (ı), rahle (â), abdest musluğu (ö)
+  cami: ['###############', '#ü!&^!^ç^!^&!ü#', '#8ııığııışııı8#', '#ııııııııııııı#', '#ııııııııııııı#', '#8ııııııııııı8#', '#ııııııııııııı#', '#âıııııııııııâ#', '#3ıııııııııııö#', '#######==######'],
+  mescit: ['###########', '#ü!&!ç!&!ü#', '#ıııııışıı#', '#ııııııııı#', '#ııııııııı#', '#âıııııııâ#', '#3ıııııııö#', '#####=#####'],
   arena: ['############', '#^^%^!!^%^^#', '#|8::::::8|#', '#6::::::::6#', '#::@@@@@@::#', '#::@@@@@@::#', '#::@@@@@@::#', '#::@@@@@@::#', '#6::::::::6#', '#|::::::::|#', '#33::::::33#', '#::::::::::#', '#####==#####']
 };
-const IC_AD = { sifahane: 'Şifahane', carsi: 'Çarşı Dükkânı', yuva: 'Evin', konak: 'Bilge Konağı', ev: 'Konak', arena: 'Er Meydanı' };
-const IC_ZEMIN = { sifahane: ':', carsi: '_', yuva: '_', konak: '_', ev: '_', arena: ':' };
+const IC_AD = { cami: 'Cami-i Şerif', mescit: 'Mescit', sifahane: 'Şifahane', carsi: 'Çarşı Dükkânı', yuva: 'Evin', konak: 'Bilge Konağı', ev: 'Konak', arena: 'Er Meydanı' };
+const IC_ZEMIN = { cami: 'ı', mescit: 'ı', sifahane: ':', carsi: '_', yuva: '_', konak: '_', ev: '_', arena: ':' };
 
 // Türk mitolojisi ve Osmanlı'dan anlatılar (konak sakinleri)
 const ANLATI = [
@@ -70,6 +74,22 @@ const ESNAF_STIL = {
   hakem: { osm: 1, sac: '#2a2a2a', ust: '#f4efe4', alt: '#3a2a2a', sapkaTip: 'bork', kaftan: '#2a4a8a', kusak: '#e8b030', sakal: true }
 };
 
+// Cami ve mescit sakinleri: imam, müezzin ve cemaat (davranışları namaz.js'de)
+ESNAF_STIL.imam = { osm: 1, sac: '#3a2a1a', ust: '#f4efe4', alt: '#3a3a3a', sapka: '#2a6a4a', sapkaTip: 'kavuk', kaftan: '#2e3a34', sakal: true };
+ESNAF_STIL.muezzin = { osm: 1, sac: '#2a1a0a', ust: '#f4efe4', alt: '#3a3a4a', sapka: '#f4efe4', sapkaTip: 'kavuk', kaftan: '#3a4a6a', sakal: true };
+const CEMAAT_STIL = ['yasli', 'coban', 'tuccar', 'kahveci', 'genc2', 'hattat', 'esnaf'];
+function camiSakinleri(ic, anahtar, k, npc) {
+  const buyuk = ic.tip === 'cami', ix = buyuk ? 7 : 5;
+  ic.camiDis = k; ic.mihrap = [ix, 2];
+  npc({ id: anahtar + '_imam', x: ix, y: 2, yon: 'asagi', stil: ESNAF_STIL.imam, ad: 'İmam Efendi', ozel: () => camiImam() });
+  if (buyuk) npc({ id: anahtar + '_mu', x: 4, y: 3, yon: 'sag', stil: ESNAF_STIL.muezzin, ad: 'Müezzin Efendi', ozel: () => muezzinKonus() });
+  const yer = buyuk ? [[3, 5, 'yukari'], [10, 4, 'yukari'], [6, 6, 'yukari'], [12, 6, 'sol']] : [[2, 4, 'yukari'], [8, 3, 'sol']];
+  yer.forEach(([x, y, yon], i) => {
+    const s = CEMAAT_STIL[(x * 3 + y + k.length + i) % CEMAAT_STIL.length];
+    npc({ id: anahtar + '_c' + i, x, y, yon, stil: ESNAF_STIL[s], ad: 'Cemaatten biri', cemaat: true, ozel: () => cemaatKonus(i) });
+  });
+}
+
 let ANLATI_SIRA = 0;
 const anlatiSec = () => ANLATI[(ANLATI_SIRA++ * 5) % ANLATI.length];
 function icMekanKur() {
@@ -85,7 +105,7 @@ function icMekanKur() {
       const ust = sab[1].split('').map(c => '!2/^'.includes(c) ? c : '#').join(''), satir = [sab[0], ust, ...sab.slice(1)];
       const ic = {
         ad: tip === 'ev' ? IC_AD.ev : IC_AD[tip], zemin: IC_ZEMIN[tip], kenar: ',', ic: true, tip, dis: k, bina: b,
-        muzik: tip === 'arena' ? 'mehter' : 'konak', arka: h.arka, magaza: h.magaza, ortam: null,
+        muzik: tip === 'arena' ? 'mehter' : (tip === 'cami' || tip === 'mescit') ? null : 'konak', arka: h.arka, magaza: h.magaza, ortam: null,
         satir, W: satir[0].length, H: satir.length, m: satir.map(s => s.split('')),
         npc: [], esya: [], tetik: [], engel: [], isinlar: {}, renk: null
       };
@@ -114,6 +134,8 @@ function icMekanKur() {
           const a = anlatiSec(), [x, y] = yerler[i], id = anahtar + '_' + i, hediye = HEDIYE[ANLATI_SIRA % HEDIYE.length];
           npc({ id, x, y, yon: i ? 'sol' : 'asagi', stil: ESNAF_STIL[a[1]], ad: a[0], ozel: () => sakinKonus(id, a, hediye) });
         }
+      } else if (tip === 'cami' || tip === 'mescit') {
+        if (typeof camiSakinleri === 'function') camiSakinleri(ic, anahtar, k, npc);
       } else if (tip === 'arena') {
         // ustayı içeri al
         let usta = null, en = 99;
@@ -168,6 +190,7 @@ const KITAP = [
 ];
 async function icEtkilesim(t, x, y) {
   const h = harita();
+  if ((h.tip === 'cami' || h.tip === 'mescit') && typeof camiEtkilesim === 'function') { const r = camiEtkilesim(t, x, y); if (r) return r; }
   if (t === '1') { const n = npcBul(h, x + YON[O.yon][0], y + YON[O.yon][1]); if (n) return konus(n); return say('Cilalı ceviz bir tezgâh.'); }
   if (t === '2' || t === 'i') return say(KITAP[(x * 3 + y * 5 + O.x) % KITAP.length]);
   if (t === '7') { await say('Sedef kakmalı Emanet Sandığı. Ottomonlarını burada saklayabilirsin.'); return kutuEkrani(); }
@@ -190,7 +213,7 @@ async function icEtkilesim(t, x, y) {
   if (t === '&') return say('Duvar nişinde bir kandil titrek titrek yanıyor.');
   return null;
 }
-const IC_ETKILESIM = '1279<4563/8*|>+^%!$&i';
+const IC_ETKILESIM = '1279<4563/8*|>+^%!$&içşğüâö';
 function binaBul(h, x, y) { return (h.binalar || []).find(b => b.y + 2 === y && x >= b.x && x < b.x + b.w); }
 async function binayaGir(x, y) {
   const h = harita(), b = binaBul(h, x, y); if (!b || !b.ic) return kapi(karoAl(h, x, y));

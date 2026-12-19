@@ -92,7 +92,7 @@ function ekVarliklar(varliklar, x, h, cx, cy, now) {
   if (DURUM_O !== O) { DURUM_O = O; dunyaDurum(); takipSifirla(); }
   // takipçi
   const m = takipci();
-  if (m && TAKIP && TAKIP.harita === O.harita && !(TAKIP.x === O.x && TAKIP.y === O.y && TAKIP.px === O.x && TAKIP.py === O.y)) {
+  if (m && TAKIP && !(typeof NAMAZ_GIZLE !== 'undefined' && NAMAZ_GIZLE) && TAKIP.harita === O.harita && !(TAKIP.x === O.x && TAKIP.y === O.y && TAKIP.px === O.x && TAKIP.py === O.y)) {
     const t = hareket ? hareket.t : 1;
     const fx = (TAKIP.px + (TAKIP.x - TAKIP.px) * t) * 16, fy = (TAKIP.py + (TAKIP.y - TAKIP.py) * t) * 16;
     if (!(Math.round(fx / 16) === O.x && Math.round(fy / 16) === O.y && !hareket)) {
@@ -187,7 +187,7 @@ const _etkilesimV8 = etkilesim;
 etkilesim = function () {
   const [dx, dy] = YON[O.yon], x = O.x + dx, y = O.y + dy, h = harita();
   const m = takipci();
-  if (m && TAKIP && TAKIP.harita === O.harita && TAKIP.x === x && TAKIP.y === y && !npcBul(h, x, y)) {
+  if (m && TAKIP && !(typeof NAMAZ_GIZLE !== 'undefined' && NAMAZ_GIZLE) && TAKIP.harita === O.harita && TAKIP.x === x && TAKIP.y === y && !npcBul(h, x, y)) {
     TAKIP.kalp = performance.now(); bip(880, .06); bip(1175, .08, 'square', .05, .07);
     const oran = m.hp / stat(m).hp, s = oran < .3 ? '{a} çok yorgun görünüyor... Bir şifahaneye uğrasan iyi olur.' : TAKIP_SOZ[Math.floor(Math.random() * TAKIP_SOZ.length)];
     return void olay(() => say(s.replace('{a}', ad(m))));

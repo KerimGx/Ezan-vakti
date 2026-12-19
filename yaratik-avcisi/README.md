@@ -5,6 +5,25 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v10 yenilikleri
+- **Beş vakit namaz:** Oyun, cihazın saatine göre gerçek namaz vakitlerini hesaplıyor (Ezan Vakti uygulamasındaki Diyanet yöntemi: imsak 18°, yatsı 17°, temkinler dahil). 81 ilden biri seçilebiliyor; varsayılan İstanbul.
+  - Dünya ekranının sağ üstünde içinde bulunulan vakit ve sıradaki vakte kalan süre görünüyor. Kılınan vakitte ✓ çıkıyor.
+  - Vakit girince ekranın altında bir bildirim çıkıyor ve yumuşak bir çan çalıyor (ezan taklit edilmiyor). Bildirim de gösterge de Menü → 🕌 Namaz'dan kapatılabiliyor.
+  - Menü → 🕌 Namaz: bugünün vakitleri, namaz defteri (son günlerde hangi vakitlerin kılındığı), şehir seçimi.
+- **Camiler ve mescitler:** Dört şehre (Gündoğdu, Liman Kenti, Şimşekkent, Ayışığı Kasabası) kubbeli, minareli büyük birer cami kondu. Dört meydan bölgesine (Kızıl Volkan, Karlı Zirve, Sisli Bataklık, Ejder Zirvesi) tek kubbeli birer mescit kondu.
+  - Dış görünüşte kurşun kaplı ana kubbe, yarım kubbeler, pencereli kasnak var. Bunlara şerefeli ve külahlı minareler, hilalli alemler, sütunlu son cemaat yeri revakı ve çini kuşaklı taç kapı eşlik ediyor.
+  - İçeride çinili mihrap, mermer minber, vaaz kürsüsü, hat levhaları, saf saf seccade desenli halı, rahleler, abdest muslukları ve kandilli avize var.
+  - İçeride İmam Efendi, Müezzin Efendi ve cemaat bulunuyor. Müezzin sıradaki ezanın saatini söylüyor, cemaat sohbet ediyor.
+- **Cemaatle namaz:** Vakit girdiğinde önce girişin yanındaki musluklarda abdest alınıyor, sonra İmam Efendi ile konuşuluyor.
+  - Herkes imamın arkasında saf tutuyor. Her rekâtta kıyam, rükû, kavme, secde ve celse sırayla oynatılıyor; ilk ve son oturuşla selamla bitiyor. Rekât sayısı farza göre: Sabah 2, Öğle 4, İkindi 4, Akşam 3, Yatsı 4.
+  - Cuma günü öğle vakti Cuma namazı kılınıyor: önce kısa bir hutbe okunuyor, sonra 2 rekât kılınıyor.
+  - Namazdan sonra ottomonlar dinleniyor. Bazen cemaatten biri ikramda bulunuyor; Cuma günü avluda hediye dağıtılıyor.
+  - Bir günde beş vaktin hepsi kılınırsa İmam Efendi bir Canlandırma Otu veriyor.
+  - Kılınan vakitler defterde tutuluyor. 1, 10, 40 ve 100 vakitte unvan kazanılıyor; unvan Kâşif Kartı'nda görünüyor.
+- **Ayrıntılı dünya karakterleri:** Bütün insan karakterler iki kat çözünürlükte (32×40) baştan çizildi. Yüzlerde kaş, göz parıltısı, burun ve yanak var. Kıyafetlerde kıvrımlı şalvar, altın şeritli ve düğmeli kaftan, sırma işlemeli yelek, düğümlü kuşak ve çapraz kayışlı çanta var. Başlıklar da yenilendi: püskülü yürürken sallanan fes, sarılı kavuk, oyalı yemeni, kaşıklıklı börk ve tüylü kalpak.
+- **Ayrıntılı binalar:** Bütün binalar iki kat çözünürlükte çiziliyor. Kiremit oluklarında ışık ve gölge, ahşapta damar, kapılarda tahta aralıkları ve pirinç tokmaklar var. Camlarda yansıma, taşlarda doku var; kubbe kaburgaları parlıyor. Pencere önlerinde çiçek saksıları, kapı önlerinde basamak taşları var. Dünya artık 2× tamponda çiziliyor (yaklaşık 1,7 ms/kare).
+- Eski kayıtlar korunuyor. Bazı mahallelerde bir evin yerine cami yapıldı; o evin içinde kaydedilmiş bir oyun açılırsa oyuncu caminin önüne alınıyor.
+
 ## v9 yenilikleri
 - **Ayrıntılı ottomon çizimleri:** 500 ottomonun hepsi artık iki kat çözünürlükte çiziliyor (ön görünüş 128×128, savaştaki sırt görünüşü 168×168). Savaş, evrim ve başlık ekranları bu ayrıntıyı gösterebilmek için 2× tamponla çiziliyor; dünya haritası hız için eskisi gibi kalıyor.
 - **El çizimi sprite tarzı:** Çizim sırasında her parça (gövde, baş, bacak, kol, kuyruk, kanat, göz) ayrı ayrı izleniyor. Önde duran büyük parçaların çevresine koyu iç kontur çekiliyor, dış kontur kalınlaştı. Işık sol üstten geliyor; soğuk tonlu gölge bantları ve parlama noktaları eklendi.

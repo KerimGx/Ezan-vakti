@@ -595,6 +595,133 @@ for ad in list(H.keys()):
     m, ek = genislet(ad, CEK[ad], tema, seed)
     H[ad] = m; OFS[ad] = [tema['sira'][0], tema['sira'][1]]; EK[ad] = ek
 
+
+# ---------------- CAMİLER (v10) ----------------
+# Genişletmeden SONRA, ayrı bir rastgele üreteçle eklenir: eski yerleşimler
+# ve kayıtlar bozulmaz. Şehirlerde büyük cami, meydan bölgelerinde mescit.
+CAMI = {'kasaba': 6, 'liman': 6, 'simsek': 6, 'perili': 6, 'volkan': 4, 'karli': 4, 'bataklik': 4, 'zirve': 4}
+
+
+def camiKoy(ad, m, ek, w, esnek=False):
+    g, W, Hh = m.g, m.W, m.H
+    L, T = OFS[ad]
+    cek = CEK[ad]
+    tema = TEMA[ad]
+    duz = {'.', 'P', tema['z']}
+    yasak = set()
+    for x, y in ENGEL.get(ad, []): yasak.add((x + L, y + T))
+    # oyunda kullanılan NPC yerleri: dunya.js en uzun görüşlü 3 yeri eğitmene, sonraki 5'i sakine verir
+    kullan = sorted(ek['npcYer'], key=lambda q: -q[3])[:8]
+    yedek = sorted(ek['npcYer'], key=lambda q: -q[3])[8:]
+    for i, (x, y, yon, en) in enumerate(kullan):
+        if esnek: continue
+        a, b = {'yukari': (0, -1), 'asagi': (0, 1), 'sol': (-1, 0), 'sag': (1, 0)}[yon]
+        for k in range(0, (4 if i < 3 else 1) + 1): yasak.add((x + a * k, y + b * k))
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1): yasak.add((x + dx, y + dy))
+    for k in ek['tabela']: x, y = map(int, k.split(',')); yasak.add((x, y))
+    for x, y, *_ in ek['sandik'] + ek['meyve'] + ek['gizliEsya']: yasak.add((x, y))
+    for x, y in ek['kapilar']:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1): yasak.add((x + dx, y + dy))
+    for x0, y0, x1, y1 in ek['gizli']:
+        for y in range(y0 - 2, y1 + 3):
+            for x in range(x0 - 2, x1 + 3): yasak.add((x, y))
+    merkez = (L + cek.W / 2, T + cek.H / 2)
+    once = [p for row in [[(x, y) for x in range(W)] for y in range(Hh)] for p in row if m.g[p[1]][p[0]] in GECER]
+    ulas0 = bfs(g, W, Hh, once[0])
+    aday = []
+    icinde = lambda x, y: L <= x < L + cek.W and T <= y < T + cek.H
+    sil = set('TFRetxnVYfgUcZk') | duz | {tema['d']}
+    for x, y, *_ in ek['gizliEsya']:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1): yasak.add((x + dx, y + dy))
+    # genişletmede konan evler (yerine cami yapılabilir)
+    evler = {}
+    for y in range(1, Hh - 3):
+        for x in range(1, W - 1):
+            if g[y][x] in CATI_PY and not icinde(x, y) and g[y - 1][x] != g[y][x] and g[y][x - 1] != g[y][x]:
+                x1 = x
+                while g[y][x1 + 1] == g[y][x]: x1 += 1
+                hucre = {(xx, yy) for yy in range(y, y + 3) for xx in range(x, x1 + 1)}
+                for c in hucre: evler[c] = (x, y)
+    for y0 in range(2, Hh - 4):
+        for x0 in range(1, W - w):
+            ok, kes, dokunan = True, 0, set()
+            for y in range(y0 - 1, y0 + 5):
+                for x in range(x0 - 1, x0 + w + 1):
+                    c = g[y][x]
+                    ic = x0 <= x < x0 + w and y0 <= y < y0 + 4
+                    if icinde(x, y) or c == 'X' or c == 'S': ok = False; break
+                    if ic:
+                        if (x, y) in yasak: ok = False; break
+                        if (x, y) in evler and y < y0 + 3: dokunan.add(evler[(x, y)]); kes += 3; continue
+                        if c not in sil: ok = False; break
+                        if c not in duz: kes += 1
+                    elif (x, y) in evler and evler[(x, y)] not in dokunan and y != y0 + 4 and y != y0 - 1:
+                        pass
+                if not ok: break
+            if not ok: continue
+            # dokunulan evler tamamen ayak izinde olmalı; komşu bina kenarına yapışmasın
+            for (hx, hy) in dokunan:
+                for c, k in evler.items():
+                    if k == (hx, hy) and not (x0 <= c[0] < x0 + w and y0 <= c[1] < y0 + 3): ok = False
+            if not ok: continue
+            for y in range(y0 - 1, y0 + 5):
+                for x in (x0 - 1, x0 + w):
+                    if (x, y) in evler and evler[(x, y)] not in dokunan: ok = False
+            for x in range(x0, x0 + w):
+                for y in (y0 - 1, y0 + 4):
+                    if (x, y) in evler and evler[(x, y)] not in dokunan and y == y0 - 1 and g[y][x] in 'wE': ok = False
+            if not ok: continue
+            d = abs(x0 + w / 2 - merkez[0]) + abs(y0 + 2 - merkez[1])
+            aday.append((d + kes * .6, x0, y0))
+    aday.sort()
+    kx = w // 2 - 1
+    for d, x0, y0 in aday:
+        eski = {}
+        for y in range(y0, y0 + 4):
+            for x in range(x0, x0 + w): eski[(x, y)] = g[y][x]
+        for y in range(y0, y0 + 2):
+            for x in range(x0, x0 + w): g[y][x] = 'a'
+        for x in range(x0, x0 + w): g[y0 + 2][x] = 'w'
+        kapilar = [x0 + kx, x0 + kx + 1] if w >= 6 else [x0 + w // 2]
+        for x in kapilar: g[y0 + 2][x] = ')'
+        # ön sıra: yalnızca zaten yürünebilen hücreler taş döşenir (bölgeler arası yeni yol açılmasın)
+        if any(eski[(x, y0 + 3)] not in GECER for x in kapilar):
+            for (x, y), c in eski.items(): g[y][x] = c
+            continue
+        for x in range(x0, x0 + w):
+            if eski[(x, y0 + 3)] in GECER: g[y0 + 3][x] = 'P'
+        tasi = []
+        if esnek:
+            izi = lambda p: x0 - 1 <= p[0] <= x0 + w and y0 - 1 <= p[1] <= y0 + 4
+            cak = [q for q in kullan if izi(q)]
+            bos_y = [q for q in yedek if not izi(q) and g[q[1]][q[0]] in GECER and all(abs(q[0] - o[0]) + abs(q[1] - o[1]) >= 3 for o in kullan if o not in cak)]
+            if len(bos_y) < len(cak):
+                for (x, y), c in eski.items(): g[y][x] = c
+                continue
+            tasi = list(zip(cak, bos_y))
+        ulas = bfs(g, W, Hh, (kapilar[0], y0 + 3))
+        hepsi = [(x, y) for y in range(Hh) for x in range(W) if g[y][x] in GECER]
+        if len(ulas) == len(hepsi) and all(p in ulas for p in ulas0 if g[p[1]][p[0]] in GECER):
+            for q, r in tasi:
+                print('  npc tasindi', ad, q[:3], '->', r[:3])
+                q[0], q[1], q[2], r[0], r[1], r[2] = r[0], r[1], r[2], q[0], q[1], q[2]
+            return (x0, y0)
+        for (x, y), c in eski.items(): g[y][x] = c
+    return None
+
+
+CATI_PY = 'rblhayo'
+CAMI_YER = {}
+for ad, w in CAMI.items():
+    r = camiKoy(ad, H[ad], EK[ad], w) or (camiKoy(ad, H[ad], EK[ad], 5) if w > 5 else None) or camiKoy(ad, H[ad], EK[ad], w, True) or camiKoy(ad, H[ad], EK[ad], 5, True)
+    if not r:
+        print('CAMI YER YOK', ad); continue
+    CAMI_YER[ad] = r; EK[ad]['cami'] = list(r)
+    print('cami', ad, r)
+
 # ---------------- DOĞRULAMA ----------------
 hata = 0
 TERS = {'kuzey': 'guney', 'guney': 'kuzey', 'dogu': 'bati', 'bati': 'dogu'}
