@@ -386,7 +386,7 @@ cv.addEventListener('pointerdown', e => {
     const r = J.getBoundingClientRect(), R0 = r.width / 2, dx = e.clientX - (r.left + R0), dy = e.clientY - (r.top + R0);
     const L = Math.hypot(dx, dy), m = R0 * .62, k = L > m ? m / L : 1;
     top.style.transform = `translate(${dx * k}px,${dy * k}px)`;
-    JOY_KOS = L > R0 * .92;
+    JOY_KOS = false; // v15: joystick kenarı artık koşturmaz (koşu yalnızca B)
     yonAyarla(L < R0 * .18 ? null : Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'sag' : 'sol') : (dy > 0 ? 'asagi' : 'yukari'));
   };
   J.addEventListener('pointerdown', e => { e.preventDefault(); sesBaslat(); id = e.pointerId; J.setPointerCapture(id); J.classList.add('bas'); hareketEt(e); });

@@ -5,6 +5,17 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v15 yenilikleri
+
+- **2.5D savaş ekranı:** Arenanın zemini perspektifle çiziliyor: ufka doğru uzayan çimen, kum, karlı ova, kaldırım, mermer ya da kor zemin. Ottomonlar kalın, gölgeli 3D platformların üstünde duruyor. Yanlarda derinliğe göre büyüyüp küçülen ağaçlar, çam, palmiye, kaya, kristal, fener, mezar taşı ve sütunlar var. Uzak manzara ufukta pusa karışıyor.
+- **Sinematik savaş kamerası:** Savaş başında kamera rakibe yakınlaşıp sonra sahneye açılıyor. Savaş boyunca hafifçe salınıyor; saldırılarda vurulan tarafa doğru kısa bir yakınlaşma yapıyor.
+- **Daha yavaş yürüme:** Karakter artık daha sakin bir hızla yürüyor (kare başına 165 ms yerine 220 ms).
+- **Koşu yalnızca B ile:** Joystick'i sonuna kadar itmek artık koşturmuyor; koşmak için B tuşunu basılı tutman gerekiyor.
+- Ayarlardaki "2.5D görünüm" seçeneği kapatılırsa savaş ekranı da eski düz görünüme döner.
+
+![v15 çayır savaşı](ekran/v15-savas-cayir.png)
+![v15 savaşlar](ekran/v15-savas-bolgeler.png)
+
 ## v14 yenilikleri
 
 - **2.5D dünya:** Zemin eğik bir kamerayla perspektif olarak çiziliyor. Uzak yerler küçülüyor, yakın yerler büyüyor. Ağaçlar, kayalar, fenerler, tabelalar, çitler, sandıklar, binalar, insanlar ve ottomonlar zemine dik duruyor. Ufukta hafif hava sisi var, bina gölgeleri zemine düşüyor, iç mekânlar küçük bir maket gibi görünüyor.
@@ -13,7 +24,7 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 - **Yumuşak yürüme:** Kamera oyuncuyu yumuşakça izliyor ve kareler arasında duraksamadan akıcı biçimde yürünüyor.
 - **Camiler kent merkezinde:** 8 kentte cami en merkezî yere taşındı. Yollar ve kapı önleri açık kalacak biçimde denetleniyor. Derinkuyu yeraltı kenti olduğu için camisi yerinde kaldı.
 - **Mini harita:** Sağ üstte cami (hilal), şifahane (artı), yenilmemiş eğitmenler ve oyuncu görünüyor. **Mini haritaya dokununca hızlı yolculuk** açılıyor: gezdiğin kentlerin camisinin önüne anında gidebilirsin.
-- **Joystick:** Yön tuşlarının yerine sanal joystick geldi. Sonuna kadar itince koşuluyor; menülerde de çalışıyor.
+- **Joystick:** Yön tuşlarının yerine sanal joystick geldi. Menülerde de çalışıyor. (v15'ten beri koşmak için B tuşu kullanılıyor.)
 - Ayarlara "2.5D dünya görünümü" ve "Mini harita" aç/kapa seçenekleri eklendi.
 
 ![v14 kasaba](ekran/v14-kasaba-25d.png)

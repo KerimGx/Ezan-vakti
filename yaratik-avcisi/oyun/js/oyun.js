@@ -257,7 +257,7 @@ function gecilebilir(x, y) { const h = harita(), t = karoAl(h, x, y); return !!t
 function guncelle(dt) {
   if (durum !== 'dunya') return;
   if (hareket) {
-    hareket.t += dt / ((tus.B || JOY_KOS) ? 95 : 165);
+    hareket.t += dt / (tus.B ? 115 : 220); // v15: daha yavaş yürüyüş, koşu yalnızca B ile
     if (hareket.t >= 1) { const art = Math.min(.5, hareket.t - 1); O.x += hareket.dx; O.y += hareket.dy; hareket = null; adimSay++; vardi(); ADIM_ARTIK = art; }
     return;
   }
@@ -1208,7 +1208,7 @@ function hpKutu(x, y, w, m, gHP, oyuncu, iz) {
 }
 function savasCiz(now) {
   const x = b;
-  x.drawImage(arkaPlan(S.arka), 0, 0);
+  x.drawImage(arkaPlan(S.arka), 0, 0, 192, 192);
   if (['cayir', 'sahil', 'yayla', 'zirve'].includes(S.arka)) {
     for (let i = 0; i < 3; i++) { const bx = ((now * (.006 + i * .003) + i * 80) % 260) - 40, by2 = 8 + i * 13; x.globalAlpha = .85; for (const [dx, dy, rr] of [[0, 0, 5], [6, -2, 6], [12, 0, 5]]) elips(x, bx + dx, by2 + dy, rr, rr * .65, '#ffffff'); x.globalAlpha = 1; }
   }
