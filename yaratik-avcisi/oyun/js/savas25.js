@@ -2,6 +2,7 @@
 // paralaks gökyüzü ve sinematik kamera (giriş yakınlaşması, hafif salınım, vuruşta sarsıntısız zoom).
 (function () {
   const HZ = 58;                // ufuk çizgisi (mantıksal piksel)
+  const SAVAS_ZOOM = 1.14;      // v18: savaş kamerasının temel yakınlığı
   const W = 384;                // 2x çözünürlüklü arka plan tuvali
   const ARKA25 = {};
   window.savas25Sifirla = () => { for (const k in ARKA25) delete ARKA25[k]; };
@@ -170,7 +171,7 @@
     if (!aktif() || !S) return _oncekiSavasCiz(now);
     if (S !== camS) { camS = S; camT = now; }
     const k = Math.min(1, (now - camT) / 1100), e = 1 - Math.pow(1 - k, 3);
-    let z = 1.03 + (1 - e) * .32;
+    let z = SAVAS_ZOOM + (1 - e) * .32; // v18: savaşta görüş alanı biraz daha dar
     // giriş: rakibe odaklanıp sahneye açılır
     const cy0 = LH / 2 - OY; // ekran merkezi (kare koordinatında)
     let fx = 144 + (96 - 144) * e, fy = 74 + (cy0 - 74) * e;

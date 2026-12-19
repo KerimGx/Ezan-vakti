@@ -988,9 +988,11 @@ async function kureAt(kureId) {
 async function evrimles(m) {
   const eski = m.tur, yeni = TUR[m.tur].ev[0];
   MUZIK.cal('evrim');
+  // v18: evrim sahnesi hemen açılır; ottomon önce parlayarak belirir, sonra dönüşür
+  durum = 'evrim'; E = { eski, yeni, t0: null, giris: performance.now(), sure: 4600, bitti: false };
   await say(`Ne? ${TUR[eski].ad} evrimleşiyor!`);
-  durum = 'evrim'; E = { eski, yeni, t0: performance.now(), bitti: false };
-  await bekle(3200);
+  dialogKapat(); E.t0 = performance.now();
+  await bekle(E.sure);
   const eMax = stat(m).hp; m.tur = yeni; m.hp += stat(m).hp - eMax; E.bitti = true; E.t1 = performance.now();
   O.gorulen[yeni] = 1; O.yakalanan[yeni] = 1;
   melodi([523, 659, 784, 1047, 1319], .13);
@@ -1285,8 +1287,8 @@ function savasCiz(now) {
     x.drawImage(kisiResmi(S.eg.stil || STIL.sis, 'asagi', 0), 122 + (1 - g0) * 80 + c0 * 80, 4, 48, 60);
   }
   if (S.benGoster) {
-    const c0 = S.benCikis ? Math.min(1, (now - S.benCikis) / 250) : 0;
-    x.drawImage(kisiResmi(OYUNCU_STIL, 'yukari', 0), 20 - c0 * 90, 80, 64, 80);
+    const c0 = S.benCikis ? Math.max(0, Math.min(1, (now - S.benCikis - 260) / 320)) : 0; // v18: önce fırlatır, sonra çekilir
+    if (typeof oyuncuAtisCiz === 'function') oyuncuAtisCiz(x, now, 20 - c0 * 90, 80); else x.drawImage(kisiResmi(OYUNCU_STIL, 'yukari', 0), 20 - c0 * 90, 80, 64, 80);
   }
   if (S.dGoster && S.kure && S.kure.cek) {
     const k = Math.min(1, (now - S.kure.cek) / 700), e = Math.pow(k, 1.6), im = beyazSiluet(yaratikResmi(dA().tur)), sz = 64 * (1 - e * .95);
@@ -1321,7 +1323,7 @@ function evrimCiz(now) {
   const x = b;
   R(x, ...TR(), '#1a1830');
   for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2 + now / 900; x.fillStyle = i % 2 ? '#3a3560' : '#2a2650'; x.beginPath(); x.moveTo(96, 80); x.arc(96, 80, 160, a, a + Math.PI / 24); x.fill(); }
-  const t = (now - E.t0) / 3200;
+  const t = (now - E.t0) / (E.sure || 3200);
   let tur = E.eski, golge = false;
   if (E.bitti) { tur = E.yeni; if (now - E.t1 < 400) { x.globalAlpha = 1 - (now - E.t1) / 400; R(x, ...TR(), '#fff'); x.globalAlpha = 1; } }
   else { const f = 2 + t * t * 20; tur = Math.sin(t * Math.PI * f) > 0 ? E.eski : E.yeni; golge = 'beyaz'; if (Math.random() < .3) parcacik({ x: 96 + rnd(-40, 40), y: 130, vy: -80, sekil: 'yildiz', boy: 2, renk: '#ffffff', omur: .8 }); }
@@ -1389,6 +1391,7 @@ function dongu(now) {
   const dt = Math.min(50, now - son); son = now;
   requestAnimationFrame(dongu);
   const svNu = durum === 'savas'; if (svNu !== dongu.sv) { dongu.sv = svNu; $('app').classList.toggle('savasta', svNu); }
+  const evNu = durum === 'evrim'; if (evNu !== dongu.ev) { dongu.ev = evNu; $('app').classList.toggle('evrimde', evNu); }
   if (O && durum === 'dunya') { sureSayac += dt; if (sureSayac > 1000) { O.sure++; sureSayac -= 1000; } }
   try {
     if (durum !== 'baslik' && durum !== 'hikaye' && !O) return;

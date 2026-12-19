@@ -191,6 +191,7 @@ function dunyaCiz25(now) {
       const img = dikResim(h, ch, tx, ty, kare), agac = ch === 'T' || ch === 'n' || ch === '?' || ch === 'Y', k = agac ? 1.22 : 1;
       V.push({ y: ty * 16 - .2, ax: tx * 16 + 8, ay: ty * 16 + 15, kutu: agac ? [tx * 16 + 8 - 8 * k, ty * 16 + 16 - 16 * k, tx * 16 + 8 + 8 * k, ty * 16 + 16] : null, ciz: () => x.drawImage(img, tx * 16 - cx + 8 - 8 * k, ty * 16 - cy + 16 - 16 * k, 16 * k, 16 * k) });
     } else {
+      if (typeof otBillboard === 'function' && OTLUK.includes(ch)) { otBillboard(V, x, h, ch, tx, ty, cx, cy, now); continue; }
       const s = susBul(h, ch, tx, ty);
       if (s) V.push({ y: ty * 16 - 6, ax: tx * 16 + 8, ay: ty * 16 + 14, ciz: () => x.drawImage(s, tx * 16 - cx, ty * 16 - cy - 1, 16, 16) });
     }

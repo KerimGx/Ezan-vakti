@@ -5,6 +5,18 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v18 yenilikleri
+- **Uzun çimenler büyüdü:** Yabani otlar artık yerde düz bir leke değil; dik duran, rüzgârda salınan, karakterin bacaklarını saklayan ot tutamları.
+- **Savaşta görüş alanı daraldı:** Savaş kamerası biraz daha yakın (yakınlaştırma 1.14).
+- **Evrim gösterisi:** "…evrimleşiyor!" der demez ekran kararır; Ottomon renkli bir hâle içinde süzülür, dönen altın Osmanlı yıldızı (sekiz köşeli geçme) belirir, yükselen kıvılcımlar ve zemin halkaları çıkar; dönüşüm sırasında da yıldız süslemesi döner ve sonda genişleyerek söner. Evrim sırasında joystick ve butonlar gizlenir.
+- **Osmanlı müziği:** Müzik motoruna üç saz eklendi: **ney** (nefes sesi ve titreşimle), **zurna** (genizden, parlak), **kanun** (mızrapla çekilen tel). Mehter davul usulü (kös, nakkare, zil), sakin aksak usul ve Uşşak'ın koma sesi eklendi.
+  - Başlık: Hicaz makamında ney taksimi havasında.
+  - Kasaba: Uşşak makamında ney ve kanun.
+  - Rota: Hicaz'da kanun.
+  - **Savaş: yeni, akılda kalan mehter marşı** (zurna, kös, nakkare, zil). Eğitmen ve büyük savaşlarda daha hızlı ve sert Hicaz mehterleri.
+  - Diğer bölgelerin melodileri ney, kanun ya da zurna ile çalıyor.
+- **Fırlatma kolu:** Savaş başında karakter kolunu geriye alır, öne doğru savurur ve küreyi elinden bırakır; savurma izi görünür, sonra karakter çekilir.
+
 ## v17.1
 
 - **Daha dar görüş alanı:** Dünyada kamera yaklaşık %28 daha yakın; karakter, binalar ve yollar daha büyük görünüyor, ekranda daha az alan görünüyor. Savaş ekranı aynı kaldı.

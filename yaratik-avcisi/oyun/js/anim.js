@@ -154,7 +154,7 @@ const EVRIM_TEMA = {
   evrimCiz = function (now) {
     eski(now);
     if (!E) return;
-    const x = b, Y = TUR[E.yeni], tip = Y.tip, V = Y.s.v || TIP[tip].renk, t = Math.min(1, (now - E.t0) / 3200);
+    const x = b, Y = TUR[E.yeni], tip = Y.tip, V = Y.s.v || TIP[tip].renk, t = Math.min(1, (now - E.t0) / (E.sure || 3200));
     if (!E.bitti) {
       if (Math.random() < .55 + t * .4) (EVRIM_TEMA[tip] || EVRIM_TEMA.normal)(96, 84, t);
       // kristal koza: son anlarda ottomonun etrafında kapanır ve çatlar

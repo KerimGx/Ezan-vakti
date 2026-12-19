@@ -230,7 +230,7 @@ yaratikResmi = function (tur, arka = false, golge = false) {
 // boyut değiştirir  3) beyaz patlama, şok dalgası ve ışınlarla yeni form belirir.
 evrimCiz = function (now) {
   const x = b, Y = TUR[E.yeni], V = Y.s.v || TIP[Y.tip].renk;
-  const t = Math.min(1, (now - E.t0) / 3200);
+  const t = Math.min(1, (now - E.t0) / (E.sure || 3200));
   const gr = x.createRadialGradient(96, 84, 10, 96, 84, 140); gr.addColorStop(0, karisim('#2a2050', V, .25)); gr.addColorStop(1, '#0c0a1e'); x.fillStyle = gr; x.fillRect(...TR());
   for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2 + now / (E.bitti ? 2400 : 900 - t * 500); x.globalAlpha = .18 + (E.bitti ? .1 : t * .25); x.fillStyle = i % 2 ? V : '#ffffff'; x.beginPath(); x.moveTo(96, 80); x.arc(96, 80, 170, a, a + Math.PI / 30); x.fill(); }
   x.globalAlpha = 1;
