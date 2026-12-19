@@ -96,6 +96,7 @@ function kucukResim(t) { return typeof yaratikKucuk === 'function' ? yaratikKucu
 function tamponSec() { const az = durum === 'hikaye'; buf = az ? buf1 : buf2; b = az ? b1 : b2; } // v10: dünya da 2× (karakter ve bina ayrıntısı)
 let aCoz = null, aktifMenu = null;
 const tus = { yukari: 0, asagi: 0, sol: 0, sag: 0, B: 0 };
+let JOY_KOS = false, ADIM_ARTIK = 0; // v14: joystick ile koşu, adımlar arası akıcı geçiş
 function tusSifirla() { for (const k in tus) tus[k] = 0; document.querySelectorAll('.bas').forEach(e => e.classList.remove('bas')); }
 function dialogKapat() { $('dialog').style.display = 'none'; }
 const kisiAdi = t => t.replace(/\{isim\}/g, O ? O.isim : '');
@@ -256,12 +257,12 @@ function gecilebilir(x, y) { const h = harita(), t = karoAl(h, x, y); return !!t
 function guncelle(dt) {
   if (durum !== 'dunya') return;
   if (hareket) {
-    hareket.t += dt / (tus.B ? 95 : 165);
-    if (hareket.t >= 1) { O.x += hareket.dx; O.y += hareket.dy; hareket = null; adimSay++; vardi(); }
+    hareket.t += dt / ((tus.B || JOY_KOS) ? 95 : 165);
+    if (hareket.t >= 1) { const art = Math.min(.5, hareket.t - 1); O.x += hareket.dx; O.y += hareket.dy; hareket = null; adimSay++; vardi(); ADIM_ARTIK = art; }
     return;
   }
-  if (kilit || aktifMenu) return;
-  const d = ['yukari', 'asagi', 'sol', 'sag'].find(k => tus[k]); if (!d) return;
+  if (kilit || aktifMenu) { ADIM_ARTIK = 0; return; }
+  const d = ['yukari', 'asagi', 'sol', 'sag'].find(k => tus[k]); if (!d) { ADIM_ARTIK = 0; return; }
   O.yon = d; const [dx, dy] = YON[d], nx = O.x + dx, ny = O.y + dy, h = harita();
   if (ny < 0 && h.kuzey) return void olay(() => gecis(h.kuzey, 'kuzey'));
   if (ny >= h.H && h.guney) return void olay(() => gecis(h.guney, 'guney'));
@@ -269,7 +270,7 @@ function guncelle(dt) {
   if (nx >= h.W && h.dogu) return void olay(() => gecis(h.dogu, 'dogu'));
   const en = h.engel.find(e => e.x === nx && e.y === ny && e.aktif());
   if (en) { olay(en.olay); return; }
-  if (gecilebilir(nx, ny)) { hareket = { dx, dy, t: 0 }; return; }
+  if (gecilebilir(nx, ny)) { hareket = { dx, dy, t: O.yon === d && ADIM_ARTIK ? ADIM_ARTIK : 0 }; ADIM_ARTIK = 0; return; }
   const t = karoAl(h, nx, ny);
   if (t && KAPI.includes(t)) { olay(() => binayaGir(nx, ny)); return; }
   const simdi = performance.now(); if (simdi - carpmaSes > 300) { carpmaSes = simdi; bip(110, .06, 'square', .04); }
@@ -483,12 +484,14 @@ yonUygula();
 async function ayarEkrani() {
   while (true) {
     const YONAD = { oto: 'Otomatik (telefonu çevir)', dikey: 'Hep dikey', yatay: 'Hep yatay' };
-    const i = await menu([`🎵 Müzik: ${ayar.muzik ? 'Açık' : 'Kapalı'}`, `🔊 Ses efektleri: ${ayar.ses ? 'Açık' : 'Kapalı'}`, `📱 Ekran yönü: ${YONAD[ayar.yon || 'oto']}`, `🐾 Peşimden yürüyen ottomon: ${ayar.takip === false ? 'Kapalı' : 'Açık'}`, `🌗 Gün döngüsü (gerçek saat): ${ayar.gun === false ? 'Kapalı' : 'Açık'}`, '↩️ Geri'], { panel: true, sutun: 1, baslik: '⚙️ Ayarlar' });
+    const i = await menu([`🎵 Müzik: ${ayar.muzik ? 'Açık' : 'Kapalı'}`, `🔊 Ses efektleri: ${ayar.ses ? 'Açık' : 'Kapalı'}`, `📱 Ekran yönü: ${YONAD[ayar.yon || 'oto']}`, `🐾 Peşimden yürüyen ottomon: ${ayar.takip === false ? 'Kapalı' : 'Açık'}`, `🌗 Gün döngüsü (gerçek saat): ${ayar.gun === false ? 'Kapalı' : 'Açık'}`, `🧊 2.5D dünya görünümü: ${ayar.d25 === false ? 'Kapalı' : 'Açık'}`, `🗺️ Mini harita: ${ayar.mini === false ? 'Kapalı' : 'Açık'}`, '↩️ Geri'], { panel: true, sutun: 1, baslik: '⚙️ Ayarlar' });
     if (i === 0) { ayar.muzik = !ayar.muzik; MUZIK.sesAyari(ayar.muzik); ayarKaydet(); }
     else if (i === 1) { ayar.ses = !ayar.ses; ayarKaydet(); }
     else if (i === 2) { const sira = ['oto', 'yatay', 'dikey']; ayar.yon = sira[(sira.indexOf(ayar.yon || 'oto') + 1) % 3]; ayarKaydet(); yonUygula(); }
     else if (i === 3) { ayar.takip = ayar.takip === false; ayarKaydet(); }
     else if (i === 4) { ayar.gun = ayar.gun === false; ayarKaydet(); }
+    else if (i === 5) { ayar.d25 = ayar.d25 === false; ayarKaydet(); }
+    else if (i === 6) { ayar.mini = ayar.mini === false; ayarKaydet(); }
     else return;
   }
 }
@@ -1043,6 +1046,7 @@ function ortamCiz(x) {
 }
 let kamera = { x: 0, y: 0 }, NAMAZ_DURUS = null;
 function dunyaCiz(now) {
+  if (typeof DUNYA25 === 'function' && DUNYA25(now)) return;
   const h = harita(), x = b;
   let px = O.x * 16, py = O.y * 16;
   if (hareket) { px += hareket.dx * 16 * hareket.t; py += hareket.dy * 16 * hareket.t; }

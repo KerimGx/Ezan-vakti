@@ -96,7 +96,7 @@ function ekVarliklar(varliklar, x, h, cx, cy, now) {
     const t = hareket ? hareket.t : 1;
     const fx = (TAKIP.px + (TAKIP.x - TAKIP.px) * t) * 16, fy = (TAKIP.py + (TAKIP.y - TAKIP.py) * t) * 16;
     if (!(Math.round(fx / 16) === O.x && Math.round(fy / 16) === O.y && !hareket)) {
-      varliklar.push({ y: fy - .5, ciz: () => {
+      varliklar.push({ y: fy - .5, ax: fx + 8, ay: fy + 14, ciz: () => {
         const zz = hareket ? -Math.abs(Math.sin(t * Math.PI)) * 1.2 : Math.sin(now / 320) * .8;
         elips(x, fx - cx + 8, fy - cy + 14.5, 6.5, 2, 'rgba(0,0,0,.25)');
         const img = yaratikKucuk(m.tur), s = 26;
@@ -113,17 +113,17 @@ function ekVarliklar(varliklar, x, h, cx, cy, now) {
   for (const e of h.gizliEsya || []) {
     if (O.alinan[e.id] || e.x < x0 || e.x > x0 + 14 || e.y < y0 || e.y > y0 + 14) continue;
     const f = ((now + e.x * 400 + e.y * 170) % 2600) / 2600;
-    if (f < .22) varliklar.push({ y: e.y * 16 + 20, ciz: () => { const a = Math.sin(f / .22 * Math.PI); x.globalAlpha = a; yildizCiz(x, e.x * 16 - cx + 8 + (e.x % 3 - 1) * 3, e.y * 16 - cy + 6, 2 + a * 1.5, '#fffbe0'); x.globalAlpha = 1; } });
+    if (f < .22) varliklar.push({ y: e.y * 16 + 20, ax: e.x * 16 + 8, ay: e.y * 16 + 12, ciz: () => { const a = Math.sin(f / .22 * Math.PI); x.globalAlpha = a; yildizCiz(x, e.x * 16 - cx + 8 + (e.x % 3 - 1) * 3, e.y * 16 - cy + 6, 2 + a * 1.5, '#fffbe0'); x.globalAlpha = 1; } });
   }
   for (let y = y0; y <= y0 + 14; y++) for (let xx = x0; xx <= x0 + 14; xx++) {
     if (karoAl(h, xx, y) !== '?') continue;
     const f = ((now + xx * 731 + y * 211) % 4200) / 4200;
-    if (f < .3) varliklar.push({ y: y * 16 + 18, ciz: () => { const k = f / .3; x.globalAlpha = Math.sin(k * Math.PI) * .9; R(x, xx * 16 - cx + 4 + k * 6, y * 16 - cy + 2 + k * 10, 2, 1, '#9ee08a'); R(x, xx * 16 - cx + 11 - k * 4, y * 16 - cy + 5 + k * 8, 1, 1, '#c8f0a0'); x.globalAlpha = 1; } });
+    if (f < .3) varliklar.push({ y: y * 16 + 18, ax: xx * 16 + 8, ay: y * 16 + 15, ciz: () => { const k = f / .3; x.globalAlpha = Math.sin(k * Math.PI) * .9; R(x, xx * 16 - cx + 4 + k * 6, y * 16 - cy + 2 + k * 10, 2, 1, '#9ee08a'); R(x, xx * 16 - cx + 11 - k * 4, y * 16 - cy + 5 + k * 8, 1, 1, '#c8f0a0'); x.globalAlpha = 1; } });
   }
   // ağaç sallama yaprakları
   if (SALLA && now - SALLA.t0 < 900) {
     const k = (now - SALLA.t0) / 900;
-    varliklar.push({ y: SALLA.y * 16 + 30, ciz: () => {
+    varliklar.push({ y: SALLA.y * 16 + 30, ax: SALLA.x * 16 + 8, ay: SALLA.y * 16 + 15, ciz: () => {
       for (let i = 0; i < 7; i++) {
         const lx = SALLA.x * 16 - cx + 8 + Math.sin(i * 2.1 + k * 6) * (5 + i), ly = SALLA.y * 16 - cy + 2 + k * (14 + i * 3);
         x.globalAlpha = 1 - k; R(x, lx, ly, 2, 1, i % 2 ? '#5aae46' : '#9ee08a'); x.globalAlpha = 1;

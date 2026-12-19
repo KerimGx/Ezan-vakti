@@ -169,6 +169,18 @@ body{background:#141a3c}
 .yham{grid-column:1;grid-row:2;margin-top:2px}
 .ysoy{grid-column:2;grid-row:2}
 }
+/* v14: sanal joystick (yön tuşlarının yerine) */
+#dpad{display:none!important}
+#joy{position:relative;width:138px;height:138px;border-radius:50%;flex:none;touch-action:none;background:radial-gradient(circle at 50% 45%,#2a46a0 0,#1d2f66 62%,#141f4a 100%);border:3px solid #e8c060;box-shadow:0 0 0 2px #1d2f66,inset 0 4px 12px #0007,0 4px 0 #0006}
+#joy .jo{position:absolute;font-style:normal;font-size:13px;color:#e8d8a8;opacity:.55;pointer-events:none}
+#joy .jy{top:6px;left:50%;transform:translateX(-50%)}#joy .ja{bottom:6px;left:50%;transform:translateX(-50%)}
+#joy .jl{left:8px;top:50%;transform:translateY(-50%)}#joy .jr{right:8px;top:50%;transform:translateY(-50%)}
+#joyTop{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 36% 30%,#fff0b8,#e8c060 45%,#a8782a);border:2px solid #fff4c8;box-shadow:0 4px 8px #0008;transition:transform .08s ease-out}
+#joy.bas #joyTop{transition:none}
+#joy.bas{box-shadow:0 0 0 2px #1d2f66,inset 0 4px 12px #0007,0 0 14px #e8c06088}
+@media (orientation:portrait){#app.savasta #joy{width:104px;height:104px}#app.savasta #joyTop{width:44px;height:44px;margin:-22px 0 0 -22px}}
+@media (orientation:landscape){#joy{grid-column:1;grid-row:2;justify-self:center;align-self:end;margin-bottom:14px}}
+@media (orientation:landscape) and (max-height:420px){#joy{width:112px;height:112px;margin-bottom:8px}#joyTop{width:46px;height:46px;margin:-23px 0 0 -23px}}
 </style>
 </head>
 <body>
@@ -181,6 +193,7 @@ body{background:#141a3c}
   </div>
   <div id="savasAlan"></div>
   <div id="kontrol">
+    <div id="joy"><i class="jo jy">▲</i><i class="jo ja">▼</i><i class="jo jl">◀</i><i class="jo jr">▶</i><div id="joyTop"></div></div>
     <div id="dpad">
       <div class="bos"></div><div data-y="yukari">▲</div><div class="bos"></div>
       <div data-y="sol">◀</div><div class="orta"></div><div data-y="sag">▶</div>
@@ -202,6 +215,7 @@ body{background:#141a3c}
 <script src="js/harita_veri.js"></script>
 <script src="js/dunya.js"></script>
 <script src="js/su.js"></script>
+<script src="js/merkez.js"></script>
 <script src="js/icmekan.js"></script>
 <script src="js/oyun.js"></script>
 <script src="js/guzel.js"></script>
@@ -215,5 +229,6 @@ body{background:#141a3c}
 <script src="js/v11.js"></script>
 <script src="js/tasarim.js"></script>
 <script src="js/tasarim_veri.js"></script>
+<script src="js/derinlik.js"></script>
 </body>
 </html>

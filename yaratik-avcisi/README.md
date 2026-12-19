@@ -5,6 +5,22 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v14 yenilikleri
+
+- **2.5D dünya:** Zemin eğik bir kamerayla perspektif olarak çiziliyor. Uzak yerler küçülüyor, yakın yerler büyüyor. Ağaçlar, kayalar, fenerler, tabelalar, çitler, sandıklar, binalar, insanlar ve ottomonlar zemine dik duruyor. Ufukta hafif hava sisi var, bina gölgeleri zemine düşüyor, iç mekânlar küçük bir maket gibi görünüyor.
+- Oyuncunun önündeki bina, minare ya da ağaç onu örtünce yarı saydam oluyor; ağaç arkasında kalan oyuncunun silueti görünüyor.
+- **Haritalar süslendi:** Çimenlerde çiçekler, ot tutamları ve çakıllar var. Karda kar tümsekleri ve buz kristalleri, kumda deniz kabukları, bataklıkta sazlar, mağarada kristaller, volkanda korlar görülüyor. Kelebekler uçuşuyor, evlerin bacalarından duman tütüyor.
+- **Yumuşak yürüme:** Kamera oyuncuyu yumuşakça izliyor ve kareler arasında duraksamadan akıcı biçimde yürünüyor.
+- **Camiler kent merkezinde:** 8 kentte cami en merkezî yere taşındı. Yollar ve kapı önleri açık kalacak biçimde denetleniyor. Derinkuyu yeraltı kenti olduğu için camisi yerinde kaldı.
+- **Mini harita:** Sağ üstte cami (hilal), şifahane (artı), yenilmemiş eğitmenler ve oyuncu görünüyor. **Mini haritaya dokununca hızlı yolculuk** açılıyor: gezdiğin kentlerin camisinin önüne anında gidebilirsin.
+- **Joystick:** Yön tuşlarının yerine sanal joystick geldi. Sonuna kadar itince koşuluyor; menülerde de çalışıyor.
+- Ayarlara "2.5D dünya görünümü" ve "Mini harita" aç/kapa seçenekleri eklendi.
+
+![v14 kasaba](ekran/v14-kasaba-25d.png)
+![v14 Korkent](ekran/v14-korkent.png)
+![v14 iç mekân](ekran/v14-icmekan.png)
+![v14 hızlı yolculuk](ekran/v14-hizli-yolculuk.png)
+
 ## v13 yenilikleri
 
 - **Bütün Ottomonlar baştan tasarlandı (174 soy, 500 tür).** Yeni, önden bakan, simetrik ve süslemeli bir fantastik yaratık stili geldi.
