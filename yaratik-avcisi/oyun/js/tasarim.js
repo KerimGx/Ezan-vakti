@@ -334,6 +334,7 @@ const TS = {};
     if (o.pence && !ARKA) for (let i = 0; i < 3; i++) dolu(sivri(ex - kal * .4 + i * kal * .35, ey + kal * .3, Math.PI / 2 + .3, kal * .4, kal * .1), '#f4ead8');
     return [ex, ey];
   }
+  TS.ctx = () => G; TS.arkaMi = () => ARKA; TS.dolu = dolu; TS.cizgi = cizgi; TS.yayYol = yayYol;
   TS.parcalar = { kuyruk, kanat, bacak, kol, yele, tac, kulaklar, alev, yaprak, kristal, simsek, buzSarkit, boynuz, goz, agiz };
 
   // =====================================================================

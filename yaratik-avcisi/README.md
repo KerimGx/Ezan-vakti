@@ -5,6 +5,15 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v19 yenilikleri
+
+- **Yeni anatomi motoru:** Ottomonlar artık daire ve üçgenlerden değil, omurgaya giydirilmiş "deri" eğrilerinden (Catmull-Rom) çiziliyor. Her gövde bir iskelet hattı ve kalınlık profiliyle oluşuyor; bacaklar eklemli, kollar dirsekli.
+- **12+ iskelet tipi:** dört ayaklı (kurt, at, geyik, fil, timsah, kirpi, zürafa… 22 varyant), kuş (kartal, baykuş, penguen, tavus…), dik gövdeli, iki ayaklı, ruh/hayalet, bitki, böcek/örümcek/akrep, kurbağa, nesne (kandil, semaver, davul, kılıç, dişli…), balık/yunus/vatoz, yılan/denizatı, salyangoz, balçık, ahtapot/denizanası.
+- **Parametrik parçalar:** 11 kulak, 8 boynuz, 14 kuyruk, 7 kanat, 9 ayak ve 9 el tipi; her parametre (uzunluk, açı, kıvrım) Ottomon başına tohumlanıyor. Böylece aynı kulak/kol tipi bile iki Ottomonda aynı görünmüyor.
+- **Profil kafa:** burun/gaga uzunluğu, yele, favori, hortum, diş/fildişi, tepe süsü (kavuk, sorguç, hilal, hale…).
+- **13 desen:** şerit, kaplan, benek, halka, pul, zırh, rumi, çini…
+- 500 Ottomonun tamamı yeni motorla yeniden tasarlandı. Hiçbir iki Ottomonun tarifi aynı değil. Bir Ottomonun çizimi ortalama 6 ms sürüyor.
+
 ## v18 yenilikleri
 - **Uzun çimenler büyüdü:** Yabani otlar artık yerde düz bir leke değil; dik duran, rüzgârda salınan, karakterin bacaklarını saklayan ot tutamları.
 - **Savaşta görüş alanı daraldı:** Savaş kamerası biraz daha yakın (yakınlaştırma 1.14).
