@@ -5,6 +5,22 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v12 yenilikleri
+
+- **Yeni çizim motoru:** Ottomon çizimleri baştan yazılan bir motorla (`js/tasarim.js`) yeniden çiziliyor. Eski şablonlu yüz ve gövdeler kaldırıldı.
+  - Her parça (gövde, baş, bacak, kanat, kuyruk) önce koyu bir siluet olarak çiziliyor, sonra hücre gölgesi ve ışık katmanları üst üste kırpılıyor.
+  - Renkler 5 tonlu, ton kaymalı rampalardan geliyor: gölgeler mora ya da maviye, ışıklar sarıya kayıyor.
+  - Görüntü küçük bir palete oturtuluyor ve tek piksellik çıkıntılar temizleniyor. Kontur seçici: dış çizgi komşu rengin koyusu, alt ve sağ kenarda daha da koyu.
+- **174 soyun tasarımı yenilendi** (`js/tasarim_veri.js`). Her soy kendi silueti, paleti ve özellikleriyle tek tek tasarlandı.
+  - 17 beden planı var: tombul yavru, dört ayaklı, iki ayaklı, kuş, balık, yılan/ejder, ruh, dev, böcek, eşya ruhu, ahtapot, kıskaçlı, salyangoz, örümcek, denizatı, vatoz ve kırkayak.
+  - Ayrıca 100'e yakın eşya çizici var; nazar boncuğu, semaver, çini, saz, usturlap ve kilim bunlardan birkaçı.
+- **Evrimler artık gerçekten farklı:** Aşamalar arasında yalnızca boy ve renk değişmiyor; beden planı, uzuvlar, göz biçimi ve aksesuarlar da değişiyor.
+  - 1. aşama: küçük, iri ve parlak gözlü, açık renkli.
+  - 2. aşama: yeni bir gövde ile yeni uzuvlar ve badem gözler.
+  - 3. aşama: büyük ve dramatik, keskin bakışlı, koyu ve doygun renkli; taç, hale, kristal ya da aura gibi süsler taşıyor.
+- **Efsaneviler** (Zümrüdüanka, Şahmeran, Tulpar, Bozkurt, Umay…) kendilerine özgü tasarımlarla ve gövdelerinin ardındaki aura yaylarıyla çiziliyor.
+- Savaş ön ve arka görüntüleri, takipçi ottomon, defter siluetleri ve evrim ekranı yeni motoru kullanıyor. Bir tasarım bulunamazsa eski çizim yedek olarak devreye giriyor.
+
 ## v11 yenilikleri
 
 - **Sekiz kent, sekiz rozet:** Her rozet artık kendi kentinde alınır. Kentler sırasıyla Liman Kenti, Derinkuyu Kenti (Kristal Mağarası'nın içindeki yeraltı kenti), Korkent, Buzyaka Kenti, Şimşekkent, Sazkent, Ayışığı Kenti ve Ejderkent. Her kentte er meydanı, şifahane, çarşı ve cami var. Usta Demir artık Derinkuyu'nun yeraltı er meydanında bekliyor.
