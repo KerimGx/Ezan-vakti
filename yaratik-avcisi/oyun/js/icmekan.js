@@ -140,7 +140,7 @@ function icMekanKur() {
         // ustayı içeri al
         let usta = null, en = 99;
         for (const n of h.npc) if (n.egitmen && n.egitmen.rozet) { const d = Math.abs(n.x0 - (b.x + b.w / 2)) + Math.abs(n.y0 - (b.y + 3)); if (d < en) { en = d; usta = n; } }
-        if (usta && en < 8) {
+        if (usta && en < 12) {
           h.npc.splice(h.npc.indexOf(usta), 1);
           Object.assign(usta, { x: 5, y: 4, x0: 5, y0: 4, yon: 'asagi', yon0: 'asagi', harita: anahtar });
           ic.npc.push(usta);

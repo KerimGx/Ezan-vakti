@@ -602,13 +602,13 @@ for ad in list(H.keys()):
 CAMI = {'kasaba': 6, 'liman': 6, 'simsek': 6, 'perili': 6, 'volkan': 4, 'karli': 4, 'bataklik': 4, 'zirve': 4}
 
 
-def camiKoy(ad, m, ek, w, esnek=False):
+def camiKoy(ad, m, ek, w, esnek=False, cati='a', kapiL=None, hedef=None, maxd=None):
     g, W, Hh = m.g, m.W, m.H
     L, T = OFS[ad]
     cek = CEK[ad]
     tema = TEMA[ad]
     duz = {'.', 'P', tema['z']}
-    yasak = set()
+    yasak = set(EKYASAK.setdefault(ad, set()))
     for x, y in ENGEL.get(ad, []): yasak.add((x + L, y + T))
     # oyunda kullanılan NPC yerleri: dunya.js en uzun görüşlü 3 yeri eğitmene, sonraki 5'i sakine verir
     kullan = sorted(ek['npcYer'], key=lambda q: -q[3])[:8]
@@ -674,7 +674,10 @@ def camiKoy(ad, m, ek, w, esnek=False):
                 for y in (y0 - 1, y0 + 4):
                     if (x, y) in evler and evler[(x, y)] not in dokunan and y == y0 - 1 and g[y][x] in 'wE': ok = False
             if not ok: continue
-            d = abs(x0 + w / 2 - merkez[0]) + abs(y0 + 2 - merkez[1])
+            if hedef:
+                d = abs(x0 + w / 2 - hedef[0]) + abs(y0 + 3 - hedef[1])
+                if maxd and d >= maxd: continue
+            else: d = abs(x0 + w / 2 - merkez[0]) + abs(y0 + 2 - merkez[1])
             aday.append((d + kes * .6, x0, y0))
     aday.sort()
     kx = w // 2 - 1
@@ -683,10 +686,11 @@ def camiKoy(ad, m, ek, w, esnek=False):
         for y in range(y0, y0 + 4):
             for x in range(x0, x0 + w): eski[(x, y)] = g[y][x]
         for y in range(y0, y0 + 2):
-            for x in range(x0, x0 + w): g[y][x] = 'a'
+            for x in range(x0, x0 + w): g[y][x] = cati
         for x in range(x0, x0 + w): g[y0 + 2][x] = 'w'
-        kapilar = [x0 + kx, x0 + kx + 1] if w >= 6 else [x0 + w // 2]
-        for x in kapilar: g[y0 + 2][x] = ')'
+        kl = kapiL if kapiL else ([(kx, ')'), (kx + 1, ')')] if w >= 6 else [(w // 2, ')')])
+        kapilar = [x0 + dx for dx, _ in kl]
+        for dx, ch in kl: g[y0 + 2][x0 + dx] = ch
         # ön sıra: yalnızca zaten yürünebilen hücreler taş döşenir (bölgeler arası yeni yol açılmasın)
         if any(eski[(x, y0 + 3)] not in GECER for x in kapilar):
             for (x, y), c in eski.items(): g[y][x] = c
@@ -708,19 +712,50 @@ def camiKoy(ad, m, ek, w, esnek=False):
             for q, r in tasi:
                 print('  npc tasindi', ad, q[:3], '->', r[:3])
                 q[0], q[1], q[2], r[0], r[1], r[2] = r[0], r[1], r[2], q[0], q[1], q[2]
+            ey = EKYASAK.setdefault(ad, set())
+            for yy in range(y0 - 1, y0 + 5):
+                for xx in range(x0 - 1, x0 + w + 1): ey.add((xx, yy))
+            for xx in kapilar:
+                for yy in (y0 + 5, y0 + 6): ey.add((xx, yy))
             return (x0, y0)
         for (x, y), c in eski.items(): g[y][x] = c
     return None
 
 
 CATI_PY = 'rblhayo'
-CAMI_YER = {}
-for ad, w in CAMI.items():
-    r = camiKoy(ad, H[ad], EK[ad], w) or (camiKoy(ad, H[ad], EK[ad], 5) if w > 5 else None) or camiKoy(ad, H[ad], EK[ad], w, True) or camiKoy(ad, H[ad], EK[ad], 5, True)
+EKYASAK = {}
+# v11: sekiz kent — rozet bölgelerine arena / şifahane / çarşı eklenir (genişletmeden sonra, mevcut düzen korunur)
+KENT_BINA = {
+    'magara': [('A', 6, 'a', [(2, 'A'), (3, 'A')], (18, 16), 12), ('H', 4, 'r', [(1, 'H')]), ('M', 4, 'b', [(1, 'M')])],
+    'volkan': [('H', 4, 'r', [(1, 'H')]), ('M', 4, 'b', [(1, 'M')])],
+    'karli': [('H', 4, 'r', [(1, 'H')]), ('M', 4, 'b', [(1, 'M')])],
+    'bataklik': [('H', 4, 'r', [(1, 'H')]), ('M', 4, 'b', [(1, 'M')])],
+    'perili': [('M', 4, 'b', [(1, 'M')])],
+    'zirve': [('H', 4, 'r', [(1, 'H')]), ('M', 4, 'b', [(1, 'M')])],
+}
+def camiYerles(ad, w):
+    r = camiKoy(ad, H[ad], EK[ad], w) or (camiKoy(ad, H[ad], EK[ad], 5) if w > 5 else None) or camiKoy(ad, H[ad], EK[ad], w, True) or camiKoy(ad, H[ad], EK[ad], 5, True) or camiKoy(ad, H[ad], EK[ad], 4, True)
     if not r:
-        print('CAMI YER YOK', ad); continue
+        print('CAMI YER YOK', ad); return
     CAMI_YER[ad] = r; EK[ad]['cami'] = list(r)
     print('cami', ad, r)
+
+
+def kentYerles(ad):
+    for t in KENT_BINA[ad]:
+        tip, w, cati, kl = t[:4]
+        hedef = maxd = None
+        if len(t) > 4: hedef = (t[4][0] + OFS[ad][0], t[4][1] + OFS[ad][1]); maxd = t[5]
+        r = camiKoy(ad, H[ad], EK[ad], w, False, cati, kl, hedef, maxd) or camiKoy(ad, H[ad], EK[ad], w, True, cati, kl, hedef, maxd)
+        if not r: print('KENT BINA YER YOK', ad, tip); continue
+        KENT_YER.setdefault(ad, []).append((tip, r)); print('kent', ad, tip, r)
+
+
+CAMI_YER, KENT_YER = {}, {}
+# v10 camileri aynı yerde kalsın: önce onlar, sonra yeni kent binaları, en son yeni camiler
+for ad in ('kasaba', 'liman', 'simsek', 'perili'): camiYerles(ad, CAMI[ad])
+for ad in KENT_BINA: kentYerles(ad)
+for ad in ('magara', 'volkan', 'karli', 'bataklik', 'zirve'): camiYerles(ad, 6)
 
 # ---------------- DOĞRULAMA ----------------
 hata = 0

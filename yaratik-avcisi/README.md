@@ -5,6 +5,13 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v11 yenilikleri
+
+- **Sekiz kent, sekiz rozet:** Her rozet artık kendi kentinde alınır. Kentler sırasıyla Liman Kenti, Derinkuyu Kenti (Kristal Mağarası'nın içindeki yeraltı kenti), Korkent, Buzyaka Kenti, Şimşekkent, Sazkent, Ayışığı Kenti ve Ejderkent. Her kentte er meydanı, şifahane, çarşı ve cami var. Usta Demir artık Derinkuyu'nun yeraltı er meydanında bekliyor.
+- **Kademeli zorluk:** Ustaların takımı 3'ten 6 ottomona kadar büyür, seviyeleri düzenli artar (14 → 60). Rozet sırası ilerledikçe soy (IV) ve emek (EV) puanları yükselir. Rakipler etkili hamleyi daha sık seçer, etkisiz hamleden kaçınır ve canları azalınca kendilerini iyileştirmeye daha çok yönelir. Sıradan eğitmenler de rozet sayısına göre biraz güçlenir.
+- **Belirgin hamleler:** Her hamlede, hamlenin tip renginde kayan büyük bir afiş çıkar (tip etiketi, hamle adı, güç çubukları). Saldıranın çevresinde tip renginde parıltı belirir, ekran kenarları tip rengine bürünür ve hedefte renkli bir halka açılır.
+- **Yumuşak yürüyüş:** Adım arasındaki zıplama kaldırıldı. Bacak ve kol salınımı yumuşatıldı, takipçi ottomonun sekmesi azaltıldı.
+
 ## v10 yenilikleri
 - **Beş vakit namaz:** Oyun, cihazın saatine göre gerçek namaz vakitlerini hesaplıyor (Ezan Vakti uygulamasındaki Diyanet yöntemi: imsak 18°, yatsı 17°, temkinler dahil). 81 ilden biri seçilebiliyor; varsayılan İstanbul.
   - Dünya ekranının sağ üstünde içinde bulunulan vakit ve sıradaki vakte kalan süre görünüyor. Kılınan vakitte ✓ çıkıyor.

@@ -97,7 +97,7 @@ function ekVarliklar(varliklar, x, h, cx, cy, now) {
     const fx = (TAKIP.px + (TAKIP.x - TAKIP.px) * t) * 16, fy = (TAKIP.py + (TAKIP.y - TAKIP.py) * t) * 16;
     if (!(Math.round(fx / 16) === O.x && Math.round(fy / 16) === O.y && !hareket)) {
       varliklar.push({ y: fy - .5, ciz: () => {
-        const zz = hareket ? -Math.abs(Math.sin(t * Math.PI)) * 2.5 : Math.sin(now / 320) * .8;
+        const zz = hareket ? -Math.abs(Math.sin(t * Math.PI)) * 1.2 : Math.sin(now / 320) * .8;
         elips(x, fx - cx + 8, fy - cy + 14.5, 6.5, 2, 'rgba(0,0,0,.25)');
         const img = yaratikKucuk(m.tur), s = 26;
         x.save();

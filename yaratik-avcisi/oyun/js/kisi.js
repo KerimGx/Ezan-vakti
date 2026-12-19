@@ -49,7 +49,7 @@ function kisiCiz2(g, st, yon, kare) {
     if (ad) { bacak(10, 27, 7, altK, koyu(altK, .8), 9, true); bacak(17, 27, 8, alt, altK, 17, true); } // arka bacak kalkık, ön bacak ileri
     else { bacak(12, 27, 8, altK, koyu(altK, .8), 12, true); bacak(15, 27, 8, alt, altK, 15, true); }
   } else {
-    const kL = ad > 0 ? 3 : 0, kR = ad < 0 ? 3 : 0;
+    const kL = ad > 0 ? 1 : 0, kR = ad < 0 ? 1 : 0;
     bacak(10, 27, 8 - kL, alt, altK, 9); bacak(18, 27, 8 - kR, alt, altK, 18);
   }
   // ---------- gövde ----------
@@ -113,12 +113,12 @@ function kisiCiz2(g, st, yon, kare) {
   // ---------- kollar ----------
   const kolRenk = kaf || ust, kolK = kaf ? kafK : ustK, kolA = kaf ? kafA : ustA;
   if (yan) {
-    const s = ad * 3;  // ileri-geri salınım
+    const s = ad * 2;  // ileri-geri salınım (v11: daha yumuşak)
     cokgen(g, [15, 19, 19, 19, 19 + s, 27, 15 + s, 27], kolK); R(g, 16 + s, 19, 2, 7, kolRenk); R(g, 16, 19, 2, 2, kolA);
     if (kaf) R(g, 15 + s, 26, 4, 1, ALTIN[2]);
     R(g, 15 + s, 27, 4, 3, ten); R(g, 18 + s, 28, 1, 2, tenK);
   } else {
-    const lY = ad > 0 ? -2 : ad < 0 ? 1 : 0, rY = ad < 0 ? -2 : ad > 0 ? 1 : 0;
+    const lY = ad > 0 ? -1 : 0, rY = ad < 0 ? -1 : 0;
     R(g, 5, 20 + lY, 3, 8, kolRenk); R(g, 5, 20 + lY, 1, 8, kolA); R(g, 6, 19 + lY, 3, 2, kolRenk);
     R(g, 24, 20 + rY, 3, 8, kolK); R(g, 23, 19 + rY, 3, 2, kolK);
     if (kaf) { R(g, 5, 27 + lY, 3, 1, ALTIN[2]); R(g, 24, 27 + rY, 3, 1, ALTIN[2]); }

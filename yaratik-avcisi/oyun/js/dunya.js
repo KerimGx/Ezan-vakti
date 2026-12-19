@@ -103,10 +103,10 @@ const HARITALAR = {
       { id: 'mert', x: 24, y: 8, yon: 'sol', stil: STIL.kampci, ad: 'Kampçı Mert', egitmen: { gorus: 4, takim: [['kazicik', 17], ['pilcik', 18]], para: 800, sozler: ['Kamp ateşimin başına izinsiz gelen kim?'], yenilgi: 'Ateşim söndü...', sonra: 'Mağarada gri adamlar gördüm. Bir şeyler kazıyorlardı.' } }
     ],
     esya: [{ id: 's1', x: 15, y: 3, esya: 'super', adet: 1 }, { id: 's2', x: 26, y: 11, esya: 'superKure', adet: 2 }],
-    tabela: { '2,7': 'SAHİL YOLU — Doğu: Kristal Mağarası' }
+    tabela: { '2,7': 'SAHİL YOLU — Doğu: Derinkuyu Kenti (Kristal Mağarası)' }
   },
   magara: {
-    ad: 'Kristal Mağarası', zemin: 'C', kenar: 'c', muzik: 'magara', arka: 'magara', ortam: 'karanlik', heryer: 'C',
+    ad: 'Derinkuyu Kenti', zemin: 'C', kenar: 'c', muzik: 'magara', arka: 'magara', ortam: 'karanlik', heryer: 'C', magaza: 'liman',
     isinlar: { '0,19': ['sahil', 27, 7, 'sol'], '8,0': ['volkan', 10, 24, 'yukari'] },
     vahsi: [['cakilcan', 18, 23, 25], ['kazicik', 18, 22, 20], ['hayaletcik', 19, 23, 15], ['pilcik', 19, 22, 15], ['tunelci', 22, 24, 8], ['kayadev', 22, 24, 5], ['fenercik', 20, 22, 12], ['yarasacik', 18, 22, 18], ['camurcuk', 18, 21, 8], ['robocuk', 19, 22, 5]],
     npc: [
@@ -119,7 +119,7 @@ const HARITALAR = {
     tabela: {}
   },
   volkan: {
-    ad: 'Kızıl Volkan', zemin: 'v', kenar: 'V', muzik: 'volkan', arka: 'volkan', ortam: 'kul', kuzey: 'karli', magaza: 'volkan',
+    ad: 'Korkent', zemin: 'v', kenar: 'V', muzik: 'volkan', arka: 'volkan', ortam: 'kul', kuzey: 'karli', magaza: 'volkan',
     isinlar: { '10,25': ['magara', 8, 1, 'asagi'] },
     vahsi: [['kozcuk', 25, 30, 25], ['alevkertenkele', 28, 31, 8], ['kayadev', 27, 30, 15], ['fenercik', 26, 30, 15], ['simsekkirpi', 28, 31, 12], ['citircik', 25, 28, 10], ['sarjor', 27, 30, 10], ['tunelci', 27, 30, 5], ['gecekanat', 28, 31, 8]],
     npc: [
@@ -131,10 +131,10 @@ const HARITALAR = {
     ],
     engel: [{ x: 11, y: 2, aktif: () => !B().kul, olay: () => { const n = HARITALAR.volkan.npc.find(n => n.id === 'kul'); n.yon = 'sag'; return egitmenSavasi(n); } }],
     esya: [{ id: 'v1', x: 2, y: 8, esya: 'hiper', adet: 1 }, { id: 'v2', x: 19, y: 13, esya: 'ultraKure', adet: 2 }],
-    tabela: { '8,23': 'KOR KÖYÜ — Kızıl Volkan\'ın eteğinde. Zirve kuzeyde.' }
+    tabela: { '8,23': 'KORKENT — Kızıl Volkan\'ın eteğinde. Kuzey: Buzyaka Kenti' }
   },
   karli: {
-    ad: 'Karlı Zirve', zemin: 'N', kenar: 'n', muzik: 'kar', arka: 'kar', ortam: 'kar', guney: 'volkan', kuzey: 'yayla', magaza: 'karli',
+    ad: 'Buzyaka Kenti', zemin: 'N', kenar: 'n', muzik: 'kar', arka: 'kar', ortam: 'kar', guney: 'volkan', kuzey: 'yayla', magaza: 'karli',
     vahsi: [['kartopu', 32, 36, 25], ['buzayi', 35, 38, 10], ['foki', 32, 35, 12], ['buzfok', 35, 38, 10], ['golgecan', 34, 37, 12], ['firtinakus', 34, 38, 12], ['ruhfener', 36, 38, 10], ['pamukkulak', 33, 36, 9], ['pengucuk', 32, 35, 14], ['buzpengu', 35, 38, 8]],
     npc: [
       { id: 'kirag', x: 5, y: 22, yon: 'asagi', stil: STIL.kirag, ad: 'Usta Kırağı', egitmen: { gorus: 0, muzik: 'boss', takim: [['buzfok', 37], ['buzayi', 38], ['golgecan', 38], ['kutupdev', 41]], para: 5000, rozet: 'kirag', sozler: ['Buzyaka Er Meydanı\'na hoş geldin. Ben Usta Kırağı.', 'Karın sessizliği, buzun keskinliği... İkisini de hissedeceksin!'], yenilgi: 'Buzlarım eridi... Kırağı Rozeti senin!', sonra: 'Dört rozetin var! Yayla Bekçisi artık seni kuzeye geçirir. Gök Tapınağı\'na girmek içinse sekiz rozet gerekiyor.' } },
@@ -158,7 +158,7 @@ const HARITALAR = {
       { id: 'coban', x: 5, y: 24, yon: 'yukari', stil: STIL.coban, sozler: ['Çoban Hüseyin: Kuzucuklarım bu yaylada otlar. Yünleri bulut kadar yumuşaktır!', 'Çoban Hüseyin: Büyüyünce Bulutkoç olur, sonra da fırtınaları yöneten Fırtınakoç!'] }
     ],
     esya: [{ id: 'y1', x: 19, y: 13, esya: 'ultraKure', adet: 2 }, { id: 'y2', x: 2, y: 15, esya: 'hiper', adet: 1 }, { id: 'y3', x: 20, y: 1, esya: 'canlandir', adet: 1 }],
-    tabela: { '9,23': 'RÜZGÂR YAYLASI — Doğu: Şimşekkent · Güney: Buzyaka Köyü' }
+    tabela: { '9,23': 'RÜZGÂR YAYLASI — Doğu: Şimşekkent · Güney: Buzyaka Kenti' }
   },
   simsek: {
     ad: 'Şimşekkent', zemin: '.', kenar: 'T', muzik: 'sehir', arka: 'sehir', bati: 'yayla', kuzey: 'bataklik', magaza: 'ust',
@@ -171,10 +171,10 @@ const HARITALAR = {
       { id: 'cocuk2', x: 13, y: 16, yon: 'sol', stil: STIL.cocuk, sozler: ['Usta Volt çok havalı! Saçları hep diken diken!', 'Taş tipi ottomonlara elektrik hiç işlemez. Bunu bil!'] }
     ],
     esya: [{ id: 'si1', x: 22, y: 8, esya: 'superKure', adet: 3 }, { id: 'si2', x: 1, y: 17, esya: 'sifaOtu', adet: 2 }],
-    tabela: { '10,6': 'ŞİMŞEKKENT — Asla kararmayan şehir. Kuzey: Sisli Bataklık' }
+    tabela: { '10,6': 'ŞİMŞEKKENT — Asla kararmayan şehir. Kuzey: Sazkent' }
   },
   bataklik: {
-    ad: 'Sisli Bataklık', zemin: 'j', kenar: 'T', muzik: 'bataklik', arka: 'bataklik', ortam: 'sis', guney: 'simsek', bati: 'perili', magaza: 'ust',
+    ad: 'Sazkent', zemin: 'j', kenar: 'T', muzik: 'bataklik', arka: 'bataklik', ortam: 'sis', guney: 'simsek', bati: 'perili', magaza: 'ust',
     vahsi: [['salyancik', 40, 43, 15], ['kabukcan', 43, 46, 10], ['camurcuk', 40, 43, 15], ['balcikdev', 43, 46, 10], ['golkurbaga', 42, 45, 12], ['sporcuk', 42, 45, 12], ['yarasacik', 40, 43, 10], ['gecekanat', 43, 46, 8], ['fokurtu', 40, 42, 8]],
     npc: [
       { id: 'yosun', x: 11, y: 4, yon: 'asagi', stil: STIL.yosun, ad: 'Usta Yosun', egitmen: { gorus: 0, muzik: 'boss', takim: [['kabukcan', 47], ['balcikdev', 47], ['mantarbaba', 48], ['bataklikral', 49], ['yosunkale', 51]], para: 7000, rozet: 'yosun', sozler: ['Bataklık Er Meydanı\'na hoş geldin. Ben Usta Yosun.', 'Bataklık sabırlıdır; kökler yavaş ama derin büyür. Bakalım sen ne kadar dayanıklısın!'], yenilgi: 'Köklerim söküldü... Yosun Rozeti senin!', sonra: 'Batıdaki Ayışığı Kasabası\'nda hiç güneş doğmaz. Orada Usta Gölge seni bekler.' } },
@@ -186,10 +186,10 @@ const HARITALAR = {
     ],
     engel: [{ x: 1, y: 16, aktif: () => !B().pus, olay: () => { const n = HARITALAR.bataklik.npc.find(n => n.id === 'pus'); n.yon = 'asagi'; return egitmenSavasi(n); } }],
     esya: [{ id: 'b1', x: 21, y: 13, esya: 'hiper', adet: 2 }, { id: 'b2', x: 2, y: 13, esya: 'ultraKure', adet: 2 }, { id: 'b3', x: 22, y: 1, esya: 'canlandir', adet: 1 }],
-    tabela: { '13,21': 'SİSLİ BATAKLIK — Batı: Ayışığı Kasabası · Güney: Şimşekkent' }
+    tabela: { '13,21': 'SAZKENT — Sisli Bataklık\'ın kalbi. Batı: Ayışığı Kenti · Güney: Şimşekkent' }
   },
   perili: {
-    ad: 'Ayışığı Kasabası', zemin: '.', kenar: 't', muzik: 'perili', arka: 'perili', ortam: 'gece', dogu: 'bataklik', kuzey: 'zirve', magaza: 'ust',
+    ad: 'Ayışığı Kenti', zemin: '.', kenar: 't', muzik: 'perili', arka: 'perili', ortam: 'gece', dogu: 'bataklik', kuzey: 'zirve', magaza: 'ust',
     vahsi: [['golgecan', 45, 48, 18], ['ruhfener', 45, 48, 16], ['kuklacan', 45, 48, 18], ['bezbebek', 40, 44, 10], ['gecekanat', 45, 48, 14], ['gecebaykus', 45, 48, 14], ['hayaletcik', 40, 43, 10]],
     npc: [
       { id: 'golge', x: 15, y: 5, yon: 'asagi', stil: STIL.golge, ad: 'Usta Gölge', egitmen: { gorus: 0, muzik: 'boss', takim: [['kuklacan', 51], ['gecekanat', 51], ['ruhfener', 52], ['kabusdev', 53], ['kuklausta', 55]], para: 8000, rozet: 'golge', sozler: ['Ayışığı Er Meydanı\'na hoş geldin... Ben Usta Gölge.', 'Gölgeler her yerdedir; ışığın olduğu her yerde. Korkunu yenebilecek misin?'], yenilgi: 'Işığın gölgelerimi dağıttı... Gölge Rozeti senin.', sonra: 'Kuzeydeki Ejder Zirvesi\'nde son usta, Usta Ejder bekliyor.' } },
@@ -200,10 +200,10 @@ const HARITALAR = {
       { id: 'satici4', x: 19, y: 6, yon: 'asagi', stil: STIL.satici, ad: 'Gezgin Satıcı', ozel: () => market() }
     ],
     esya: [{ id: 'p1', x: 20, y: 1, esya: 'hiper', adet: 2 }, { id: 'p2', x: 20, y: 20, esya: 'ultraKure', adet: 3 }, { id: 'p3', x: 2, y: 9, esya: 'canlandir', adet: 1 }],
-    tabela: { '9,3': 'AYIŞIĞI KASABASI — Kuzey: Ejder Zirvesi · Doğu: Sisli Bataklık' }
+    tabela: { '9,3': 'AYIŞIĞI KENTİ — Kuzey: Ejderkent · Doğu: Sazkent' }
   },
   zirve: {
-    ad: 'Ejder Zirvesi', zemin: 'd', kenar: 'x', muzik: 'zirve', arka: 'zirve', ortam: 'kar', guney: 'perili', kuzey: 'tapinak', magaza: 'ust',
+    ad: 'Ejderkent', zemin: 'd', kenar: 'x', muzik: 'zirve', arka: 'zirve', ortam: 'kar', guney: 'perili', kuzey: 'tapinak', magaza: 'ust',
     vahsi: [['pulcan', 50, 53, 6], ['ejdercik', 46, 49, 6], ['kasirgakartal', 50, 53, 12], ['dagzirh', 50, 53, 12], ['firtinakoc', 50, 53, 12], ['kraliceari', 50, 53, 10], ['kalkanbocek', 50, 53, 10], ['imparatorpengu', 50, 53, 8], ['kayadev', 48, 51, 12], ['firtinakus', 48, 51, 12]],
     npc: [
       { id: 'ejder', x: 16, y: 19, yon: 'asagi', stil: STIL.ejderusta, ad: 'Usta Ejder', egitmen: { gorus: 0, muzik: 'boss', takim: [['pulcan', 55], ['derinyilan', 55], ['ejderkor', 56], ['denizejderi', 57], ['gokejder', 59]], para: 10000, rozet: 'ejder', sozler: ['Ejder Zirvesi\'ne kadar gelmişsin. Ben Usta Ejder, ustaların sonuncusu.', 'Ejderler yalnızca kendilerine layık olanı tanır. Göster bakalım!'], yenilgi: 'Ejderlerim seni kabul etti... Ejder Rozeti senin!', sonra: 'Sekiz rozet! Artık Zirve Bekçisi seni Gök Tapınağı\'na geçirecek. Baron\'u durdur!' } },
@@ -346,16 +346,16 @@ function hedefMetni() {
   if (!b.deniz2) return 'Kuzeydeki Çayır Yolu\'ndan geçerek Fısıltı Ormanı\'na git.';
   if (!b.sis3) return 'Fısıltı Ormanı\'ndaki tapınağa git ve Sis Örgütü\'nü durdur.';
   if (!r('dalga')) return 'Liman Kenti\'ndeki Er Meydanı\'nda Usta Dalga\'yı yen.';
-  if (!r('kaya')) return 'Sahil Yolu\'nun doğusundaki Kristal Mağarası\'nda Usta Demir\'i bul.';
-  if (!b.duman) return 'Kristal Mağarası\'nın kuzey çıkışındaki Komutan Duman\'ı durdur.';
-  if (!r('alev')) return 'Kızıl Volkan\'ın eteğindeki Kor Köyü\'nde Usta Alev\'i yen.';
+  if (!r('kaya')) return 'Sahil Yolu\'nun doğusundaki yeraltı kenti Derinkuyu\'da Usta Demir\'i yen.';
+  if (!b.duman) return 'Derinkuyu\'nun kuzey çıkışındaki Komutan Duman\'ı durdur.';
+  if (!r('alev')) return 'Kızıl Volkan\'ın eteğindeki Korkent\'te Usta Alev\'i yen.';
   if (!b.kul) return 'Volkanın zirvesine giden yolu kesen Komutan Kül\'ü durdur.';
-  if (!r('kirag')) return 'Karlı Zirve\'deki Buzyaka Köyü\'nde Usta Kırağı\'yı yen.';
+  if (!r('kirag')) return 'Karlı Zirve\'deki Buzyaka Kenti\'nde Usta Kırağı\'yı yen.';
   if (!r('volt')) return 'Kuzeydeki Rüzgâr Yaylası\'ndan doğuya, Şimşekkent\'e git ve Usta Volt\'u yen.';
-  if (!r('yosun')) return 'Şimşekkent\'in kuzeyindeki Sisli Bataklık\'ta Usta Yosun\'u yen.';
-  if (!b.pus) return 'Sisli Bataklık\'ın batı çıkışını tutan Komutan Pus\'u durdur.';
-  if (!r('golge')) return 'Batıdaki Ayışığı Kasabası\'nda Usta Gölge\'yi yen.';
-  if (!r('ejder')) return 'Kuzeydeki Ejder Zirvesi\'nde son usta Usta Ejder\'i yen.';
+  if (!r('yosun')) return 'Şimşekkent\'in kuzeyindeki Sazkent\'te Usta Yosun\'u yen.';
+  if (!b.pus) return 'Sazkent\'in batı çıkışını tutan Komutan Pus\'u durdur.';
+  if (!r('golge')) return 'Batıdaki Ayışığı Kenti\'nde Usta Gölge\'yi yen.';
+  if (!r('ejder')) return 'Kuzeydeki Ejderkent\'te son usta Usta Ejder\'i yen.';
   if (!b.baron) return 'Gök Tapınağı\'na gir ve Baron Karasis\'i durdur!';
   return efsaneIpucu() || 'Tüm ottomonları yakalayıp Ottomon Defteri\'ni tamamla!';
 }

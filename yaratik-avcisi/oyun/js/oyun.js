@@ -726,6 +726,7 @@ async function saldir(kim, hId) {
   }
   if (a.durum === 'felc' && Math.random() < .25) { await efektOynat('d_felc', hk); await say(`${on}${ad(a)} felç oldu! Hareket edemiyor!`, 1000); return null; }
   const H = HAMLE[hId];
+  if (typeof hamleAfisi === 'function') hamleAfisi(kim, hId);
   await say(`${on}${ad(a)}, ${H.ad} kullandı!`, 800);
   if (Math.random() * 100 >= (H.is || 95) + (H.guc ? 0 : 5)) { await say(`${on}${ad(a)} ıskaladı!`, 1000); return null; }
   if (!H.guc) {
@@ -1068,7 +1069,7 @@ function dunyaCiz(now) {
   for (const n of h.npc) {
     if (!gorunur(n)) continue;
     let nx = n.x * 16, ny = n.y * 16, k2 = 0;
-    if (n.anim) { const k = Math.min(1, (now - n.anim.t0) / 180); nx += n.anim.dx * 16 * k; ny += n.anim.dy * 16 * k; k2 = k < .55 ? ((n.x + n.y) % 2 ? 1 : 3) : 0; }
+    if (n.anim) { const k = Math.min(1, (now - n.anim.t0) / 180); nx += n.anim.dx * 16 * k; ny += n.anim.dy * 16 * k; k2 = k > .12 && k < .78 ? ((n.x + n.y) % 2 ? 1 : 3) : 0; }
     if (n.yaratik) {
       varliklar.push({ y: ny, ciz: () => {
         const z = Math.sin(now / 400) * 2, T = TUR[n.yaratik], v = T.s.v || '#ffffff';
@@ -1086,7 +1087,7 @@ function dunyaCiz(now) {
     } });
   }
   // yürüme döngüsü: her adımda önce açılma (sol/sağ sırayla), sonra toparlanma; toparlanırken gövde 1 piksel yükselir
-  const ft = hareket ? hareket.t : 0, adim = hareket ? (ft < .55 ? (adimSay % 2 ? 1 : 3) : 0) : 0, zipla = hareket && ft >= .55 ? -1 : 0;
+  const ft = hareket ? hareket.t : 0, adim = hareket ? (ft > .12 && ft < .78 ? (adimSay % 2 ? 1 : 3) : 0) : 0, zipla = 0; // v11: zıplama yok, akıcı adım
   varliklar.push({ y: py, ciz: () => {
     elips(x, px - cx + 8, py - cy + 15, zipla ? 4.4 : 5, 1.6, 'rgba(0,0,0,.22)');
     if (hareket) yuruTozu(x, px - cx, py - cy, ft, hareket, karoAl(h, O.x, O.y));
