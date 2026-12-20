@@ -1290,7 +1290,7 @@ function savasCiz(now) {
     const c0 = S.benCikis ? Math.max(0, Math.min(1, (now - S.benCikis - 260) / 320)) : 0; // v18: önce fırlatır, sonra çekilir
     if (typeof oyuncuAtisCiz === 'function') oyuncuAtisCiz(x, now, 20 - c0 * 90, 80); else x.drawImage(kisiResmi(OYUNCU_STIL, 'yukari', 0), 20 - c0 * 90, 80, 64, 80);
   }
-  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; // v24: yumuşak ottomonlar
+  x.imageSmoothingEnabled = false; // v25: keskin piksel ottomonlar
   if (S.dGoster && S.kure && S.kure.cek) {
     const k = Math.min(1, (now - S.kure.cek) / 700), e = Math.pow(k, 1.6), im = beyazSiluet(yaratikResmi(dA().tur)), sz = 64 * (1 - e * .95);
     const cx = 144 + (KURE_TEPE.x - 144) * e, cy = 42 + (KURE_TEPE.y - 42) * e;
@@ -1301,7 +1301,6 @@ function savasCiz(now) {
   }
   x.imageSmoothingEnabled = false;
   if (S.kure) kureCiz(x, now);
-  x.imageSmoothingEnabled = true;
   if (S.oGoster) {
     const f = ofs('o'), [ix, iy] = darbeOfset('o', now), bz = darbeBeyaz('o', now); if (f.gor || bz) { x.globalAlpha = f.alfa; const s = 84 * f.olcek, im = yaratikResmi(oA().tur, true); x.drawImage(bz ? beyazSiluet(im) : im, Math.round(52 - s / 2 + f.dx + ix), Math.round(158 - s + f.dy - nefes + iy), s, s); x.globalAlpha = 1; }
   }
@@ -1331,7 +1330,7 @@ function evrimCiz(now) {
   let tur = E.eski, golge = false;
   if (E.bitti) { tur = E.yeni; if (now - E.t1 < 400) { x.globalAlpha = 1 - (now - E.t1) / 400; R(x, ...TR(), '#fff'); x.globalAlpha = 1; } }
   else { const f = 2 + t * t * 20; tur = Math.sin(t * Math.PI * f) > 0 ? E.eski : E.yeni; golge = 'beyaz'; if (Math.random() < .3) parcacik({ x: 96 + rnd(-40, 40), y: 130, vy: -80, sekil: 'yildiz', boy: 2, renk: '#ffffff', omur: .8 }); }
-  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.imageSmoothingEnabled = false;
   x.drawImage(yaratikResmi(tur, false, golge), 36, 20, 120, 120);
   x.imageSmoothingEnabled = false;
   fxCiz(x, now);

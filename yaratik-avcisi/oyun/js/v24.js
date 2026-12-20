@@ -9,7 +9,7 @@
 // =====================================================================
 (function () {
   if (typeof TS === 'undefined' || typeof tasarimAn !== 'function') return;
-  const OS = 256, AS = 336;
+  const OS = 256, AS = 336; // çizim boyu; çıktı yarısı (128 / 168 piksel)
   // ---------------- renk yardımcıları ----------------
   const h2r = TS.h2r, karis = TS.karis;
   const rgba = (hex, a) => { const [r, g, b] = h2r(hex); return `rgba(${r},${g},${b},${a})`; };
@@ -108,21 +108,41 @@
     const g = c.getContext('2d'), S = c.width, M = maske(c); if (!M.ic.length) return;
     const tip = TIP[tur.tip] ? TIP[tur.tip].renk : '#ffd040', col = P.renkF ? (D.p[P.renkF] || tip) : tip, seed = (tur.soy || 0) * 131 + (tur.asama || 1) * 17 + (arka ? 5 : 0);
     const efsane = D.efsane;
-    if (P.isik) isikKanat(g, M, P.isik === 1 ? col : (D.p[P.isik] || col), S, arka);
-    if (P.duman) duman(g, M, col, S, seed);
-    if (P.aura || efsane) aura(g, M, col, S, typeof P.aura === 'string' ? P.aura : (efsane ? 'isin' : ''));
+    if (P.isik && !D.resim) isikKanat(g, M, P.isik === 1 ? col : (D.p[P.isik] || col), S, arka);
+    if (P.duman && !D.resim) duman(g, M, col, S, seed);
+    if ((P.aura || efsane) && !D.resim) aura(g, M, col, S, typeof P.aura === 'string' ? P.aura : (efsane ? 'isin' : ''));
     if (P.run && !arka) run(g, M, col, S, seed);
     if (P.kure) kure(g, M, col, S, P.kure === 1 ? 3 : P.kure, seed);
     if (P.yildiz || efsane) yildiz(g, M, col, S, P.yildiz > 1 ? P.yildiz : 7, seed);
+    if (D.resim && !D.saydam) { // efektleri de keskin piksele oturt
+      const im = g.getImageData(0, 0, S, c.height), d = im.data;
+      for (let i = 3; i < d.length; i += 4) if (d[i] && d[i] < 255) { if (d[i] < 96) d[i] = 0; else { const a = d[i] / 255; d[i - 3] = Math.min(255, d[i - 3] / a); d[i - 2] = Math.min(255, d[i - 2] / a); d[i - 1] = Math.min(255, d[i - 1] / a); d[i] = 255; } }
+      g.putImageData(im, 0, 0);
+    }
   }
 
+  // ---------------- v25: illüstrasyon ayarları ----------------
+  const TAS_RENK = { ates: '#ff4a2a', su: '#2aa8ff', bitki: '#3ad86a', normal: '#e8a030', ruzgar: '#7ae8ff', elektrik: '#ffd820', buz: '#9ae8ff', tas: '#c87a3a', hayalet: '#a070ff', karanlik: '#c02a5a', zehir: '#b84ae8', metal: '#5ad8e8', ejder: '#6a5aff', peri: '#ff6ab8', ruh: '#ff5ad0' };
+  function dokuSec(P, tur) {
+    const t = tur.tip;
+    if (t === 'metal' || P.metal || P.zirh) return 'metal';
+    if (t === 'tas' || P.tas) return 'tas';
+    if (P.plan === 'yilan' || P.plan === 'balik' || ['kertenkele', 'timsah'].includes(P.tip) || (P.plan === 'iki' && P.tip === 'dino')) return 'pul';
+    if (P.plan === 'bitki' || (t === 'bitki' && P.plan === 'dik')) return 'yaprak';
+    if (['dort', 'iki', 'kus'].includes(P.plan) || P.tuylu) return 'tuy';
+    return 'benek';
+  }
+  function takiVar(P, tur) { // takı: kafası olan canlılarda; 1. aşamada her iki soydan birinde
+    if (['nesne', 'bitki', 'balcik', 'salyangoz', 'ahtapot', 'bocek'].includes(P.plan)) return false;
+    return (tur.asama || 1) > 1 || (tur.soy || 0) % 2 === 0;
+  }
   // ---------------- yeni ottomon resmi ----------------
   const onceki = window.yaratikResmi, ON = {};
   const yeni = function (id, arka, golge) {
     const tur = typeof id === 'object' ? id : TUR[id]; const D0 = tasarimAn(tur);
     if (!D0) return onceki(id, arka, golge);
     const k = tur.id + (arka ? 'A' : 'O') + (golge || ''); if (ON[k]) return ON[k];
-    const P0 = D0.P, D = Object.assign({}, D0, { hd: true, p: Object.assign({}, D0.p, P0.ra ? { a: P0.ra } : {}, P0.rb ? { b: P0.rb } : {}, P0.rc ? { c: P0.rc } : {}) });
+    const P0 = D0.P, D = Object.assign({}, D0, { resim: true, hedef: D0.efsane ? 60 : [0, 42, 51, 58][D0.asama] || 52, doku: dokuSec(P0, tur), taki: takiVar(P0, tur), takiRenk: TAS_RENK[tur.tip] || '#e83a5a', p: Object.assign({}, D0.p, P0.ra ? { a: P0.ra } : {}, P0.rb ? { b: P0.rb } : {}, P0.rc ? { c: P0.rc } : {}) });
     let c;
     try {
       c = TS.resimUret(D, arka ? AS : OS, !!arka, false, 'v19_' + tur.id);
@@ -138,8 +158,8 @@
   const URL2 = {};
   const resimURL2 = function (tur, golge) {
     const k = tur + (golge ? 'G' : ''); if (URL2[k]) return URL2[k];
-    const c = tuval(192, 192), g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-    g.drawImage(yaratikResmi(tur, false, golge ? 'koyu' : false), 0, 0, 192, 192);
+    const c = tuval(256, 256), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    g.drawImage(yaratikResmi(tur, false, golge ? 'koyu' : false), 0, 0, 256, 256);
     return URL2[k] = c.toDataURL();
   };
   try { resimURL = resimURL2; } catch (e) { } window.resimURL = resimURL2;
@@ -147,12 +167,12 @@
   const KUC = new Map();
   const kucuk2 = function (tur) {
     let c = KUC.get(tur); if (c) return c;
-    c = tuval(96, 96); const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(yaratikResmi(tur), 0, 0, 96, 96);
+    c = tuval(64, 64); const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(yaratikResmi(tur), 0, 0, 64, 64);
     KUC.set(tur, c); return c;
   };
   try { yaratikKucuk = kucuk2; } catch (e) { } window.yaratikKucuk = kucuk2;
   const st = document.createElement('style');
-  st.textContent = '#panel img,#menu img,.ybas img,.mliste img,.yaratikImg{image-rendering:auto!important}';
+  st.textContent = '#panel img,#menu img,.ybas img,.mliste img,.yaratikImg{image-rendering:pixelated!important}';
   document.head.appendChild(st);
 
   // ---------------- 4× savaş/evrim tamponu ----------------

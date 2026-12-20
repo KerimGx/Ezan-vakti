@@ -174,7 +174,7 @@
     // --- kuyruk
     const kt = P.kuyruk || D.kuyruk;
     if (kt && kt !== 'yok') {
-      const kq = { tip: kt === 'kurek' ? 'kalin' : kt, uz: (P.kuyrukUz ?? (D.kUz || 1) * ara(.85, 1.15)) * L * (kt === 'kalin' ? .85 : kt === 'puf' ? .55 : .6) * (bebek ? .8 : 1), gen: (kt === 'kalin' ? H * .55 : kt === 'puf' ? H * .35 : H * .22), aci: P.kuyrukAci ?? D.kAci, kiv: P.kuyrukKiv ?? D.kKiv, uc: P.kuyrukUc, rp2: R.yele, halka: P.kuyrukHalka ? R.desen[1] : null };
+      const kq = { tip: kt === 'kurek' ? 'kalin' : kt, uz: (P.kuyrukUz ?? (D.kUz || 1) * ara(.85, 1.15)) * L * (kt === 'kalin' ? .85 : kt === 'alevpuf' ? .8 : kt === 'puf' ? .55 : .6) * (bebek ? .8 : 1), gen: (kt === 'kalin' ? H * .55 : kt === 'alevpuf' ? H * .55 : kt === 'puf' ? H * .35 : H * .22), aci: P.kuyrukAci ?? D.kAci, kiv: P.kuyrukKiv ?? D.kKiv, uc: P.kuyrukUc, rp2: R.yele, halka: P.kuyrukHalka ? R.desen[1] : null };
       if (P.kuyrukSayi > 1) for (let i = P.kuyrukSayi - 1; i >= 1; i--) kuyruk(kx + H * .3, by - H * .3, Object.assign({}, kq, { aci: kq.aci - i * .32, kiv: kq.kiv - i * .1 }), i % 2 ? R2(rp) : rp, R);
       if (kt === 'kurek') { const sp = kivrim(kx + H * .3, by + H * .1, .35, L * .55, .1, 3); uzuv(sp, [H * .3, H * .55, H * .6, H * .4], R.aksan, { son: 1, desen: () => desenCiz('pul', [sp[0][0], sp[0][1] - H, sp[3][0], sp[3][1] + H], R) }); }
       else kuyruk(kx + H * .3, by - H * .3, kq, rp, R);

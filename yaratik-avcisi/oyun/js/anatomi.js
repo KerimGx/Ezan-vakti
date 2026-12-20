@@ -173,6 +173,13 @@ const AN = {};
     switch (tip) {
       case 'yok': return;
       case 'puf': { const sp = kivrim(x, y, a, L, kiv, 5); uzuv(sp, [w * .7, w * 1.4, w * 1.8, w * 1.6, w * 1.1, .2], Q.rp2 || rp, { puf: [w * .45, 1.3, 'iki'], son: .5, r: w * 1.6 }); if (Q.uc) { const e = sp[5]; uzuv(kivrim(e[0] - Math.cos(a + kiv) * w * 1.5, e[1] - Math.sin(a + kiv) * w * 1.5, a + kiv, w * 2, .4, 2), [w * 1.1, w * .9, .1], rampa(Q.uc), { puf: [w * .3, 1.4, 'iki'], son: .5 }); } return; }
+      case 'alevpuf': { // kabarık alev kuyruk: kızıl gövde, uçlara doğru sarı alev dilleri
+        const sp = kivrim(x, y, a, L, kiv, 5);
+        uzuv(sp, [w * .7, w * 1.4, w * 1.9, w * 1.8, w * 1.3, .2], R.ates, { puf: [w * .5, 1.5, 'iki'], son: .4, r: w * 1.7 });
+        for (let i = 2; i <= 5; i++) { const p = sp[i], q = sp[Math.max(0, i - 1)], d = Math.atan2(p[1] - q[1], p[0] - q[0]); SUS.alev(p[0], p[1], w * (.7 + i * .14), d - .5 - (i % 2) * .5, rampa('#ffc23a')); }
+        const e = sp[5]; SUS.alev(e[0], e[1], w * 1.5, a + kiv - .3, rampa('#ffe070'));
+        return;
+      }
       case 'yelpaze': { const n = 5; for (let i = 0; i < n; i++) { const b = a + kiv - .55 + i * 1.1 / (n - 1); uzuv(kivrim(x, y, b, L * (1 - Math.abs(i - 2) * .08), .15, 3), [w * .4, w * .65, w * .5, .05], i % 2 ? (Q.rp2 || rp) : rp, { son: .3 }); } return; }
       case 'yuzgec': case 'catal': {
         const sp = kivrim(x, y, a, L, kiv, 4); uzuv(sp, [w, w * .8, w * .55, w * .35, w * .3], rp, { son: .5 });
@@ -203,6 +210,7 @@ const AN = {};
   // Baş, burun ucundan kafatası arkasına giden bir omurgadan çizilir.
   // Q: { r, burun (0..1.6 baş yarıçapı cinsinden), burunKal, alin, cene, gaga, hortum, kulak:{...}, boynuz:{...}, goz, gozK, agiz, kizgin, sayi }
   function basCiz(hx, hy, Q, R) {
+    if (TS.basKayit) TS.basKayit(hx, hy, Q.r, Q);
     const r = Q.r, sn = Q.burun ?? .5, bk = Q.burunKal ?? .62, alin = Q.alin ?? 1, cene = Q.cene ?? .9;
     const tipX = hx - r * .5 - sn * r, tipY = hy + r * (.18 + sn * .08) + (Q.burunEgim || 0) * r;
     const rp = Q.rp || R.ana;
@@ -231,7 +239,7 @@ const AN = {};
     if (Q.tepe) Q.tepe(hx, hy - r, r);
     if (arka()) return;
     // yüz
-    const gs = r * (Q.gozK || .34), gx = hx - r * (Q.gaga ? .2 : sn < .12 ? .32 : .18), gy = hy - r * (Q.gaga ? .22 : .16);
+    const gs = r * (Q.gozK || .34) * (TS.gozCarpan || 1), gx = hx - r * (Q.gaga ? .2 : sn < .12 ? .32 : .18), gy = hy - r * (Q.gaga ? .22 : .16);
     if (Q.sayi === 1) goz(gx - r * .12, gy, gs * 1.25, Q.goz || 'iri', R.iris, false, Q.kizgin || 0);
     else {
       if (sn < .45) { const g = G(); g.save(); g.clip(kafa); goz(gx - r * .58, gy + r * .02, gs * .78, Q.goz || 'iri', R.iris, true, Q.kizgin || 0); g.restore(); }

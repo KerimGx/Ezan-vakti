@@ -11,11 +11,11 @@
   const V = AN_VERI, L = (i, ...st) => { V[i] = st; };
   // ---------------- ATEŞ / KÖZ ----------------
   // 0: kor tilkisi > alev kanatlı börü > boynuzlu güneş kurdu
-  L(0, 'dort:tilki kuyruk=alev kulak=uzun burun=.7 bacak=.8 goz=iri',
-    'dort:kurt kuyruk=alev kulak=puskul sirt=alev desen=kaplan ayak=pence kanat=alev kanatBoy=.6 duman',
-    'dort:kurt kuyruk=alev kuyrukSayi=3 kulak=sivri boynuz=yay yele=yele kanat=alev agiz=dis ayak=pence goz=keskin boy=1.2 aura=alev run');
+  L(0, 'dort:tilki kuyruk=alevpuf kuyrukUz=1.25 kuyrukAci=-.5 kuyrukKiv=-.8 kulak=sivri kulakUz=1.25 burun=.55 goz=iri yanak tuylu basOran=1.35 desen=benek',
+    'dort:kurt kuyruk=alevpuf kuyrukUz=1.2 kulak=puskul sirt=alev desen=kaplan ayak=pence kanat=alev kanatBoy=.6 yanak',
+    'dort:kurt kuyruk=alev kuyrukSayi=3 kulak=sivri boynuz=yay yele=yele kanat=alev agiz=dis ayak=pence goz=keskin boy=1.2 run kure=2');
   // 8: semender > ejder-kertenkele > kor ejderi
-  L(8, 'dort:kertenkele kuyruk=alev bacak=.7 basOran=1.2 goz=iri',
+  L(8, 'dort:kertenkele kuyruk=alev basOran=1.2 goz=iri',
     'iki:dino kuyruk=alev sirt=diken el=pence kanat=zar kanatBoy=.55 duman',
     'dort:kertenkele kanat=alev kanatBoy=1.3 boyun=7 boynuz=yay kuyruk=alev bacak=7 bacakStil=parmak agiz=dis goz=keskin aura=alev yildiz boy=1.2');
   // 66: alev ruhu > ifrit > alev şahı
@@ -27,7 +27,7 @@
     'dort:kabuk kabuk=diken kose sirt=alev desen=damar boyun=3 duman',
     'dik govde=fici kose tas desen=damar sirt=alev el=yumruk boynuz=koc boy=1.35 aura=alev duman');
   // 68: kor tayı > alev atı > kanatlı ateş küheylanı
-  L(68, 'dort:at kuyruk=alev bacak=1.2 basOran=1.25 goz=iri',
+  L(68, 'dort:at kuyruk=alev basOran=1.25 goz=iri',
     'dort:at yele=boyun kuyruk=alev boynuz=duz desen=simsek',
     'dort:at kanat=alev kanatBoy=1.3 kuyruk=alev boynuz=duz yele=boyun boy=1.25 aura=alev isik yildiz');
   // 69: kıvılcım serçesi > alev atmacası > güneş kuşu
@@ -44,9 +44,9 @@
     'dort:boga kose tas sirt=alev boynuz=koc desen=damar boy=1.3 aura=alev duman');
   // ---------------- SU ----------------
   // 1: su damlası tritonu > yunus-ejder > umman leviathan
-  L(1, 'ruh:damla kulak=yelpaze goz=iri',
-    'balik:yunus kulak=yelpaze sirt=tuy kuyruk=catal desen=halka',
-    'yilan kulak=yelpaze boynuz=yay sirt=yaprak biyik tac=hale kanat=zar boy=1.3 aura run');
+  L(1, 'kus:serce gaga=konik kanatAcik=1 kuyruk=catal tac=tuy goz=iri basOran=1.3 yanak',
+    'kus:kartal kanatAcik=1 tac=tuy kuyruk=yelpaze desen=pul goz=iri',
+    'yilan kulak=yelpaze boynuz=yay sirt=yaprak biyik tac=hale kanat=tuy kanatBoy=1.2 boy=1.3 run kure=3');
   // 6: iribaş > kurbağa savaşçı > taçlı bataklık kralı
   L(6, 'balik:balik sisman goz=iri desen=benek',
     'kurbaga desen=benek kese sirt=diken',
@@ -139,9 +139,9 @@
   L(173, 'yilan biyik kulak=yelpaze sirt=tuy tac=hale kanat=zar boy=1.35 aura run kure=3');
   // ---------------- BİTKİ ----------------
   // 2: filiz > yapraklı pars > orman bekçisi
-  L(2, 'bitki:filiz goz=iri',
-    'dort:kedi kulak=yaprak kuyruk=yaprak yele=yele desen=benek sirt=yaprak',
-    'dik:agac govde=V boynuz=geyik el=yaprak sirt=yaprak burun=.3 goz=keskin aura run boy=1.2');
+  L(2, 'dik govde=armut tac=mantar rc=#9a5a28 el=yaprak goz=iri yanak basOran=1.45 kanat=yaprak kanatBoy=.5',
+    'dort:kedi kulak=yaprak kuyruk=yaprak yele=yele desen=benek sirt=yaprak yanak',
+    'dik:agac govde=V boynuz=geyik el=yaprak sirt=yaprak burun=.3 goz=keskin run kure=3 boy=1.2');
   // 5: ipek böceği > koza > büyülü pervane
   L(5, 'bocek:tirtil goz=iri',
     'bocek:koza ucar desen=rumi',
@@ -197,7 +197,7 @@
     'ruh:bulut kulak=uzun tac=tac el=pence yildiz isik');
   // 17: kedi yavrusu > pars > arslan bey
   L(17, 'dort:kedi goz=iri',
-    'dort:kedi desen=benek bacak=1.2 kuyruk=puskul',
+    'dort:kedi desen=benek kuyruk=puskul',
     'dort:kedi yele=yele kuyruk=puskul kanat=tuy boy=1.25 goz=keskin aura isik');
   // 19: kuzu > bulut koç > fırtına koç
   L(19, 'dort:koyun goz=iri',
@@ -324,7 +324,7 @@
     'bocek:kirkayak tuylu',
     'yilan:solucan desen=simsek sirt=simsek tac=anten boy=1.25 aura=isin');
   // 115: diken volt > çakır kirpi > fırtına kirpi
-  L(115, 'dort:kirpi bacak=.6 goz=iri',
+  L(115, 'dort:kirpi goz=iri',
     'iki:dino sirt=kirpi',
     'iki:dino sirt=kirpi el=pence kanat=kristal boy=1.2 aura=isin');
   // 116: karınca > volt karınca > akım kraliçesi

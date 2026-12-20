@@ -6,8 +6,8 @@ android {
         applicationId 'com.kerimgx.yaratikavcisi'
         minSdk 24
         targetSdk 34
-        versionCode 27
-        versionName '24.0'
+        versionCode 28
+        versionName '25.0'
     }
     sourceSets { main { assets.srcDirs = ['../../oyun'] } }
     buildTypes {
