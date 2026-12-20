@@ -98,7 +98,7 @@ const TS = {};
     if (o.desen) o.desen(g);
     if (o.parla) { const [px, py, pr] = o.parla; g.fillStyle = boya(rp[4]); g.fill(elips(px, py, pr, pr * .7, -.5)); }
     g.restore();
-    if (o.cizgi !== false) { g.lineWidth = o.lw || .8; g.strokeStyle = boya(o.cr || rp[0]); g.stroke(p); }
+    if (o.cizgi !== false) { g.lineWidth = (o.lw || .8) * .8; g.lineJoin = 'round'; g.strokeStyle = boya(o.cr || karis(rp[0], rp[1], .4)); g.stroke(p); }
   }
   function dolu(p, c) { G.fillStyle = boya(c); G.fill(p); }
   function cizgi(p, c, lw = .8) { G.lineWidth = lw; G.lineCap = 'round'; G.lineJoin = 'round'; G.strokeStyle = boya(c); G.stroke(p); }
@@ -1043,7 +1043,23 @@ const TS = {};
       let n = 0; for (const j of [q - 4, q + 4, q - W * 4, q + W * 4]) if (d[j + 3]) n++;
       if (n <= 1) d[q + 3] = 0;
     }
-    // seçici kontur: dış kenar komşu rengin çok koyusu; alt/sağ kenar daha koyu
+    // v20 yumuşatma: iç bölgede tek piksellik "kırıntıları" (gölge bandı tırtıkları) komşu çoğunluğa kat
+    if (!golge) {
+      const s0 = new Uint8ClampedArray(d);
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+        const q = (y * W + x) * 4; if (!s0[q + 3]) continue;
+        const kom = [q - 4, q + 4, q - W * 4, q + W * 4]; let ayni = 0;
+        for (const j of kom) if (s0[j + 3] && s0[j] === s0[q] && s0[j + 1] === s0[q + 1] && s0[j + 2] === s0[q + 2]) ayni++;
+        if (ayni) continue;
+        // en sık komşu rengi bul (saydam komşu varsa dokunma: kenar pikseli)
+        let bos = false; const say = {};
+        for (const j of kom) { if (!s0[j + 3]) { bos = true; break; } const key = s0[j] << 16 | s0[j + 1] << 8 | s0[j + 2]; say[key] = (say[key] || 0) + 1; }
+        if (bos) continue;
+        let en = 0, ek = 0; for (const key in say) if (say[key] > en) { en = say[key]; ek = +key; }
+        if (en >= 2) { d[q] = ek >> 16 & 255; d[q + 1] = ek >> 8 & 255; d[q + 2] = ek & 255; }
+      }
+    }
+    // seçici kontur: dış kenar komşu rengin koyusu (v20: daha yumuşak ton); alt/sağ kenar biraz daha koyu
     const k = new Uint8ClampedArray(d), kontur = h2r(o.kontur || '#1a1024');
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       const q = (y * W + x) * 4; if (k[q + 3]) continue;
@@ -1053,8 +1069,20 @@ const TS = {};
         if (k[j + 3]) { n++; r += k[j]; gg += k[j + 1]; bb += k[j + 2]; if (dy < 0 || dx < 0) alt++; }
       }
       if (!n) continue;
-      const t = alt ? .78 : .62;
+      const t = alt ? .66 : .5;
       d[q] = r / n * (1 - t) + kontur[0] * t; d[q + 1] = gg / n * (1 - t) + kontur[1] * t; d[q + 2] = bb / n * (1 - t) + kontur[2] * t; d[q + 3] = 255;
+    }
+    // kenar yumuşatma: konturun basamak köşelerine yarı saydam ara piksel koy (merdiven görüntüsünü kırar)
+    {
+      const k2 = new Uint8ClampedArray(d);
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) {
+        const q = (y * W + x) * 4; if (k2[q + 3]) continue;
+        const L = k2[q - 4 + 3], Rr = k2[q + 4 + 3], U = k2[q - W * 4 + 3], D2 = k2[q + W * 4 + 3];
+        if (!((L || Rr) && (U || D2))) continue; // yalnız iç köşe (iki dik komşu)
+        let n = 0, r = 0, gg = 0, bb = 0;
+        for (const j of [q - 4, q + 4, q - W * 4, q + W * 4]) if (k2[j + 3]) { n++; r += k2[j]; gg += k2[j + 1]; bb += k2[j + 2]; }
+        d[q] = r / n; d[q + 1] = gg / n; d[q + 2] = bb / n; d[q + 3] = golge ? 255 : (n >= 3 ? 200 : 120);
+      }
     }
     if (golge) for (let i = 0; i < N; i++) { const q = i * 4; if (!d[q + 3]) continue; const v = golge === 'beyaz' ? 255 : 46; d[q] = d[q + 1] = v; d[q + 2] = golge === 'beyaz' ? 255 : 70; }
     if (o.saydam) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const q = (y * W + x) * 4; if (d[q + 3] && y > H * o.saydam) d[q + 3] = Math.max(60, 255 - (y - H * o.saydam) / (H * (1 - o.saydam)) * 200); }

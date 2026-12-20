@@ -5,6 +5,12 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v20 yenilikleri
+
+- **Yumuşak çizgiler:** Ottomonların dış konturu artık daha yumuşak, renkli bir tonda. Merdiven gibi kırılan kenar köşelerine yarı saydam ara pikseller ekleniyor. İç çizgiler daha ince ve daha açık. Gölge bantlarındaki tek piksellik tırtıklar temizleniyor.
+- **Osmanlı tarzı menü:** Panel lacivert zemin üstünde sekiz köşeli yıldız deseni, altın tezhip çerçeve ve çini şeritlerle süslendi. Başlık altın bir kartuşta, Geri tuşu kırmızı bir mühür.
+- **Yeni ana menü:** oyuncu kartı (ad, unvan, akçe, rozet, defter, oyun süresi), canlı takım şeridi (can çubuklarıyla), her bölüm için renkli madalyon ikonlu kartlar ve alt bilgiler (sıradaki namaz vakti, bulunduğun yer, görev özeti…). Yatay ekranda 4 sütunlu düzen.
+
 ## v19 yenilikleri
 
 - **Yeni anatomi motoru:** Ottomonlar artık daire ve üçgenlerden değil, omurgaya giydirilmiş "deri" eğrilerinden (Catmull-Rom) çiziliyor. Her gövde bir iskelet hattı ve kalınlık profiliyle oluşuyor; bacaklar eklemli, kollar dirsekli.
