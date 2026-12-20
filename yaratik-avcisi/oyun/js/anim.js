@@ -6,27 +6,18 @@
 // =====================================================================
 
 // ---------- küre çizimi (fırlatma için) ----------
-function atisTopuCiz(x, px, py, olcek, aci, kapak, renk = '#e8443a') {
+function atisTopuCiz(x, px, py, olcek, aci, kapak, tur = 'kure') {
   x.save(); x.translate(Math.round(px), Math.round(py)); x.scale(olcek, olcek); x.rotate(aci);
-  elips(x, 0, 0, 6, 6, '#1c1a2a'); x.fillStyle = '#f4f4f8'; x.beginPath(); x.arc(0, 0, 5, 0, Math.PI); x.fill();
-  R(x, -5, -.6, 10, 1.4, '#1c1a2a');
-  if (kapak > 0) { elips(x, 0, -.5, 4.6, 1.6 + kapak, '#fff8e0'); elips(x, 0, -.5, 3, 1 + kapak * .6, '#ffffff'); }
-  x.save(); x.translate(-5, 0); x.rotate(-kapak * 1.9); x.translate(5, 0);
-  x.fillStyle = '#1c1a2a'; x.beginPath(); x.arc(0, 0, 6, Math.PI, 0); x.fill();
-  x.fillStyle = renk; x.beginPath(); x.arc(0, 0, 5, Math.PI, 0); x.fill();
-  R(x, -3, -4, 2, 1, acik(renk, .5)); R(x, -5, -.6, 10, 1.4, '#1c1a2a');
-  x.restore();
-  elips(x, 0, 0, 1.9, 1.9, '#1c1a2a'); elips(x, 0, 0, 1.2, 1.2, kapak > 0 ? '#fff470' : '#ffffff');
+  ottotopCiz(x, tur, kapak, kapak > 0 ? '#fff470' : null);
   x.restore();
 }
-
 // Ottomonu küreyle sahaya gönder: eğitmen fırlatır → küre yay çizer → yere değip seker → havada açılır → ışıktan ottomon çıkar
 async function kureyleGonder(kim, ara = false) {
   if (!S) return;
   const o = kim === 'o', m = o ? oA() : dA();
   const bas = ara ? (o ? { x: -8, y: 96 } : { x: 200, y: 20 }) : (o ? { x: 60, y: 100 } : { x: 132, y: 24 });
   const son = o ? { x: 54, y: 150 } : { x: 144, y: 70 };
-  S.atis = { kim, bas, son, t0: performance.now(), ucus: 560, sekme: 300, ac: 0, olcek: o ? 1.5 : 1.1 };
+  S.atis = { kim, bas, son, t0: performance.now(), ucus: 560, sekme: 300, ac: 0, olcek: o ? 1.5 : 1.1, top: (m && m.top) || 'kure' };
   if (!ara) { if (o) S.benCikis = performance.now(); else S.egCikis = performance.now(); }
   bip(520, .04, 'triangle', .05); bip(780, .06, 'triangle', .04, .06);
   await bekle(S.atis.ucus * .5); bip(300, .05, 'square', .03);
@@ -116,7 +107,7 @@ function zaferEfekti() {
     const x = b, t = (now - A.t0) / A.ucus;
     if (A.ac) {
       const k = (now - A.ac) / 260; if (k > 1) return;
-      x.globalAlpha = 1 - k; atisTopuCiz(x, A.son.x, A.son.y - 8 - k * 6, A.olcek, 0, Math.min(1, k * 3)); x.globalAlpha = 1; return;
+      x.globalAlpha = 1 - k; atisTopuCiz(x, A.son.x, A.son.y - 8 - k * 6, A.olcek, 0, Math.min(1, k * 3), A.top); x.globalAlpha = 1; return;
     }
     let px, py, aci, olc = A.olcek;
     if (t < 1) {
@@ -127,7 +118,7 @@ function zaferEfekti() {
       px = A.son.x + k * 3 * (A.kim === 'o' ? 1 : -1); py = A.son.y - Math.abs(Math.sin(k * Math.PI)) * 10 - k * 8; aci = (A.kim === 'o' ? 1 : -1) * (14 + k * 3);
     }
     elips(x, A.son.x, A.son.y + 6, 6 * olc * .7, 1.6, 'rgba(20,10,40,.3)');
-    atisTopuCiz(x, px, py, olc, aci, 0);
+    atisTopuCiz(x, px, py, olc, aci, 0, A.top);
   };
 })();
 

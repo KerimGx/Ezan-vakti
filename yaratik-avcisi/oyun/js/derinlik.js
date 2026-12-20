@@ -202,8 +202,9 @@ function dunyaCiz25(now) {
       const ex = e.x * 16 - cx, ey = e.y * 16 - cy, z = Math.sin(now / 300 + e.x) > .6 ? 1 : 0;
       elips(x, ex + 8, ey + 13, 4, 1.5, 'rgba(0,0,0,.25)');
       elips(x, ex + 8, ey + 8 - z, 4.5, 4.5, '#2a2238'); elips(x, ex + 8, ey + 8 - z, 3.6, 3.6, '#ffffff');
-      x.fillStyle = e.esya.includes('ure') ? '#e8443a' : '#3a8ae8'; x.beginPath(); x.arc(ex + 8, ey + 8 - z, 3.6, Math.PI, 0); x.fill();
-      R(x, ex + 4, ey + 7.5 - z, 8, 1, '#2a2238'); R(x, ex + 7, ey + 7 - z, 2, 2, '#ffffff');
+      if (e.esya.includes('ure')) { x.save(); x.translate(ex + 8, ey + 8 - z); x.scale(.7, .7); ottotopCiz(x, e.esya); x.restore(); }
+      else { x.fillStyle = '#3a8ae8'; x.beginPath(); x.arc(ex + 8, ey + 8 - z, 3.6, Math.PI, 0); x.fill();
+      R(x, ex + 4, ey + 7.5 - z, 8, 1, '#2a2238'); R(x, ex + 7, ey + 7 - z, 2, 2, '#ffffff'); }
     } });
   }
   // insanlar ve ottomonlar

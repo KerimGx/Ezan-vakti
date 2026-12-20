@@ -354,9 +354,9 @@ const SOYLAR = [
 // TUR tablosu yaratiklar.js içinde kurulur (yeni soylar ve efsanevilerle birlikte)
 
 const ESYA = {
-  kure: { ad: 'Yakalama Küresi', fiyat: 200, ac: 'Vahşi ottomonları yakalar.', kure: 1 },
-  superKure: { ad: 'Süper Küre', fiyat: 600, ac: 'Yakalama şansı daha yüksek.', kure: 1.6 },
-  ultraKure: { ad: 'Ultra Küre', fiyat: 1200, ac: 'En güçlü yakalama küresi.', kure: 2.3 },
+  kure: { ad: 'Ottotop', fiyat: 200, ac: 'İznik firuzesi kapaklı, yakut düğmeli Ottotop. Vahşi ottomonları yakalar.', kure: 1 },
+  superKure: { ad: 'Süper Ottotop', fiyat: 600, ac: 'Lâciverdî kapaklı, çini benekli. Yakalama şansı daha yüksek.', kure: 1.6 },
+  ultraKure: { ad: 'Ultra Ottotop', fiyat: 1200, ac: 'Al kapaklı, altın laleli. En güçlü Ottotop.', kure: 2.3 },
   iksir: { ad: 'İksir', fiyat: 150, ac: '20 can verir.', can: 20 },
   super: { ad: 'Süper İksir', fiyat: 400, ac: '60 can verir.', can: 60 },
   hiper: { ad: 'Hiper İksir', fiyat: 900, ac: '200 can verir.', can: 200 },

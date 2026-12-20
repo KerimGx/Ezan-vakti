@@ -453,7 +453,7 @@ async function market() {
   await say('Esnaf: Hoş geldin, buyur! Neye ihtiyacın var?');
   const ids = MAGAZA[harita().magaza] || MAGAZA.kasaba;
   while (true) {
-    const i = await menu(ids.map(id => ({ html: `<div><b>${ESYA[id].ad}</b> — ${ESYA[id].fiyat} akçe<br><span style="font-size:12px;color:#666">${ESYA[id].ac} · Sende: ${O.canta[id] || 0}</span></div>` })), { panel: true, baslik: `🏪 Çarşı — 💰 ${O.para} akçe`, sutun: 1 });
+    const i = await menu(ids.map(id => ({ html: `<div>${OTTOTOP[id] ? ottotopImg(id) + ' ' : ''}<b>${ESYA[id].ad}</b> — ${ESYA[id].fiyat} akçe<br><span style="font-size:12px;color:#666">${ESYA[id].ac} · Sende: ${O.canta[id] || 0}</span></div>` })), { panel: true, baslik: `🏪 Çarşı — 💰 ${O.para} akçe`, sutun: 1 });
     if (i < 0) break;
     const id = ids[i], f = ESYA[id].fiyat;
     const j = await menu(['1 adet', '5 adet', '10 adet', 'Vazgeç'], { sutun: 2, baslik: `${ESYA[id].ad} — kaç tane?` });
@@ -555,7 +555,7 @@ async function cantaEkrani() {
   while (true) {
     const ids = cantaListesi(false);
     const kureler = ['kure', 'superKure', 'ultraKure'].map(k => O.canta[k] || 0);
-    const i = await menu(ids.map(id => `<div><b>${ESYA[id].ad}</b> ×${O.canta[id]}<br><span style="font-size:12px;color:#666">${ESYA[id].ac}</span></div>`), { panel: true, sutun: 1, baslik: '🎒 Çanta', icerik: `Küreler: ${kureler[0]} Normal · ${kureler[1]} Süper · ${kureler[2]} Ultra` + (ids.length ? '' : '<br>Başka eşyan yok.') });
+    const i = await menu(ids.map(id => `<div><b>${ESYA[id].ad}</b> ×${O.canta[id]}<br><span style="font-size:12px;color:#666">${ESYA[id].ac}</span></div>`), { panel: true, sutun: 1, baslik: '🎒 Çanta', icerik: `Ottotoplar: ${ottotopImg('kure')} ${kureler[0]} · ${ottotopImg('superKure')} ${kureler[1]} Süper · ${ottotopImg('ultraKure')} ${kureler[2]} Ultra` + (ids.length ? '' : '<br>Başka eşyan yok.') });
     if (i < 0) return;
     const j = await menu(O.takim.map(yaratikSatiri), { panel: true, sutun: 1, baslik: `${ESYA[ids[i]].ad} kime?` });
     if (j >= 0) await esyaKullan(ids[i], O.takim[j]);
@@ -674,7 +674,7 @@ async function turOyna() {
     } else if (s === 1) {
       const ids = cantaListesi(true);
       if (!ids.length) { await say('Çantan boş!', 1000); continue; }
-      const i = await menu(ids.map(id => `${ESYA[id].ad} ×${O.canta[id]}`), { sutun: 2, baslik: 'Çanta (B: geri)' });
+      const i = await menu(ids.map(id => `${OTTOTOP[id] ? ottotopImg(id, 18) + ' ' : ''}${ESYA[id].ad} ×${O.canta[id]}`), { sutun: 2, baslik: 'Çanta (B: geri)' });
       if (i < 0) continue;
       const id = ids[i];
       if (ESYA[id].kure) {
@@ -909,7 +909,7 @@ function kurePoz(now) {
 }
 function kureCiz(x, now) {
   const K = S.kure, P = kurePoz(now);
-  const kr = { kure: '#e8443a', superKure: '#3a7ae8', ultraKure: '#2a2a2a' }[K.renk] || '#e8443a';
+  const kr = (OTTOTOP[K.renk] || OTTOTOP.kure).kapakAcik;
   // ışık huzmesi (kapak açıkken ottomona)
   if (K.faz === 'ac' && P.kapak > .5) {
     const t = Math.min(1, (now - K.ft) / K.fs);
@@ -919,21 +919,8 @@ function kureCiz(x, now) {
     x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
   }
   if (K.faz === 'dus' || K.faz === 'sallan' || K.faz === 'kac') elips(x, KURE_YER.x, KURE_YER.y + 6, 6 - Math.max(0, (KURE_YER.y - P.y) / 12), 1.6, 'rgba(20,10,40,.3)');
-  x.save(); x.translate(Math.round(P.x), Math.round(P.y)); x.scale(1.4, 1.4); x.rotate(P.rot);
-  // alt yarı
-  elips(x, 0, 0, 6, 6, '#1c1a2a'); x.fillStyle = '#f4f4f8'; x.beginPath(); x.arc(0, 0, 5, 0, Math.PI); x.fill();
-  R(x, -5, -.6, 10, 1.4, '#1c1a2a');
-  if (P.kapak > 0) { // açık ağız: içi parlıyor
-    elips(x, 0, -.5, 4.6, 1.6 + P.kapak, '#fff8e0'); elips(x, 0, -.5, 3, 1 + P.kapak * .6, '#ffffff');
-  }
-  // kapak (üst yarı) arka menteşeden açılır
-  x.save(); x.translate(-5, 0); x.rotate(-P.kapak * 1.9); x.translate(5, 0);
-  x.fillStyle = '#1c1a2a'; x.beginPath(); x.arc(0, 0, 6, Math.PI, 0); x.fill();
-  x.fillStyle = kr; x.beginPath(); x.arc(0, 0, 5, Math.PI, 0); x.fill();
-  R(x, -3, -4, 2, 1, acik(kr, .5));
-  if (K.renk === 'ultraKure') { R(x, -3, -4, 1, 3, '#ffd840'); R(x, 2, -4, 1, 3, '#ffd840'); }
-  x.restore();
-  elips(x, 0, 0, 1.9, 1.9, '#1c1a2a'); elips(x, 0, 0, 1.1, 1.1, K.tamam ? '#ffe14a' : K.faz === 'sallan' && K.sallan ? (Math.floor(now / 90) % 2 ? '#ff5a4a' : '#fff') : '#fff');
+  x.save(); x.translate(Math.round(P.x), Math.round(P.y)); x.scale(1.35, 1.35); x.rotate(P.rot);
+  ottotopCiz(x, K.renk, P.kapak, K.tamam ? '#ffe14a' : K.faz === 'sallan' && K.sallan ? (Math.floor(now / 90) % 2 ? '#ff5a4a' : '#ffffff') : null);
   x.restore();
 }
 async function kureAt(kureId) {
@@ -977,6 +964,7 @@ async function kureAt(kureId) {
       const m = O.takim[i]; if (m.hp <= 0) continue;
       await xpVer(m, S.katilan.has(i) ? kazanc : Math.floor(kazanc / 2), !S.katilan.has(i));
     }
+    d.top = kureId;
     if (O.takim.length < 6) O.takim.push(d);
     else { O.kutu.push(d); await say(`Takımın dolu. ${ad(d)} Şifahane\'deki Emanet Sandığı\'na gönderildi.`); }
     S.kure = null; return true;
@@ -1096,8 +1084,9 @@ function dunyaCiz(now) {
     const ex = e.x * 16 - cx, ey = e.y * 16 - cy, z = Math.sin(now / 300 + e.x) > .6 ? 1 : 0;
     elips(x, ex + 8, ey + 13, 4, 1.5, 'rgba(0,0,0,.25)');
     elips(x, ex + 8, ey + 8 - z, 4.5, 4.5, '#2a2238'); elips(x, ex + 8, ey + 8 - z, 3.6, 3.6, '#ffffff');
-    x.fillStyle = e.esya.includes('ure') ? '#e8443a' : '#3a8ae8'; x.beginPath(); x.arc(ex + 8, ey + 8 - z, 3.6, Math.PI, 0); x.fill();
-    R(x, ex + 4, ey + 7.5 - z, 8, 1, '#2a2238'); R(x, ex + 7, ey + 7 - z, 2, 2, '#ffffff');
+    if (e.esya.includes('ure')) { x.save(); x.translate(ex + 8, ey + 8 - z); x.scale(.7, .7); ottotopCiz(x, e.esya); x.restore(); }
+    else { x.fillStyle = '#3a8ae8'; x.beginPath(); x.arc(ex + 8, ey + 8 - z, 3.6, Math.PI, 0); x.fill();
+    R(x, ex + 4, ey + 7.5 - z, 8, 1, '#2a2238'); R(x, ex + 7, ey + 7 - z, 2, 2, '#ffffff'); }
   }
   // varlıklar
   const varliklar = gorunenBina.map(b => ({ y: (b.y + 2) * 16 + 1, ciz: () => { const r = binaResmi(b); x.drawImage(r, b.x * 16 - 4 - cx, b.y * 16 - (r.ust || 26) - cy, r.width / 2, r.height / 2); } }));
@@ -1320,7 +1309,7 @@ function savasHUD() {
   if (S.dGoster || S.kure) hpKutu(5, 12, 94, dA(), S.gHP.d, false, S.iz.d);
   if (S.oGoster) hpKutu(94, 104, 94, oA(), S.gHP.o, true, S.iz.o);
   darbeYazilariCiz(g, performance.now());
-  if (S.eg) for (let i = 0; i < S.d.length; i++) { elips(g, 12 + i * 8, 44, 3, 3, '#2a2238'); elips(g, 12 + i * 8, 44, 2.3, 2.3, i < S.di || S.d[i].hp <= 0 ? '#888' : '#e8443a'); }
+  if (S.eg) for (let i = 0; i < S.d.length; i++) { g.save(); g.translate(12 + i * 8, 44); g.scale(.5, .5); if (i < S.di || S.d[i].hp <= 0) g.globalAlpha = .4; ottotopCiz(g, S.d[i].top || 'kure', 0, i < S.di || S.d[i].hp <= 0 ? '#777777' : null); g.restore(); }
 }
 function evrimCiz(now) {
   const x = b;

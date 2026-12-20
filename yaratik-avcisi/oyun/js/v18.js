@@ -72,10 +72,7 @@ function oyuncuAtisCiz(x, now, px, py) {
   x.strokeStyle = '#1e1a2e'; x.lineWidth = 1; x.stroke();
   if (D.top) { // elde ottomon küresi
     x.translate(L + 2, 0); x.rotate(-a);
-    x.fillStyle = '#1e1a2e'; x.beginPath(); x.arc(0, 0, 5.4, 0, Math.PI * 2); x.fill();
-    x.fillStyle = '#e8443a'; x.beginPath(); x.arc(0, 0, 4.4, Math.PI, 0); x.fill();
-    x.fillStyle = '#f8f8f8'; x.beginPath(); x.arc(0, 0, 4.4, 0, Math.PI); x.fill();
-    x.fillStyle = '#1e1a2e'; x.fillRect(-4.4, -.6, 8.8, 1.2); x.fillStyle = '#ffffff'; x.beginPath(); x.arc(0, 0, 1.4, 0, Math.PI * 2); x.fill();
+    x.scale(.85, .85); ottotopCiz(x, (typeof S !== 'undefined' && S && S.atis && S.atis.top) || (D.topTur) || 'kure');
   }
   x.restore();
   // savurma anında hız izi

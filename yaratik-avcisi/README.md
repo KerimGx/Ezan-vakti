@@ -5,6 +5,15 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v26.1 yenilikleri
+- **Ottotop:** Yakalama küresi oyuna özgü Ottotop'a dönüştü. Üç çeşidi var:
+  - **Ottotop:** İznik firuzesi kapak, krem gövde, altın çift kuşak, yakut düğme.
+  - **Süper Ottotop:** lâciverdî kapak, beyaz çini çiçekleri, firuze düğme.
+  - **Ultra Ottotop:** al kapak, altın lale motifi, gece mavisi gövde, zümrüt düğme.
+- Hepsinin tepesinde altın topuz, ortasında altın halkalı taş düğme var.
+- Atış, yakalama, savaşa gönderme, eğitmen elindeki top, yerdeki eşyalar ve rakip takım göstergesi Ottotop ile çiziliyor. Çarşıda ve çantada simgeleri görünüyor.
+- Yakalanan ottomon, yakalandığı Ottotop'u hatırlıyor ve savaşa o topla çıkıyor.
+
 ## v26 yenilikleri
 - **Yeni "nakış" çizim motoru:** Ottomonlar artık düz şekillerle boyanmıyor. Her biri hacimli parçalardan kuruluyor: elipsoit gövde ve baş, eklemli tüp bacak, kuyruk ve boynuz, dönel cisim (vazo, çan, mantar), şişirilmiş kanat, yaprak ve alev. Motor her piksel için derinlik ve yüzey yönünü hesaplıyor ve aynı gruptaki parçaları yumuşakça kaynaştırıyor.
 - **Piksel illüstrasyon gölgelemesi:** Her renk için 6 tonluk rampa var (gölgeler mora, ışıklar sarıya kayıyor). Ayrıca titreşimli ton geçişleri, parçaların birbirine düşürdüğü gölge, parlama, kenar ışığı, iç ve dış kontur kullanılıyor. Kürke tüy dokusu, sürüngene pul, kayaya çatlak, kumaşa dokuma işleniyor. Yeleler ve kabarık kuyruklar tüy tutamlarıyla çiziliyor.

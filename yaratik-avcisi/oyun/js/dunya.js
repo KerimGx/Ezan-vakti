@@ -48,7 +48,7 @@ const HARITALAR = {
       { id: 'bilge', x: 6, y: 12, yon: 'asagi', stil: STIL.bilge, ad: 'Bilge Ayşe', ozel: () => bilgeKonus() },
       { id: 'deniz0', x: 8, y: 12, yon: 'asagi', stil: STIL.deniz, ad: 'Deniz', gorunur: () => !B().deniz1, sozler: ['Deniz: Dedemin araştırmaları bitmek bilmiyor. Hadi, ottomonumuzu seçelim!'] },
       { id: 'anne', x: 16, y: 12, yon: 'sol', stil: STIL.anne, ad: 'Annen', sozler: ['Annen: Yorulursan eve gel, sıcak bir çorba hazır!', 'Annen: Ottomonlarını iyi besle ve onlara iyi davran, olur mu?'] },
-      { id: 'cocuk', x: 16, y: 6, yon: 'sol', stil: STIL.cocuk, sozler: ['Çimenlerde yürürken vahşi ottomonlar karşına çıkabilir!', 'Önce ottomonu zayıflat, sonra küre at. Canı ne kadar azsa yakalamak o kadar kolay!'] },
+      { id: 'cocuk', x: 16, y: 6, yon: 'sol', stil: STIL.cocuk, sozler: ['Çimenlerde yürürken vahşi ottomonlar karşına çıkabilir!', 'Önce ottomonu zayıflat, sonra Ottotop at. Canı ne kadar azsa yakalamak o kadar kolay!'] },
       { id: 'balikci', x: 12, y: 15, yon: 'yukari', stil: STIL.balikci, sozler: ['Su, ateşi söndürür. Ateş, bitkiyi yakar. Bitki de suyu emer!', 'Elektrik, taşa hiç işlemez. Taş tipi ottomonlar yere sağlam basar.'] }
     ],
     tabela: { '11,6': 'GÜNDOĞDU KASABASI — Güneşin ilk doğduğu yer.' }
@@ -373,7 +373,7 @@ async function bilgeKonus() {
   const gor = Object.keys(O.gorulen).length, yak = Object.keys(O.yakalanan).length;
   await say(`Bilge Ayşe: Defterinde ${gor} ottomon gördün, ${yak} tanesini yakaladın. Toplam ${TUR_SIRA.length} tür var!`);
   if (yak >= TUR_SIRA.length) { await say('Bilge Ayşe: İnanılmaz! Defteri tamamladın! Sen gerçek bir ottomon bilginisin! 🎉'); return; }
-  if (!O.canta.kure && !O.canta.superKure && !O.canta.ultraKure) { O.canta.kure = 5; melodi([880, 1175]); await say('Bilge Ayşe: Küren kalmamış! Al, sana 5 Yakalama Küresi.'); kaydet(); }
+  if (!O.canta.kure && !O.canta.superKure && !O.canta.ultraKure) { O.canta.kure = 5; melodi([880, 1175]); await say('Bilge Ayşe: Ottotopun kalmamış! Al, sana 5 Ottotop.'); kaydet(); }
   await say('Bilge Ayşe: ' + hedefMetni());
 }
 async function deniz1Olay() {
@@ -391,7 +391,7 @@ async function deniz1Olay() {
   await perde(.5, 150); await perde(0, 150);
   await say('Bilge Ayşe: Gençler... Neyse! Al, bunlar da senin.');
   O.canta.kure = (O.canta.kure || 0) + 5; O.canta.iksir = (O.canta.iksir || 0) + 3; melodi([784, 988, 1175]);
-  await say('5 Yakalama Küresi ve 3 İksir aldın!');
+  await say('5 Ottotop ve 3 İksir aldın!');
   await say('Bilge Ayşe: Son zamanlarda "Sis Örgütü" adında bir grup, efsanevi dört kristali çalmaya çalışıyormuş.');
   await say('Bilge Ayşe: Fısıltı Ormanı\'ndaki tapınaktan tuhaf haberler geliyor. Lütfen git ve neler olduğunu öğren!');
   await say('Bilge Ayşe: Ottomonların yorulursa kubbeli Şifahane\'ye ya da evine uğra. Çarşı\'dan alışveriş yapabilirsin. Binaların hepsine girebilirsin, konak sakinleri güzel hikâyeler anlatır!');
@@ -455,7 +455,7 @@ async function deniz4Olay() {
   B().deniz4 = 1;
   await say('Deniz: Sen gerçek bir şampiyonsun. Baron\'u durdur ve diyarı kurtar!');
   O.canta.hiper = (O.canta.hiper || 0) + 5; O.canta.canlandir = (O.canta.canlandir || 0) + 3; O.canta.ultraKure = (O.canta.ultraKure || 0) + 3; melodi([784, 988, 1175]);
-  await say('5 Hiper İksir, 3 Canlandırıcı ve 3 Ultra Küre aldın!');
+  await say('5 Hiper İksir, 3 Canlandırıcı ve 3 Ultra Ottotop aldın!');
   kaydet();
 }
 async function finalOlay() {

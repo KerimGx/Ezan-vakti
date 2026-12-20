@@ -260,7 +260,7 @@ async function cemaatNamaz(h, d, ad, rekat) {
     const ikram = ['sifaOtu', 'iksir', 'super', 'kure'][N.toplam % 4];
     if (ESYA[ikram]) { O.canta[ikram] = (O.canta[ikram] || 0) + 1; await say(`Cemaatten yaşlı bir amca, çıkışta sana bir ${ESYA[ikram].ad} ikram etti. "Yolun açık olsun evlat!"`); }
   }
-  if (d.cuma) { O.canta.superKure = (O.canta.superKure || 0) + 1; await say('Cuma namazının ardından cami avlusunda lokma dağıtılıyordu. Sana da bir Süper Küre hediye ettiler!'); }
+  if (d.cuma) { O.canta.superKure = (O.canta.superKure || 0) + 1; await say('Cuma namazının ardından cami avlusunda lokma dağıtılıyordu. Sana da bir Süper Ottotop hediye ettiler!'); }
   if (bes) {
     N.bes++; O.canta.canlandir = (O.canta.canlandir || 0) + 1; melodi([784, 988, 1175, 1568], .14);
     await say('İmam Efendi: Maşallah! Bugün beş vaktin hepsini cemaatle kıldın. Bu Canlandırma Otu senin olsun.');
