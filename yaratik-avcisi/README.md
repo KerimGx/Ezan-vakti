@@ -5,6 +5,12 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v23 yenilikleri
+
+- **Daha geniş görüş alanı:** Dünyada yakınlaştırma 1.28'den dikeyde 1.08'e, yatayda 1.0'a indi. Ekranda belirgin şekilde daha çok yer görünüyor.
+- **Konuşan kişi yanına gelir:** Bir hikâye konuşmasında konuşan kişi uzaktaysa önce yürüyüp yanına geliyor (engellerin etrafından dolaşarak), sana dönüyor, sonra konuşuyor. Oyunun başında Bilge Ayşe artık uzaktan değil, yanına gelip konuşuyor.
+- **Dolaşan kasabalılar:** Sıradan kasabalılar (dükkân sahibi, eğitmen ya da hikâye kişisi olmayanlar) yerlerinin etrafında kendi kendilerine dolaşıyor ya da etrafa bakınıyor. Dışarıda en fazla 2, ev içinde en fazla 1 kare uzaklaşıyorlar. Kapılara basmıyorlar ve yolunu kesmiyorlar. Konuşurken, menüdeyken ve namazda duruyorlar.
+
 ## v22 yenilikleri
 
 - **İç mekânlar ekrana sığıyor:** Cami, ev, çarşı, şifahane, konak ve arenada yakınlaştırma odanın tamamı görünecek şekilde otomatik hesaplanıyor. Camideki abdest muslukları gibi köşeler artık ekran dışında kalmıyor. Oda yine sığmazsa kamera o yönde oyuncuyu takip ediyor.
