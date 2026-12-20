@@ -145,7 +145,7 @@ function dunyaCiz25(now) {
   let px = O.x * 16, py = O.y * 16;
   if (hareket) { px += hareket.dx * 16 * hareket.t; py += hareket.dy * 16 * hareket.t; }
   let hx = px + 8, hy = py + 10;
-  if (h.ic) { hy = h.H * 8 + 6; hx = h.W * 16 <= 200 ? h.W * 8 : Math.max(96, Math.min(h.W * 16 - 96, hx)); }
+  if (h.ic) { if (typeof icKamera === 'function') [hx, hy] = icKamera(h, hx, hy); else { hy = h.H * 8 + 6; hx = h.W * 16 <= 200 ? h.W * 8 : Math.max(96, Math.min(h.W * 16 - 96, hx)); } }
   if (P25.hk !== O.harita || Math.hypot(hx - P25.Fx, hy - P25.Fy) > 64) { P25.Fx = hx; P25.Fy = hy; P25.hk = O.harita; }
   else { const k = 1 - Math.exp(-dt / 90); P25.Fx += (hx - P25.Fx) * k; P25.Fy += (hy - P25.Fy) * k; }
   const cx = P25.Fx - 96, cy = P25.Fy - P25.FY; // eski düz koordinatlar (yardımcı kodlar için)

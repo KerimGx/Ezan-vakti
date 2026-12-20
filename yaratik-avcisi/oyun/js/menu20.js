@@ -19,6 +19,7 @@
     ayar: '<path d="M10.4 2h3.2l.5 2.6 1.8.8 2.2-1.5 2.3 2.3-1.5 2.2.8 1.8 2.6.5v3.2l-2.6.5-.8 1.8 1.5 2.2-2.3 2.3-2.2-1.5-1.8.8-.5 2.6h-3.2l-.5-2.6-1.8-.8-2.2 1.5-2.3-2.3 1.5-2.2-.8-1.8L2 13.6v-3.2l2.6-.5.8-1.8-1.5-2.2 2.3-2.3 2.2 1.5 1.8-.8zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/>',
     kaydet: '<path d="M12 2.5 14 4.3l2.6-.4.8 2.5 2.5.8-.4 2.6 1.8 2-1.8 2 .4 2.6-2.5.8-.8 2.5-2.6-.4L12 21.5l-2-1.8-2.6.4-.8-2.5-2.5-.8.4-2.6-1.8-2 1.8-2-.4-2.6 2.5-.8.8-2.5 2.6.4z"/><path d="m8.4 12.2 2.4 2.4 4.8-5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
     yon: '<rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M10.5 18.5h3" stroke="#0006" stroke-width="1.4" stroke-linecap="round"/><path d="M3.4 9.5a8.6 8.6 0 0 1 3-5M20.6 14.5a8.6 8.6 0 0 1-3 5" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/>',
+    cikis: '<path d="M4 3h9a2 2 0 0 1 2 2v3h-2V5H5v14h8v-3h2v3a2 2 0 0 1-2 2H4z"/><path d="M10 11h8.2l-2.6-2.6L17 7l5 5-5 5-1.4-1.4 2.6-2.6H10z"/>',
     kapat: '<path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'
   };
   const svg = (k, cls = '') => `<svg class="msimge ${cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${S[k] || ''}</svg>`;
@@ -84,7 +85,7 @@
 .anaK .yz{display:flex;flex-direction:column;min-width:0;line-height:1.15}
 .anaK .yz b{font-size:clamp(14px,3.9vw,17px);color:#2a1a08}
 .anaK .yz small{all:unset;font-size:11.5px;color:#7a6440;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-#panel .mliste button.anaK.genis{grid-column:1/-1;min-height:46px!important;justify-content:center;background:linear-gradient(#8a2a1a,#5a160e)!important;border-color:#e8c060!important}
+#panel .mliste button.anaK.genis{grid-column:auto;min-height:64px!important;justify-content:center;background:linear-gradient(#8a2a1a,#5a160e)!important;border-color:#e8c060!important}
 #panel .mliste button.anaK.genis .yz b{color:#ffeebc}
 #panel .mliste button.anaK.genis .mad{width:30px;height:30px}
 #panel .mliste button.anaK.genis .mad .msimge{width:15px;height:15px}
@@ -150,6 +151,7 @@
         kart('ayar', '#4a5a8a', 'Ayarlar', 'Ses, ekran, görünüm'),
         kart('kaydet', '#6a3a9a', 'Kaydet', 'İlerlemeni mühürle'),
         kart('yon', '#2a5ab8', yatayMi ? 'Dikey oyna' : 'Yatay oyna', 'Ekran yönü'),
+        kart('cikis', '#2e3a6a', 'Ana Menü', 'Başlık ekranına dön'),
         kart('kapat', '#8a2a1a', 'Kapat', '', 'genis')
       ];
       const i = await menu(sec, { panel: true, sutun: yatayMi ? 4 : 2, baslik: 'Kâşif Defteri', ust: ustHTML(), listeCls: 'anaIzgara', baslangic: son });
@@ -164,6 +166,12 @@
       else if (i === 7) await ayarEkrani();
       else if (i === 8) { kaydet(); bip(880); await say('Oyun kaydedildi!'); }
       else if (i === 9) { ayar.yon = yatayMi ? 'dikey' : 'yatay'; ayarKaydet(); yonUygula(); if (!(window.Android && Android.yonAyarla)) await say('Telefonunu yan çevir; oyun yatay düzene kendiliğinden geçer.'); }
+      else if (i === 10) {
+        const j = await menu(['💾 Kaydet ve ana menüye dön', '↩️ Vazgeç'], { sutun: 1, baslik: 'Oyunun kaydedilip başlık ekranına dönülecek.' });
+        if (j !== 0) continue;
+        kaydet(); bip(660); await perde(1, 300);
+        window.ANA_MENUYE_DON = true; return;
+      }
       else return;
     }
   };

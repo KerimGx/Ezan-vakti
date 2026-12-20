@@ -1210,7 +1210,7 @@ function dunyaHUD(now) {
   g._st(4, 0, 0, 4, 4 * RX, 0); // v17: bundan sonrası (konum, vakit, mini harita) ekranın üstüne yapışır
   if (banner && now < banner.son) {
     const k = Math.min(1, (banner.son - now) / 300, (now - (banner.son - 2400)) / 300);
-    g.globalAlpha = Math.max(0, k); kutuCiz(g, 4, 4, 112, 17, 3, '#fffdf4', '#3a3552'); yazi('📍 ' + banner.m, 9, 15.5, 8, '#3a3552'); g.globalAlpha = 1;
+    g.globalAlpha = Math.max(0, k); kutuCiz(g, 4, 25, 112, 17, 3, '#fffdf4', '#3a3552'); yazi('📍 ' + banner.m, 9, 36.5, 8, '#3a3552'); // v22: MENÜ tuşunun altında g.globalAlpha = 1;
   }
 }
 function hpKutu(x, y, w, m, gHP, oyuncu, iz) {
