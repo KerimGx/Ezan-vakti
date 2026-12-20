@@ -574,7 +574,7 @@ async function defterEkrani() {
     const t = TUR_SIRA[i], T = TUR[t];
     if (!O.gorulen[t]) { await say('Bu ottomonu henüz görmedin.', 1100); continue; }
     const soy = T.tek ? '✨ Efsanevi — evrimleşmez' : SOYLAR[T.soy].ids.map(x => O.gorulen[x] ? TUR[x].ad : '???').join(' → ');
-    await bilgi(T.ad, `<div style="display:flex;gap:10px;align-items:center"><img src="${resimURL(t, !O.yakalanan[t])}" style="width:96px;height:96px;image-rendering:pixelated"><div><b style="font-size:18px">${T.ad}</b><br>${tipEtiket(T.tip)}<br><small>${O.yakalanan[t] ? T.ac : 'Yakalarsan hakkında daha çok şey öğrenirsin.'}</small></div></div><div style="margin-top:8px"><b>Evrim:</b> ${soy}</div>`);
+    await bilgi(T.ad, `<div style="display:flex;gap:10px;align-items:center"><img src="${resimURL(t, !O.yakalanan[t])}" style="width:96px;height:96px"><div><b style="font-size:18px">${T.ad}</b><br>${tipEtiket(T.tip)}<br><small>${O.yakalanan[t] ? T.ac : 'Yakalarsan hakkında daha çok şey öğrenirsin.'}</small></div></div><div style="margin-top:8px"><b>Evrim:</b> ${soy}</div>`);
   }
 }
 
@@ -1279,7 +1279,7 @@ function savasCiz(now) {
     const c0 = S.benCikis ? Math.max(0, Math.min(1, (now - S.benCikis - 260) / 320)) : 0; // v18: önce fırlatır, sonra çekilir
     if (typeof oyuncuAtisCiz === 'function') oyuncuAtisCiz(x, now, 20 - c0 * 90, 80); else x.drawImage(kisiResmi(OYUNCU_STIL, 'yukari', 0), 20 - c0 * 90, 80, 64, 80);
   }
-  x.imageSmoothingEnabled = false; // v25: keskin piksel ottomonlar
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high"; // v27: pürüzsüz ottomonlar
   if (S.dGoster && S.kure && S.kure.cek) {
     const k = Math.min(1, (now - S.kure.cek) / 700), e = Math.pow(k, 1.6), im = beyazSiluet(yaratikResmi(dA().tur)), sz = 64 * (1 - e * .95);
     const cx = 144 + (KURE_TEPE.x - 144) * e, cy = 42 + (KURE_TEPE.y - 42) * e;
@@ -1288,12 +1288,12 @@ function savasCiz(now) {
   } else if (S.dGoster) {
     const f = ofs('d'), [ix, iy] = darbeOfset('d', now), bz = darbeBeyaz('d', now); if (f.gor || bz) { x.globalAlpha = f.alfa; const s = 64 * f.olcek, im = yaratikResmi(dA().tur); x.drawImage(bz ? beyazSiluet(im) : im, Math.round(144 - s / 2 + f.dx + ix), Math.round(74 - s + f.dy + nefes + iy), s, s); x.globalAlpha = 1; }
   }
-  x.imageSmoothingEnabled = false;
+  x.imageSmoothingEnabled = true;
   if (S.kure) kureCiz(x, now);
   if (S.oGoster) {
     const f = ofs('o'), [ix, iy] = darbeOfset('o', now), bz = darbeBeyaz('o', now); if (f.gor || bz) { x.globalAlpha = f.alfa; const s = 84 * f.olcek, im = yaratikResmi(oA().tur, true); x.drawImage(bz ? beyazSiluet(im) : im, Math.round(52 - s / 2 + f.dx + ix), Math.round(158 - s + f.dy - nefes + iy), s, s); x.globalAlpha = 1; }
   }
-  x.imageSmoothingEnabled = false;
+  x.imageSmoothingEnabled = true;
   const ort = HARITALAR[O.harita].ortam;
   if (ort && ort !== 'karanlik') ortamCiz(x);
   if (ort === 'gece' || ort === 'karanlik') { x.fillStyle = 'rgba(20,14,50,.18)'; x.fillRect(-OX - 160, -OY - 160, LW + 320, LH + 320); }
@@ -1319,9 +1319,9 @@ function evrimCiz(now) {
   let tur = E.eski, golge = false;
   if (E.bitti) { tur = E.yeni; if (now - E.t1 < 400) { x.globalAlpha = 1 - (now - E.t1) / 400; R(x, ...TR(), '#fff'); x.globalAlpha = 1; } }
   else { const f = 2 + t * t * 20; tur = Math.sin(t * Math.PI * f) > 0 ? E.eski : E.yeni; golge = 'beyaz'; if (Math.random() < .3) parcacik({ x: 96 + rnd(-40, 40), y: 130, vy: -80, sekil: 'yildiz', boy: 2, renk: '#ffffff', omur: .8 }); }
-  x.imageSmoothingEnabled = false;
+  x.imageSmoothingEnabled = true;
   x.drawImage(yaratikResmi(tur, false, golge), 36, 20, 120, 120);
-  x.imageSmoothingEnabled = false;
+  x.imageSmoothingEnabled = true;
   fxCiz(x, now);
 }
 function baslikCiz(now) {

@@ -1071,7 +1071,7 @@ const URL_ON = {};
 function resimURL(tur, golge) {
   const k = tur + (golge ? 'G' : '');
   if (URL_ON[k]) return URL_ON[k];
-  const c = tuval(128, 128), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+  const c = tuval(128, 128), g = c.getContext('2d'); g.imageSmoothingEnabled = true;
   g.drawImage(yaratikResmi(tur, false, golge ? 'koyu' : false), 0, 0, 128, 128);
   return URL_ON[k] = c.toDataURL();
 }

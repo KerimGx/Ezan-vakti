@@ -5,6 +5,14 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v27 yenilikleri — piksel yok, pürüzsüz HD görünüm
+- **Ottomonlar HD:** Nakış motoru artık 256/336 piksel çözünürlükte, yumuşak hücre gölgelendirme ile çiziyor (dither ve sert bantlar yok). Kenar yumuşatma (siluet alt-örnekleme + FXAA benzeri geçiş), yumuşak düşen gölge, kenar ışığı, yumuşak kenarlı desenler (şerit, benek, kaplan, çini...), pürüzsüz dış kontur, yeni kaş ve göz kapağı çizimleri.
+- **Aura ve parıltılar** tuval kenarında kesilmeden yumuşakça söner; nesne Ottomonlarının eski motora düşmesine yol açan hata giderildi, mıknatıs modeli yenilendi.
+- **Dünya, savaş ve başlık ekranı** 4× tamponda, yumuşak örneklemeyle çiziliyor. Karakter, bina, ağaç ve karolar kenar yönlü Scale2x/4x büyütme ve hafif yumuşatmayla pürüzsüzleştiriliyor; savaş dekorları yüksek çözünürlüklü.
+- Menü, defter ve bilgi ekranlarındaki resimler artık pikselli değil.
+- Yavaş cihazlarda dünya kendiliğinden eski hafif tampona geçer; takımdaki Ottomonların resimleri boşta önceden hazırlanır.
+- Tüm oyun özellikleri korunmuştur.
+
 ## v26.1 yenilikleri
 - **Ottotop:** Yakalama küresi oyuna özgü Ottotop'a dönüştü. Üç çeşidi var:
   - **Ottotop:** İznik firuzesi kapak, krem gövde, altın çift kuşak, yakut düğme.

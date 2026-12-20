@@ -61,7 +61,7 @@
   function kure(g, M, col, S, n, seed) {
     const r = tohumla(seed);
     for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2 + r() * .8 + .4, x = M.cx + Math.cos(a) * M.w * .62, y = M.cy - M.h * .1 + Math.sin(a) * M.h * .28, rr = S * (.026 + r() * .012);
+      const a = (i / n) * Math.PI * 2 + r() * .8 + .4, rr = S * (.026 + r() * .012), x = Math.max(rr * 2.6, Math.min(S - rr * 2.6, M.cx + Math.cos(a) * M.w * .62)), y = M.cy - M.h * .1 + Math.sin(a) * M.h * .28;
       g.save(); g.globalCompositeOperation = Math.sin(a) < 0 ? 'destination-over' : 'source-over';
       const gr = g.createRadialGradient(x - rr * .3, y - rr * .3, 0, x, y, rr * 2.6);
       gr.addColorStop(0, '#ffffff'); gr.addColorStop(.25, acikR(col, .4)); gr.addColorStop(.42, rgba(col, .85)); gr.addColorStop(1, rgba(col, 0));
@@ -108,13 +108,21 @@
     const g = c.getContext('2d'), S = c.width, M = maske(c); if (!M.ic.length) return;
     const tip = TIP[tur.tip] ? TIP[tur.tip].renk : '#ffd040', col = P.renkF ? (D.p[P.renkF] || tip) : tip, seed = (tur.soy || 0) * 131 + (tur.asama || 1) * 17 + (arka ? 5 : 0);
     const efsane = D.efsane;
-    if (P.isik && !D.resim) isikKanat(g, M, P.isik === 1 ? col : (D.p[P.isik] || col), S, arka);
-    if (P.duman && !D.resim) duman(g, M, col, S, seed);
-    if ((P.aura || efsane) && !D.resim) aura(g, M, col, S, typeof P.aura === 'string' ? P.aura : (efsane ? 'isin' : ''));
-    if (P.run && !arka) run(g, M, col, S, seed);
+    // arka plan efektleri: ayrı katmanda çizilip kenarlara doğru yumuşakça söndürülür
+    const ak = D.hd ? tuval(S, c.height) : null, ag = ak ? ak.getContext('2d') : g;
+    if (P.isik && (!D.resim || D.hd)) isikKanat(ag, M, P.isik === 1 ? col : (D.p[P.isik] || col), S, arka);
+    if (P.duman && (!D.resim || D.hd)) duman(ag, M, col, S, seed);
+    if ((P.aura || efsane) && (!D.resim || D.hd)) aura(ag, M, col, S, typeof P.aura === 'string' ? P.aura : (efsane ? 'isin' : ''));
+    if (ak) {
+      const Hh = c.height; ag.globalCompositeOperation = 'destination-in';
+      let lg = ag.createLinearGradient(0, 0, S, 0); lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(.14, '#000'); lg.addColorStop(.86, '#000'); lg.addColorStop(1, 'rgba(0,0,0,0)'); ag.fillStyle = lg; ag.fillRect(0, 0, S, Hh);
+      lg = ag.createLinearGradient(0, 0, 0, Hh); lg.addColorStop(0, 'rgba(0,0,0,0)'); lg.addColorStop(.14, '#000'); lg.addColorStop(.86, '#000'); lg.addColorStop(1, 'rgba(0,0,0,0)'); ag.fillStyle = lg; ag.fillRect(0, 0, S, Hh);
+      g.save(); g.globalCompositeOperation = 'destination-over'; g.drawImage(ak, 0, 0); g.restore();
+    }
+    if (P.run && !arka && !D.hd) run(g, M, col, S, seed);
     if (P.kure) kure(g, M, col, S, P.kure === 1 ? 3 : P.kure, seed);
     if (P.yildiz || efsane) yildiz(g, M, col, S, P.yildiz > 1 ? P.yildiz : 7, seed);
-    if (D.resim && !D.saydam) { // efektleri de keskin piksele oturt
+    if (D.resim && !D.saydam && !D.hd) { // efektleri de keskin piksele oturt
       const im = g.getImageData(0, 0, S, c.height), d = im.data;
       for (let i = 3; i < d.length; i += 4) if (d[i] && d[i] < 255) { if (d[i] < 96) d[i] = 0; else { const a = d[i] / 255; d[i - 3] = Math.min(255, d[i - 3] / a); d[i - 2] = Math.min(255, d[i - 2] / a); d[i - 1] = Math.min(255, d[i - 1] / a); d[i] = 255; } }
       g.putImageData(im, 0, 0);
@@ -146,12 +154,12 @@
     let c;
     try {
       const mdl = window.OTT26 && typeof M26 !== 'undefined' ? window.OTT26(tur, D) : null;
-      if (mdl) { c = M26.ciz(mdl, arka ? AS / 2 : OS / 2, !!arka); D.resim = true; }
+      if (mdl) { c = M26.ciz(mdl, arka ? AS : OS, !!arka); D.resim = true; D.hd = true; }
       else c = TS.resimUret(D, arka ? AS : OS, !!arka, false, 'v19_' + tur.id);
       fantastik(c, D.P, D, tur, !!arka);
       if (golge) { const g = c.getContext('2d'); g.globalCompositeOperation = 'source-in'; g.fillStyle = golge === 'beyaz' ? '#ffffff' : '#2e2e46'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; }
     } catch (e) { console.warn('v24', tur.id, e && e.stack); return onceki(id, arka, golge); }
-    return (ON[k] = c);
+    c._hd = true; return (ON[k] = c);
   };
   try { yaratikResmi = yeni; } catch (e) { }
   window.yaratikResmi = yeni;
@@ -160,7 +168,7 @@
   const URL2 = {};
   const resimURL2 = function (tur, golge) {
     const k = tur + (golge ? 'G' : ''); if (URL2[k]) return URL2[k];
-    const c = tuval(256, 256), g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    const c = tuval(256, 256), g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     g.drawImage(yaratikResmi(tur, false, golge ? 'koyu' : false), 0, 0, 256, 256);
     return URL2[k] = c.toDataURL();
   };
@@ -170,11 +178,11 @@
   const kucuk2 = function (tur) {
     let c = KUC.get(tur); if (c) return c;
     c = tuval(64, 64); const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(yaratikResmi(tur), 0, 0, 64, 64);
-    KUC.set(tur, c); return c;
+    c._hd = true; KUC.set(tur, c); return c;
   };
   try { yaratikKucuk = kucuk2; } catch (e) { } window.yaratikKucuk = kucuk2;
   const st = document.createElement('style');
-  st.textContent = '#panel img,#menu img,.ybas img,.mliste img,.yaratikImg{image-rendering:pixelated!important}';
+  st.textContent = '#panel img,#menu img,.ybas img,.mliste img,.yaratikImg{image-rendering:auto!important}';
   document.head.appendChild(st);
 
   // ---------------- 4× savaş/evrim tamponu ----------------

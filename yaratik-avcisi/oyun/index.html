@@ -10,7 +10,7 @@ html,body{margin:0;height:100%;background:#1d1b2e;color:#fff;font-family:system-
 #app{display:flex;flex-direction:column;height:100%;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top)}
 #ekran{position:relative;width:100%;aspect-ratio:1/1;background:#000;overflow:hidden;flex:none}
 @media (min-aspect-ratio:3/4){#ekran{width:auto;height:62vh;margin:0 auto}}
-canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+canvas{width:100%;height:100%;display:block;image-rendering:auto}
 #dialog{position:absolute;left:2%;right:2%;bottom:2%;min-height:23%;background:#fffdf4;color:#222;border:4px solid #3a3552;border-radius:10px;padding:9px 13px 18px;font-size:clamp(14px,4.2vw,19px);line-height:1.35;display:none;box-shadow:0 3px 0 #0005}
 #dok{position:absolute;right:10px;bottom:3px;color:#d33;font-size:14px;animation:zip .7s infinite alternate;display:none}
 @keyframes zip{to{transform:translateY(3px)}}
@@ -26,7 +26,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 #panel .pust button{font:inherit;font-size:15px;background:#e0533d;color:#fff;border:0;border-radius:8px;padding:6px 12px}
 #panel .icerik{background:#fffdf4;color:#222;border-radius:10px;padding:10px;margin-bottom:8px;font-size:clamp(13px,3.8vw,16px);line-height:1.4}
 #panel .mliste{overflow-y:auto;padding-bottom:6px;flex:1;min-height:0;align-content:start}
-#panel .mliste button img{width:44px;height:44px;image-rendering:pixelated;flex:none}
+#panel .mliste button img{width:44px;height:44px;flex:none}
 .hpbar{height:7px;background:#555;border-radius:4px;overflow:hidden;margin:3px 0;width:100%}
 .hpbar i{display:block;height:100%}
 .etk{display:inline-block;font-size:11px;color:#fff;padding:1px 6px;border-radius:6px;font-weight:700;vertical-align:middle}
@@ -155,7 +155,7 @@ body{background:#141a3c}
 #panel .icerik{overflow-y:auto;flex:0 1 auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #panel .mliste:empty{display:none}
 .ybas{display:flex;gap:10px;align-items:center}
-.ybas img{width:84px;height:84px;image-rendering:pixelated;flex:none}
+.ybas img{width:84px;height:84px;flex:none}
 .yham{margin:6px 0 4px}
 .yhamle{border-left:4px solid var(--t);background:#ffffffa0;padding:3px 7px;margin:4px 0;border-radius:6px;line-height:1.25}
 .yhamle small{color:#5a4a3a}
@@ -278,5 +278,6 @@ body{background:#141a3c}
 <script src="js/v22.js"></script>
 <script src="js/v23.js"></script>
 <script src="js/v24.js"></script>
+<script src="js/hd27.js"></script>
 </body>
 </html>

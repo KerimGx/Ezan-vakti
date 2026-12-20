@@ -44,7 +44,7 @@
 
   // --- Dekor sprite'ları (billboard), dokuya uygun
   function dekor(tur, v, T) {
-    const [pa, pu, pk] = T.p, c = tuval(24, 32), x = c.getContext('2d'), r = tohum(v * 77 + tur.length);
+    const [pa, pu, pk] = T.p, c = tuval(96, 128), x = c.getContext('2d'), r = tohum(v * 77 + tur.length); x.scale(4, 4); x.imageSmoothingEnabled = true; // v27: yüksek çözünürlüklü dekor
     switch (tur) {
       case 'agac': x.drawImage(agacSprite(v % 3 === 2 ? 'servi' : 'yuvarlak', v), 0, 0, 16, 16, 0, 0, 24, 32); break;
       case 'cam': R(x, 11, 26, 3, 6, '#4a3020'); for (let i = 0; i < 4; i++) { const y0 = 2 + i * 6, w = 4 + i * 2.6; cokgen(x, [12, y0, 12 + w, y0 + 9, 12 - w, y0 + 9], '#1e4a3a'); cokgen(x, [12, y0 + 1, 12 + w - 1, y0 + 8, 12, y0 + 8], '#2e6a4e'); R(x, 12 - w, y0 + 8, w * 2, 1.4, '#ffffff'); } elips(x, 12, 3, 2, 1.4, '#ffffff'); break;
@@ -73,7 +73,7 @@
     const CW = GW * 2, CH = (192 + AT + AB) * 2;
     const T = ARKA_TEMA[ad2], c = tuval(CW, CH), x = c.getContext('2d'), r = tohum(ad2.length * 977 + 3);
     const ST = () => x.setTransform(2, 0, 0, 2, 2 * AX, 2 * AT);
-    x.imageSmoothingEnabled = false;
+    x.imageSmoothingEnabled = true;
     const [pa, pu, pk] = T.p;
     // 1) Gökyüzü/uzak manzara: eski çizimden (platformlar hariç) sıkıştırılarak ufka oturtulur
     const eskiElips = elips;

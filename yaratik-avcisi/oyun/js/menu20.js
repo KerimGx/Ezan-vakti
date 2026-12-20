@@ -59,7 +59,7 @@
 .oyDeger span{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:#0d1640aa;border:1px solid #e8c06099;white-space:nowrap}
 .oyTakim{display:flex;gap:6px;margin:0 2px 12px;padding:6px;border-radius:12px;background:#0d164099;border:1px solid #e8c06066;overflow-x:auto}
 .oyTakim .ty{flex:1 1 0;min-width:46px;max-width:70px;display:flex;flex-direction:column;align-items:center;padding:3px 2px;border-radius:10px;background:radial-gradient(circle at 50% 70%,#2a46a088,transparent 70%)}
-.oyTakim .ty img{width:46px;height:46px;image-rendering:pixelated}
+.oyTakim .ty img{width:46px;height:46px}
 .oyTakim .ty i{display:block;width:84%;height:4px;border-radius:2px;background:#0008;overflow:hidden;margin-top:1px}
 .oyTakim .ty i b{display:block;height:100%}
 .oyTakim .ty small{font-size:10px;color:#ffeebc;font-weight:700}
