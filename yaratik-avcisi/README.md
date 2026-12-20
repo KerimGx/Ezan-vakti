@@ -5,6 +5,12 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v24 yenilikleri
+- **Pürüzsüz Ottomonlar:** Ottomonlar artık piksel piksel değil; 256/336 piksellik tuvalde kenar yumuşatmalı çiziliyor, yumuşak dış hat ve hafif ışık-gölge hacmi alıyor. Savaş ve evrim sahnesi 4× tamponda çiziliyor; menü, defter ve takım resimleri de yumuşak ölçekleniyor.
+- **Fantastik melezler:** 174 soyun tamamı gerçek canlılarla fantastik öğeler harmanlanarak yeniden tasarlandı (ör. kor tilkisi → alev kanatlı börü → boynuzlu güneş kurdu). Evrimlerde iskelet ve gövde tipi değişiyor.
+- **Büyülü katman:** aura (alev, buz, ışın), parlayan Göktürk damgası rünleri, ışık kanatları, yörünge küreleri, ışıltılar ve ruh dumanı. Bu öğeler evrimle birlikte artıyor; efsaneviler ışın aurası ve yıldızlarla parlıyor.
+- **Büyüyen kentler:** Liman, Derinkuyu, Korkent, Buzyaka, Şimşekkent, Sazkent, Ayışığı ve Ejderkent genişledi. Yeni mahalleler, daha çok ev, çeşmeli ve fenerli meydanlar ile süsler eklendi. Eski kayıtlar korunuyor; konum geçersizse en yakın boş kareye taşınıyor.
+
 ## v23 yenilikleri
 
 - **Daha geniş görüş alanı:** Dünyada yakınlaştırma 1.28'den dikeyde 1.08'e, yatayda 1.0'a indi. Ekranda belirgin şekilde daha çok yer görünüyor.

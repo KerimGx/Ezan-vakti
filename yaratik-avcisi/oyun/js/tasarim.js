@@ -1089,6 +1089,37 @@ const TS = {};
     g.putImageData(im, 0, 0);
   }
 
+  // v24: YUMUŞAK (HD) SON İŞLEM — palete oturtma ve piksel kontur yok; kenarlar pürüzsüz.
+  //  • Dış kontur: çizimin kendi renklerinin koyulaştırılmış hâli, çevresine yumuşakça taşar
+  //  • Hafif hacim: sol üstten ışık, sağ alttan gölge (yalnız çizimin üstüne)
+  function isleHD(c, golge, o = {}) {
+    const W = c.width, H = c.height, g = c.getContext('2d');
+    const kop = tuval(W, H), kg = kop.getContext('2d'); kg.drawImage(c, 0, 0);
+    // yarı saydam kenarları sertleştirme: alfa eşiği yerine hafif kontrast (AA korunur)
+    const sil = tuval(W, H), sg = sil.getContext('2d');
+    sg.filter = 'brightness(0.32) saturate(1.35)'; sg.drawImage(kop, 0, 0); sg.filter = 'none';
+    sg.globalCompositeOperation = 'source-atop'; sg.fillStyle = o.kontur || '#1a1024'; sg.globalAlpha = .35; sg.fillRect(0, 0, W, H); sg.globalAlpha = 1;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H);
+    const r = Math.max(1.2, W / 128 * 1.35);
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g.drawImage(sil, Math.cos(a) * r, Math.sin(a) * r); }
+    g.drawImage(kop, 0, 0);
+    // hacim: ışık / gölge geçişi
+    g.globalCompositeOperation = 'source-atop';
+    const lx = o.arka ? W : 0;
+    const gr = g.createLinearGradient(lx, 0, W - lx, H); gr.addColorStop(0, 'rgba(255,250,235,.16)'); gr.addColorStop(.45, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(20,10,40,.22)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'source-over';
+    if (golge) { g.globalCompositeOperation = 'source-in'; g.fillStyle = golge === 'beyaz' ? '#ffffff' : '#2e2e46'; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
+    if (o.saydam) {
+      g.globalCompositeOperation = 'destination-in';
+      const sg2 = g.createLinearGradient(0, H * o.saydam, 0, H); sg2.addColorStop(0, 'rgba(0,0,0,1)'); sg2.addColorStop(1, 'rgba(0,0,0,.25)');
+      const ms = tuval(W, H), mg = ms.getContext('2d'); mg.fillStyle = '#000'; mg.fillRect(0, 0, W, H * o.saydam); mg.fillStyle = sg2; mg.fillRect(0, H * o.saydam, W, H * (1 - o.saydam));
+      g.drawImage(ms, 0, 0);
+      g.globalCompositeOperation = 'source-over';
+    }
+  }
+  TS.isleHD = isleHD;
+
   // =====================================================================
   //  RENK SETİ (bir aşamanın paleti)
   // =====================================================================
@@ -1139,7 +1170,7 @@ const TS = {};
     g.scale(k, k);
     tasarimCiz(g, D, arka);
     g.setTransform(1, 0, 0, 1, 0, 0);
-    isle(c, golge, { saydam: D.saydam, kontur: D.kontur });
+    if (D.hd) isleHD(c, golge, { saydam: D.saydam, kontur: D.kontur, arka }); else isle(c, golge, { saydam: D.saydam, kontur: D.kontur });
     return c;
   }
   TS.resimUret = resimUret; TS.tasarimCiz = tasarimCiz;

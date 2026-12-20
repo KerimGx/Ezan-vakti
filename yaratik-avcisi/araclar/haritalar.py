@@ -264,17 +264,17 @@ TEMA = {
     'kasaba': T_(z='.', d='T', k='T', ot=None, su='W', cicek='F', kaya='R', deko='', cati='rbhlyo', ev=7, cim='g', sira=(10, 6, 10, 10)),
     'cayir': T_(z='.', d='T', k='T', ot='g', su='W', cicek='F', kaya='R', deko='', cati='rhy', ev=2, sira=(8, 6, 8, 6)),
     'orman': T_(z='.', d='T', k='T', ot='g', su=None, cicek='F', kaya='R', deko='', cati='o', ev=1, sira=(8, 6, 8, 6)),
-    'liman': T_(z='.', d='T', k='T', ot=None, su='W', cicek='F', kaya=None, deko='e', cati='rbyhl', ev=6, sira=(8, 6, 0, 6)),
+    'liman': T_(z='.', d='T', k='T', ot=None, su='W', cicek='F', kaya=None, deko='eeYQ', cati='rbyhl', ev=9, meydan=3, sira=(8, 6, 0, 14)),
     'sahil': T_(z='K', d='T', k='T', ot='g', su='W', cicek=None, kaya='R', deko='Y', cati='hy', ev=2, sira=(0, 0, 0, 9)),
-    'magara': T_(z='C', d='c', k='c', ot=None, su='W', cicek=None, kaya='R', deko='k', cati='', ev=0, sira=(6, 6, 6, 6)),
-    'volkan': T_(z='v', d='V', k='V', ot='u', su='L', cicek=None, kaya='R', deko='', cati='o', ev=1, sira=(7, 6, 7, 6)),
-    'karli': T_(z='N', d='n', k='n', ot='G', su=None, cicek=None, kaya='R', deko='', cati='ab', ev=2, sira=(7, 6, 7, 6)),
+    'magara': T_(z='C', d='c', k='c', ot=None, su='W', cicek=None, kaya='R', deko='kkpeQ', cati='ab', ev=3, meydan=3, sira=(6, 6, 12, 12)),
+    'volkan': T_(z='v', d='V', k='V', ot='u', su='L', cicek=None, kaya='R', deko='eRkQ', cati='oar', ev=6, meydan=3, sira=(7, 6, 15, 13)),
+    'karli': T_(z='N', d='n', k='n', ot='G', su=None, cicek=None, kaya='R', deko='ekqQ', cati='abr', ev=6, meydan=3, sira=(7, 6, 15, 13)),
     'tapinak': T_(z='m', d='U', k='U', ot='g', su=None, cicek=None, kaya=None, deko='pk', cati='', ev=0, sira=(6, 6, 6, 4)),
     'yayla': T_(z='.', d='T', k='T', ot='g', su='W', cicek='F', kaya='R', deko='', cati='rh', ev=2, sira=(7, 6, 7, 6)),
-    'simsek': T_(z='.', d='T', k='T', ot='g', su=None, cicek='F', kaya=None, deko='e', cati='rbaly', ev=5, sira=(8, 6, 8, 6)),
-    'bataklik': T_(z='j', d='T', k='T', ot='z', su='s', cicek=None, kaya=None, deko='', cati='a', ev=1, sira=(7, 6, 7, 6)),
-    'perili': T_(z='.', d='t', k='t', ot='g', su=None, cicek=None, kaya=None, deko='Ze', cati='lo', ev=2, sira=(7, 6, 7, 6)),
-    'zirve': T_(z='d', d='x', k='x', ot='g', su=None, cicek=None, kaya='R', deko='', cati='ao', ev=1, sira=(7, 6, 7, 6)),
+    'simsek': T_(z='.', d='T', k='T', ot='g', su=None, cicek='F', kaya=None, deko='eeqQ', cati='rbaly', ev=9, meydan=3, sira=(8, 6, 16, 13)),
+    'bataklik': T_(z='j', d='T', k='T', ot='z', su='s', cicek='F', kaya=None, deko='eYQ', cati='aoh', ev=6, meydan=3, sira=(7, 6, 15, 13)),
+    'perili': T_(z='.', d='t', k='t', ot='g', su=None, cicek='F', kaya=None, deko='ZeeqQ', cati='loa', ev=6, meydan=3, sira=(7, 6, 15, 13)),
+    'zirve': T_(z='d', d='x', k='x', ot='g', su=None, cicek='F', kaya='R', deko='epqQ', cati='aor', ev=6, meydan=3, sira=(7, 6, 15, 13)),
 }
 YER_AD = {
     'kasaba': ['Bağlar Mahallesi', 'Değirmen Sokağı', 'Çınaraltı', 'Kuyubaşı', 'Gül Bahçesi'],
@@ -385,6 +385,7 @@ def genislet(ad, cek, tema, seed):
     ek = {'gizli': [], 'npcYer': [], 'tabela': {}, 'gizliEsya': [], 'kapilar': [], 'sandik': [], 'meyve': []}
     adlar = YER_AD[ad][:]; rnd.shuffle(adlar)
     gizli_konuldu = False
+    meydan_kalan = [tema.get('meydan', 0)]
     bolgeler.sort(key=len, reverse=True)
     zemin_cek = tema['z']
     for bi, comp in enumerate(bolgeler):
@@ -515,6 +516,20 @@ def genislet(ad, cek, tema, seed):
                 if koy(hucre, [on]): return True
                 return None
             dene(5, 3, ev, 140)
+        # v24: meydan — ortada çeşme, köşelerde fener, çevresi taş döşeli ve çiçekli
+        for i in range(1 if meydan_kalan[0] > 0 and False else 0):
+            def meydan(x0, y0, n=5):
+                hucre = []
+                for y in range(y0, y0 + n):
+                    for x in range(x0, x0 + n):
+                        dx, dy = x - x0, y - y0
+                        if (dx, dy) == (n // 2, n // 2): c = 'Q'
+                        elif dx in (0, n - 1) and dy in (0, n - 1): c = 'e'
+                        elif n == 5 and (dx in (0, 4) or dy in (0, 4)) and (dx + dy) % 2 == 0 and tema['cicek']: c = tema['cicek']
+                        else: c = 'P'
+                        hucre.append((x, y, c))
+                return koy(hucre) or None
+            if dene(5, 5, meydan, 300) or dene(3, 3, lambda x0, y0: meydan(x0, y0, 3), 200): meydan_kalan[0] -= 1
         # su birikintisi
         if tema['su']:
             for i in range(1 if rnd.random() < .7 else 2):
@@ -756,6 +771,63 @@ CAMI_YER, KENT_YER = {}, {}
 for ad in ('kasaba', 'liman', 'simsek', 'perili'): camiYerles(ad, CAMI[ad])
 for ad in KENT_BINA: kentYerles(ad)
 for ad in ('magara', 'volkan', 'karli', 'bataklik', 'zirve'): camiYerles(ad, 6)
+
+# ---------------- v24: MEYDANLAR ----------------
+# Tüm binalar yerleştikten sonra, düz ve boş alanlara çeşmeli/fenerli meydan konur.
+def meydanYerles(ad, adet):
+    m, ek = H[ad], EK[ad]; g, W, Hh = m.g, m.W, m.H
+    L, T = OFS[ad]; cek = CEK[ad]; tema = TEMA[ad]
+    duz = ({'.', 'P', 'F', 'R', 'e', 'k', 'Y', 'Z', 'q', 'p', tema['z']} | ({tema['ot']} if tema['ot'] else set())) - {tema['d']}
+    rnd = random.Random(sum(map(ord, ad)) * 131 + 7)
+    yasak = set(EKYASAK.get(ad, set()))
+    for x, y, *_ in ek['npcYer']:
+        for dx in range(-1, 2):
+            for dy in range(-1, 2): yasak.add((x + dx, y + dy))
+    for k in ek['tabela']: x, y = map(int, k.split(',')); yasak.add((x, y))
+    for x, y, *_ in ek['sandik'] + ek['meyve'] + ek['gizliEsya'] + ek['kapilar']:
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1): yasak.add((x + dx, y + dy))
+    for x0, y0, x1, y1 in ek['gizli']:
+        for y in range(y0 - 2, y1 + 3):
+            for x in range(x0 - 2, x1 + 3): yasak.add((x, y))
+    icinde = lambda x, y: L <= x < L + cek.W and T <= y < T + cek.H
+    konan = 0
+    for n in (5, 5, 5, 3, 3, 3, 3):
+        if konan >= adet: break
+        aday = []
+        for y0 in range(2, Hh - n - 2):
+            for x0 in range(2, W - n - 2):
+                ok = True
+                for y in range(y0 - 1, y0 + n + 1):
+                    for x in range(x0 - 1, x0 + n + 1):
+                        ic = x0 <= x < x0 + n and y0 <= y < y0 + n
+                        if icinde(x, y) or (x, y) in yasak or (ic and g[y][x] not in duz): ok = False; break
+                        if (y < y0 or y >= y0 + n or x < x0 or x >= x0 + n) and g[y][x] in 'wE)HMAS': ok = False; break
+                    if not ok: break
+                if ok: aday.append((rnd.random(), x0, y0))
+        aday.sort()
+        for _, x0, y0 in aday[:40]:
+            eski = {}
+            for y in range(y0, y0 + n):
+                for x in range(x0, x0 + n):
+                    dx, dy = x - x0, y - y0; eski[(x, y)] = g[y][x]
+                    if (dx, dy) == (n // 2, n // 2): c = 'Q'
+                    elif dx in (0, n - 1) and dy in (0, n - 1): c = 'e'
+                    elif n == 5 and (dx in (0, 4) or dy in (0, 4)) and (dx + dy) % 2 == 0 and tema['cicek']: c = tema['cicek']
+                    else: c = 'P'
+                    g[y][x] = c
+            hepsi = [(x, y) for y in range(Hh) for x in range(W) if g[y][x] in GECER]
+            if len(bfs(g, W, Hh, hepsi[0])) == len(hepsi):
+                konan += 1
+                for y in range(y0 - 3, y0 + n + 3):
+                    for x in range(x0 - 3, x0 + n + 3): yasak.add((x, y))
+                print('meydan', ad, (x0, y0, n))
+                break
+            for (x, y), c in eski.items(): g[y][x] = c
+    return konan
+
+
+for ad in ('liman', 'magara', 'volkan', 'karli', 'simsek', 'bataklik', 'perili', 'zirve'): meydanYerles(ad, TEMA[ad].get('meydan', 0))
 
 # ---------------- DOĞRULAMA ----------------
 hata = 0
