@@ -5,6 +5,13 @@ Türkçe, özgün bir yaratık toplama ve sıra tabanlı savaş oyunu. Tamamen p
 ## Kurulum (Android)
 `apk/Ottomon.apk` dosyasını telefona indirip açın ("Bilinmeyen kaynaklardan yükleme" izni gerekebilir). Önceki "Yaratık Avcısı" sürümünün üzerine güncelleme olarak kurulur.
 
+## v26 yenilikleri
+- **Yeni "nakış" çizim motoru:** Ottomonlar artık düz şekillerle boyanmıyor. Her biri hacimli parçalardan kuruluyor: elipsoit gövde ve baş, eklemli tüp bacak, kuyruk ve boynuz, dönel cisim (vazo, çan, mantar), şişirilmiş kanat, yaprak ve alev. Motor her piksel için derinlik ve yüzey yönünü hesaplıyor ve aynı gruptaki parçaları yumuşakça kaynaştırıyor.
+- **Piksel illüstrasyon gölgelemesi:** Her renk için 6 tonluk rampa var (gölgeler mora, ışıklar sarıya kayıyor). Ayrıca titreşimli ton geçişleri, parçaların birbirine düşürdüğü gölge, parlama, kenar ışığı, iç ve dış kontur kullanılıyor. Kürke tüy dokusu, sürüngene pul, kayaya çatlak, kumaşa dokuma işleniyor. Yeleler ve kabarık kuyruklar tüy tutamlarıyla çiziliyor.
+- **Ayrıntılı yüzler:** iris geçişli, çift parıltılı iri gözler; burun, ağız, diş, yanak allığı, kaş çıkıntısı.
+- **Tek tek modelleme:** 174 soyun her aşaması kendi tasarımından yeni şablonlara çevriliyor. Şablonlar: dört ayaklı (22 iskelet), iki ayaklı/dik (7 tip, 6 gövde biçimi, baş biçimi, kulak ve burun çeşidi), kuş (7), yılan ve denizatı, balık ve deniz canlıları (9), böcek ve eklembacaklılar (15), bitki (9), ruh (7), ahtapot, kalamar ve denizanası, balçık, kurbağa, salyangoz ve 40'tan fazla canlanmış nesne (semaver, kandil, sandık, saat, kılıç, kum saati...). Kıvılay soyu elle ayarlandı.
+- Takılar (altın kolye ve taş sarkaç), alev kuyrukları, kristal sırtlar, kanatlar ve taçlar şablonların parçası olarak hacimli çiziliyor.
+
 ## v25 yenilikleri
 - **Ayrıntılı piksel illüstrasyon tarzı:** Tüm Ottomonlar önce büyük tuvalde çiziliyor. Çizime doygun renk, hacim gölgesi, kenar ışığı ve gövdeye göre doku ekleniyor (tüy çizgileri, pul, taş çatlağı, metal parıltısı, yaprak damarı). Sonra 128 piksellik keskin ızgaraya indirilip rengine uygun koyu bir dış hatla çevriliyor.
 - **Altın takılar:** Kafası olan Ottomonların boynunda, türüne göre renkli taşı olan altın kolye ve sarkaç var.

@@ -145,7 +145,9 @@
     const P0 = D0.P, D = Object.assign({}, D0, { resim: true, hedef: D0.efsane ? 60 : [0, 42, 51, 58][D0.asama] || 52, doku: dokuSec(P0, tur), taki: takiVar(P0, tur), takiRenk: TAS_RENK[tur.tip] || '#e83a5a', p: Object.assign({}, D0.p, P0.ra ? { a: P0.ra } : {}, P0.rb ? { b: P0.rb } : {}, P0.rc ? { c: P0.rc } : {}) });
     let c;
     try {
-      c = TS.resimUret(D, arka ? AS : OS, !!arka, false, 'v19_' + tur.id);
+      const mdl = window.OTT26 && typeof M26 !== 'undefined' ? window.OTT26(tur, D) : null;
+      if (mdl) { c = M26.ciz(mdl, arka ? AS / 2 : OS / 2, !!arka); D.resim = true; }
+      else c = TS.resimUret(D, arka ? AS : OS, !!arka, false, 'v19_' + tur.id);
       fantastik(c, D.P, D, tur, !!arka);
       if (golge) { const g = c.getContext('2d'); g.globalCompositeOperation = 'source-in'; g.fillStyle = golge === 'beyaz' ? '#ffffff' : '#2e2e46'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'source-over'; }
     } catch (e) { console.warn('v24', tur.id, e && e.stack); return onceki(id, arka, golge); }
