@@ -1,0 +1,10 @@
+import { build, transform } from 'esbuild'; import fs from 'fs'; import path from 'path';
+const o = { bundle: true, minify: true, format: 'iife', target: ['chrome80'], charset: 'utf8', legalComments: 'none', write: false };
+const w = (await build({ ...o, entryPoints: ['src/worker.js'] })).outputFiles[0].text;
+const m = (await build({ ...o, entryPoints: ['src/main.js'], define: { 'globalThis.__WORKER': '__WK' } })).outputFiles[0].text;
+const R = { 'latin-ext': 'U+0100-0130,U+0132-0151,U+0154-024F,U+1E00-1EFF', latin: 'U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20BA' }; let f = '';
+for (const [n, p, ws] of [['Exo', 'exo-2', [500, 700]], ['Cinzel', 'cinzel', [700]]]) for (const k of ws) for (const s in R) f += `@font-face{font-family:${n};font-weight:${k};src:url(data:font/woff2;base64,${fs.readFileSync(`node_modules/@fontsource/${p}/files/${p}-${s}-${k}-normal.woff2`).toString('base64')}) format('woff2');unicode-range:${R[s]}}\n`;
+const js = (`window.__WK=${JSON.stringify(w)};` + m).replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
+const src = fs.readFileSync('src/index.html', 'utf8'); const css1 = src.match(/\/\*FONTS\*\/([\s\S]*?)<\/style>/)[1]; const css2 = await transform(css1, { loader: 'css', minify: true, target: ['chrome80'] });
+const h = src.replace(css1, () => css2.code).replace('/*FONTS*/', () => f).replace('/*SCRIPT*/', () => js);
+const out = process.argv[2] || 'android/app/src/main/assets/index.html'; fs.mkdirSync(path.dirname(out), { recursive: true }); fs.writeFileSync(out, h); console.log(out, (h.length / 1e6).toFixed(2) + ' MB');

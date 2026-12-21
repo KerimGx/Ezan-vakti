@@ -1,0 +1,11 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.ruhdas.kadimbag'
+    compileSdk 35
+    defaultConfig { applicationId 'com.ruhdas.kadimbag'; minSdk 24; targetSdk 35; versionCode 1; versionName '1.0' }
+    // Yan yükleme (sideload) için herkese açık parolalı hata ayıklama anahtarı; Play Store için kendi anahtarınızı kullanın.
+    signingConfigs { yan { storeFile file('../debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.yan } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false }
+}

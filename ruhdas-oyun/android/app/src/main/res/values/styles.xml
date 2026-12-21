@@ -1,0 +1,8 @@
+<resources>
+    <style name="Oyun" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/gece</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" xmlns:tools="http://schemas.android.com/tools" tools:targetApi="28">shortEdges</item>
+    </style>
+    <color name="gece">#070A16</color>
+</resources>
