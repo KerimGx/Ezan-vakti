@@ -23,4 +23,5 @@ Gereksinim: Node 18+, JDK 17+, Android SDK 35.
 ## Kaynak
 
 `data.js` canavar/hamle verisi · `mesh.js`, `creature.js` model ve animasyon · `world.js` bölgeler ve çizim ·
-`story.js` hikâye · `battle.js` savaş kuralları · `fx.js`, `audio.js` efekt ve ses · `ui.js`, `main.js` arayüz ve oyun akışı
+`story.js` hikâye · `battle.js` savaş kuralları · `fx.js`, `audio.js` efekt ve ses · `ui.js`, `main.js` arayüz ve oyun akışı ·
+`anim.js` canavar hareketleri · `evo.js` evrim sahnesi · `poly.js` eski Android WebView uyumluluğu

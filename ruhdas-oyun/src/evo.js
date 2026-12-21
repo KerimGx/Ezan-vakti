@@ -1,0 +1,60 @@
+// Evrim sinematiği — elemente göre değişen, sekiz planlık sahne
+import * as T from 'three';
+import { BYID, TYPES, stats } from './data.js';
+import { Actor } from './creature.js';
+import { KIT } from './fx.js';
+import { kf } from './anim.js';
+const V3 = T.Vector3, R = (a = 1) => (Math.random() - .5) * 2 * a, PI2 = Math.PI * 2, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), eo = t => 1 - Math.pow(1 - t, 3), eio = t => t * t * (3 - 2 * t);
+// koza: hangi enerji kabukları, hangi katı parça, kaç yıldırım
+const KOZA = { alev: { e: ['girdap', 'kubbe'], s: 'kaya' }, su: { e: ['su'], s: 0 }, doga: { e: ['girdap'], s: 'sarmasik', in: 1 }, simsek: { e: ['kubbe'], s: 0, b: 1 }, buz: { e: ['kubbe'], s: 'diken', in: 1 }, toprak: { e: ['kubbe'], s: 'kaya', in: 1 }, hava: { e: ['girdap', 'girdap'], s: 0 }, metal: { e: ['kubbe'], s: 'bicak', in: 1 }, zehir: { e: ['su', 'girdap'], s: 0 }, ruh: { e: ['kubbe', 'girdap'], s: 'kristal' }, isik: { e: ['kubbe', 'sutun'], s: 'kristal' }, golge: { e: ['karanlik'], s: 'diken', in: 1 }, ejder: { e: ['girdap', 'kubbe'], s: 'bicak' }, saf: { e: ['kubbe', 'sutun'], s: 'kristal' } };
+
+export async function evolution({ id, to, shiny, nick, before, after, x }) { // x: sahne bağlamı
+  const { VS, fx, stage, A, el, cam, tw, bg, tick } = x, nw = BYID[to], t = nw.types[0], K = KIT[t], c = K.c, c2 = K.c2, tcol = TYPES[t].c, KZ = KOZA[t] || KOZA.saf, last = !nw.evo, O = new V3(0, 0, 0);
+  const a = Actor.monster(id, { shiny, size: 1.6, cull: false, fur: 1, res: 60 }), b = Actor.monster(to, { shiny, size: last ? 2.15 : 1.9, cull: false, fur: 1, res: 72 }); a.still = b.still = true; await Promise.all([a.promise, b.promise]); VS.add(a, b); b.visible = false; tick.add(a); tick.add(b);
+  const ui = el('<div class="scr" id="evo"><h2 class="ev1"></h2><button class="btn sm skip">Geç ⏭</button></div>'), h = ui.querySelector('.ev1'), sk = ui.querySelector('.skip'); let skip = 0; sk.onclick = () => { skip = 1; x.fast(14); sk.remove(); }; const say = s => { h.style.opacity = 0; setTimeout(() => { h.innerHTML = s; h.style.opacity = 1; }, 180); };
+  const H = a.H, Hb = b.H, mid = new V3(0, H * .5, 0), midb = new V3(0, Hb * .52, 0), Cd = Math.max(3.6, H * 2.1, a.R * 3.6), Cb = Math.max(4.6, Hb * 2.25, b.R * 4.3), pf = stage.pf, orbs = [], shells = []; let hold = 1; // hold: kabuk ölçeği
+  a.rotation.y = .35; b.rotation.y = .3; bg.c1.value.set(tcol).multiplyScalar(.16); bg.c2.value.set(c2).multiplyScalar(.5); a.u.uEn.value.set(..._rgb(c), 0); b.u.uDisC.value.set(c2); pf.barsT = 1;
+  const orbit = (ang, r, y, ty, fov = 34, roll = 0) => { cam.p.set(Math.sin(ang) * r, y, Math.cos(ang) * r); cam.t.set(0, ty, 0); cam.fov = fov; cam.roll = roll; };
+  const bolt = () => { const q = Math.random() * PI2, r = 1.5 + Math.random(); fx.bolt(new V3(Math.cos(q) * r, R(.6) + 1.4, Math.sin(q) * r), new V3(R(.3), H * .5 + R(.4), R(.3)), c, .03, .22, 1); };
+
+  // 1) huzursuzluk — kalp atışı
+  orbit(.35, Cd * 1.15, H * .75, H * .48, 34); cam.cut = 1; say(`${nick} bir şey hissediyor…`); A.stop(); a.play('bak', 2.3);
+  await tw(2300, u => { const beat = Math.max(0, Math.sin(u * PI2 * 3)) ** 8; if (beat > .8 && !a.bt) { a.bt = 1; A.sfx('nabiz'); fx.ring(O, c, 1.6 + u, .6, .05); fx.light(mid, c, 14, 4); } if (beat < .2) a.bt = 0; a.u.uEn.value.w = beat * .55 + u * .25; orbit(.35 - u * .3, Cd * (1.15 - u * .3), H * (.75 - u * .1), H * .5, 34 - u * 3); bg.e.value = u * .25 + beat * .12; });
+
+  // 2) yükseliş — mühür çizilir, enerji toplanır
+  say('Işık bedenini sarıyor!'); A.sfx('sarj', 6.4); const rn = fx.en('mühür', 'duz', c, c2, 1e9, m => { m.position.set(0, .05, 0); }); rn.scale.setScalar(.01); const rn2 = fx.en('mühür', 'duz', c2, c, 1e9, m => { }); rn2.visible = false; a.play('yuksel', 3.0); let n = 0;
+  if (KZ.s) for (let i = 0; i < 14; i++) { const m = fx.solid(t, KZ.s, O, 1e9, () => { }); m.u0 = i / 14 * PI2; m.r0 = R(.5); m.sc = .16 + Math.random() * .16; orbs.push(m); }
+  const orbUp = (r, y, sp, k = 1) => { for (const [i, m] of orbs.entries()) { const q = m.u0 + x.time() * sp + m.r0 * .3; m.position.set(Math.cos(q) * r, y + Math.sin(q * 2 + i) * .35 + m.r0 * .7, Math.sin(q) * r); m.rotation.set(q * 2, q * 3 + i, q); m.scale.setScalar(m.sc * k); } };
+  await tw(3000, u => { const e = eio(u); rn.u.p.value = cl(u * 1.5); rn.scale.setScalar(1.1 + e * 1.3); a.position.y = e * .55; a.u.uEn.value.w = .25 + e * 1.1; bg.e.value = .25 + e * .35; pf.rbH = e * .12; orbUp(4.2 - e * 2, .2 + e * 1.1, 1.2 + e * 2.2, cl(u * 5)); x.light(1 - e * .5); fx.light(_v.copy(mid).setY(H * .5 + a.position.y), c, 10 + e * 22, 1); orbit(.05 + e * 2.7, Cd * (.95 + e * .25), H * (.65 - e * .3) + .15, H * .5 + a.position.y * .8, 31 + e * 9, Math.sin(e * 3.14) * .1); for (n += x.dt() * (24 + e * 70); n > 1; n--) { const q = Math.random() * PI2, r = 2.8 + Math.random(); fx.p(_v.set(Math.cos(q) * r, Math.random() * 2.4, Math.sin(q) * r), _w.set(-Math.sin(q) * 3, .6, Math.cos(q) * 3), Math.random() < .4 ? c2 : c, .15, .75, { to: _m.set(0, H * .5 + a.position.y, 0).clone(), k: K.k === 4 || K.k === 2 ? 0 : K.k }); } if (KZ.b && Math.random() < x.dt() * 7) bolt(); });
+
+  // 3) koza — eski ve yeni siluet yarışır
+  say(last ? 'Kadim güç uyanıyor!' : 'Biçimi değişiyor!'); const S0 = Math.max(H, a.R * 1.5) * .72, S1 = Math.max(Hb, b.R * 1.5) * .68, cy = .55 + H * .5; let fl = 0, was = 0;
+  for (const [i, k] of KZ.e.entries()) { const g = k === 'girdap' || k === 'sutun' ? (i ? 'taban' : 'huni') : 'kup', m = fx.en(k, k === 'sutun' ? 'boru' : g, i ? c2 : c, i ? c : c2, 1e9, () => { }); m.k = k; m.i = i; shells.push(m); }
+  const shellUp = (s, o, tm) => { for (const m of shells) { m.u.o.value = o; if (m.k === 'girdap') { m.position.set(0, 0, 0); const q = s * (m.i ? 1.15 : .95); m.scale.set(q, (cy + s) * 1.45, q); m.rotation.y = (m.i ? -1 : 1) * tm * 5; } else if (m.k === 'sutun') { m.position.set(0, 0, 0); m.scale.set(s * .9, 14, s * .9); } else { m.position.set(0, cy, 0); m.scale.setScalar(s * (1 + Math.sin(tm * 21) * .025)); m.rotation.y = tm * 2; } } };
+  rn2.visible = true; rn2.position.set(0, cy, 0); b.position.y = .55; b.u.uTint.value.set(2.2, 2.2, 2.4, 1); b.play('yuksel', 2.6); const bright = new T.Color(c2).lerp(_wh, .6);
+  await tw(last ? 3400 : 2700, u => { const e = u * u; a.u.uTint.value.set(bright.r * 2.1, bright.g * 2.1, bright.b * 2.1, cl(u * 5)); fl += x.dt() * (2 + e * 26); const nb = u > .22 && Math.sin(fl * 3.14) < (.25 - u) * 1.2 ? 1 : 0; if (nb !== was) { was = nb; if (u < .9) fx.burst(_v.set(0, cy, 0), c2, 5, 4, .12, .4, { k: 8 }); } a.visible = !nb; b.visible = !!nb; const g = 1 + Math.sin(fl * 6.28) * .05; a.scale.setScalar(g); b.scale.setScalar(.72 + e * .28); shellUp((S0 + (S1 - S0) * e) * cl(u * 5) * (1 + e * .12), cl(u * 4) * (.75 + e * .3), x.time()); orbUp(KZ.in ? 2.2 - eo(cl(u * 1.6)) * (2.2 - S0 * .95) : 2.2, cy, 3.4 + e * 9, KZ.in ? 1 + eo(u) * 1.7 : 1); rn2.scale.setScalar(S0 * 1.7 + e); rn2.rotation.set(1.2, 0, x.time() * 3); rn2.u.o.value = .7; rn.rotation.y = x.time() * (1 + e * 6); bg.e.value = .6 + e * .5; pf.rbH = .12 + e * .35; pf.sp = e * .55; x.shake(.02 + e * .16); x.light(.5 - e * .3); fx.light(_v.set(0, cy, 0), c, 30 + e * 50, 1); orbit(2.75 + e * 6.5, Cd * (1.2 - e * .22) + (Cb - Cd) * e * .6, .4 + Math.sin(u * 5) * .5 + H * .4, cy, 40 - e * 9, Math.sin(u * 9) * .06); if (Math.random() < x.dt() * (KZ.b ? 22 : 5 * e)) bolt(); for (n += x.dt() * 60 * u; n > 1; n--) { const q = Math.random() * PI2; fx.p(_v.set(Math.cos(q) * S1 * 1.3, Math.random() * .4, Math.sin(q) * S1 * 1.3), _w.set(0, 4 + Math.random() * 5, 0), Math.random() < .5 ? c : c2, .13, .7, { k: 8, d: .99 }); } });
+
+  // 4) sessizlik — tek noktaya çöküş
+  a.visible = false; b.visible = true; pf.sp = 0; pf.rbH = 0; A.sfx('sus'); h.style.opacity = 0; await tw(420, u => { const e = Math.pow(1 - u, 3); shellUp(S1 * e + .02, 1, x.time()); orbUp(S1 * e + .02, cy, 14, e * 2 + .1); b.scale.setScalar(Math.max(.02, e)); rn.scale.setScalar(2.4 * e + .01); rn2.scale.setScalar(2.4 * e + .01); bg.e.value = 1.1 * e; x.light(.2 * e); cam.fov = 31 - u * 6; });
+  await tw(230, () => { }); fx.p(_v.set(0, cy, 0), _w.set(0, 0, 0), '#ffffff', 3.2, .3, { k: 1 });
+
+  // 5) patlama
+  for (const m of [...shells, ...orbs, rn, rn2]) m.d = 1e-3; a.visible = false; tick.delete(a); A.sfx('evrimpat'); const P0 = new V3(0, cy, 0); stage.flash('#ffffff', 1.25); stage.shock(P0, 2.4); x.shake(.75); x.light(1.15);
+  b.visible = true; b.scale.setScalar(1); b.act = null; b.play('aura', 1.5); b.u.uTint.value.set(bright.r * 2, bright.g * 2, bright.b * 2, 1); b.u.uEn.value.set(..._rgb(c), 1.2); fx.impact(t, P0, O, last ? 1.9 : 1.45, {}); fx.pillar(O, c, '#ffffff', last ? 1.1 : .75, 16, 1.2); fx.ring(O, '#ffffff', 9, 1.1, .05); fx.ring(O, c, 6, 1.4, .3); fx.sphere(P0, c2, 6, .8); fx.burst(P0, c2, 90, 12, .16, 1.4, { k: 8, d: .96 }); fx.burst(P0, c, 60, 5, .3, 1.8, { k: K.k, g: K.g * .4, d: .95 }); if (KZ.s) fx.chunks(t, P0, 18, 8, .22, 1.7, KZ.s === 'sarmasik' ? 'kristal' : KZ.s);
+  orbit(-.5, Cb * 1.25, Hb * .4, Hb * .55, 46); cam.cut = 1; bg.e.value = 1.6;
+  await tw(1300, u => { b.u.uTint.value.w = cl(1 - u * 1.5); b.position.y = .55 * (1 - eio(cl(u * 1.4 - .2))); bg.e.value = 1.6 - u * 1.1; orbit(-.5 + u * .25, Cb * (1.25 + eo(u) * .1), Hb * (.4 + u * .15), Hb * .52, 46 - eo(u) * 8); if (last && Math.random() < x.dt() * 9) fx.pillar(new V3(R(3.4), 0, R(2) - 1.6), c, c2, .25, 9, .5); });
+  b.play('land', .5); fx.dust(O, '#c8c0b0', 18, 3); x.shake(.25);
+
+  // 6) tanıtım planı: ayaktan göze
+  const eyeY = Hb * (b.bs.head ? headY(b) : .8), z = Math.max(1.5, b.R * 2.1); b.hz = 1; b.blinkHold = 1; fx.aura(t, O, b.R * 1.4, Hb, .4, 6); cam.cut = 1;
+  await tw(1500, u => { const e = eio(u); orbit(.95 - e * .5, z * (1.12 + e * .12) + b.R * .5, .18 + e * eyeY, .22 + e * (eyeY - .2), 30); b.u.uEn.value.w = 1.1 - u * .5; fx.aura(t, O, b.R * 1.3, Hb, x.dt(), 3); bg.e.value = .5; });
+  A.sfx('isilti'); fx.glint(b.bs.head ? b.bs.head.getWorldPosition(_v).addScaledVector(_w.set(Math.sin(.3), .12, Math.cos(.3)), b.R * .45) : _v.set(0, eyeY, .5), .7); b.blinkHold = 0; await tw(520, u => { orbit(.45 - u * .06, z * 1.2 + b.R * .5, eyeY + .05, eyeY, 29 - u * 3); });
+
+  // 7) kükreme ve isim
+  orbit(-.42, Cb * 1.08, Hb * .28, Hb * .55, 40); cam.cut = 1; A.sfx('ses', to); b.play('roar', 1.7); stage.shock(_v.set(0, eyeY, .5), 1.5); x.shake(.55); pf.rb = .5; fx.rune(O, c, c2, Math.max(2.2, b.R * 2), 6, { sp: 9 }); fx.ring(O, c2, 5, .8, .05); fx.light(midb, c, 40, .8); A.sfx('evrimson'); x.fast(1);
+  h.remove(); sk.remove(); const d = after.map((v, i) => [['Can', 'Saldırı', 'Savunma', 'Ruh Gücü', 'Hız'][i], before[i], v]), card = el(`<div class="evk"><small>${nick} evrimleşti</small><h1>${[...nw.ad].map((q, i) => `<i style="animation-delay:${.25 + i * .06}s">${q === ' ' ? '&nbsp;' : q}</i>`).join('')}</h1><p>${nw.types.map(x.ty).join('')}</p><div class="evs">${d.map(([n, p, q], i) => `<div style="animation-delay:${.9 + i * .1}s"><span>${n}</span><b>${p}</b><em>→</em><b class="y">${q}</b></div>`).join('')}</div></div>`, ui);
+  let done = 0; ui.onclick = () => { done = 1; }; card.onclick = () => { done = 1; }; const go = Promise.race([new Promise(ok => { const f = () => done ? ok() : setTimeout(f, 60); setTimeout(f, 900); }), tw(6200, u => { bg.e.value = .45 + Math.sin(u * 12) * .05; pf.barsT = 0; b.u.uEn.value.w = Math.max(0, .6 - u * 2); if (u > .3 && !b.act && !b.hp2) { b.hp2 = 1; b.play('happy', 1.1); } orbit(-.42 + u * .7, Cb * (1.0 + eo(cl(u * 3)) * .04), Hb * (.28 + u * .25), Hb * .5, 40 - eo(cl(u * 3)) * 3); fx.aura(t, O, b.R * 1.4, Hb, x.dt(), 1.6); if (done) return true; })]); cam.off = .2; await go;
+  ui.remove(); pf.barsT = 0; pf.sp = pf.rbH = 0; bg.e.value = 0; cam.off = 0; for (const q of [a, b]) { tick.delete(q); q.dispose(); } x.light(1); x.fast(1);
+}
+const headY = b => { const p = new V3(); b.updateMatrixWorld(true); b.bs.head.getWorldPosition(p); return Math.min(.95, Math.max(.3, (p.y - b.position.y) / b.H)); };
+const _rgb = c => new T.Color(c).toArray(), _v = new V3(), _w = new V3(), _m = new V3(), _wh = new T.Color('#fff');
