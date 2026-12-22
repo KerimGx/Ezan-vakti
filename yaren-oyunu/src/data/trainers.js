@@ -7,8 +7,8 @@ export const TR = {
   aras0: { n: 'Aras', m: 'rakip', ai: 1, team: st => [[arasSp(st, 0), 4]], pay: 80, win: 'Vay canına! Sen bu işe doğuştan yatkınsın.' },
   // Gelincik Ovası
   efe: { n: 'Minik Efe', m: 'cocuk1', ai: 1, team: [['gelincik', 4]], pay: 60, pre: 'Benim Gelincik\'im en hızlı! İnanmıyorsan gel dene!', win: 'Yaa... Ama en hızlı yine de o, tamam mı?', post: 'Gelincik\'im sana bakıp kuyruk salladı. Sevdi seni!' },
-  cem: { n: 'Rüzgâr Cem', m: 'koylu1', ai: 1, team: [['leylim', 6], ['gelincik', 6]], pay: 90, pre: 'Rüzgâr durunca canım sıkıldı. Hadi biraz eser savuralım!', win: 'Oh, sanki biraz esti gibi!', post: 'Işığın çabuk biterse temel vuruşunu kullan; hem vurur hem ışık doldurur.' },
-  elif: { n: 'Değirmenci Elif', m: 'koylu2', ai: 1, team: [['kangalcik', 7], ['piril', 7]], pay: 110, pre: 'Değirmenler dursa da ben durmam. Kollarını sıva bakalım!', win: 'Un ufak ettin bizi!', post: 'Üç değirmen de dönmeye başlasın, bütün köye ekmek benden.' },
+  cem: { n: 'Rüzgâr Cem', m: 'koylu2', ai: 1, team: [['leylim', 6], ['gelincik', 6]], pay: 90, pre: 'Rüzgâr durunca canım sıkıldı. Hadi biraz eser savuralım!', win: 'Oh, sanki biraz esti gibi!', post: 'Işığın çabuk biterse temel vuruşunu kullan; hem vurur hem ışık doldurur.' },
+  elif: { n: 'Değirmenci Elif', m: 'koylu1', ai: 1, team: [['kangalcik', 7], ['piril', 7]], pay: 110, pre: 'Değirmenler dursa da ben durmam. Kollarını sıva bakalım!', win: 'Un ufak ettin bizi!', post: 'Üç değirmen de dönmeye başlasın, bütün köye ekmek benden.' },
   lale: { n: 'Lale', t: 'Ova Bekçisi', m: 'bekci1', ai: 2, boss: 1, team: [['gelincik', 6], ['virnil', 7], ['gelinsah', 8, { boss: .9 }]], pay: 400, win: 'Ne güzel... Yarenlerin sana güveniyor, ben de öyle.' },
   // Ak Teraslar
   temel: { n: 'Temel Reis', m: 'balikci', ai: 1, team: [['hamsik', 11], ['hamsik', 11], ['hamsik', 12]], pay: 160, pre: 'Üç hamsi bir tava eder mi, eder! Ama bunlar başka hamsi.', win: 'Uy! Horonu bozdun gitti!', post: 'Hamsik\'i olan aç kalmaz, canı da sıkılmaz.' },
@@ -26,13 +26,13 @@ export const TR = {
   kaya: { n: 'Usta Kaya', t: 'Vadi Bekçisi', m: 'bekci3', ai: 2, boss: 1, team: [['semavur', 23], ['kilimbaga', 23], ['balonik', 24], ['kayakangal', 25, { boss: 1.5 }]], pay: 1100, win: 'Ha ha! Kırk yıllık taşı yerinden oynattın evlat!' },
   // Kristal Mağara
   hasan: { n: 'Kristalci Hasan', m: 'madenci', ai: 2, team: [['akrebik', 26], ['bacakule', 28]], pay: 420, pre: 'Şşş, kristaller uyuyor. Sessizce düello edelim.', win: 'Uyandırdın hepsini!', post: 'Kristaller doğru sırayla çalınırsa şarkı söyler derler.' },
-  derya: { n: 'Gezgin Derya', m: 'koylu2', ai: 2, team: [['pervane', 27], ['karetta', 27]], pay: 430, pre: 'Mağarada üç gündür kimseyi görmedim. Düello edelim, sonra muhabbet!', win: 'Bu muhabbet iyi geldi.', post: 'Kuzeyden soğuk bir hava geliyor. Kalın giyin.' },
+  derya: { n: 'Gezgin Derya', m: 'koylu1', ai: 2, team: [['pervane', 27], ['karetta', 27]], pay: 430, pre: 'Mağarada üç gündür kimseyi görmedim. Düello edelim, sonra muhabbet!', win: 'Bu muhabbet iyi geldi.', post: 'Kuzeyden soğuk bir hava geliyor. Kalın giyin.' },
   sis2: { n: 'Lonca Kalfası', m: 'golge', ai: 2, team: [['karayaras', 29], ['golpar', 29]], pay: 460, pre: 'Kristallerin ışığını biz kestik. Karanlık daha huzurlu, anlamıyor musun?', win: 'Işık... gözlerimi acıtıyor. Ama güzelmiş.', post: 'Rüyamda hep annemin feneri vardı.' },
   aras2: { n: 'Aras', m: 'rakip', ai: 2, team: st => [['leyleka', 28], ['simcakal', 28], [arasSp(st, 1), 30]], pay: 600, win: 'Artık yenilmek canımı sıkmıyor. Seninle yürümek güzel.' },
   yildiz: { n: 'Yıldız', t: 'Mağara Bekçisi', m: 'bekci4', ai: 3, boss: 1, team: [['pervane', 30], ['simcakal', 30], ['nazarcik', 30], ['nazarhan', 32, { boss: 1.45 }]], pay: 1500, win: 'Gökyüzünde hesapladığım her olasılıkta sen vardın.' },
   // Ak Doruk
   kerem: { n: 'Dağcı Aslı', m: 'dagci', ai: 2, team: [['kardelik', 33], ['buzag', 33], ['kayakangal', 33]], pay: 560, pre: 'Zirveye varmadan önce ısınmak ister misin?', win: 'Terledim, üşütmesem bari!', post: 'Buzlu yerlerde acele eden düşer.' },
-  ozan: { n: 'Ozan Dadal', m: 'koylu1', ai: 2, team: [['leyleka', 34], ['karayaras', 34]], pay: 580, pre: 'Dağ başını duman almış... Bir türkü de senden olsun!', win: 'Nakaratı sen söyledin!', post: 'Bu düelloya bir türkü yakacağım.' },
+  ozan: { n: 'Ozan Dadal', m: 'koylu2', ai: 2, team: [['leyleka', 34], ['karayaras', 34]], pay: 580, pre: 'Dağ başını duman almış... Bir türkü de senden olsun!', win: 'Nakaratı sen söyledin!', post: 'Bu düelloya bir türkü yakacağım.' },
   sis3: { n: 'Lonca Ustası Zifir', m: 'golge', ai: 3, team: [['karapars', 35], ['simcakal', 35]], pay: 640, pre: 'Meşaleler yanarsa Ayaz uyanır. Buna izin veremem.', win: 'Belki de... uyanmasının vakti gelmiştir.', post: 'Gece Hanım eskiden böyle değildi.' },
   ayaz: { n: 'Ayaz', t: 'Doruk Bekçisi', m: 'bekci5', ai: 3, boss: 1, team: [['leyleka', 35], ['kardelen', 36], ['karapars', 36], ['buzboga', 39, { boss: 1.4 }]], pay: 2000, win: 'Buz bile bir gün suya karışır. Yolun açık olsun.' },
   // Sis Kalesi
