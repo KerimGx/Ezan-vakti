@@ -1,0 +1,20 @@
+{
+  "name": "yaren-sonen-fenerler",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Yaren: Sönen Fenerler - özgün yaratık dostluğu RPG'si",
+  "scripts": {
+    "models": "node tools/build-models.mjs",
+    "audio": "python3 tools/build_audio.py",
+    "build": "node tools/build-web.mjs",
+    "apk": "bash tools/build-apk.sh"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "^5.3.1",
+    "@fontsource/lemonada": "^5.3.1",
+    "@fontsource/nunito": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.180.0"
+  }
+}
