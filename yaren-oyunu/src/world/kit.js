@@ -3,8 +3,10 @@ import * as THREE from 'three';
 export const lin = h => { const c = new THREE.Color(h).convertLinearToSRGB(); return [c.r, c.g, c.b]; };
 const cc = new Map(); export const col = h => { if (Array.isArray(h)) return h; let c = cc.get(h); if (!c) cc.set(h, c = lin(h)); return c; };
 export const mixc = (a, b, t) => { a = col(a); b = col(b); return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; };
-export const rng = s => { let a = (s * 2654435761) >>> 0 || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
-const h2 = (x, y) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263); n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967295; };
+// 32 bitlik toplama 16'şar bitlik iki parçayla yapılır: sonuç her cihazda bit bit aynı kalır
+const add = (a, b) => { const l = (a & 65535) + (b & 65535); return ((a >>> 16) + (b >>> 16) + (l >>> 16) << 16) | (l & 65535); };
+export const rng = s => { let a = (Number.isInteger(s) && Math.abs(s) < 1e6 ? Math.imul(s, -1640531535) : (s * 2654435761) | 0) || 1; return () => { a = add(a, 0x6D2B79F5); let t = Math.imul(a ^ a >>> 15, 1 | a); t = add(t, Math.imul(t ^ t >>> 7, 61 | t)) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+const h2 = (x, y) => { let n = add(Math.imul(x, 374761393), Math.imul(y, 668265263)); n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967295; };
 export const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); const a = h2(i, j), b = h2(i + 1, j), c = h2(i, j + 1), d = h2(i + 1, j + 1); return a + (b - a) * f + (c - a + (a - b - c + d) * f) * g; };
 export const fbm = (x, y, o = 4) => { let s = 0, a = .5, t = 0; for (let i = 0; i < o; i++) { s += a * noise(x, y); t += a; a *= .5; x = x * 2.03 + 17.1; y = y * 2.03 + 9.7; } return s / t; };
 export const ss = (a, b, x) => { let t = (x - a) / (b - a); t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }; export const lerp = (a, b, t) => a + (b - a) * t;
