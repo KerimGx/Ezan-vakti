@@ -1,3 +1,9 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Yaren: Sönen Fenerler</title><link rel="stylesheet" href="app.css"></head>
-<body><canvas id="c"></canvas><div id="ui"></div><script src="app.js"></script></body></html>
+<body><canvas id="c"></canvas><div id="ui"></div><script>
+(function(){var d=document,m=function(t){if(window.STEP&&window.F&&F.W||d.getElementById('olmadi'))return;var e=d.createElement('div');e.id='olmadi';e.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:99;display:flex;align-items:center;justify-content:center;text-align:center;padding:12vh 14vw;background:#1d1438;color:#fff3d6;font:700 18px/1.6 Nunito,sans-serif';e.textContent=t;d.body.appendChild(e)};
+var g=null;try{g=d.createElement('canvas').getContext('webgl2')}catch(e){}
+if(!g)m('Bu telefonun grafik desteği oyunu açmaya yetmedi. Play Store\'dan "Android System WebView" ve "Chrome" uygulamalarını güncelleyip yeniden dene.');else{var x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}
+window.addEventListener('error',function(e){if(e&&e.message)m('Oyun açılırken bir sorun çıktı. Play Store\'dan "Android System WebView" uygulamasını güncelleyip yeniden dene. ('+String(e.message).slice(0,120)+')')});
+var c=d.getElementById('c'),t;c.addEventListener('webglcontextlost',function(){t=setTimeout(function(){location.reload()},5000)});c.addEventListener('webglcontextrestored',function(){clearTimeout(t)})})();
+</script><script src="app.js"></script></body></html>
