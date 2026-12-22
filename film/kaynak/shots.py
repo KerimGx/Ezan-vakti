@@ -235,7 +235,8 @@ def s_ates():
 def s_fetih():
     reset((.70, .46, .30), 2600, [(-1, (.2, .15, .1)), (0, (1.1, .72, .42)), (.12, (.7, .56, .48)), (.5, (.2, .33, .5)), (1, (.07, .16, .34))], .85); M = std(); rnd = random.Random(4)
     fn = lambda X, Y: valley(X, Y); terrain('mt', fn, -420, 420, 150, 760, 620, 420, M['rock'], 'far'); terrain('fl', fn, -260, 260, -60, 152, 420, 300, M['rock'], 'mid')
-    kaaba((0, 22, .5), .62, M['cloth'], M['stone'], None, M['wood']); mecca(M, fn, rnd, .02, 230, 38)
+    lib3d.FOG['on'] = False; M['cloth'] = mat('ortu', (.0022, .0022, .0026), (.0045, .0045, .005), scale=.6, rough=.8, bump=.15, bscale=9, spec=.12); lib3d.FOG['on'] = True
+    kaaba((0, 22, -.15), .62, M['cloth'], M['stone'], None, M['wood']); mecca(M, fn, rnd, .02, 230, 38)
     r = rock('r', M['rock'], 5, 'near', 1, 5); r.location = (-24, -30, 1); r.scale = (11, 6, 6); r = rock('r2', M['rock'], 15, 'near', 1, 5); r.location = (25, -31, 0); r.scale = (11, 6, 5.2)
     sun((-.6, .5, .3), (1, .74, .46), 4.4, .01); camera((0, -58, 9.5), (0, 40, 14.5), 30); META['kaaba'] = project((0, 22, 7)); return ['far', 'mid', 'near'], .1
 

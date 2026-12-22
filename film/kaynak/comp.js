@@ -22,12 +22,12 @@ const LOOK = {
   mirac: { sky: [[0, [3, 6, 24]], [.35, [12, 22, 62]], [.62, [44, 60, 116]]], stars: 1.5, milky: 1, dust: { n: 40, v: 8, c: [210, 220, 255], a: .18 } },
   yol: { sky: [[0, [4, 8, 28]], [.3, [14, 26, 64]], [.5, [48, 66, 112]]], stars: .9, cloud: .35, cc: [90, 110, 160], moon: [.74, .17, 46], dust: { n: 170, v: 120, c: [190, 205, 240], a: .22 } },
   sevr: { sky: [[0, [14, 20, 54]], [.3, [50, 56, 104]], [.58, [136, 122, 150]]], stars: .7, moon: [.60, .24, 34], dust: { n: 70, v: 9, c: [200, 215, 255], a: .35, front: 1 } },
-  medine: { sky: [[0, [52, 108, 164]], [.3, [138, 170, 186]], [.52, [255, 212, 158]]], cloud: 1, cc: [255, 226, 196], sun: [.10, .36, [255, 216, 150], 820, .5], dust: { n: 110, v: 24, c: [255, 232, 180], a: .4 }, birds: [16, .30, 5] },
+  medine: { sky: [[0, [52, 104, 158]], [.22, [128, 160, 180]], [.42, [250, 208, 156]]], cloud: 1, cc: [255, 226, 196], sun: [.11, .385, [255, 196, 118], 880, .62], dust: { n: 110, v: 24, c: [255, 232, 180], a: .4 }, birds: [16, .30, 5] },
   ates: { sky: NIGHT.map(([p, c]) => [p * .8, c]), stars: 1, cloud: .4, cc: [80, 80, 110], dust: { n: 200, v: 16, up: 46, c: [255, 160, 70], a: .7, front: 1 } },
-  fetih: { sky: [[0, [44, 100, 166]], [.22, [130, 164, 190]], [.42, [255, 214, 158]]], cloud: 1, cc: [255, 228, 196], sun: [.15, .30, [255, 220, 160], 860, .5], dust: { n: 90, v: 26, c: [255, 232, 190], a: .34 }, birds: [44, .26, 2] },
+  fetih: { sky: [[0, [44, 100, 166]], [.22, [130, 164, 190]], [.42, [255, 214, 158]]], cloud: 1, cc: [255, 228, 196], sun: [.15, .30, [255, 200, 124], 900, .62], dust: { n: 90, v: 26, c: [255, 232, 190], a: .34 }, birds: [44, .26, 2] },
   veda: { sky: [[0, [70, 92, 142]], [.22, [172, 140, 140]], [.42, [255, 196, 124]]], cloud: 1.1, cc: [255, 206, 156], sun: [.70, .30, [255, 206, 126], 860, .72], dust: { n: 150, v: 40, c: [255, 220, 160], a: .4 } },
   vefat: { sky: [[0, [3, 6, 22]], [.35, [12, 20, 54]], [.6, [40, 54, 98]]], stars: 1.1, milky: .6, cloud: .3, cc: [80, 96, 140], moon: [.80, .17, 40, 1], dust: { n: 40, v: 8, c: [255, 210, 150], a: .22 } },
-  ravza: { sky: [[0, [58, 92, 156]], [.3, [148, 142, 172]], [.55, [252, 190, 146]]], cloud: 1, cc: [255, 206, 180], sun: [.06, .42, [255, 206, 150], 820, .52], dust: { n: 70, v: 16, c: [255, 230, 190], a: .3 }, birds: [36, .30, 8] },
+  ravza: { sky: [[0, [58, 92, 156]], [.3, [148, 142, 172]], [.55, [252, 190, 146]]], cloud: 1, cc: [255, 206, 180], sun: [.06, .42, [255, 190, 126], 860, .62], dust: { n: 70, v: 16, c: [255, 230, 190], a: .3 }, birds: [36, .30, 8] },
 };
 const CAP = { dogum: ['571', 'Mekke'], yetim: ['Çocukluk', 'Yetim büyüyen bir çocuk'], emin: ['Gençlik', 'Kervan yolları'], hira: ['610', 'Nur Dağı · Hira'], davet: ['Davet', 'Mekke yılları'], mirac: ['İsrâ ve Miraç', 'Kudüs'], yol: ['622', 'Hicret'], medine: ['Medine', 'Mescid-i Nebevî'], ates: ['630', 'Mekke\'nin fethi'], veda: ['632', 'Arafat · Vedâ Haccı'], vefat: ['8 Haziran 632', 'Medine'], ravza: ['Bugün', 'Mescid-i Nebevî · Medine'] };
 /* kamera: yakınlaşma ve kayma, katman derinliğine göre (paralaks) */
@@ -45,7 +45,7 @@ function vn(w, h, seed, sc, oct, sx = 1) { // değer gürültüsü → Float32
   } return out
 }
 function glow(c) { const k = c.join(); if (GLOWS[k]) return GLOWS[k]; const q = mk(256, 256), x = q.getContext('2d'), d = x.createRadialGradient(128, 128, 0, 128, 128, 128); for (let i = 0; i <= 24; i++) { const u = i / 24; d.addColorStop(u, rgb(c, Math.pow(1 - u, 2.6))) } x.fillStyle = d; x.fillRect(0, 0, 256, 256); return GLOWS[k] = q }
-function add(c, x, y, r, a) { if (a <= .002) return; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, a); g.drawImage(glow(c), x - r, y - r, 2 * r, 2 * r); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over' }
+function add(c, x, y, r, a, mode = 'lighter') { if (a <= .002) return; g.globalCompositeOperation = mode; g.globalAlpha = Math.min(1, a); g.drawImage(glow(c), x - r, y - r, 2 * r, 2 * r); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over' }
 
 async function init(ids) {
   TL = await (await fetch('timeline.json')).json(); const fonts = [['Amiri', 'amiri-arabic-400-normal'], ['AmiriQ', 'amiri-quran-arabic-400-normal'], ['Corm', 'cormorant-garamond-latin-500-normal', 1], ['CormI', 'cormorant-garamond-latin-500-italic', 1], ['EB', 'eb-garamond-latin-400-normal', 1], ['EBI', 'eb-garamond-latin-400-italic', 1]];
@@ -62,7 +62,7 @@ const tint = {}; function cloudC(k, c) { const key = k + c.join(); if (tint[key]
 function camOf(id, p) { const c = CAM[id], e = p * .85 + .15 * sm(0, 1, p); return { z: mix(c[0], c[1], e), x: mix(c[2], c[3], e), y: mix(c[4], c[5], e) } }
 function xf(id, p, d) { const c = camOf(id, p), z = 1 + (c.z - 1) * (.45 + .55 * d); return { z, x: c.x * d, y: c.y * d } } // katman dönüşümü
 function pt(id, p, d, u, v) { const k = xf(id, p, d); return [W / 2 + (u - .5) * W * 1.0 * k.z + k.x, H / 2 + (v - .5) * H * k.z + k.y, k.z] }
-function drawLayer(id, img, l, p, a = 1) { const k = xf(id, p, DEPTH[l]), w = W * k.z, h = H * k.z; g.globalAlpha = a; g.drawImage(IMG[img][l], W / 2 - w / 2 + k.x, H / 2 - h / 2 + k.y, w, h); g.globalAlpha = 1; const B = BLOOM[img + l]; if (B && !(img === 'oku' && l === 'near')) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .72 + .07 * Math.sin(NOW * 7.3) * Math.sin(NOW * 4.1 + 1); g.drawImage(B, W / 2 - w / 2 + k.x, H / 2 - h / 2 + k.y, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over' } }
+function drawLayer(id, img, l, p, a = 1) { const k = xf(id, p, DEPTH[l]), w = W * k.z, h = H * k.z; g.globalAlpha = a; g.drawImage(IMG[img][l], W / 2 - w / 2 + k.x, H / 2 - h / 2 + k.y, w, h); g.globalAlpha = 1; const B = BLOOM[img + l]; if (B && !(img === 'oku' && l === 'near')) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (img === 'vefat' ? .16 : 1) * .72 + (img === 'vefat' ? .012 : .07) * Math.sin(NOW * 7.3) * Math.sin(NOW * 4.1 + 1); g.drawImage(B, W / 2 - w / 2 + k.x, H / 2 - h / 2 + k.y, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over' } }
 
 function stars(L, t, seed, k, rise = 0) {
   const r = rnd(seed), n = 1100; g.globalCompositeOperation = 'lighter';
@@ -71,7 +71,7 @@ function stars(L, t, seed, k, rise = 0) {
     if (rise) y = ((y + (t - L.t0) * rise * 9 * far) % (H * .95)); x += Math.sin(seed) * t * 1.2;
     const tw = .72 + .28 * Math.sin(t * sp + ph), a = L.stars * (.16 + .84 * m) * tw * sm(H * .82, H * .1, y) * k; if (a < .02) continue;
     const s = .7 + 1.7 * m; g.fillStyle = hue < .2 ? `rgba(255,220,180,${a})` : hue < .5 ? `rgba(190,210,255,${a})` : `rgba(255,255,255,${a})`;
-    if (rise > .02) { g.globalAlpha = .55; g.fillRect(x - s * .3, y - rise * 4 * far, s * .6, rise * 4 * far); g.globalAlpha = 1; g.beginPath(); g.arc(x, y, s * .8, 0, 6.3); g.fill() } else { g.beginPath(); g.arc(x, y, s * .8, 0, 6.3); g.fill() }
+    if (rise > .02) { g.globalAlpha = .55; g.fillRect(x - s * .3, y - rise * 2.4 * far, s * .6, rise * 2.4 * far); g.globalAlpha = 1; g.beginPath(); g.arc(x, y, s * .8, 0, 6.3); g.fill() } else { g.beginPath(); g.arc(x, y, s * .8, 0, 6.3); g.fill() }
     if (m > .55) { g.globalAlpha = a * .5; g.drawImage(glow([190, 210, 255]), x - 11, y - 11, 22, 22); g.globalAlpha = 1 }
   } g.globalCompositeOperation = 'source-over'
 }
@@ -113,7 +113,7 @@ function column(x, y, w, a, c = [255, 236, 200]) { // yumuşak kenarlı, tabanda
 function sky(L, id, p, t, seed) {
   const G = g.createLinearGradient(0, 0, 0, H); for (const [q, c] of L.sky) G.addColorStop(q, rgb(c)); g.fillStyle = G; g.fillRect(0, 0, W, H);
   if (L.milky) milky(t, L.milky); if (L.stars) stars(L, t, seed, 1, L.rise || 0);
-  if (L.sun) { const [u, v, c, r, a] = L.sun, [x, y] = pt(id, p, DEPTH.sky, u, v); add(c, x, y, r * 1.5, .34 * a); add(c, x, y, r * .5, .34 * a); if (!L.disc && id !== 'baslik') { add([255, 244, 220], x, y, r * .16, .95 * a) } }
+  if (L.sun) { const [u, v, c, r, a] = L.sun, [x, y] = pt(id, p, DEPTH.sky, u, v); const S = 'screen'; add(c, x, y, r * 1.6, .62 * a, S); add(c, x, y, r * .6, .75 * a, S); if (!L.disc && id !== 'baslik' && id !== 'ravza') { add([255, 214, 140], x, y, r * .26, .95, S); add([255, 240, 205], x, y, r * .11, 1, S); add([255, 240, 205], x, y, r * .07, 1, S) } }
   if (L.disc) { const [u, v, r, c] = L.disc, [x, y] = pt(id, p, DEPTH.sky, u, v); add([255, 220, 160], x, y, r * 3, .9); g.fillStyle = rgb(c); g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() }
   if (L.moon) moon(L.moon, id, p);
   if (L.cloud) { const k = xf(id, p, DEPTH.sky); for (const [q, y, w, h, a, v] of [[0, .13, 2600, 340, .5, 7], [1, .26, 2300, 230, .55, 11], [0, .37, 2100, 130, .5, 15]]) { g.globalAlpha = a * L.cloud * .8; g.drawImage(cloudC(q, L.cc), W / 2 - w / 2 + k.x + (t - 8) * v * (q ? -1 : 1), H * y - h / 2 + k.y, w, h) } g.globalAlpha = 1 }
@@ -150,16 +150,17 @@ function shot(s, T, G) {
   for (const l of ly) {
     if (l === 'near' && L.dust && !L.dust.front) dust(L.dust, T, seed);
     if (l === 'mid' && id === 'emin') { }
+    if (id === 'yetim' && l === 'mid') { g.save(); g.translate(0, 26); drawLayer(id, img, l, p); g.restore() }
     drawLayer(id, img, l, p);
-    if (l === 'far' && L.sun) { const [u, v, c, r, a] = L.sun, [x, y] = pt(id, p, DEPTH.sky, u, v); add(c, x, y + 30, r * .9, .13 * a) }
+    if (l === 'far' && L.sun) { const [u, v, c, r, a] = L.sun, [x, y] = pt(id, p, DEPTH.sky, u, v); add(c, x, y + 30, r * .9, .26 * a, 'screen') }
     if (l === 'mid') {
       if (id === 'emin') camels(t, id, p, 6, 0, .30, .027, null, .40);
       if (id === 'yol') camels(t, id, p, 2, 0, .22, .0200, 'brightness(.42) saturate(.35) hue-rotate(185deg)', .42);
-      if (id === 'hira') { const [x, y] = pt(id, p, DEPTH.mid, META[img].peak[0], META[img].peak[1] - .01), k = .45 + .55 * sm(vo + 4, vo + 9, t); add([255, 206, 130], x, y, 360 * k, .55 * k); add([255, 244, 220], x, y, 90 * k, .75 * k); column(x, y + 20, 200, .5 * sm(vo + 6.5, vo + 10, t)) }
-      if (id === 'vefat') { const [x, y] = pt(id, p, DEPTH.mid, META[img].oda[0], META[img].oda[1]), fl = .9 + .1 * Math.sin(T * 9) * Math.sin(T * 5.3); add([255, 176, 90], x, y, 260, .5 * fl); const k = sm(vo + 1.5, vo + 7.5, t), yy = mix(y - 60, H * .10, k), q = sm(vo + 1, vo + 2.6, t); add([255, 232, 190], x, yy, 150, .8 * q); add([255, 250, 235], x, yy, 34, q); column(x, y - 30, 120, .34 * q * sm(D, D - 3, t)) }
+      if (id === 'hira') { const [x, y] = pt(id, p, DEPTH.mid, META[img].peak[0], META[img].peak[1] - .01), k = .45 + .55 * sm(vo + 4, vo + 9, t); add([255, 226, 180], x, y, 460 * k, .26 * k); add([255, 246, 228], x, y, 120 * k, .34 * k); column(x, y + 20, 200, .5 * sm(vo + 6.5, vo + 10, t)) }
+      if (id === 'vefat') { const [x, y] = pt(id, p, DEPTH.mid, META[img].oda[0], META[img].oda[1]), fl = .9 + .1 * Math.sin(T * 9) * Math.sin(T * 5.3); add([255, 176, 90], x, y + 10, 300, .16 * fl); const k = sm(vo + 1.5, vo + 7.5, t), yy = mix(y - 60, H * .10, k), q = sm(vo + 1, vo + 2.6, t); add([255, 232, 190], x, yy, 150, .8 * q); add([255, 250, 235], x, yy, 34, q); column(x, y - 30, 120, .34 * q * sm(D, D - 3, t)) }
       if (id === 'davet') { for (const [u, v, r] of [[.30, .66, 200], [.72, .63, 170], [.40, .60, 120], [.61, .59, 100]]) { const [x, y] = pt(id, p, 1, u, v); add([255, 160, 80], x, y, r * 1.6, .26 * (.85 + .15 * Math.sin(T * 7 + u * 30))) } }
       if (id === 'dogum') { const [x, y] = pt(id, p, 1, META[img].kaaba[0], META[img].kaaba[1]); add([255, 190, 120], x, y + 30, 420, .20) }
-      if (L.sun) { const [u, v, c, r, a] = L.sun, [x, y] = pt(id, p, DEPTH.sky, u, v); add(c, x, y + 60, r * 1.5, .13 * a); rays(x, y, c, .016 * a, T, 34, 1700, seed) }
+      if (L.sun) { const [u, v, c, r, a] = L.sun, [x, y] = pt(id, p, DEPTH.sky, u, v); add(c, x, y + 60, r * 1.5, .22 * a, 'screen'); rays(x, y, c, .016 * a, T, 34, 1700, seed) }
     }
   }
   if (id === 'sevr') web(t, id, p);
@@ -167,10 +168,11 @@ function shot(s, T, G) {
   if (L.birds) birds(L.birds, t, seed, id, p); if (L.dust && L.dust.front) dust(L.dust, T, seed);
   if (id === 'ates') { add([255, 120, 40], W * .5, H * .9, 1100, .16 + .02 * Math.sin(T * 6)) }
   if (id === 'davet') { const k = xf(id, p, 1); g.globalCompositeOperation = 'lighter'; for (const [q, y, a, v] of [[0, .72, .16, 60], [1, .58, .12, 90]]) { g.globalAlpha = a; g.drawImage(cloudC(q, [225, 160, 110]), -500 + (t * v) % 500, H * y - 200, 3000, 460) } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over' }
+  if (['fetih', 'medine', 'veda', 'ravza'].includes(id)) { g.globalCompositeOperation = 'soft-light'; g.fillStyle = `rgba(255,176,96,${id === 'fetih' ? .16 : .28})`; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over' }
   // yazılar
   if (id === 'baslik') { const a = sm(1.2, 3.2, t) * sm(D + .2, D - 1.1, t), w = 1 + .02 * p; g.save(); g.translate(W / 2, H * .36); g.scale(w, w); add([255, 210, 140], 0, -20, 560, .30 * a); text('ÂLEMLERE RAHMET', 0, 0, 'Corm', 132, PAPER, a, { ls: 14, sh: .45, gl: 'rgba(255,200,120,.45)', gb: 40 }); rule(0, 48, 330 * sm(1.6, 3.6, t), a); text('Hz. Muhammed\'in (s.a.v.) hayatı', 0, 112, 'CormI', 50, GOLD, sm(2.3, 4, t) * sm(D + .2, D - 1.1, t), { ls: 2, sh: .5 }); g.restore() }
   if (id === 'oku') { const a = sm(vo - 1.1, vo + .8, t) * sm(D + .1, D - 1.0, t); if (a > 0) { const d = g.createRadialGradient(W / 2, H * .47, 60, W / 2, H * .47, 900); d.addColorStop(0, `rgba(10,8,14,${.62 * a})`); d.addColorStop(.6, `rgba(10,8,14,${.42 * a})`); d.addColorStop(1, 'rgba(10,8,14,0)'); g.fillStyle = d; g.fillRect(0, 0, W, H); text(HAFIZA.oku, W / 2, H * .465, 'AmiriQ', 128, '#ffe7b0', a, { rtl: 1, gl: 'rgba(255,200,100,.75)', gb: 54 }); rule(W / 2, H * .575, 220, a * .85); text('“Yaratan Rabbinin adıyla oku!”', W / 2, H * .665, 'CormI', 62, PAPER, sm(vo - .4, vo + 1.2, t) * a, { sh: .8 }); text('Alak sûresi, 1', W / 2, H * .72, 'EB', 27, GOLD, a * .9, { ls: 3, sh: .8 }) } }
-  if (CAP[id]) { const a = sm(.8, 1.9, t) * sm(6.6, 5.4, t), dx = (1 - sm(.8, 2.4, t)) * -18; if (a > 0) { const d = g.createRadialGradient(90, 90, 0, 90, 90, 760); d.addColorStop(0, `rgba(0,0,0,${.42 * a})`); d.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = d; g.fillRect(0, 0, 900, 560); text(CAP[id][0], 118 + dx, 150, 'Corm', 76, PAPER, a, { al: 'left', sh: .55 }); g.fillStyle = `rgba(241,216,154,${a})`; g.fillRect(92 + dx, 92, 2.5, 116); text(CAP[id][1], 120 + dx, 200, 'EB', 33, GOLD, a, { al: 'left', ls: 1.2, sh: .6 }) } }
+  if (CAP[id]) { const q = t - (id === 'mirac' ? vo + 5.9 : 0), a = sm(.8, 1.9, q) * sm(6.6, 5.4, q), dx = (1 - sm(.8, 2.4, q)) * -18; if (a > 0) { const d = g.createRadialGradient(90, 90, 0, 90, 90, 760); d.addColorStop(0, `rgba(0,0,0,${.42 * a})`); d.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = d; g.fillRect(0, 0, 900, 560); text(CAP[id][0], 118 + dx, 150, 'Corm', 76, PAPER, a, { al: 'left', sh: .55 }); g.fillStyle = `rgba(241,216,154,${a})`; g.fillRect(92 + dx, 92, 2.5, 116); text(CAP[id][1], 120 + dx, 200, 'EB', 33, GOLD, a, { al: 'left', ls: 1.2, sh: .6 }) } }
 }
 const VG = mk(W, H); { const x = VG.getContext('2d'), d = x.createRadialGradient(W / 2, H * .5, H * .52, W / 2, H * .5, H * 1.12); d.addColorStop(0, 'rgba(0,0,0,0)'); d.addColorStop(1, 'rgba(0,0,0,.52)'); x.fillStyle = d; x.fillRect(0, 0, W, H) }
 const B2 = mk(W, H), b2 = B2.getContext('2d'), XF = 1.3;
