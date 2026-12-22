@@ -43,8 +43,11 @@ export class World {
   setLit(on) { this.lit = on; const w = U.uWave.value; if (on || this.arena) w.set(0, 0, 9999, 0); else w.set(0, 0, 8, .62); if (this.towerLamp) { this.towerLamp.visible = this.towerGlow.visible = this.beam.visible = on; } }
   // renk dalgası: feneri yak
   ignite(done) { const t = this.Z.tower || { x: 0, z: -30 }; const w = U.uWave.value; w.set(t.x, t.z, 0, .62); if (this.towerLamp) this.towerLamp.visible = this.towerGlow.visible = this.beam.visible = true; this.lit = true; this.wave = { r: 0, done }; }
+  // rengi çek: fener sönünce dalga geri kapanır
+  darken(d) { this.dk = { r: 90, v: 82 / d }; }
+  darkDone() { this.dk = null; this.wave = null; this.setLit(false); }
   update(dt, t, focus, cam) {
-    U.uTime.value = t; U.uPlayer.value.copy(focus); for (const a of this.anim) a(t, dt); if (this.wave) { const w = U.uWave.value; this.wave.r += dt * (6 + this.wave.r * .55); w.z = this.wave.r; if (this.wave.r > 170) { w.set(0, 0, 9999, 0); const d = this.wave.done; this.wave = null; d && d(); } } else if (!this.lit && !this.arena) { U.uWave.value.x = focus.x; U.uWave.value.y = focus.z; }
+    U.uTime.value = t; U.uPlayer.value.copy(focus); for (const a of this.anim) a(t, dt); if (this.dk) { const t0 = this.Z.tower || { x: 0, z: -30 }, w = U.uWave.value; this.dk.r = Math.max(.01, this.dk.r - dt * this.dk.v); w.set(focus.x * .9, focus.z * .9, this.dk.r, .62); } else if (this.wave) { const w = U.uWave.value; this.wave.r += dt * (6 + this.wave.r * .55); w.z = this.wave.r; if (this.wave.r > 170) { w.set(0, 0, 9999, 0); const d = this.wave.done; this.wave = null; d && d(); } } else if (!this.lit && !this.arena) { U.uWave.value.x = focus.x; U.uWave.value.y = focus.z; }
     if (this.beam) this.beam.rotation.y = t * .5; if (this.towerGlow) this.towerGlow.material.opacity = .75 + S(t * 3) * .08; if (this.sky) this.sky.position.set(0, 0, 0); if (this.mount && !this.arena) this.mount.position.set(focus.x * .35, 0, focus.z * .35); if (this.snowU) { this.snowU.uC.value.copy(focus); this.snowU.uS.value = innerHeight * Math.min(devicePixelRatio, Q.dpr); }
     const s = this.sun, k = 40 / Math.max(512, Q.shadow), fx = Math.round(focus.x / k) * k, fz = Math.round(focus.z / k) * k; s.target.position.set(fx, focus.y, fz); s.position.copy(this.sunDir).multiplyScalar(42).add(s.target.position); const lamp = this.Z.lamp; if (lamp && !this.arena) { U.uLamp.value.set(focus.x, focus.y + 1.3, focus.z, lamp); } else if (this.Z.dark) U.uLamp.value.set(0, 4, 3, 16); else U.uLamp.value.w = 0;
   }
