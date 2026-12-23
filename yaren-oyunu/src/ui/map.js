@@ -1,6 +1,6 @@
 // Resimli diyar haritası
 import { ZONES } from '../world/zones.js'; import { fl } from '../game/state.js';
-export const MP = { koy: [150, 318], ova: [350, 318], teras: [300, 152], vadi: [572, 330], magara: [614, 200], doruk: [712, 108], kale: [866, 82], liman: [142, 462], orman: [372, 466], bozkir: [606, 470] };
+export const MP = { koy: [150, 318], ova: [350, 318], teras: [300, 152], vadi: [572, 330], magara: [614, 200], doruk: [712, 108], kale: [866, 82], liman: [142, 462], orman: [352, 466], bozkir: [556, 468] };
 export const ORDER = ['koy', 'ova', 'teras', 'vadi', 'magara', 'doruk', 'kale', 'liman', 'orman', 'bozkir']; const T = { koy: ['#a9d57f', '#7fb35e'], ova: ['#bfe07f', '#e2574c'], teras: ['#eef4f2', '#5fd0dc'], vadi: ['#f0c79a', '#d9905f'], magara: ['#a596dd', '#6a56b0'], doruk: ['#f4fbff', '#a9cdea'], kale: ['#a295bd', '#574a78'], liman: ['#ffe2ac', '#3f7fc0'], orman: ['#7fbf72', '#3f7f46'], bozkir: ['#fbe6cf', '#c0603f'] };
 const lamp = (on) => `<g transform="translate(0,-44)"><path d="M-9 18h18l3 26h-24z" fill="#fff4dc" stroke="#4b3a63" stroke-width="3"/><path d="M-12 18h24l-4-14h-16z" fill="${on ? '#ffd15c' : '#8b80a3'}" stroke="#4b3a63" stroke-width="3"/><path d="M-14 5L0-9 14 5z" fill="${on ? '#e2574c' : '#75698f'}" stroke="#4b3a63" stroke-width="3" stroke-linejoin="round"/>${on ? '<circle r="30" cy="11" fill="#ffe08a" opacity=".28"/><circle r="17" cy="11" fill="#fff2b8" opacity=".45"/>' : ''}</g>`;
 const ART = {
