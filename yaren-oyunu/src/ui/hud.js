@@ -24,7 +24,9 @@ export class Hud {
   quest(t, s) { this.qs.textContent = s || 'Görev'; this.qt.textContent = t || ''; show(this.q, !!t); }
   point(a) { this.arrow.style.opacity = a == null ? 0 : 1; if (a != null) this.arrow.style.transform = `rotate(${a}rad)`; }
   setAct(o) { if (this.cur === o) return; this.cur = o; this.act.classList.toggle('none', !o); if (o) { this.ai.replaceChildren(icon(o.ic || 'el')); this.at.textContent = o.t || 'Bak'; } }
-  visible(v) { this.el.classList.toggle('hide', !v); this.pad.classList.toggle('hide', !v); if (!v) this.stop(); }
+  /** yürüyüş modu: yalnız yön çubuğu görünür */
+  yuru(v) { this.el.classList.toggle('yuruyor', !!v); this.el.classList.toggle('hide', !v); this.pad.classList.toggle('hide', !v); if (!v) this.stop(); IN.yaw = IN.pitch = 0; }
+  visible(v) { this.el.classList.remove('yuruyor'); this.el.classList.toggle('hide', !v); this.pad.classList.toggle('hide', !v); if (!v) this.stop(); }
 }
 // ---- konuşma ----
 let D = null; export function closeDialog() { D?.el.remove(); D = null; }

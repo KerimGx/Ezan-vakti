@@ -1,4 +1,4 @@
-import * as P from './props.js'; import { buzDelik } from './props2.js'; import { noise, fbm, ss, lerp, rng, mixc, col } from './kit.js'; import { YENI, YENI_AR, suArena } from './zones2.js'; import { VAHSI, BALIK } from '../data/yasam.js'; import { odalar } from './rooms.js'; import { yollar, YOL_IDS } from './yollar.js'; import { camiler } from './camiler.js';
+import * as P from './props.js'; import { buzDelik } from './props2.js'; import { noise, fbm, ss, lerp, rng, mixc, col } from './kit.js'; import { YENI, YENI_AR, suArena } from './zones2.js'; import { VAHSI, BALIK } from '../data/yasam.js'; import { odalar } from './rooms.js'; import { yollar, YOL_IDS } from './yollar.js'; import { camiler } from './camiler.js'; import { MEKKE } from './mekke.js';
 const S = Math.sin, C = Math.cos, PI = Math.PI, T = P.trees, hyp = Math.hypot; const gapRim = (x, z, R0, R1, H) => ss(R0, R1, hyp(x, z)) * H;
 const box = (x, z, R0, R1) => ss(R0, R1, Math.max(Math.abs(x), Math.abs(z)) + noise(x * .12, z * .12) * 5);
 export const ZONES = {
@@ -84,6 +84,6 @@ export const ARENAS = {
   sis: { from: 'kale', build: W => { W.put(P.castle(), 0, -26, {}); ring(24, 11, 20, (W, x, z, r) => z > -14 && W.put(T.olu(r() * 4 | 0), x, z, { s: 1 + r() * .7 }))(W); for (const [x, z] of [[-8, -6], [8, -6], [-9.5, 1], [9.5, 1]]) W.put(P.brazier(1), x, z, { s: 1.2 }); ring(12, 8, 11, (W, x, z, r) => W.put(P.crystal('#ff6fa8', '#7a2f8f', r() * 3 | 0, .55), x, z, { s: .6 + r() * .8 }))(W); } },
 };
 // ---- yeni diyarlar, canlılar ve iç mekânlar ----
-Object.assign(ZONES, YENI); Object.assign(ARENAS, YENI_AR); yollar(ZONES); camiler(ZONES); for (const z in ZONES) { ZONES[z].wild = VAHSI[z] || []; ZONES[z].fish = BALIK[z]?.g || null; } odalar(ZONES);
+Object.assign(ZONES, YENI, MEKKE); Object.assign(ARENAS, YENI_AR); yollar(ZONES); camiler(ZONES); for (const z in ZONES) { ZONES[z].wild = VAHSI[z] || []; ZONES[z].fish = BALIK[z]?.g || null; } odalar(ZONES);
 /** açık hava bölgesi (iç mekândaysa dışındaki diyar) */
 export const outer = z => ZONES[z]?.par || z; export const DIYAR = Object.keys(ZONES).filter(z => !ZONES[z].indoor); export const SEHIR = DIYAR.filter(z => !ZONES[z].yol); export { suArena, YOL_IDS };
