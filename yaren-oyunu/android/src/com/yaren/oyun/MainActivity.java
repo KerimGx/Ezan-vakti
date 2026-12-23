@@ -3,6 +3,7 @@ package com.yaren.oyun;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Build;
@@ -30,7 +31,7 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Oyunu tam ekran, çevrimdışı bir WebView içinde çalıştırır. Bütün dosyalar APK'nın içinden gelir. */
+/** Oyunu tam ekran bir WebView içinde çalıştırır. Bütün dosyalar APK'nın içinden gelir; internet yalnızca arkadaş odası için kullanılır. */
 public class MainActivity extends Activity {
     private static final String HOST = "yaren.oyun.local";
     private static final String KOK = "https://" + HOST + "/";
@@ -146,7 +147,7 @@ public class MainActivity extends Activity {
         });
     }
 
-    /** Oyunun kullandığı küçük köprü: kayıt ve titreşim. */
+    /** Oyunun kullandığı küçük köprü: kayıt, titreşim ve oda davetini paylaşma. */
     private class Kopru {
         @JavascriptInterface
         public void save(String k, String v) {
@@ -166,9 +167,22 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 26) t.vibrate(VibrationEffect.createOneShot(n, VibrationEffect.DEFAULT_AMPLITUDE));
             else t.vibrate(n);
         }
+
+        @JavascriptInterface
+        public void paylas(String metin) {
+            if (metin == null || metin.isEmpty()) return;
+            Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, metin.substring(0, Math.min(400, metin.length())));
+            runOnUiThread(() -> {
+                try {
+                    startActivity(Intent.createChooser(i, "Arkadaşını çağır"));
+                } catch (RuntimeException e) {
+                    Toast.makeText(MainActivity.this, "Paylaşma açılamadı. Oda kodunu arkadaşına söyle.", Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
     }
 
-    /** https://yaren.oyun.local/ adresini APK içindeki web klasörüne bağlar; başka hiçbir adrese gidilmez. */
+    /** https://yaren.oyun.local/ adresini APK içindeki web klasörüne bağlar; başka hiçbir sayfaya gidilmez. */
     private class Istemci extends WebViewClient {
         private WebResourceResponse yanit(int kod, String neden, String tur, InputStream g, long uzunluk) {
             Map<String, String> h = new HashMap<>();
