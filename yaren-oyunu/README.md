@@ -12,6 +12,7 @@ node tools/build-portraits.mjs   # yaren portreleri   → assets/portreler.webp
 python3 tools/build_audio.py     # müzik ve sesler    → assets/ses/   (numpy + ffmpeg)
 node tools/build-web.mjs         # web sürümü         → dist/
 ANDROID_HOME=... tools/build-apk.sh   # imzalı APK    → dist-apk/
+node tools/build-site.mjs        # tarayıcıda oynanan site paketi → dist-site/
 ```
 
 `assets/`, `dist/` ve `dist-apk/` üretilen dosyalardır, depoda tutulmaz. `build-apk.sh` eksik olanları kendisi üretir.
