@@ -1,5 +1,5 @@
 // İskelet planına göre prosedürel animasyon: yürüyüş, koşu, bekleme huyları, duruşlar ve bunların arasında yumuşak geçiş
-import { POZ } from './poz.js';
+import { POZ } from './poz.js'; export const HANIM = /^(hero[24]|hanim|hacK|mkzehra|yr_\w+_k$)/;
 const S = Math.sin, C = Math.cos, PI = Math.PI, cl = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x, ease = t => t * t * (3 - 2 * t), out = t => 1 - (1 - t) ** 3, ss = (a, b, x) => ease(cl((x - a) / (b - a)));
 const pulse = (t, a, b, c, d) => t < a ? 0 : t < b ? ease((t - a) / (b - a)) : t < c ? 1 : t < d ? 1 - ease((t - c) / (d - c)) : 0;
 export const ACT = { attack: .75, cast: 1.05, hurt: .6, faint: 1.2, happy: 1.3, roar: 1.1, dodge: .5, guard: .7, spawn: .6, wave: 1.6, talk: 1.1, lift: 1.6, scared: 1.5, nod: .8, shake: .9, stretch: 1.7, sniff: 1.6, scratch: 1.5, look: 2.2, hop2: .7, shift: 2.4 };
@@ -12,7 +12,7 @@ export class Animator {
   constructor(a) {
     this.a = a; this.t = Math.random() * 20; this.speed = 0; this.act = null; this.at = 0; this.blink = 1 + Math.random() * 3; this.plan = a.meta.plan || 'quad'; this.phase = 0; this.mood = null; this.sleep = false; this.talking = 0; this.lookY = 0; this.lookX = 0; this.hold = null; this.k = 1; this.names = a.bones.map(b => b.name); this.tails = this.names.filter(n => /^tail\d/.test(n)); this.ears = this.names.filter(n => /^ear[LR]$/.test(n)); this.seed = Math.random() * 9;
     /** otur: 1 olunca dört ayaklı çöker. pose: 'kiyam', 'ruku'... (poz.js). selam: başın sağa sola dönüşü. bekle: beklerken kendi kendine kıpırdasın mı */
-    this.otur = 0; this.ot = 0; this.pose = null; this.selam = 0; this.sl = 0; this.bekle = true; this.bt = 3 + Math.random() * 6; this.act2 = null; this.a2 = 0;
+    this.kadin = HANIM.test(a.modelName || ''); /* hanımlar rükünleri kendi duruşlarıyla kılar */ this.otur = 0; this.ot = 0; this.pose = null; this.selam = 0; this.sl = 0; this.bekle = true; this.bt = 3 + Math.random() * 6; this.act2 = null; this.a2 = 0;
     const n = a.bones.length * 9; this.prev = new Float32Array(n); this.off = new Float32Array(n); this.bk = 0; this.bd = .2; this.key = ''; this.no = 0; this.hazir = false; this.sp0 = 0; this.ry0 = null; this.turn = 0; this.yl = 0; this.ylv = 0; this.pl = 0; this.plv = 0;
   }
   play(n, cb) { this.act = n; this.at = 0; this.cb = cb; this.dur = ACT[n] || 1; this.no++; this.act2 = null; this.bt = 5 + Math.random() * 6; }
@@ -25,7 +25,7 @@ export class Animator {
     const a = this.a, B = a.B, R = a.rest; this.t += dt; this.savrul(dt); const t = this.t + this.seed, sp = this.speed; this.phase += dt * (this.plan === 'human' ? 9.5 : 11) * (.35 + sp * .75) * (sp > .02 ? 1 : 0) * this.k;
     for (const b of a.bones) { b.rotation.set(0, 0, 0); b.position.copy(R[b.name]); b.scale.setScalar(1); }
     const r = (n, x = 0, y = 0, z = 0) => { const b = B[n]; if (b) { b.rotation.x += x; b.rotation.y += y; b.rotation.z += z; } }, mv = (n, x, y, z) => { const b = B[n]; if (b) { b.position.x += x; b.position.y += y; b.position.z += z; } }, sc = (n, x, y, z) => { const b = B[n]; if (b) b.scale.set(b.scale.x * x, b.scale.y * y, b.scale.z * z); };
-    const p = this.phase, br = S(t * 2.1), w = Math.min(1, sp * 1.6), rn = ss(.62, 1.02, sp), P = this.plan, tn = cl(this.turn, -5, 5), poz = P === 'human' && this.pose ? POZ[this.pose] : null, iki = P === 'biped' || P === 'human';
+    const p = this.phase, br = S(t * 2.1), w = Math.min(1, sp * 1.6), rn = ss(.62, 1.02, sp), P = this.plan, tn = cl(this.turn, -5, 5), poz = P === 'human' && this.pose ? (this.kadin && POZ['k_' + this.pose]) || POZ[this.pose] : null, iki = P === 'biped' || P === 'human';
     this.ot += ((this.otur && (P === 'quad' || P === 'hop') && sp < .05 && !this.act ? 1 : 0) - this.ot) * (1 - Math.exp(-5 * dt)); this.sl += (this.selam - this.sl) * (1 - Math.exp(-4.5 * dt));
     // --- beklerken yaşam ---
     if (!poz) { sc('chest', 1 + br * .014, 1 + br * .02, 1 + br * .014); r('head', S(t * 1.05) * .035 + br * .012 + this.lookX, S(t * .47) * .1 + this.lookY + tn * .06, S(t * .73) * .03 - tn * .02); } else r('head', this.lookX, this.lookY);
@@ -43,7 +43,7 @@ export class Animator {
     } else if (iki) {
       if (poz) { poz(r, mv, sc, t, this); r('head', 0, this.sl * 1.15); r('hairB', S(t * 1.6) * .03); r('lamp', 0); if (B.lamp) sc('lamp', .01, .01, .01); }
       else {
-        const hv = a.meta.heavy ? .7 : 1, s = S(p), c = C(p), am = .72 + rn * .24; r('legL', s * -am * w - rn * .12 * w); r('legR', s * am * w - rn * .12 * w); r('legL2', (Math.max(0, c) * (.9 + rn * .55) + rn * .18) * w); r('legR2', (Math.max(0, -c) * (.9 + rn * .55) + rn * .18) * w); r('armL', s * (.7 + rn * .2) * w * hv + br * .02, rn * .12 * w, -.04 - br * .02 + rn * .1 * w); r('armR', -s * (.7 + rn * .2) * w * hv + br * .02, -rn * .12 * w, .04 + br * .02 - rn * .1 * w); r('armL2', -.3 * w - rn * .95 * w - Math.max(0, -s) * .3 * w); r('armR2', -.3 * w - rn * .95 * w - Math.max(0, s) * .3 * w);
+        const hv = a.meta.heavy ? .7 : 1, s = S(p), c = C(p), am = .72 + rn * .24; sc('etek', 1 + .06 * w, 1, 1 + w * (.16 + rn * .46)); mv('etek', 0, 0, rn * .03 * w); r('legL', s * -am * w - rn * .12 * w); r('legR', s * am * w - rn * .12 * w); r('legL2', (Math.max(0, c) * (.9 + rn * .55) + rn * .18) * w); r('legR2', (Math.max(0, -c) * (.9 + rn * .55) + rn * .18) * w); r('armL', s * (.7 + rn * .2) * w * hv + br * .02, rn * .12 * w, -.04 - br * .02 + rn * .1 * w); r('armR', -s * (.7 + rn * .2) * w * hv + br * .02, -rn * .12 * w, .04 + br * .02 - rn * .1 * w); r('armL2', -.3 * w - rn * .95 * w - Math.max(0, -s) * .3 * w); r('armR2', -.3 * w - rn * .95 * w - Math.max(0, s) * .3 * w);
         const yer = Math.abs(S(p + .25)), ez = Math.max(0, 1 - yer * 3.2) * w; mv('root', 0, yer * (.045 + rn * .035) * w - ez * .012, 0); sc('hips', 1 + ez * .02, 1 - ez * .035, 1 + ez * .02); r('chest', (.09 + rn * .13) * w + cl(this.pl * .35, -.2, .2), s * (.1 + rn * .06) * w, 0); r('hips', 0, s * -.09 * w, s * .04 * w); r('head', -(.06 + rn * .1) * w - S(p * 2) * .025 * w, s * -.07 * w);
         r('hairB', S(t * 2) * .05 + w * .32 + rn * .25 + S(p * 2) * .1 * w - this.pl * .5, this.yl * .3, this.yl * .7); r('cape', .04 + S(t * 1.6) * .04 + w * (.42 + S(p * 2) * .09) + rn * .32 + this.pl * .3, this.yl * .3, this.yl * .45); r('cape2', S(t * 1.6 - .8) * .06 + w * .25 + S(p * 2 - 1) * .12 * w, this.yl * .3); r('puff', S(t * 1.5) * .3); if (B.puff) sc('puff', 1 + S(t * 2) * .12, 1 + S(t * 2) * .12, 1 + S(t * 2) * .12);
         if (!w && P === 'human') { r('hips', 0, 0, S(t * .55) * .025); mv('root', S(t * .55) * .008, 0, 0); r('armL', 0, 0, S(t * .55) * -.02); r('armR', 0, 0, S(t * .55) * -.02); }

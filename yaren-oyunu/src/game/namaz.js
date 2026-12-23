@@ -36,7 +36,7 @@ class Ekran {
 // ---------- bir bölümü kıl ----------
 async function kil(C, sg) {
   const { F, E, H } = C, L = adimlar(sg), iz = C.iz, acemi = S.nam.n < 4, im = sg.cem ? C.imam : null, sp = (a, p) => { a.anim.pose = p; }, hoca = (p, s) => { if (im) sp(im.a, p); C.dalga(p, s, !!sg.cem); }; const dur = t => { let u = 0; return iz(dt => { u += dt; if (E.vaz) return 'vaz'; if (u >= t) return 1; }); };
-  E.rek(1, sg.n); E.dol(0); sp(H, 'dik'); C.H = H; hoca('dik'); C.kamera(1); E.goster('tekbir', 'Tekbir al'); E.yaz(`${C.ad} · ${sg.ad}`, sg.niyet, sg.cem ? 'İmamla birlikte tekbir al.' : 'Ellerini kulaklarına kaldır, tekbir al.'); E.Q.length = 0; let t = 0; let v = await iz(dt => { t += dt; if (E.vaz) return 'vaz'; if (E.al() === 'tekbir' || (E.oto && t > 1.3)) return 1; E.isik(t > 1.2 ? 'tekbir' : null); }); if (v === 'vaz') return 'vaz';
+  E.rek(1, sg.n); E.dol(0); sp(H, 'dik'); C.H = H; hoca('dik'); C.kamera(1); E.goster('tekbir', 'Tekbir al'); E.yaz(`${C.ad} · ${sg.ad}`, sg.niyet, sg.cem ? 'İmamla birlikte tekbir al.' : H.anim.kadin ? 'Ellerini omuz hizasına kaldır, tekbir al.' : 'Ellerini kulaklarına kaldır, tekbir al.'); E.Q.length = 0; let t = 0; let v = await iz(dt => { t += dt; if (E.vaz) return 'vaz'; if (E.al() === 'tekbir' || (E.oto && t > 1.3)) return 1; E.isik(t > 1.2 ? 'tekbir' : null); }); if (v === 'vaz') return 'vaz';
   const tekbir = async () => { sp(H, 'tekbir'); hoca('tekbir'); sfx('kumas'); E.goster(null); E.yaz('Tekbir', TKB, TKBM, 1); buzz(12); return dur(1.05); }; if (await tekbir() === 'vaz') return 'vaz';
   for (let k = 0; k < L.length; k++) {
     const s = L[k], tek = s.b === 'tekbir'; let hata = 0, gec = 0; if (k) { // geçiş: imam tekbir alır, oyuncu doğru duruşa geçer
