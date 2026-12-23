@@ -1,6 +1,7 @@
 // İnsan duruşları: namazın rükünleri, abdestin adımları, dua. Her biri iskelete doğrudan yazılır, geçişi anim.js yumuşatır
 const S = Math.sin, C = Math.cos, iki = (r, n, x, y, z) => { r(n + 'L', x, y, z); r(n + 'R', x, -y, -z); };
 const ayakta = (r, mv, t) => { const b = S(t * 1.5); r('chest', b * .01); r('head', .16 + b * .01); };
+const TABURE = .02; // tabure yüksekliğinde kalça payı
 const P = {
   /** el bağlayarak ayakta durma */
   kiyam(r, mv, sc, t) { ayakta(r, mv, t); r('armL', -.34, 0, -.42); r('armL2', -.95, 0, -1.0); r('armR', -.42, 0, .42); r('armR2', -.95, 0, 1.0); r('head', .16); },
@@ -29,4 +30,9 @@ const P = {
   ayak(r, mv, sc, t) { const k = S(t * 5) * .12; mv('root', 0, -.03, 0); r('chest', .95); r('head', -.15); r('legR', -1.1); r('legR2', .55); r('legL2', .18); r('legL', -.1); r('armR', -1.25 + k, 0, .1); r('armL', -1.25 - k, 0, -.32); r('armR2', -.25); r('armL2', -.35, 0, -.3); },
 };
 for (const k of ['secde', 'dua', 'duaA', 'yuz', 'bas']) P[k].goz = 2; P.dua.goz = 2;
-export const POZ = P;
+// aynası: sol ayak. Şadırvan taburesinde oturarak: t_ önekli
+const ayna = f => (r, mv, sc, t, A) => f((n, x, y = 0, z = 0) => r(n.replace(/([LR])(\d?)$/, (m, a, b) => (a === 'L' ? 'R' : 'L') + b), x, -y, -z), mv, sc, t, A); P.ayakSol = ayna(P.ayak);
+P.t_ayak = (r, mv, sc, t) => { const k = S(t * 5) * .1; r('chest', .62, -.1); r('head', .05); r('legR', -1.72, 0, .02); r('legR2', .62); r('legL', -1.4, .14, .06); r('legL2', 1.3); r('armR', -1.28 + k, 0, .02); r('armL', -1.3 - k, 0, -.42); r('armR2', -.15); r('armL2', -.3, 0, -.25); }; const T0 = mv => mv('root', 0, TABURE, -.02);
+const ta = P.t_ayak, tb = ayna(ta); P.t_ayak = (r, mv, sc, t, A) => { T0(mv); ta(r, mv, sc, t, A); }; P.t_ayakSol = (r, mv, sc, t, A) => { T0(mv); tb(r, mv, sc, t, A); };
+for (const k of ['dik', 'el', 'agiz', 'burun', 'yuz', 'kolSag', 'kolSol', 'bas', 'duaA']) P['t_' + k] = (r, mv, sc, t, A) => { T0(mv); P[k](r, mv, sc, t, A); r('legL', -1.42, .16, .07); r('legR', -1.42, -.16, -.07); r('legL2', 1.36); r('legR2', 1.36); };
+for (const k of ['yuz', 'bas']) P['t_' + k].goz = 2; export const POZ = P;
