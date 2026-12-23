@@ -39,6 +39,8 @@ export class Actor extends THREE.Group {
   }
   setFace(e, m) { if (this.cells) { if (e != null) this.cells.value.x = e; if (m != null) this.cells.value.y = m; } }
   flash(r, g, b, a) { this.u.uFlash.value.set(r, g, b, a); }
+  /** kameraya uzaklığa göre sade örgüye geçer (aynı iskelet, dörtte bir üçgen): hem gövde hem gölge hafifler */
+  ayrinti(d) { const az = this.az ? d > 10 : d > 11.5; if (az === !!this.az || !this.ent || (!this.entS && (this.modelName.includes('@') || !HEAD.has(this.modelName + '@lo') || this.ent.h.n.includes('@')))) return; if (!this.entS) { this.entS = geos(this.modelName + '@lo'); this.entS.use++; } this.entS.at = this.ent.at = ++tick; this.az = az; const E = az ? this.entS : this.ent; if (E.d && this.face && E.h.d.kinds.join() === this.ent.h.d.kinds.join()) this.face.geometry = E.d; this.body.geometry = E.g; }
   update(dt) { this.anim.update(dt); }
-  dispose() { if (this.ent) { this.ent.use--; this.ent = null; } this.body.skeleton.dispose(); this.mat.dispose(); this.face?.material.dispose(); }
+  dispose() { if (this.ent) { this.ent.use--; this.ent = null; } if (this.entS) { this.entS.use--; this.entS = null; } this.body.skeleton.dispose(); this.mat.dispose(); this.face?.material.dispose(); }
 }

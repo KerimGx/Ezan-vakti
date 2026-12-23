@@ -1,7 +1,7 @@
 # Yaren: Sönen Fenerler
 
 Anadolu masallarından ilham alan, tamamen özgün, Türkçe ve çevrimdışı bir yaren (yaratık) dostluğu macerası.
-On şehir, aralarında dokuz uzun yol, 277 yaren, girilebilen 46 bina (on şehirde on ayrı büyük cami), gün ve gece, beş vakit namaz, olta sistemi, zamanlama halkalı sıra tabanlı düellolar, fener ustaları, yan görevler ve hikâye sonrası içerik.
+On bir şehir, aralarında uzun yollar, 278 yaren, girilebilen 46 bina (on şehirde on ayrı büyük cami), sisin uğramadığı Mekke ve Kâbe, baştan sona umre, her şehirde yöresel evler, oyun ekibi ve zanaat ustası (`kultur.js`, `yore.js`, `ritim.js`), gün ve gece, beş vakit namaz, olta sistemi, zamanlama halkalı sıra tabanlı düellolar, fener ustaları, yan görevler ve hikâye sonrası içerik.
 
 ## Derleme
 
