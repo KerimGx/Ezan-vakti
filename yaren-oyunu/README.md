@@ -1,7 +1,7 @@
 # Yaren: Sönen Fenerler
 
 Anadolu masallarından ilham alan, tamamen özgün, Türkçe ve çevrimdışı bir yaren (yaratık) dostluğu macerası.
-Yedi bölge, 44 yaren, 51 hareket, zamanlama halkalı sıra tabanlı düellolar, fener ustaları, yan görevler ve hikâye sonrası içerik.
+On diyar, 275 yaren, girilebilen 36 bina, olta sistemi, zamanlama halkalı sıra tabanlı düellolar, fener ustaları, yan görevler ve hikâye sonrası içerik.
 
 ## Derleme
 
@@ -23,13 +23,13 @@ Telefondaki oyunu kayıt silinmeden güncelleyebilmek için hep aynı anahtar ge
 
 | Yol | İçerik |
 | --- | --- |
-| `src/game` | Kurallar, savaş, dünya gezintisi, kayıt |
-| `src/data` | Yarenler, hareketler, rakipler, hikâye, eşya |
-| `src/world`, `src/gfx` | Arazi, bölgeler, modeller, parçacıklar |
+| `src/game` | Kurallar, savaş, dünya gezintisi, olta (`olta.js`), su ve oda canlıları (`canli.js`), kayıt |
+| `src/data` | Yarenler, hareketler, rakipler, hikâye (`story.js`, `story2.js`), yaşam alanları (`yasam.js`), eşya |
+| `src/world`, `src/gfx` | Arazi, bölgeler, iç mekânlar (`rooms.js`, `mobilya.js`), modeller, parçacıklar |
 | `src/ui` | Arayüz, menüler, harita |
 | `src/audio.js` | Müzik ve efekt çalar |
 | `tools` | Model, ses, web ve APK üreticileri |
-| `tools/dev` | Deneme oyuncusu (`bot.js`), ekran görüntüsü ve yerleşim araçları |
+| `tools/dev` | Deneme oyuncusu (`bot.js`), ekran görüntüsü, yerleşim (`yer.cjs`) ve içerik (`elde.mjs`) denetimleri |
 | `android` | WebView kabuğu, simge ve bildirim dosyası |
 
-Modellerin, müziklerin ve metinlerin tamamı bu oyun için üretildi; dışarıdan yalnızca three.js (MIT) ile Nunito, Baloo 2 ve Lemonada yazı tipleri (OFL) kullanıldı.
+Modellerin, müziklerin ve metinlerin tamamı bu oyun için üretildi; dışarıdan yalnızca three.js ve fflate (MIT) ile Nunito, Baloo 2 ve Lemonada yazı tipleri (OFL) kullanıldı.

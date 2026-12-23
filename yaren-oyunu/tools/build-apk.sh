@@ -5,7 +5,7 @@ set -euo pipefail; cd "$(dirname "$0")/.."; SDK="${ANDROID_HOME:-/opt/android-sd
 [ -f assets/models.bin ] || node tools/build-models.mjs; [ -f assets/ses/ses.json ] || python3 tools/build_audio.py; [ -f assets/portreler.webp ] || node tools/build-portraits.mjs
 rm -rf dist; node tools/build-web.mjs; cp -r dist "$B/assets/web"; V=$(sed -n 's/.*versionName="\([^"]*\)".*/\1/p' android/AndroidManifest.xml)
 "$BT/aapt2" compile --dir android/res -o "$B/res.zip"
-"$BT/aapt2" link -o "$B/a.apk" -I "$JAR" --manifest android/AndroidManifest.xml --java "$B/gen" -A "$B/assets" -0 .ogg -0 .webp -0 .woff2 --auto-add-overlay "$B/res.zip"
+"$BT/aapt2" link -o "$B/a.apk" -I "$JAR" --manifest android/AndroidManifest.xml --java "$B/gen" -A "$B/assets" -0 .ogg -0 .webp -0 .woff2 -0 .bin --auto-add-overlay "$B/res.zip"
 javac -nowarn -Xlint:-options -source 11 -target 11 -classpath "$JAR" -d "$B/cls" $(find android/src "$B/gen" -name '*.java') 2>&1 | grep -v JAVA_TOOL || true
 "$BT/d8" --release --min-api 24 --lib "$JAR" --output "$B/dex" $(find "$B/cls" -name '*.class') 2>&1 | grep -v JAVA_TOOL || true
 (cd "$B/dex" && zip -q ../a.apk classes.dex); "$BT/zipalign" -f -p 4 "$B/a.apk" "$B/b.apk"

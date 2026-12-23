@@ -1,6 +1,8 @@
 // Bölge sahnesi: araziyi kurar, eşyaları hücrelere pişirir, çarpışma, ışık, atmosfer
 import * as THREE from 'three'; import { toon, U } from '../gfx/materials.js'; import { Terrain, makeGrass, makeWater, makeSky, makeMountains } from './env.js'; import { ZONES, ARENAS, suArena } from './zones.js'; import * as P from './props.js'; import { rng, Geo, ss, lerp } from './kit.js'; import { glowSprite } from '../gfx/fx.js';
-const S = Math.sin, C = Math.cos; const statMat = () => toon({ attr: 'acol', sway: 'aux', key: 'stat' }); let SM = null;
+const S = Math.sin, C = Math.cos; const statMat = () => toon({ attr: 'acol', sway: 'aux', key: 'stat', extraF: YAKIN }); let SM = null;
+/** kameranın dibine giren dal, flama ve direkler noktalanarak saydamlaşır */
+const YAKIN = '{ float nd=distance(cameraPosition,vWP); if(nd<3.4){ float t=smoothstep(1.5,3.4,nd), b=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); if(b>=t) discard; } }';
 export const Q = { grass: 9000, shadow: 1536, far: 1, dpr: 2 };
 class Baker { // hücrelere ayrılmış birleşik ağlar
   constructor(cell = 24) { this.cell = cell; this.m = new Map(); }
