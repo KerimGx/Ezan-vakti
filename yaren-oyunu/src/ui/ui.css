@@ -99,3 +99,4 @@ h1,h2,h3,.disp{font-family:Lemonada,serif;font-weight:700;margin:0;line-height:1
 .abw{position:absolute;inset:0;z-index:20;pointer-events:none}.abw .btn{pointer-events:auto}.abt{position:absolute;left:50%;top:.8rem;transform:translateX(-50%);min-width:20rem;max-width:60vw}.abk{padding:.3rem .95rem}.nk.uz b{font-size:1.16rem}
 .nod{margin:-.5rem 0 .7rem}.nod .sb{font-size:1.05rem}.osrs{display:grid;grid-template-columns:auto auto;gap:.3rem 1.6rem;justify-content:center}.nod .osr{font-size:1.08rem}
 .osr span{white-space:nowrap}
+.mi .mc{display:flex;align-items:center;justify-content:center;gap:.4rem;font:700 1.02rem 'Baloo 2';color:var(--teal2);margin:.15rem 0}.mi .mc .ic{width:1.4rem;height:1.4rem}

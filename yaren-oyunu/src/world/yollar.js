@@ -20,7 +20,7 @@ function kur(id, q) {
     const K = (g0, u, v, a = 0, c, o2 = {}) => { const [x, z] = D.p(u, v); if (o2.bos && W.T.pd(x, z) < o2.bos) return; W.put(g0, x, z, { ry: Y.r(a), ...(Array.isArray(c) ? { box: c } : c ? { col: c } : {}), ...o2 }); return [x, z]; }; Y.K = K;
     for (const s of [-1, 1]) { const u = s * (o - 9.5); K(P.arch(q.kemer?.[0] || '#e6dcc8', q.kemer?.[1] || '#e2574c'), u, 0, 0); for (const k of [-2, 2]) W.collide(...D.p(u, k), .7); K(P.sign(), u - s * 5.5, 3.6, s > 0 ? PI : 0, .2); }
     if (q.kopru) { const [u, v, L, w = 3] = q.kopru, [x, z] = D.p(u, v), y = W.T.h(...D.p(u - L / 2 - 1, v)) - .1; W.put(P.bridge(L, w), x, z, { y, ry: q.yon === 'e' ? PI / 2 : 0 }); W.bridge = { x, z, L, w, y, ns: q.yon !== 'e' }; }
-    if (Z.namaz) namazgah(W, Z.namaz); q.kurul(W, K, Y); const n = q.fener || 13; for (let i = 0; i < n; i++) { const t = (i + .6) / n, [u, v, a] = Y.at(t, i % 2 ? 3 : -3), [x, z] = D.p(u, v); if (Math.abs(u) > o - 11 || !W.free(x, z, .5) || W.T.pd(x, z) < .5 || (q.su && W.T.h(x, z) < q.su.y + .3) || (q.kopru && Math.abs(u - q.kopru[0]) < q.kopru[2] / 2 + 2)) continue; W.put(P.lampPost(), x, z, { ry: Y.r(a), col: .2 }); }
+    if (Z.namaz) { namazgah(W, Z.namaz); W.alan = Z.alan; } q.kurul(W, K, Y); const n = q.fener || 13; for (let i = 0; i < n; i++) { const t = (i + .6) / n, [u, v, a] = Y.at(t, i % 2 ? 3 : -3), [x, z] = D.p(u, v); if (Math.abs(u) > o - 11 || !W.free(x, z, .5) || W.T.pd(x, z) < .5 || (q.su && W.T.h(x, z) < q.su.y + .3) || (q.kopru && Math.abs(u - q.kopru[0]) < q.kopru[2] / 2 + 2)) continue; W.put(P.lampPost(), x, z, { ry: Y.r(a), col: .2 }); }
     const yakin = (R, f) => (x, z, r) => { const [u, v] = D.t(x, z); if (Y.d(u, v) < R) f(x, z, r, u, v); }; q.ek(W, { K, Y, yakin, R: o - 3 }); };
   return Z;
 }

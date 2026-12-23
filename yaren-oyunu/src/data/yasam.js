@@ -29,7 +29,7 @@ export const VAHSI = {
 export const BALIK = {
   koy: { lv: [2, 4], t: [['alabal', 4], ['karidik', 3], ['hamsik', 2]], g: [g(-22, -17, 6, 4)] },
   ova: { lv: [5, 8], t: [['alabal', 4], ['karidik', 3], ['atnil', 2], ['barbunik', 2]], g: [g(-13, -28, 5, 2), g(5, 12, 6, 3), g(9, 37, 6, 2)] },
-  teras: { lv: [10, 15], t: [['hamsik', 5], ['palamik', 4], ['barbunik', 3], ['kalkancik', 2], ['pelte', 2], ['vatozcuk', 2], ['hamsikral', .5]], g: [g(40, 14, 8, 4), g(40, 26, 7, 3), g(37, -6, 7, 3), g(47, -30, 7, 2)], dip: [['istakor', 2], ['istirin', 2]] },
+  teras: { lv: [10, 15], t: [['hamsik', 5], ['palamik', 4], ['barbunik', 3], ['kalkancik', 2], ['pelte', 2], ['vatozcuk', 2], ['hamsikral', .5]], g: [g(40, 14, 8, 4), g(49, 2, 7, 3), g(37, -6, 7, 3), g(47, -30, 7, 2)], dip: [['istakor', 2], ['istirin', 2]] },
   magara: { lv: [25, 28], t: [['cizirik', 3], ['fenerik', 3], ['murekka', 2], ['nurazan', 1.2]], g: [g(-10, 3, 5, 3), g(11, -6, 5, 3)] },
   doruk: { lv: [31, 36], t: [['kilcik', 3], ['balinay', 2.5], ['palamik', 3], ['alabal', 2]], g: [], dip: [['yildizan', 2]] },
   liman: { lv: 0, t: [['hamsik', 5], ['palamik', 4], ['barbunik', 3], ['kalkancik', 3], ['fofik', 3], ['pelte', 2], ['kemirik', 2.5], ['sekizik', 2.5], ['yunucan', 2], ['incikef', 2], ['kilcik', 2], ['vatozcuk', 2], ['murekka', 1.5], ['atnil', 1.5], ['balinay', 1]], g: [g(-6, 20, 8, 5), g(12, 20, 7, 4), g(28, 24, 6, 4), g(-34, 20, 8, 4), g(46, 26, 6, 3)], dip: [['istakor', 2], ['dikenaz', 2], ['yildizan', 2], ['istirin', 2]] },
