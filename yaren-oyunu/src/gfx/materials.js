@@ -5,7 +5,7 @@ export const U = {
   uFogA: { value: new THREE.Color('#cfe6f2') }, uFogB: { value: new THREE.Color('#ffe2b8') }, uFogP: { value: new THREE.Vector4(18, 90, 2, .12) }, // yakın, uzak, taban yükseklik, yükseklik yoğunluğu
   uRim: { value: new THREE.Color('#fff2d8') }, uRimP: { value: .38 },
   uWave: { value: new THREE.Vector4(0, 0, 9999, 1) }, // merkez xz, yarıçap (renkli bölge), dışarıdaki doygunluk kaybı
-  uPlayer: { value: new THREE.Vector3() }, uWind: { value: 1 }, uGece: { value: 0 }, uLamp: { value: new THREE.Vector4(0, 0, 0, 0) }, uLampCol: { value: new THREE.Color('#ffc873') },
+  uPlayer: { value: new THREE.Vector3() }, uSer: { value: new THREE.Vector4(0, 0, 0, 0) }, uWind: { value: 1 }, uGece: { value: 0 }, uLamp: { value: new THREE.Vector4(0, 0, 0, 0) }, uLampCol: { value: new THREE.Color('#ffc873') },
 };
 export const glCommon = /* glsl */`
 uniform float uTime; uniform vec3 uSun, uSunCol, uFogA, uFogB, uRim, uLampCol; uniform float uRimP, uGece; uniform vec4 uFogP, uWave, uLamp;
