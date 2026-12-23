@@ -48,4 +48,4 @@ STORY.yol_mekke = {
 const KERVAN = { x: 17.5, z: 27.6, ry: PI };
 P.kervan3 = { ...P.kervan2 }; STORY.koy.npc.push({ who: 'kervan3', x: 16, z: 26, ry: .4, if: () => fl('t_aras0'), mark: () => fl('mk_kervan') ? null : 'yildiz', talk: A => kervanla(A, P.kervan3) });
 SIDE.push({ f: 'q_umre', n: 'Umre yolculuğu', get t() { return ihramda() ? 'İhramdasın. Tavaf, namaz, zemzem, sa\'y ve saç kısaltma adımlarını tamamla.' : 'Hicaz Yolu\'ndaki mîkatta ihrama gir, Mekke\'de umreni yap. Köydeki Kervancı Bekir seni götürür.'; }, open: () => fl('mk_kervan') || fl('mk_giris') });
-Object.assign(PLACES, { mekke: { chest: [[-52.5, -31.5, .9], [-22, 38.5, 2.8], [-33.5, 45.2, 2.9], [24, -37.6, .1]], bead: [] }, yol_mekke: { chest: [[-33.5, 47, 2.9], [35.5, 37.5, -1.2], [-15.5, -20, .6]], bead: [] } });
+Object.assign(PLACES, { mekke: { chest: [[-52.5, -31.5, .9], [-22, 38.5, 2.8], [-33.5, 45.2, 2.9], [24, -37.6, .1]], bead: [] }, yol_mekke: { chest: [[-33.5, 47, 2.9], [31.5, 40.5, -1.9], [-15.5, -20, .6]], bead: [] } });
