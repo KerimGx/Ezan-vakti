@@ -5,13 +5,18 @@ import { Animator } from './anim.js';
 let HEAD = null, BUF = null, CUR = null; const geoCache = new Map(); let tick = 0;
 export function initModels(ab) { const dv = new DataView(ab), n = dv.getUint32(4, true); HEAD = new Map(JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 8, n))).map(h => [h.n, h])); BUF = ab; BUF.base = 8 + n; }
 export const hasModel = n => HEAD.has(n); export const modelInfo = n => HEAD.get(n); export const modelNames = () => [...HEAD.keys()].filter(n => !n.includes('@'));
-const raw = ([o, n]) => CUR.subarray(o, o + n), open = h => { const [o, n, r] = h.z; CUR = inflateSync(new Uint8Array(BUF, BUF.base + o, n), { out: new Uint8Array(r) }); };
+const raw = ([o, n]) => CUR.subarray(o, o + n), open = h => { const [o, n, r] = h.z; CUR = inflateSync(new Uint8Array(BUF, BUF.base + o, Math.min(n + 8, BUF.byteLength - BUF.base - o)), { out: new Uint8Array(r) }); }; // sondaki birkaç bayt pay: açıcı dizinin dışını okumasın
 /** kullanılmayan ağları bellekten at (yaklaşık `keep` model kalır) */
 export function trimModels(keep = 26) { const L = [...geoCache.values()].filter(e => e.use <= 0).sort((a, b) => a.at - b.at); let n = geoCache.size - keep; for (const e of L) { if (n-- <= 0) break; e.g.dispose(); e.d?.dispose(); geoCache.delete(e.h.n); } }
 export const modelCount = () => geoCache.size;
 // delta + bayt düzlemi çözücü. pad: hedef adım (ör. 3->4)
 function un(e, n, st, bytes, T, pad = st) { const a = raw(e), o = new T(n * pad); for (let c = 0; c < st; c++) { let v = 0; if (bytes === 1) for (let i = 0, k = c * n; i < n; i++) { v = (v + a[k + i]) & 255; o[i * pad + c] = v; } else for (let i = 0, k = c * 2 * n; i < n; i++) { const z = a[k + i] | a[k + n + i] << 8; v += (z >>> 1) ^ -(z & 1); o[i * pad + c] = v; } } return o; }
-function unIdx(e, n, big) { const a = raw(e), o = big ? new Uint32Array(n) : new Uint16Array(n); let p = 0, v = 0; for (let i = 0; i < n; i++) { let d = 0, s = 0, b; do { b = a[p++]; d |= (b & 127) << s; s += 7; } while (b & 128); v += d & 1 ? -((d + 1) >> 1) : d >> 1; o[i] = v; } return o; }
+// değişken uzunluklu tam sayılar. Dizinin dışı hiç okunmaz, bir sayı en çok 4 bayttır: bozuk veride bile döngü biter
+function unIdx(e, n, big) {
+  const a = raw(e), L = a.length, o = big ? new Uint32Array(n) : new Uint16Array(n); let p = 0, v = 0;
+  for (let i = 0; i < n; i++) { let d = 0; for (let s = 0; s < 28 && p < L; s += 7) { const b = a[p]; p = p + 1 | 0; d = d | (b & 127) << s; if (b < 128) break; } v = v + (d & 1 ? -(d + 1 >> 1) : d >> 1) | 0; o[i] = v; }
+  return o;
+}
 const BA = THREE.BufferAttribute;
 function posAttr(e, n, S) { const q = un(e, n, 3, 2, Float32Array), k = S / 16383; for (let i = 0; i < q.length; i++) q[i] *= k; return new BA(q, 3); }
 function geos(name) {
