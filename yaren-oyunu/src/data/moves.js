@@ -61,6 +61,25 @@ mv('safak', 'Şafak', 'isik', 90, 2, 'isin', 'Günün ilk ışığı.', { foe: {
 mv('gunes_halkasi', 'Güneş Halkası', 'isik', 124, 4, 'gok', 'Gökten altın bir halka iner.');
 mv('sifa_isigi', 'Şifa Işığı', 'isik', 0, 2, 'sifa', 'Canın %45\'i dolar.', { heal: .45 });
 mv('nazar_degmesi', 'Nazar Değmesi', 'isik', 0, 1, 'lanet', 'Rakip ürker ve savunması düşer.', { st: ['urkek', 1], foe: { sav: -1 } });
+// Yeni hareketler
+mv('ocak_carpmasi', 'Ocak Çarpması', 'koz', 76, 2, 'vur', 'Korlaşmış bir omuz; vurdukça güçlenir.', { self: { guc: 1 } });
+mv('kul_bulutu', 'Kül Bulutu', 'koz', 0, 1, 'toz', 'Sıcak kül çöker: rakip kesin yanar.', { st: ['yanik', 1] });
+mv('dalga_kirbaci', 'Dalga Kırbacı', 'su', 72, 2, 'kes', 'Su kırbacı hep önce şaklar.', { prio: 1 });
+mv('sis_perdesi', 'Sis Perdesi', 'su', 0, 1, 'lanet', 'Rakibin Gücü ve Hızı düşer.', { foe: { guc: -1, hiz: -1 } });
+mv('diken_yagmuru', 'Diken Yağmuru', 'yaprak', 74, 2, 'at', 'İnce dikenler can alıcı yere denk gelir.', { crit: .25 });
+mv('kok_kalkani', 'Kök Kalkanı', 'yaprak', 0, 1, 'kalkan', 'Canın %22\'si kadar kalkan, Işık +1.', { shield: .22, en: 1 });
+mv('cakil_seli', 'Çakıl Seli', 'tas', 74, 2, 'at', 'Binlerce çakıl Savunmayı aşındırır.', { foe: { sav: -1 } });
+mv('toz_duman', 'Toz Duman', 'tas', 0, 1, 'toz', 'Göz gözü görmez: rakibin Hızı iki kademe düşer.', { foe: { hiz: -2 } });
+mv('tuy_firtinasi', 'Tüy Fırtınası', 'yel', 72, 2, 'halka', 'Dönen tüyler rakibi yavaşlatır.', { foe: { hiz: -1 } });
+mv('meltem', 'Meltem', 'yel', 0, 2, 'sifa', 'Serin bir esinti: %35 can ve Hız artışı.', { heal: .35, self: { hiz: 1 } });
+mv('akim_dalgasi', 'Akım Dalgası', 'simsek', 86, 2, 'isin', 'Bazen rakibi uyuşturur.', { st: ['uyusuk', .3] });
+mv('simsek_zirhi', 'Şimşek Zırhı', 'simsek', 0, 1, 'kalkan', 'Canın %22\'si kadar kalkan, Güç artar.', { shield: .22, self: { guc: 1 } });
+mv('ayaz_nefesi', 'Ayaz Nefesi', 'buz', 74, 2, 'isin', 'Dondurucu soluk Savunmayı düşürür.', { foe: { sav: -1 } });
+mv('buz_uykusu', 'Buz Uykusu', 'buz', 0, 2, 'toz', 'Rakip donakalır.', { st: ['donuk', 1] });
+mv('pusu', 'Pusu', 'golge', 76, 2, 'kes', 'Gölgeden fırlar: hep önce vurur.', { prio: 1 });
+mv('ninni', 'Ninni', 'golge', 0, 2, 'toz', 'Usulca söylenen bir ninni uyutur.', { st: ['uyku', .8] });
+mv('renk_cumbusu', 'Renk Cümbüşü', 'isik', 76, 2, 'halka', 'Göz alan renkler bazen ürkütür.', { st: ['urkek', .35] });
+mv('dilek', 'Dilek', 'isik', 0, 1, 'guc', 'Güç ve Savunma birer kademe artar.', { self: { guc: 1, sav: 1 } });
 export const MOVES = M;
 // Yaren Nefesi: Uyum dolunca elemente göre
 export const ULT = { koz: 'Bin Yıllık Köz', su: 'Yedi Denizin Türküsü', yaprak: 'Ulu Çınarın Gölgesi', tas: 'Dağların Yemini', yel: 'Göçmen Kanatlar', simsek: 'Kırkikindi Fırtınası', buz: 'Zemheri', golge: 'Gecenin Koynu', isik: 'Sönmeyen Fener' };

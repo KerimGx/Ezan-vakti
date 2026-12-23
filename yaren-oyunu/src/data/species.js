@@ -1,3 +1,4 @@
+import { YENI } from './species2.js';
 // Yaren Defteri: türler. b: [can, güç, savunma, hız]. r: bağ kolaylığı. ev: [seviye, tür]
 const S = {}; let no = 0;
 const sp = (id, n, el, b, r, o) => { S[id] = { id, no: ++no, n, el: el.split(' '), b, r, ...o }; };
@@ -25,7 +26,7 @@ const ka = L('1:tas_kafa 5:kaya_firlat 10:tas_kabuk 16:sinsi_bakis 21:sarsinti 2
 sp('kangalcik', 'Kangalcık', 'tas', [54, 47, 52, 36], .8, { t: 'Sürü Yavrusu', ev: [22, 'kayakangal'], L: ka, d: 'Kocaman patilerine takılıp düşer ama belli etmez. Sürüsünü sayarken uyuyakalır.' });
 sp('kayakangal', 'Kayakangal', 'tas', [86, 78, 88, 52], .3, { t: 'Kaya Bekçisi', L: ka, d: 'Sırtındaki kayalar yılların yadigârı. Havladığında tepelerden çakıl yuvarlanır.' });
 const ha = L('1:damla 4:kopuk 10:yel_dansi 16:girdap 22:buz_sacagi 28:kaynak 36:tufan');
-sp('hamsik', 'Hamsik', 'su', [40, 46, 38, 60], .85, { t: 'Horon Balığı', ev: [18, 'hamsikral'], L: ha, d: 'Kemençe sesi duyunca yerinde duramaz. Karada da gayet güzel yüzer, nasıl olduğunu kimse bilmez.' });
+sp('hamsik', 'Hamsik', 'su', [40, 46, 38, 60], .85, { t: 'Horon Balığı', ev: [18, 'hamsikral'], L: ha, d: 'Kemençe sesi duyunca yerinde duramaz. Bütün sürü suyun içinde horon teper, dalgalar da onlara uyar.' });
 sp('hamsikral', 'Hamsikral', 'su', [68, 80, 62, 86], .35, { t: 'Deniz Beyi', L: ha, d: 'Bıyığı ve tacıyla pek gururludur. Bir ıslığıyla bütün sürü horona durur.' });
 sp('virnil', 'Vırnil', 'su yaprak', [58, 50, 54, 44], .7, { t: 'Nilüfer Kurbağası', L: L('1:damla 5:sarmasik 10:kopuk 15:polen 20:cicek_firtinasi 26:kaynak 32:girdap 39:orman_ofkesi'), d: 'Başındaki nilüfer keyfi yerindeyse açar. Akşamları en kalın sesiyle ninni söyler.' });
 const sa = L('1:tas_kafa 8:kaya_firlat 14:tas_kabuk 18:kivilcim 23:sarsinti 29:alev 38:peri_bacasi');
@@ -59,4 +60,9 @@ sp('tulpar', 'Tulpar', 'yel isik', [92, 98, 80, 108], .1, { t: 'Kanatlı At', le
 sp('tepegoz', 'Tepegöz', 'tas', [120, 98, 96, 36], .1, { t: 'Mağara Devi', leg: 1, L: L('1:tas_kafa 8:kaya_firlat 16:sinsi_bakis 24:sarsinti 30:kor_yurek 38:peri_bacasi'), d: 'Koca gövdesine rağmen karanlıktan korkar. Yıllardır biri ona masal okusun diye bekliyor.' });
 sp('karabasan', 'Karabasan', 'golge', [118, 100, 90, 78], 0, { t: 'Uyku Çalan', leg: 1, L: L('1:golge_pence 10:sis_oku 20:sinsi_bakis 28:can_emme 34:kabus 40:tutulma'), d: 'Söylenmemiş korkulardan doğdu. Bir ışık yakılınca aslında ne kadar küçük olduğu görülür.' });
 sp('anka', 'Zümrüdüanka', 'koz isik', [108, 104, 94, 100], .1, { t: 'Küllerden Doğan', leg: 1, L: L('1:pirilti 8:kivilcim 18:isik_huzmesi 26:alev 32:sifa_isigi 38:safak 42:yanardag 46:gunes_halkasi'), d: 'Kaf Dağı\'nın ardında yaşar, her fener onun bir tüyünden yanar. Yanar, söner, yeniden doğar.' });
+// Yeni türler (tools/yarenler.mjs → species2.js)
+for (const [id, n, el, b, r, o, m, d] of YENI) sp(id, n, el, b, r, { ...o, L: L(m), d });
+Object.assign(S.hamsik, { h: 'su' }); Object.assign(S.hamsikral, { h: 'su' }); S.karetta.h = 'kiyi';
 export const SPECIES = S; export const DEX = Object.keys(S);
+/** yalnızca suda yaşar: karada görünmez, yürümez */
+export const suda = id => S[id].h === 'su';
