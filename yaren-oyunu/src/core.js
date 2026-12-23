@@ -11,7 +11,7 @@ export const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt)); expo
 export function initCore(canvas) {
   const r = G.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false }); r.toneMapping = THREE.NoToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.info.autoReset = true;
   const size = G.resize = () => { const w = innerWidth, h = innerHeight; r.setPixelRatio(Math.min(devicePixelRatio || 1, Q.dpr)); r.setSize(w, h, false); G.cam.aspect = w / h; G.cam.updateProjectionMatrix(); }; addEventListener('resize', size); size();
-  let last = 0, acc = 0, n = 0; const loop = now => { G.raf = requestAnimationFrame(loop); step(Math.min(.05, (now - last) / 1000 || .016)); const ms = now - last; last = now; if (ms < 1500 && !G.paused) { acc += Math.min(ms, 400); if (++n >= 90 || acc > 2400) { G.fps = 1000 * n / acc; acc = n = 0; G.onfps && G.onfps(G.fps); } } }; if (!window.__manual) G.raf = requestAnimationFrame(loop);
+  let last = 0, acc = 0, n = 0; const loop = now => { G.raf = requestAnimationFrame(loop); step(Math.min(.05, (now - last) / 1000 || .016)); const ms = now - last; last = now; if (ms < 1500 && !G.paused) { acc += Math.min(ms, 400); if (++n >= 90 || acc > 2400) { G.fps = 1000 * n / acc; acc = n = 0; G.onfps && G.onfps(G.fps); } } }; G.start = () => { G.start = () => { }; last = performance.now(); if (!window.__manual) G.raf = requestAnimationFrame(loop); }; // başlık hazır olunca: yavaş telefonda boş döngü yüklemenin sırasını almasın
 }
 const sv = new THREE.Vector3();
 export function step(raw, draw = true) {
