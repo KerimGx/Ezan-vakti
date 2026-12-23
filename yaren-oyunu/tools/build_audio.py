@@ -196,6 +196,18 @@ def bozkir():
     m = Mix(24, 8, 60 / 58 / 2, 'huseyni', 146.83, .44, 3.4); A = '5:6 4:2 / 5:8 / 8:4 7:2 6:2 / 5:8 / 4:3 5:1 6:2 5:2 / 4:4 3:4 / 2:3 3:1 4:2 2:2 / 1:8'; B = '8:6 9:2 / 8:4 7:4 / 5:3 6:1 7:4 / 5:8 / 5:2 4:2 3:4 / 4:3 3:1 2:4 / 3:2 2:2 0:4 / 1:8'; a = [1, 1, 1, 1, 4, 4, 7 - 7, 1]; b = [1, 7 - 7, 5 - 7, 1, 1, 4, 7 - 7, 1]; pr = a + b + a
     m.mel(A, 'nefes', 0, .58, .1, 1); m.mel(B, 'tel', 8, .74, -.12, 1); m.mel(B, 'nefes', 8, .18, .3, 0); m.mel(A, 'nefes', 16, .4, .15, 1); m.mel('r:8 / r:4 5:1 4:1 3:1 2:1 / r:8 / r:4 8:1 7:1 6:1 5:1 / r:16 / r:8 / r:4 5:2 1:2', 'tel', 16, .5, -.25, 0); m.cho(pr, 'tel', 0, .3, 0, .9, [(0, 0, .7, 3), (3, 1, .4, 3), (5, 2, .42, 2.6)], .5, 0); yatak(m, pr, 0, .4, 0); return m.out(.076, tiz=.5)
 @parca
+def yol():
+    m = Mix(24, 8, 60 / 68 / 2, 'major', 261.63, .36, 2.6); A = '1:2 2:1 3:1 5:4 / 6:3 5:1 3:4 / 4:2 3:1 2:1 3:2 1:2 / 2:6 r:2 / 1:2 2:1 3:1 5:4 / 8:3 7:1 6:4 / 5:2 4:2 3:2 2:2 / 1:6 r:2'; B = '6:4 8:4 / 7:3 6:1 5:4 / 4:3 5:1 6:4 / 5:6 3:2 / 4:4 6:4 / 5:3 3:1 1:4 / 2:3 3:1 4:2 2:2 / 1:6 r:2'; a = [1, 6 - 7, 4 - 7, 5 - 7, 1, 4, [1, 5 - 7], 1]; b = [4 - 7, 5 - 7, 2, 1, 4 - 7, 6 - 7, [2, 5 - 7], 1]; pr = a + b + a
+    m.mel(A, 'tel', 0, .66, -.1, 0); m.mel(B, 'nefes', 8, .5, .15, 0); m.mel(B, 'tel', 8, .22, -.3, 0); m.mel(A, 'nefes', 16, .32, .2, 0); m.mel(A, 'tel', 16, .5, -.1, 0); m.cho(pr, 'tel', 0, .28, -1, .8, YUM); yatak(m, pr, 0, .36); return m.out(.078, tiz=.5)
+@parca
+def yol2():
+    m = Mix(16, 8, 60 / 58 / 2, 'dorian', 196., .46, 3.4); A = '5:6 4:2 / 3:4 1:4 / 4:3 3:1 2:2 4:2 / 5:8 / 6:4 8:4 / 7:3 5:1 4:4 / 3:3 4:1 2:2 0:2 / 1:8'; B = '8:4 7:2 5:2 / 6:6 5:2 / 4:4 3:2 4:2 / 5:8 / 4:4 6:2 5:2 / 3:4 1:4 / 2:3 3:1 2:2 0:2 / 1:8'; pr = [1, 6 - 7, 4 - 7, 5 - 7, 4 - 7, 7 - 7, [2, 5 - 7], 1, 1, 4 - 7, 2, 5 - 7, 4 - 7, 1, 7 - 7, 1]
+    m.mel(A, 'nefes', 0, .5, .1, 0); m.mel(B, 'piyano', 8, .5, -.1, 0); m.mel(B, 'nefes', 8, .2, .25, 0); m.cho(pr, 'arp', 0, .24, 0, 1, YUM); yatak(m, pr, 0, .44); return m.out(.07, tiz=.45)
+@parca
+def gece():
+    m = Mix(16, 8, 60 / 54 / 2, 'major', 220., .48, 3.6); A = '3:4 5:4 / 6:6 5:2 / 3:4 2:4 / 1:8 / 4:4 3:4 / 5:6 3:2 / 2:4 3:2 2:2 / 1:8'; B = '5:8 / 8:4 7:4 / 6:6 5:2 / 3:8 / 4:4 6:4 / 5:4 3:4 / 2:6 0:2 / 1:8'; pr = [1, 6 - 7, 4 - 7, 1, 4 - 7, 1, 5 - 7, 1, 6 - 7, 3 - 7, 4 - 7, 1, 2, 6 - 7, 5 - 7, 1]
+    m.mel(A, 'piyano', 0, .5, 0, 0); m.mel(B, 'nefes', 8, .34, .2, 0); m.mel(B, 'can', 8, .1, -.3, 1); m.cho(pr, 'arp', 0, .2, 0, 1, YUM); yatak(m, pr, 0, .42); return m.out(.056, tiz=.35)
+@parca
 def ev():
     m = Mix(24, 6, .38, 'major', 196., .28, 1.6); A = '3:2 5:2 8:2 / 7:4 5:2 / 6:2 5:2 4:2 / 3:6 / 4:2 6:2 5:2 / 3:4 1:2 / 2:2 3:2 2:2 / 1:6'; B = '6:4 5:2 / 4:4 3:2 / 2:2 4:2 6:2 / 5:6 / 8:4 7:2 / 6:4 4:2 / 5:2 3:2 2:2 / 1:6'; a = [1, 5 - 7, 4 - 7, 1, 4 - 7, 1, 5 - 7, 1]; b = [4 - 7, 2, 2, 5 - 7, 6 - 7, 4 - 7, 5 - 7, 1]; pr = a + b + a; m.mel(A, 'piyano', 0, .6, 0, 1); m.mel(B, 'tel', 8, .66, -.1, 1); m.mel(A, 'piyano', 16, .46, .1, 1); m.mel(A, 'can', 16, .1, -.3, 1); m.cho(pr, 'tel', 0, .34, 0, .8, VALS); yatak(m, pr, 0, .26); return m.out(.068, tiz=.4)
 @parca
@@ -229,7 +241,11 @@ def zafer(): return once(5, .21, 'major', 293.66, lambda m: (m.mel('5:1 6:1 5:1 
 def evrim(): return once(6, .2, 'major', 261.63, lambda m: (m.cho([1, 6 - 7, 4 - 7 + 0, 5 - 7], 'can', 0, .3, 1, 1, [(k * .5, [0, 1, 2, 3, 4, 5, 4, 3, 2, 3, 4, 5, 4, 3, 2, 1][k], .8) for k in range(16)]), m.cho([1, 6 - 7, 4, 5], 'yayli', 0, .5, -1), m.mel('r:16 / 4:2 6:2 8:4 / 9:4 11:4 / 12:8', 'ney', 0, .7, 0, 0), m.cho([None, None, None, None, 1], 'koro', 0, .6, 0), m.dr('S.......', 4, 1, .8), m.dr('V.......', 4, 1, .8)))
 @parca
 def bag_jingle(): return once(4, .19, 'major', 293.66, lambda m: (m.mel('1:1 3:1 5:1 8:1 7:1 5:1 6:2 / 5:1 6:1 8:1 9:1 10:4', 'can', 0, .6, 0, 1), m.mel('1:1 3:1 5:1 8:1 7:1 5:1 6:2 / 5:1 6:1 8:1 9:1 10:4', 'kanun', 0, .6, -.2, 0), m.cho([1, [4, 1]], 'yayli', 0, .5, -1), m.mel('r:12 5:4', 'ney', 0, .4, .2, 1)))
-ONCE = {'toren', 'zafer', 'evrim', 'bag_jingle'}
+@parca
+def vakit(): return once(3, .3, 'major', 293.66, lambda m: (m.cho([1, 4 - 7, 1], 'yayli', 0, .42, -1), m.cho([1, 4 - 7, 1], 'arp', 0, .34, 0, 1, [(k, [0, 1, 2, 3, 4, 3, 2, 1][k], .7) for k in range(8)]), m.mel('1:2 5:2 8:4 / 6:4 8:4 / 5:8', 'can', 0, .3, 0, 0)), rms=.07)
+@parca
+def bereket(): return once(5, .3, 'major', 261.63, lambda m: (m.cho([1, 6 - 7, 4 - 7, 5 - 7, 1], 'yayli', 0, .5, -1), m.cho([1, 6 - 7, 4 - 7, 5 - 7, 1], 'kanun', 0, .36, 0, 1, [(k * .5, [0, 1, 2, 3, 4, 5, 4, 3, 2, 3, 4, 5, 4, 3, 2, 1][k], .7) for k in range(16)]), m.mel('3:2 5:2 8:4 / 10:3 9:1 8:4 / 6:2 8:2 10:4 / 9:4 7:4 / 8:8', 'can', 0, .34, 0, 0), m.mel('r:16 / 6:2 8:2 10:4 / 9:4 7:4 / 8:8', 'koro', 0, .4, 0, 0)), rms=.1)
+ONCE = {'vakit', 'bereket', 'toren', 'zafer', 'evrim', 'bag_jingle'}
 # ---------- efektler ----------
 def ch(f0, f1, d, w='sin', c=1):
     t = T(d); f = f0 + (f1 - f0) * (t / d) ** c; ph = PI2 * np.cumsum(f) / SR; return np.sin(ph) if w == 'sin' else np.tanh(3 * np.sin(ph)) if w == 'sq' else sum(np.sin(k * ph) / k for k in range(1, 8))
@@ -255,6 +271,7 @@ def efektler():
     X['s_koz'] = mixs((nz(.7, 150, 2600, .02, 5), 0, 1.5), (swp(.5, 2600, 500) * env(int(.5 * SR), .01, .3), 0, .5)); X['s_su'] = mixs((swp(.6, 500, 2300, .5, 3) * env(int(.6 * SR), .05, .3), 0, .9), *[(E(ch(500 + q * 130, 1200 + q * 150, .1), k=24), .05 + q * .07, .3) for q in range(5)]); X['s_yaprak'] = mixs(*[(nz(.13, 2500, 10000, .02, 24, q), q * .055, .7) for q in range(7)]); X['s_tas'] = mixs((davul(1), 0, .8), *[(nz(.12, 200, 1800, .002, 26, q), q * .07, 1.0) for q in range(5)]); X['s_yel'] = swp(.8, 500, 2200, .4, 5) * env(int(.8 * SR), .25, .4) * 1.1; t = T(.55); X['s_simsek'] = mixs((band(noise(len(t), 9) * (np.sin(PI2 * 47 * t) > .2), 900, 12000) * np.exp(-t * 7), 0, 1.0), (E(ch(1800, 90, .3, 'sq'), k=12), 0, .2), (nz(.7, 40, 300, .02, 5), .05, 1.4)); X['s_buz'] = mixs((nts('can', [N(24), N(31), N(27), N(36), N(34)], .045, .1), 0, .32), (nz(.3, 4000, 14000, k=14), 0, .5)); X['s_golge'] = mixs((ch(150, 70, .7, 'saw') * env(int(.7 * SR), .12, .3), 0, .22), (swp(.7, 1800, 200, .5) * env(int(.7 * SR), .2, .3), 0, .7)); X['s_isik'] = mixs((nts('can', [N(12), N(19), N(24), N(28)], .05, .3), 0, .3), (nts('koro', [N(0), N(7)], 0, .4), 0, .6))
     X['kapi'] = mixs((E(ch(210, 330, .34, 'saw') * (1 + .8 * np.sin(PI2 * 31 * T(.34))), .05, 3), 0, .07), (nz(.05, 700, 3200, k=70), 0, .5), (dum(1, 150, .14), .3, .55), (nz(.06, 300, 2200, k=60), .3, .7), (nts('can', [N(12), N(16)], .09, .3), .16, .22)); X['sicra'] = mixs((swp(.42, 900, 3000, .6, 6) * env(int(.42 * SR), .01, .3), 0, 1.), *[(E(ch(380 + q * 90, 900 + q * 140, .09), k=26), .04 + q * .055, .34) for q in range(6)]); X['mantar'] = mixs((E(ch(260, 620, .11), k=20), 0, .7), (E(ch(520, 980, .07), k=30), .07, .35)); X['dalis'] = mixs((E(ch(640, 170, .26), k=11), 0, .8), (swp(.3, 1500, 500, .6, 4) * env(int(.3 * SR), .01, .2), .02, .8)); X['makara'] = mixs(*[(nz(.02, 1800, 7000, .001, 160, q), q * .034, .6) for q in range(5)])
     X['adim'] = nz(.09, 250, 1500, .006, 42) * .55; X['adim_kar'] = nz(.13, 700, 4200, .02, 26) * .5; X['adim_tahta'] = mixs((dum(1, 170, .1), 0, .4), (nz(.05, 600, 2500, k=60), 0, .4)); X['konus'] = mixs((E(ch(430, 520, .055, 'saw'), .008, 16), 0, .13)); X['sandik'] = mixs((nz(.3, 200, 900, .05, 8), 0, .8), (nts('kanun', [N(0), N(4), N(7), N(11), N(12)], .07, .4), .25, .6)); X['hazine'] = nts('kanun', [N(5), N(9), N(12), N(17)], .08, .4, .6); X['esya'] = nts('can', [N(12), N(17)], .07, .2, .35); X['para'] = mixs((can(N(27), .1), 0, .25), (can(N(31), .1), .06, .25)); X['boncuk'] = nts('can', [N(16), N(23), N(28)], .06, .2, .35); X['gorev'] = mixs((nts('kanun', [N(0), N(7), N(12), N(16)], .09, .5), 0, .6), (nts('ney', [N(12)], 0, .5), .27, .3)); X['yel'] = swp(1.6, 300, 1400, .5, 8) * env(int(1.6 * SR), .5, .7); X['dinlen'] = nts('can', [N(12), N(7), N(4), N(0)], .22, .5, .35)
+    X['su'] = mixs((swp(.8, 1500, 2600, .6, 11) * env(int(.8 * SR), .06, .35), 0, .6), *[(E(ch(520 + (q * 173) % 700, 900 + (q * 211) % 900, .08), k=28), .03 + q * .07, .3) for q in range(10)]); X['hali'] = mixs((nz(.42, 220, 1500, .14, 7, 21), 0, .8), (dum(.5, 90, .2), .16, .3)); X['kumas'] = nz(.34, 900, 4200, .12, 9, 22) * .6; X['dem'] = mixs((nts('can', [N(3), N(10)], .12, .9), 0, .26), (nts('koro', [N(-9)], 0, .9), 0, .22))
     for i, k in enumerate((0, 4, 7, 12)): X[f'nota{i}'] = mixs((can(N(k), 1.6), 0, .7), (nts('koro', [N(k)], 0, 1), 0, .3))
     # yaren sesleri: biçimleyicili kısa mırıltılar
     for q, (pts, fm) in enumerate([([(0, 330), (.08, 560), (.3, 420)], (700, 1500)), ([(0, 520), (.1, 380), (.2, 620), (.34, 500)], (900, 2100)), ([(0, 260), (.15, 300), (.42, 180)], (550, 1100)), ([(0, 700), (.07, 980), (.14, 760), (.26, 1100)], (1400, 2800)), ([(0, 240), (.1, 420), (.24, 300), (.36, 460), (.5, 260)], (650, 1700)), ([(0, 420), (.22, 640), (.4, 340)], (800, 1300))]):
@@ -263,7 +280,7 @@ def efektler():
         X[f'ses{q + 1}'] = (y * .5 + band(noise(len(t), q), 800, 5000) * .06) * env(len(t), .02, .09) * .8
     pos, o = {}, []; at = 0
     for k, y in X.items():
-        pk = np.abs(y).max(); y = np.concatenate([y, np.zeros(int(.02 * SR))]); lim = {'adim': .22, 'adim_kar': .25, 'adim_tahta': .28, 'konus': .16, 'tik': .4, 'xp': .2, 'sira': .3}.get(k, .75); y = np.tanh(y / pk * 1.1) / .8 * lim; e = int(.09 * SR); wt = np.zeros(e); pos[k] = [round(at / SR, 4), round(len(y) / SR, 4)]; o += [y, wt]; at += len(y) + e
+        pk = np.abs(y).max(); y = np.concatenate([y, np.zeros(int(.02 * SR))]); lim = {'adim': .22, 'adim_kar': .25, 'adim_tahta': .28, 'konus': .16, 'tik': .4, 'xp': .2, 'sira': .3, 'hali': .26, 'kumas': .2, 'dem': .3, 'su': .5}.get(k, .75); y = np.tanh(y / pk * 1.1) / .8 * lim; e = int(.09 * SR); wt = np.zeros(e); pos[k] = [round(at / SR, 4), round(len(y) / SR, 4)]; o += [y, wt]; at += len(y) + e
     y = np.concatenate(o); return np.stack([y, y]), pos
 def ortam(k):
     n = 14 * SR; R = np.random.default_rng(5); t = np.arange(n) / SR; f = np.fft.rfftfreq(n, 1 / SR) + 1
@@ -274,6 +291,15 @@ def ortam(k):
     elif k == 'damla':
         s = [bed(60, 260, q) * .35 for q in (1, 2)]
         for q in range(16): i = int(R.random() * (n - SR)); fr = 700 + R.random() * 1500; y = E(ch(fr, fr * 1.5, .22), .002, 22); g = .5 + R.random(); p = R.random(); [np.add.at(s[c], (np.arange(len(y)) + i + int(e * .23 * SR)) % n, y * g * .5 ** e * (p if c else 1 - p) * 2.0) for c in (0, 1) for e in range(4)]
+    elif k in ('cami', 'gece_ses'):
+        if k == 'cami':  # geniş ve sessiz mekân: uzak kuşlar, avludan su
+            s = [bed(90, 420, q) * .1 + bed(900, 2600, q + 3) * .05 * (.6 + .4 * lf(5, q)) for q in (1, 2)]; ev = [(2200 + R.random() * 1800, .3, .09, .16) for _ in range(9)] + [(600 + R.random() * 900, 1.4, .2, .1) for _ in range(34)]
+        else:  # cırcır böcekleri ve hafif yel
+            s = [bed(120, 600, q) * (.16 + .1 * lf(2, q)) for q in (1, 2)]; ev = [(4300 + 260 * (q % 3), 1.01, .05, .16 + .05 * (q % 2)) for q in range(56)]
+        for q, (b, up, d, g) in enumerate(ev):
+            i = int(R.random() * (n - SR)) if k == 'cami' else int((q * .25 + .02 * R.random()) * SR); p = [.3, .7, .5][q % 3] if k != 'cami' else R.random()
+            for z in range(3 if up < 1.2 else 1): y = E(ch(b, b * (1 + up if up < 1 else up), d), .01, 18); [np.add.at(s[c], (np.arange(len(y)) + i + int((z * .062 + (c * .03 if k == 'cami' else 0)) * SR)) % n, y * (p if c else 1 - p) * g) for c in (0, 1)]
+        y = np.stack(s); return np.tanh(y / np.sqrt((y ** 2).mean()) * (.03 if k == 'cami' else .045))
     elif k == 'ocak':
         s = [bed(70, 420, q) * (.3 + .12 * lf(5, q) * lf(7)) for q in (1, 2)]
         for q in range(150): i = int(R.random() * n); y = nz(.012 + R.random() * .03, 700 + R.random() * 1200, 3000 + R.random() * 5000, .001, 120, q) * R.random() ** 2.4; p = .3 + R.random() * .4; [np.add.at(s[c], (np.arange(len(y)) + i) % n, y * (p if c else 1 - p) * 1.1) for c in (0, 1)]
@@ -287,10 +313,10 @@ def yaz(k, y, q='2'):
     y = np.clip(y, -1, 1); p = os.path.join(OUT, k + '.ogg'); mono = k == 'efekt'; d = (y[:1] if mono else y).T; subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '1' if mono else '2', '-i', '-', '-c:a', 'libvorbis', '-q:a', q, p], input=(d * 32000).astype('<i2').tobytes(), check=True); return y.shape[1] / SR
 def is_(k):
     if k == 'efekt': y, pos = efektler(); yaz(k, y, '4'); return k, pos
-    if k in ('kus', 'ruzgar', 'dalga_ses', 'damla', 'tipi', 'ocak'): return k, yaz(k, ortam(k), '1')
+    if k in ('kus', 'ruzgar', 'dalga_ses', 'damla', 'tipi', 'ocak', 'cami', 'gece_ses'): return k, yaz(k, ortam(k), '1')
     y = P[k](); return k, yaz(k, y)
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); J = os.path.join(OUT, 'ses.json'); man = json.load(open(J)) if os.path.exists(J) else {}; man.setdefault('mus', {}); man.setdefault('fx', {}); man.setdefault('amb', {}); man['cry'] = 6; todo = sys.argv[1:] or list(P) + ['efekt', 'kus', 'ruzgar', 'dalga_ses', 'damla', 'tipi', 'ocak']
+    os.makedirs(OUT, exist_ok=True); J = os.path.join(OUT, 'ses.json'); man = json.load(open(J)) if os.path.exists(J) else {}; man.setdefault('mus', {}); man.setdefault('fx', {}); man.setdefault('amb', {}); man['cry'] = 6; todo = sys.argv[1:] or list(P) + ['efekt', 'kus', 'ruzgar', 'dalga_ses', 'damla', 'tipi', 'ocak', 'cami', 'gece_ses']
     with Pool(4) as pool:
         for k, r in pool.imap_unordered(is_, todo):
             if k == 'efekt': man['fx'] = r
