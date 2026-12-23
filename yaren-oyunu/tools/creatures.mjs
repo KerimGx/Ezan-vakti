@@ -1,12 +1,12 @@
 import { Model, v, hex, rotv } from './sdf.mjs';
 const S = Math.sin, C = Math.cos, PI = Math.PI, D = PI / 180;
 export const defs = {};
-const def = (n, f) => { defs[n] = () => { const m = new Model(n); f(m); return m; }; };
-const mir = f => { f(1, 'L'); f(-1, 'R'); };
+export const def = (n, f) => { defs[n] = () => { const m = new Model(n); f(m); return m; }; };
+export const mir = f => { f(1, 'L'); f(-1, 'R'); };
 
 // ---------- ortak kurucular ----------
 // Dört ayaklı iskelet + gövde
-function quad(m, o) {
+export function quad(m, o) {
   const { y = .44, L = .22, r = .22, r2 = r * .92, lw = .13, lz = .2, lr = .085, fr = lr * 1.08, c, belly, leg = c, foot = leg, hp = [0, .8, .34], neckR = .14, k = .09 } = o;
   m.bone('hips', 'root', [0, y, -L * .6]).bone('chest', 'hips', [0, y, L * .6]).bone('neck', 'chest', [0, y + r * .5, L + .02]).bone('head', 'neck', v.lerp([0, y + r * .5, L], hp, .55));
   m.ball('hips', [0, y, -L * .8], [r2, r2, r2 * 1.05], c, { k }).cap('hips', [0, y, -L * .7], [0, y + .01, L * .2], r2 * .98, r * .97, c, { k }).ball('chest', [0, y + .02, L * .8], [r, r, r * 1.02], c, { k }).cap('chest', [0, y + .01, L * .1], [0, y + .01, L * .6], r * .97, r * .98, c, { k });
@@ -21,7 +21,7 @@ function quad(m, o) {
   }
 }
 // Yüz: baş merkezi hp, yarıçap hr
-function face(m, hp, hr, o = {}) {
+export function face(m, hp, hr, o = {}) {
   const [rx, ry, rz] = typeof hr === 'number' ? [hr, hr, hr] : hr, ex = o.ex ?? .46, ey = o.ey ?? -.02, es = o.es ?? .5, R = (rx + ry + rz) / 3;
   const at = (x, y) => { const z = Math.sqrt(Math.max(.05, 1 - x * x - y * y)); return { p: [hp[0] + x * rx, hp[1] + y * ry, hp[2] + z * rz], n: v.norm([x / rx, y / ry, z / rz]) }; };
   const bone = o.bone || 'head';
@@ -31,21 +31,21 @@ function face(m, hp, hr, o = {}) {
   if (o.nose) m.decal('nose', bone, o.np, o.nn || [0, .15, 1], (o.nw || .26) * R, (o.nw || .26) * R * .75);
 }
 // Kıvrık boynuz
-function curl(m, bone, base, s, o) {
+export function curl(m, bone, base, s, o) {
   const { R = .14, turns = 1.1, r0 = .07, r1 = .02, c = '#d8b48a', c2, n = 12, out = .12, a0 = 60, em = 0, em2 = em, ry = 0 } = o; const pts = [], rs = [];
   for (let i = 0; i <= n; i++) { const t = i / n, a = (a0 - 360 * turns * t) * D, q = R * (1 - t * .55); const y = S(a) * q - S(a0 * D) * R, z = C(a) * q - C(a0 * D) * R; let p = [out * (t * .5 + t * t * .5), y, z]; p = rotv([0, ry, 0], p); pts.push([base[0] + s * p[0], base[1] + p[1], base[2] + p[2]]); rs.push(r0 + (r1 - r0) * t); }
   const A = hex(c), B = hex(c2 || c); for (let i = 0; i < n; i++) m.cap(bone, pts[i], pts[i + 1], rs[i] * (i % 2 ? 1 : 1.12), rs[i + 1], v.lerp(A, B, i / (n - 1)), { k: .012, cs: .008, em: em + (em2 - em) * i / n, gl: .4 });
 }
 // Yaprak / taç yaprağı (yassı elipsoid), uca doğru
-const petal = (m, bone, base, dir, L, w, th, c, o = {}) => m.leaf(bone, base, dir, L, w, th, c, o);
+export const petal = (m, bone, base, dir, L, w, th, c, o = {}) => m.leaf(bone, base, dir, L, w, th, c, o);
 // Düz kanat/yaprak diski: merkez c, eksenler X,Y (vektör), renk f(r,açı), kenar dalgası
-function disc(m, bone, c, X, Y, col, o = {}) { const N = v.norm(v.cross(X, Y)); m.sheet(bone, o.na || 25, o.nr || 9, (u, r) => { const a = u * 2 * PI, e = o.edge ? o.edge(a) : 1, q = r * e; return v.add(c, v.add(v.add(v.mul(X, C(a) * q), v.mul(Y, S(a) * q)), v.mul(N, (o.dome || 0) * r * r))); }, (u, r) => col(r, u * 2 * PI), { th: (u, r) => (o.th || .012) * Math.sqrt(Math.max(0, 1 - r * r)), em: o.em, gl: o.gl }); }
+export function disc(m, bone, c, X, Y, col, o = {}) { const N = v.norm(v.cross(X, Y)); m.sheet(bone, o.na || 25, o.nr || 9, (u, r) => { const a = u * 2 * PI, e = o.edge ? o.edge(a) : 1, q = r * e; return v.add(c, v.add(v.add(v.mul(X, C(a) * q), v.mul(Y, S(a) * q)), v.mul(N, (o.dome || 0) * r * r))); }, (u, r) => col(r, u * 2 * PI), { th: (u, r) => (o.th || .012) * Math.sqrt(Math.max(0, 1 - r * r)), em: o.em, gl: o.gl }); }
 // Alev/yün püskülü: sivri damla
-const spike = (m, b, a, d, L, r, c, o = {}) => m.cap(b, a, v.add(a, v.mul(v.norm(d), L)), r, Math.max(o.r1 ?? .006, m.cur.cell * .35), c, { k: o.k ?? .03, cs: .015, ...o });
-function tail(m, par, pts, rs, col, o = {}) { let p = par; const bs = []; pts.slice(0, -1).forEach((q, i) => { const n = 'tail' + (i + 1); m.bone(n, p, q); bs.push(n); p = n; }); m.chain(bs, pts, rs, col, o); return bs; }
-const seed = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+export const spike = (m, b, a, d, L, r, c, o = {}) => m.cap(b, a, v.add(a, v.mul(v.norm(d), L)), r, Math.max(o.r1 ?? .006, m.cur.cell * .35), c, { k: o.k ?? .03, cs: .015, ...o });
+export function tail(m, par, pts, rs, col, o = {}) { let p = par; const bs = []; pts.slice(0, -1).forEach((q, i) => { const n = 'tail' + (i + 1); m.bone(n, p, q); bs.push(n); p = n; }); m.chain(bs, pts, rs, col, o); return bs; }
+export const seed = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 // küre üzeri yün
-function wool(m, bone, c, R, n, pr, col, o = {}) { const rnd = seed(o.seed || 7); for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, a = i * 2.39996 + (o.a || 0), q = Math.sqrt(1 - y * y), d = [C(a) * q, y, S(a) * q]; if (o.skip && o.skip(d)) continue; const s = pr * (.85 + rnd() * .3); m.ball(bone, [c[0] + d[0] * R[0], c[1] + d[1] * R[1], c[2] + d[2] * R[2]], s, col, { k: o.k ?? .012, cs: o.cs ?? .004, em: o.em || 0 }); } }
+export function wool(m, bone, c, R, n, pr, col, o = {}) { const rnd = seed(o.seed || 7); for (let i = 0; i < n; i++) { const y = 1 - 2 * (i + .5) / n, a = i * 2.39996 + (o.a || 0), q = Math.sqrt(1 - y * y), d = [C(a) * q, y, S(a) * q]; if (o.skip && o.skip(d)) continue; const s = pr * (.85 + rnd() * .3); m.ball(bone, [c[0] + d[0] * R[0], c[1] + d[1] * R[1], c[2] + d[2] * R[2]], s, col, { k: o.k ?? .012, cs: o.cs ?? .004, em: o.em || 0 }); } }
 
 // ================= 1. KÖZ KUZUSU =================
 function ram(m, st) {
@@ -101,7 +101,7 @@ function vancat(m, st) { m.cur.cell = .024;
 def('suvan', m => vancat(m, 0)); def('dalvan', m => vancat(m, 1)); def('sahvan', m => vancat(m, 2));
 
 // ---------- iki ayaklı kurucu ----------
-function biped(m, o) {
+export function biped(m, o) {
   const { y = .34, bh = .3, r = .22, hp, hr, c, belly, arm = c, leg = c, foot = leg, hand = arm, lr = .085, ar = .065, lw = .11, al = .26, sw = r * .92, ay = y + bh * .72 } = o;
   m.bone('hips', 'root', [0, y, 0]).bone('chest', 'hips', [0, y + bh * .5, 0]).bone('neck', 'chest', [0, y + bh, 0]).bone('head', 'neck', [0, v.lerp([0, y + bh, 0], hp, .3)[1], 0]);
   m.ball('hips', [0, y, 0], [r * 1.02, r * .95, r * .95], c, { k: .1 }).ball('chest', [0, y + bh * .62, 0], [r * .9, r * .9, r * .84], c, { k: .1 });
@@ -156,7 +156,7 @@ function poppy(m, st) {
 def('gelincik', m => poppy(m, 0)); def('gelinsah', m => poppy(m, 1));
 
 // ================= 5. LEYLEK =================
-function wing(m, s, n, base, L, col, tipc, o = {}) { // katlanmış/açık kanat: tüyler
+export function wing(m, s, n, base, L, col, tipc, o = {}) { // katlanmış/açık kanat: tüyler
   const par = o.par || 'chest', d = v.norm(o.dir || [s, .25, -.35]), m1 = v.add(base, v.mul(d, L * .45)); m.bone('wing' + n, par, base).bone('wing' + n + '2', 'wing' + n, m1); const tip = v.add(base, v.mul(d, L)); m.cap('wing' + n, base, m1, .055 * (o.t || 1), .045 * (o.t || 1), col, { k: .04 }).cap('wing' + n + '2', m1, tip, .045 * (o.t || 1), .02, col, { k: .04 });
   const N = o.N || 8, dn = o.down || [0, -.55, -.85]; for (let i = 0; i < N; i++) { const t = i / (N - 1), p = v.lerp(base, tip, .06 + t * .94), dd = v.add(v.mul(dn, 1 - t * .55), v.mul(d, .12 + t * .95)); petal(m, 'wing' + n + (t > .45 ? '2' : ''), p, dd, L * (o.fl || .55) * (.8 + .35 * S(PI * t)), o.fw || .1, .22, col, { up: o.up || [s * .1, 1, .3], cf: q => q > (o.tq ?? .45) - t * .18 ? tipc : col, cs: .012, k: .018, n: 4 }); }
 }
@@ -239,7 +239,7 @@ def('virnil', m => {
 });
 
 // ================= 10. PERİ BACASI SALYANGOZU =================
-function chimney(m, b, c, h, r, o = {}) { // peri bacası kulesi
+export function chimney(m, b, c, h, r, o = {}) { // peri bacası kulesi
   const S1 = '#e9c39c', S2 = '#d49d78', CAP = '#6e5a5e'; const N = 6; for (let i = 0; i < N; i++) { const t = i / N, t2 = (i + 1) / N, rr = x => r * (1 - x * .52) * (1 + .05 * S(x * 19 + (o.ph || 0))); m.cap(b, [c[0] + .02 * S(i * 2), c[1] + h * t, c[2]], [c[0] + .02 * S((i + 1) * 2), c[1] + h * t2, c[2]], rr(t), rr(t2), v.lerp(hex(S2), hex(S1), t), { k: .03, cs: .02 }); } m.cap(b, [c[0], c[1] + h * 1.03, c[2]], [c[0] + .01, c[1] + h * 1.03 + r * .78, c[2]], r * .74, r * .14, CAP, { k: .012, cs: .006 });
 }
 function snail(m, st) {
