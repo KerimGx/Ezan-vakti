@@ -1,6 +1,6 @@
 // Çizici, ana döngü, zaman ve ara geçiş yardımcıları
 import * as THREE from 'three'; import { Q } from './world/world.js';
-export const G = { t: 0, dt: 0, scene: null, cam: new THREE.PerspectiveCamera(44, 2, .1, 420), update: null, paused: false, speed: 1, shake: 0 };
+export const G = { t: 0, dt: 0, scene: null, cam: new THREE.PerspectiveCamera(44, 2, .1, 420), update: null, paused: false, speed: 1, shake: 0, don: 0 };
 const jobs = new Set();
 /** süre boyunca f(k) çağırır (k 0→1), bitince çözülür */
 export const tween = (d, f, e = k => k * k * (3 - 2 * k)) => new Promise(res => { const j = { t: 0, d: Math.max(.001, d), f, e, res }; jobs.add(j); f && f(e(0)); });
@@ -15,7 +15,7 @@ export function initCore(canvas) {
 }
 const sv = new THREE.Vector3();
 export function step(raw, draw = true) {
-  if (!G.paused) { const dt = raw * G.speed; G.dt = dt; G.t += dt; for (const j of [...jobs]) { if (!jobs.has(j)) continue; j.t += dt; const k = Math.min(1, j.t / j.d); j.f && j.f(j.e(k)); if (k >= 1) { jobs.delete(j); j.res(); } } G.update && G.update(dt); }
+  if (!G.paused) { const dt = raw * G.speed * (G.don > 0 ? .1 : 1); if (G.don > 0) G.don -= raw; G.dt = dt; G.t += dt; for (const j of [...jobs]) { if (!jobs.has(j)) continue; j.t += dt; const k = Math.min(1, j.t / j.d); j.f && j.f(j.e(k)); if (k >= 1) { jobs.delete(j); j.res(); } } G.update && G.update(dt); }
   if (G.scene && draw) { if (G.shake > .001) { sv.set((Math.random() - .5) * G.shake, (Math.random() - .5) * G.shake, 0).applyQuaternion(G.cam.quaternion); G.cam.position.add(sv); G.r.render(G.scene, G.cam); G.cam.position.sub(sv); G.shake *= Math.exp(-7 * raw); } else G.r.render(G.scene, G.cam); }
 }
 /** dünya noktasını ekran pikseline çevirir */
