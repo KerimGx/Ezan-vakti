@@ -2,7 +2,7 @@
 import { h, html, root, pause, icon, itIcon, pic, tap, btn, show, fmt } from './dom.js'; import { S, SET, lead } from '../game/state.js'; import { stats } from '../game/rules.js'; import { ITEMS } from '../data/items.js'; import { sfx } from '../audio.js'; import { G } from '../core.js';
 let F = null; export async function fade(on, white) { if (!F) { F = h('div', 'fade'); root().parentNode.append(F); } F.classList.toggle('white', !!white); F.classList.toggle('on', !!on); await pause(window.__manual ? 30 : on ? 420 : 200); }
 let TB = null; export function toast(t, ic, s = 'esya') { if (!TB || !TB.isConnected) root().append(TB = h('div', 'toasts')); const e = h('div', 'toast', ic, h('span', '', t)); TB.append(e); s && sfx(s); setTimeout(() => e.remove(), 2800); } export const itemToast = (id, n = 1) => toast(`${ITEMS[id].n}${n > 1 ? ' ×' + n : ''} aldın!`, itIcon(ITEMS[id]));
-export function banner(a, b) { const e = h('div', 'zone', h('h1', '', a), h('p', '', b)); root().append(e); setTimeout(() => e.remove(), 3600); }
+export function banner(a, b, oda) { for (const x of document.querySelectorAll('.zone')) x.remove(); const e = h('div', oda ? 'zone oda' : 'zone', h('h1', '', a), h('p', '', b)); root().append(e); setTimeout(() => e.remove(), 3600); }
 // ---- girdi ----
 export const IN = { x: 0, y: 0, yaw: 0, pitch: 0, on: false, drag: 0, act: false };
 export class Hud {
