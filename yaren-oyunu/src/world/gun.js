@@ -1,0 +1,19 @@
+// Gün ve gece: saatle birlikte güneş, gökyüzü, sis ve ışıklar yumuşakça değişir. GUN.h saat (0–24)
+import * as THREE from 'three'; import { U } from '../gfx/materials.js'; import { ss } from './kit.js';
+export const GUN = { h: 10, g: 0, a: 0 }; const c1 = new THREE.Color(), ax = new THREE.Vector3(0, 1, 0);
+/** gecelik (0 gündüz, 1 gece) ve şafak/gün batımı (0–1) */
+export const geceK = h => h < 12 ? 1 - ss(4.7, 6.7, h) : ss(19.1, 20.8, h);
+export const alaca = h => { const b = (c, w) => { const k = Math.max(0, 1 - Math.abs(h - c) / w); return k * k * (3 - 2 * k); }; return Math.max(b(6.3, 1.5), b(18.9, 1.7)); };
+/** bölge saatten ne kadar etkilenir: mağara hiç, alacakaranlık diyarları yarı, diğerleri tam */
+export const gunK = Z => Z.dark ? 0 : Z.sky?.stars ? .45 : 1;
+const mix = (t, base, d, a, n, g) => t.set(base).lerp(c1.set(d), a).lerp(c1.set(n), g);
+export function gunUygula(W, h = GUN.h) {
+  const Z = W.Z, l = Z.light, G = geceK(h), A = alaca(h); GUN.g = G; GUN.a = A;
+  if (Z.indoor) { const g = G * .5, a = A * .4; mix(W.sun.color, l.c, '#ffb27a', a * .6, '#a8b0f0', g * .8); W.sun.intensity = l.i * (1 - .42 * g * 2 * .8); mix(W.hemi.color, l.sky, '#ffcfa8', a * .5, '#a8a4e8', g * .7); W.hemi.intensity = l.hi * (1 - .3 * g); U.uSunCol.value.copy(W.sun.color).multiplyScalar(Math.min(1, W.sun.intensity / 2.6)); U.uGece.value = 0; return; }
+  const k = gunK(Z), g = G * k, a = A * k, f = Z.fog, s = Z.sky; U.uGece.value = Z.dark ? 1 : Math.max(g, k < 1 ? .8 : 0, a * .45);
+  mix(W.sun.color, l.c, '#ff9a5a', a * .62, '#8ea4ff', g * .92); W.sun.intensity = l.i * (1 - .12 * a) * (1 - .64 * g); mix(W.hemi.color, l.sky, '#f0a8b8', a * .5, '#6274d0', g * .85); mix(W.hemi.groundColor, l.gr, '#9a6a72', a * .4, '#37336a', g * .85); W.hemi.intensity = l.hi * (1 - .3 * g);
+  U.uSunCol.value.copy(W.sun.color).multiplyScalar(Math.min(1, W.sun.intensity / 2.6) * (1 + .25 * g)); U.uRim.value.copy(W.sun.color); U.uRimP.value = Z.dark ? .7 : .42 + .16 * g; mix(U.uFogA.value, f.a, '#d8a0a8', a * .55, '#27336a', g * .92); mix(U.uFogB.value, f.b, '#ffb07a', a * .8, '#3f4b8c', g * .92);
+  // güneş gün boyu döner, sabah akşam alçalır
+  W.gunes = W.gunes || new THREE.Vector3(...l.sun).normalize(); W.sunDir.copy(W.gunes).applyAxisAngle(ax, .55 * k * Math.sin((h - 12) / 12 * Math.PI)); W.sunDir.y *= 1 - .36 * a; W.sunDir.normalize(); U.uSun.value.copy(W.sunDir);
+  W.mount?.traverse(o => { if (o.material?.color) mix(o.material.color, '#ffffff', '#ffc4a4', a * .7, '#3b4788', g * .92); }); const u = W.sky?.u; if (!u) return; mix(u.uTop.value, s.top, '#4a5aa8', a * .5, '#0d1238', g); mix(u.uMid.value, s.mid, '#f0a494', a * .75, '#202c66', g); mix(u.uLow.value, s.low, '#ffc27a', a * .9, '#475392', g); mix(u.uCloud.value, s.cc || '#ffffff', '#ffb9a0', a * .7, '#424d82', g); mix(u.uCloudS.value, s.cs || '#bccfe8', '#b07a9a', a * .7, '#252d5a', g); u.uSP.value.set(s.cloud ?? .5, Math.max(s.stars || 0, g * .95), s.aurora || 0, (s.sun ?? 1) * (1 - .5 * g));
+}

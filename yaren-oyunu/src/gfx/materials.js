@@ -5,10 +5,10 @@ export const U = {
   uFogA: { value: new THREE.Color('#cfe6f2') }, uFogB: { value: new THREE.Color('#ffe2b8') }, uFogP: { value: new THREE.Vector4(18, 90, 2, .12) }, // yakın, uzak, taban yükseklik, yükseklik yoğunluğu
   uRim: { value: new THREE.Color('#fff2d8') }, uRimP: { value: .38 },
   uWave: { value: new THREE.Vector4(0, 0, 9999, 1) }, // merkez xz, yarıçap (renkli bölge), dışarıdaki doygunluk kaybı
-  uPlayer: { value: new THREE.Vector3() }, uWind: { value: 1 }, uLamp: { value: new THREE.Vector4(0, 0, 0, 0) }, uLampCol: { value: new THREE.Color('#ffc873') },
+  uPlayer: { value: new THREE.Vector3() }, uWind: { value: 1 }, uGece: { value: 0 }, uLamp: { value: new THREE.Vector4(0, 0, 0, 0) }, uLampCol: { value: new THREE.Color('#ffc873') },
 };
 export const glCommon = /* glsl */`
-uniform float uTime; uniform vec3 uSun, uSunCol, uFogA, uFogB, uRim, uLampCol; uniform float uRimP; uniform vec4 uFogP, uWave, uLamp;
+uniform float uTime; uniform vec3 uSun, uSunCol, uFogA, uFogB, uRim, uLampCol; uniform float uRimP, uGece; uniform vec4 uFogP, uWave, uLamp;
 float hash12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
 float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash12(i),hash12(i+vec2(1,0)),f.x),mix(hash12(i+vec2(0,1)),hash12(i+vec2(1,1)),f.x),f.y); }
 vec3 waveSat(vec3 c, vec3 wp){
@@ -70,7 +70,7 @@ export function toon(o = {}) {
         float gl=vAux.y; if(gl>.01){ vec3 H=normalize(V+uSun); float sp=pow(max(dot(N,H),0.),mix(18.,90.,gl)); outgoingLight+=uSunCol*sp*gl*.75; outgoingLight+=mix(uFogA,uFogB,N.y*.5+.5)*gl*.1; }` : 'float ao=1.;'}
         outgoingLight+=lampLight(base,vWP,N);
         ${o.noRim ? '' : 'float rim=pow(1.-max(dot(N,V),0.),2.6)*smoothstep(-.35,.6,N.y+dot(N,uSun)*.5); outgoingLight+=uRim*rim*uRimP*(base*.75+.25)*ao;'}
-        ${o.attr ? 'outgoingLight=mix(outgoingLight,base*1.35+base*base*.5,vCol.a*uGlow);' : ''}
+        ${o.attr ? 'outgoingLight=mix(outgoingLight,base*1.35+base*base*.5,vCol.a*uGlow);' + (o.creature ? '' : ' if(vAux.w>.01) outgoingLight=mix(outgoingLight,mix(base*1.15,vec3(1.,.56,.16),.66)*1.25,vAux.w*uGece);') : ''}
         ${o.creature ? `if(uMist>0.){ float n=vnoise(vWP.xy*4.+vec2(uTime*.35,uTime*.5))*.6+vnoise(vWP.zy*7.-uTime*.4)*.4; float l=dot(outgoingLight,vec3(.33)); vec3 mc=mix(vec3(.05,.02,.12),vec3(.42,.2,.72),l*1.3); outgoingLight=mix(outgoingLight,mc,uMist*(.52+.4*n)); outgoingLight+=vec3(.55,.2,1.)*pow(1.-max(dot(N,V),0.),3.)*uMist*.9; }
         if(uDiss>0.) outgoingLight+=uLampCol*2.*uDiss;` : ''}
         ${o.noWave ? '' : 'outgoingLight=waveSat(outgoingLight,vWP);'}
