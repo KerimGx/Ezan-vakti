@@ -6,3 +6,5 @@ window.fight = o => { if (o.tr) { o.trainer = TR[o.tr]; o.foes = teamOf(o.traine
 window.run = (sec, f = 30) => { for (let i = 0; i < sec * f; i++) step(1 / f, i >= sec * f - 1); };
 // zamanı parça parça ilerlet; vaatler çözülebilsin
 window.adv = async (sec, o = {}) => { const f = 30; for (let i = 0; i < sec * f; i++) { step(1 / f, false); if (window.__ring && o.hit !== false) { const d = window.__ring.r() - window.__ring.T0; if (d < (o.good ? 18 : 6)) window.__ring.hit(); } await new Promise(r => { const c = new MessageChannel(); c.port1.onmessage = r; c.port2.postMessage(0); }); } step(1 / 60); };
+import { clearJobs } from '../../src/core.js'; import { MOVES } from '../../src/data/moves.js';
+Object.assign(window, { STP: step, JOBS: clearJobs, MOVES, OLAY: async (b, ad, s, ek) => { if (ad === 'enter') return b.enter(s); if (ad === 'faint') return b.e_faint({ s }); if (ad === 'evolve') return b.evolveScene(window.S.team[0], ek); if (ad === 'zafer') { b.shot('yakin', 0); b.A[0].anim.play('happy'); b.hero.anim.play('wave'); return; } if (b['e_' + ad]) return b['e_' + ad]({ s, ...JSON.parse(ek || '{}') }); b.A[s].anim.play(ad); } });
