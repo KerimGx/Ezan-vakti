@@ -2,7 +2,7 @@
 import { Model, v, hex, rotv } from './sdf.mjs';
 const S = Math.sin, C = Math.cos, PI = Math.PI, D = PI / 180; export const defs = {}; const mir = f => { f(1, 'L'); f(-1, 'R'); }; const seed = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const mixH = (a, b, t) => { const p = q => [1, 3, 5].map(i => parseInt(q.slice(i, i + 2), 16)), A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
-const person = (name, o) => { defs[name] = () => { const m = new Model(name); build(m, o); return m; }; };
+export const person = (name, o) => { defs[name] = () => { const m = new Model(name); build(m, o); return m; }; };
 function build(m, o) {
   const { skin = '#f2c49b', hair = '#4a2f2a', style = 'short', top = '#3f8f8a', top2 = '#f6e6c4', bottom = '#4a4f7a', shoe = '#6b3f32', fat = 0, eye = 'round', iris = '#6b4428', big = 0 } = o;
   const w = 1 + fat * .28, hy = 1.12; m.cur.cell = .03;
@@ -79,6 +79,7 @@ function build(m, o) {
   // fener
   if (o.lamp) { m.part('lamp', { cell: .013 }); const q = [-.247, .4, .09]; m.bone('lamp', 'armR2', [-.247, .43, .06]); const L = [-.247, .43, .06]; const c = o.lamp === 'dark' ? '#4a3a78' : '#d9973f', g = o.lamp === 'dark' ? '#b377ff' : '#ffe08a'; m.torus('lamp', v.add(L, [0, -.02, 0]), .028, .008, c, { rot: [90, 0, 0], gl: 1 }).ball('lamp', v.add(L, [0, -.065, 0]), [.045, .025, .045], c, { gl: 1 }).ball('lamp', v.add(L, [0, -.125, 0]), [.045, .052, .045], g, { em: 1, k: 0, cs: .003 }).ball('lamp', v.add(L, [0, -.185, 0]), [.05, .022, .05], c, { gl: 1 }); for (let i = 0; i < 4; i++) { const a = (i + .5) * PI / 2; m.cap('lamp', v.add(L, [S(a) * .04, -.07, C(a) * .04]), v.add(L, [S(a) * .046, -.18, C(a) * .046]), .008, .008, c, { gl: 1, k: 0 }); } }
   if (o.staff) { m.part('staff', { cell: .016 }); m.cap('armR2', [-.262, .05, .1], [-.262, 1.25, .1], .02, .022, '#7a5438', {}); m.torus('armR2', [-.262, 1.33, .1], .07, .018, '#f6c945', { rot: [90, 0, 0], gl: 1 }).ball('armR2', [-.262, 1.33, .1], .042, o.staff, { em: .9, gl: 1 }); }
+  if (o.ek) o.ek(m, { hy, w, mir, seed });
   // yüz
   m.part('head'); const er = .068; mir((s, n) => { m.decal('eye' + n, 'head', [s * .102, hy - .012, .24], [s * .3, 0, 1], .098, .128); m.decal(s > 0 ? 'brow' : 'browR', 'head', [s * .105, hy + .082, .24], [s * .3, .25, 1], .1, .06); m.decal('cheek', 'head', [s * .165, hy - .085, .2], [s * .6, 0, 1], .09, .06); }); m.decal('mouth', 'head', [0, hy - .125, .25], [0, -.15, 1], .1, .07);
   m.meta = { plan: 'human', iris, lid: skin, eye, browC: o.browC || hair, ...(o.mask ? { eye: 'evil', mouth: 'none' } : {}) };
