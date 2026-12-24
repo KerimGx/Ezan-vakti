@@ -70,6 +70,7 @@ export const F = {
       at = null;
     }
     this.busy++;
+    this.gidis = 1; // bölge değişiyor (binek inmesin)
     vakitKur();
     const onceki = this.W ? outer(this.zone) : null;
     if (!o.nofade) await fade(1);
@@ -173,6 +174,7 @@ export const F = {
       }
     }
     this.busy--;
+    this.gidis = 0;
     if (!o.noenter && this.story.enter) {
       this.run(() => this.story.enter(this.A));
     }
@@ -952,6 +954,7 @@ export const F = {
     const su = suYeri(this),
       k = await vakitPanel({ su, ic: ic || (this.W.Z.indoor && this.W.Z.cami) });
     if (k === 'yol') this.camiyeYol();
+    else if (k && this.kayik) await say(null, 'Suyun üstünde olmaz. Önce bir kıyıya yanaş.');
     else if (k === 'abdest') await abdestAl(this, this.A);
     else if (k === 'seccade') await acikNamaz(this, this.A);
   },

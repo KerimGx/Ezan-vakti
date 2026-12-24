@@ -6,7 +6,8 @@ import { eklenti } from './eklenti.js';
 import { ses, V, hyp } from './mek.js';
 let P = null,
   geo = null;
-const mat = (c, a) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+const mat = (c, a) =>
+  new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: a, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
 /**
  * o: { no: [[x,z],...], r (geçme yarıçapı), sure (sn; yoksa süresiz), renk, ic, y(x,z) (yükseklik; yoksa arazi), t(i,n) görev yazısı, s görev başlığı,
  *      gec(i) (geçilince), bitti(kalan), doldu() (süre bitti), kosul() (yanlışsa halka sayılmaz) }

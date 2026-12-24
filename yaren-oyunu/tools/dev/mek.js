@@ -230,3 +230,104 @@ window.sinama = (id, L) => {
   W.dispose();
   return out;
 };
+
+import { KAYIKLAR, suGecer } from '../../src/game/kayik.js';
+import { YER2 } from '../../src/data/yer2.js';
+/** kayıkla varılan, birbirinden uzak su noktaları (yüzen armağanlar) */
+window.suyer = (id, n = 16) => {
+  const W = new World(id),
+    N = W.Z.size,
+    o = -N / 2,
+    seen = new Uint8Array(N * N),
+    q = [],
+    L = [],
+    g = W.Z.deniz ? [YER2[id].giris] : KAYIKLAR[id] || [];
+  for (const k of g)
+    for (let j = -3; j <= 3; j++)
+      for (let i = -3; i <= 3; i++) {
+        const a = Math.round(k[0] - o) + i,
+          b = Math.round(k[1] - o) + j;
+        if (hyp(i, j) < 2.6 && suGecer(W, o + a, o + b) && !seen[b * N + a]) {
+          seen[b * N + a] = 1;
+          q.push([a, b]);
+        }
+      }
+  while (q.length) {
+    const [a, b] = q.pop();
+    L.push([o + a, o + b]);
+    for (const [u, v] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const c = a + u,
+        d = b + v;
+      if (c < 4 || d < 4 || c >= N - 4 || d >= N - 4 || seen[d * N + c] || !suGecer(W, o + c, o + d)) continue;
+      seen[d * N + c] = 1;
+      q.push([c, d]);
+    }
+  }
+  const r = rng(id.length * 31 + 5),
+    C = L.filter(([x, z]) => suGecer(W, x, z, 1.2, 0.6) && g.every(k => hyp(k[0] - x, k[1] - z) > 5)),
+    out = [];
+  for (let i = 0; i < n && C.length; i++) {
+    let b = null,
+      bs = -1;
+    for (let t = 0; t < 300; t++) {
+      const c = C[(r() * C.length) | 0],
+        d = Math.min(40, ...out.map(f => hyp(f[0] - c[0], f[1] - c[1])));
+      if (d > bs) {
+        bs = d;
+        b = c;
+      }
+    }
+    if (bs > 4) out.push(b);
+  }
+  W.dispose();
+  return { alan: L.length, yer: out };
+};
+/** derinlik tablosu: denetim için */
+window.derin = (id, x0, z0, x1, z1, st = 2) => {
+  const W = new World(id),
+    out = [];
+  for (let z = z0; z <= z1; z += st) out.push(z + ': ' + Array.from({ length: Math.floor((x1 - x0) / st) + 1 }, (_, i) => (suGecer(W, x0 + i * st, z) ? '~' : W.walkable(x0 + i * st, z, W.height(x0 + i * st, z)) ? '.' : '#')).join(''));
+  W.dispose();
+  return out;
+};
+
+/** şamandıra turunun uzunluğu ve ardışık iki nokta arasında düz gidilemeyen parçalar */
+window.tur = id => {
+  const W = new World(id),
+    L = YER2[id].tur,
+    out = [];
+  let u = 0;
+  L.forEach((a, i) => {
+    const b = L[(i + 1) % L.length],
+      d = hyp(b[0] - a[0], b[1] - a[1]);
+    u += d;
+    let k = 0;
+    for (let t = 0; t < d; t += 0.5) if (!suGecer(W, a[0] + ((b[0] - a[0]) * t) / d, a[1] + ((b[1] - a[1]) * t) / d)) k += 0.5;
+    out.push([i, d | 0, k]);
+  });
+  W.dispose();
+  return { u: u | 0, out: JSON.stringify(out) };
+};
+/** iki su noktası arasında düz gidilebilen en kısa ara durak */
+window.arasu = (id, a, b) => {
+  const W = new World(id),
+    duz = (a, b) => {
+      const d = hyp(b[0] - a[0], b[1] - a[1]);
+      for (let t = 0; t <= d; t += 0.5) if (!suGecer(W, a[0] + ((b[0] - a[0]) * t) / d, a[1] + ((b[1] - a[1]) * t) / d, 1.3)) return false;
+      return true;
+    };
+  let e = null;
+  for (let x = Math.min(a[0], b[0]) - 24; x < Math.max(a[0], b[0]) + 24; x++)
+    for (let z = Math.min(a[1], b[1]) - 24; z < Math.max(a[1], b[1]) + 24; z++) {
+      const m = [x, z],
+        s = hyp(x - a[0], z - a[1]) + hyp(x - b[0], z - b[1]);
+      if ((!e || s < e.s) && suGecer(W, x, z, 1.3) && duz(a, m) && duz(m, b)) e = { x, z, s };
+    }
+  W.dispose();
+  return e;
+};

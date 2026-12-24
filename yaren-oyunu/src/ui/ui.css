@@ -153,7 +153,7 @@ h1,h2,h3,.disp{font-family:Lemonada,serif;font-weight:700;margin:0;line-height:1
 .ekb.kucuk{width:3.4rem;height:3.4rem}
 .ekb.kucuk .ic{width:1.6rem;height:1.6rem;margin:0}
 .hud.yuruyor .ekd,.hud.yuruyor .ekg{display:none}
-.ekg{position:absolute;left:50%;top:.7rem;transform:translateX(-50%);display:flex;gap:.5rem;pointer-events:none}
+.ekg{position:absolute;right:var(--sr);top:5rem;display:flex;gap:.5rem;pointer-events:none}
 .ekc{display:flex;align-items:center;gap:.4rem;background:rgba(31,22,54,.72);color:#fff;border-radius:2rem;padding:.24rem .95rem .24rem .5rem;font:700 1.12rem 'Baloo 2';line-height:1.2;white-space:nowrap}
 .ekc .ic{width:1.5em;height:1.5em;color:#ffd76f}
 .ekc.uyar{background:var(--coral);animation:vkn .5s infinite alternate}

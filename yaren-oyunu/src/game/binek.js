@@ -9,19 +9,19 @@ import { gorevEkle } from '../data/gorev.js';
 import { icon, pic } from '../ui/dom.js';
 import { toast } from '../ui/hud.js';
 import { dugme } from '../ui/hudek.js';
-import { eyer } from '../world/parca.js';
+import { EYER } from '../world/parca.js';
 import * as PR from '../world/props.js';
-import { S, avgLv, fl, has, ihramda, inv, set } from './state.js';
+import { S, avgLv, fl, has, ihramda, set } from './state.js';
 import { eklenti, olay } from './eklenti.js';
 import { V, bosYer, hyp, ses, sik } from './mek.js';
-import { parkurKur, parkurVar } from './parkur.js';
+import { parkurKur } from './parkur.js';
 import { suBinegi, suYakin } from './kayik.js';
+import { KALCA, SBL, eyerTak } from './eyer.js';
 const PI = Math.PI;
 let B = null, // binilen: { c, sp, a, s, tur, d: 'cik'|'ust'|'in', t, v, ry, h, vz, ... }
   tasi = null, // bölge değişince sürecek binek
   sira = null, // iniş sonrası takım sırası
   tekrar = 0;
-const SBL = () => (S.binek = S.binek || {});
 export const eyerVar = () => fl('eyer');
 const izin = F => F.W && !F.W.Z.indoor && F.zone !== 'mekke' && !F.W.Z.deniz && !F.kayik && !ihramda();
 /** sırtına binilebilecek yarenler: önce takım, sonra bahçe */
@@ -37,22 +37,20 @@ const secili = F => {
 const puf = (F, x, y, z, n = 10, c = ['#fff6d8', '#ffe0a0']) =>
   F.fx.emit({ kind: 'star', n, p: V(x, y + 0.5, z), r: 0.5, sp: [0.5, 1.8], v: [0, 0.9, 0], c, s: [0.18, 0.4], life: [0.4, 0.8] });
 const toz = (F, x, y, z, n = 3, s = 1) =>
-  F.fx.emit({ kind: 'smoke', n, p: V(x, y + 0.08, z), r: 0.22, sp: [0.2, 0.7], v: [0, 0.45, 0], c: F.W.Z.pal.path, s: 0.2 * s, s1: 0.75 * s, life: 0.6, a: 0.42, add: false });
-/** eyer yalnız giydirildiyse görünür; rengi S.binek.renk */
-export const eyerTak = (a, sp, k, W) => {
-  const b = BINEK[sp],
-    m = W.mesh(eyer(k || 0), 0, 0, 0),
-    h = a.height,
-    r = a.B.root;
-  W.scene.remove(m);
-  m.scale.setScalar(1 / b.s);
-  m.position.set(0, h * b.y, h * b.z);
-  if (r) {
-    m.position.sub(a.rest.root);
-    r.add(m);
-  } else a.add(m);
-  return m;
-};
+  F.fx.emit({
+    kind: 'smoke',
+    n,
+    p: V(x, y + 0.08, z),
+    r: 0.22,
+    sp: [0.2, 0.7],
+    v: [0, 0.45, 0],
+    c: F.W.Z.pal.path,
+    s: 0.2 * s,
+    s1: 0.75 * s,
+    life: 0.6,
+    a: 0.42,
+    add: false,
+  });
 /** F.p yakınındaki boş yan nokta */
 const yan = F => {
   for (const [s, g] of [
@@ -95,7 +93,24 @@ export function bin(F, c, hemen) {
   a.position.copy(p);
   a.rotation.y = ry;
   W.scene.add(a);
-  B = { c, sp: c.sp, a, s: b.s, tur: b.tur, d: hemen ? 'ust' : 'cik', t: 0, v: 0, ry, h: 0, vz: 0, hy: b.tur === 'hava' ? 0.45 : 0, egim: 0, p0: F.p.clone(), adN: 0, yol: 0 };
+  B = {
+    c,
+    sp: c.sp,
+    a,
+    s: b.s,
+    tur: b.tur,
+    d: hemen ? 'ust' : 'cik',
+    t: 0,
+    v: 0,
+    ry,
+    h: 0,
+    vz: 0,
+    hy: b.tur === 'hava' ? 0.45 : 0,
+    egim: 0,
+    p0: F.p.clone(),
+    adN: 0,
+    yol: 0,
+  };
   B.ey = eyerTak(a, c.sp, SBL().renk, W);
   F.p.copy(p);
   if (hemen) F.ry = ry;
@@ -166,6 +181,7 @@ function birak(F) {
   }
   if (H) {
     H.anim.pose = null;
+    H.anim.binek = null;
     H.anim.k = 1;
     H.rotation.order = 'XYZ';
     H.rotation.x = H.rotation.z = 0;
@@ -341,12 +357,12 @@ eklenti({
       birak(F);
       return;
     }
-    if (F.busy && !B.savas && B.d === 'ust') in_(F);
+    B.mes = F.busy && !F.gidis && !G.paused ? (B.mes || 0) + dt : 0;
+    if (B.mes > 0.12 && !B.savas && B.d === 'ust') in_(F);
     if (!B) return;
     if (!F.busy) B.savas = 0;
     F.folYer = { gizle: 1 };
     B.t += dt;
-    const az = HIZ[B.tur] || 9.5;
     if (B.d === 'ust') {
       // takıldıysa yavaşla
       const re = hyp(p.x - B.x0, p.z - B.z0);
@@ -401,7 +417,7 @@ eklenti({
     // binicinin yeri: eyerin üstü
     B.ey.updateWorldMatrix(true, false);
     _v.setFromMatrixPosition(B.ey.matrixWorld);
-    _v.y += 0.04;
+    _v.y -= KALCA;
     H.anim.k = 0;
     if (B.d === 'cik') {
       const k = Math.min(1, B.t / 0.5),
@@ -409,7 +425,7 @@ eklenti({
       H.position.lerpVectors(B.p0, _v, e);
       H.position.y += Math.sin(k * PI) * 0.75;
       F.ry = B.ry = dampA(F.ry, a.rotation.y, 9, dt);
-      if (k > 0.45) duruver(H, 0, 0);
+      if (k > 0.45) duruver(H);
       if (k >= 1) {
         B.d = 'ust';
         B.v = 0;
@@ -431,7 +447,7 @@ eklenti({
       if (k >= 1) birak(F);
     } else {
       H.position.copy(_v);
-      duruver(H, sik(B.v / az, 0, 1), A.phase);
+      duruver(H);
       H.rotation.order = 'YXZ';
       H.rotation.y = F.ry;
       const rt = a.B.root;
@@ -456,11 +472,9 @@ eklenti({
     }
   },
 });
-const duruver = (H, v, f) => {
-  const A = H.anim;
-  A.pose = 'bin';
-  A.binV = v;
-  A.binF = f;
+const duruver = H => {
+  H.anim.pose = 'bin';
+  H.anim.binek = B.a.anim;
 };
 const fovAyar = f => {
   if (Math.abs(G.cam.fov - f) < 0.02) return;
@@ -524,7 +538,12 @@ STORY.ova.npc.push({
       F = A.F;
     if (fl('g_eyer')) {
       const L = adaylar();
-      await A.say(s, L.length ? `Nasıl, ${SPECIES[L[0].sp].n} alıştı mı eyere? Kolanı çok sıkma, iki parmak girsin arasına.` : 'Sırtı geniş bir dost bulunca uğra, eyerini ona göre ayarlarız.');
+      await A.say(
+        s,
+        L.length
+          ? `Nasıl, ${SPECIES[L[0].sp].n} alıştı mı eyere? Kolanı çok sıkma, iki parmak girsin arasına.`
+          : 'Sırtı geniş bir dost bulunca uğra, eyerini ona göre ayarlarız.',
+      );
       const n = (SBL().renkler || [0]).length;
       if (n > 1 && (await A.ask(['Kilimi değiştirelim', 'Hoşça kal'])) === 0) await kilimSec(A);
       return;
@@ -539,14 +558,18 @@ STORY.ova.npc.push({
     }
     if (kac() < 3) {
       const q = PARCA.find(q => !fl(q[0]));
-      await A.say(s, `Eksik olan: ${PARCA.filter(q => !fl(q[0])).map(q => q[3].toLocaleLowerCase('tr')).join(', ')}. ${q[4]}`);
+      await A.say(
+        s,
+        `Eksik olan: ${PARCA.filter(q => !fl(q[0]))
+          .map(q => q[3].toLocaleLowerCase('tr'))
+          .join(', ')}. ${q[4]}`,
+      );
       return;
     }
     if (!fl('eyer')) {
       await A.say(s, 'Kolan, üzengi, püskül! Hepsi tamam. Şöyle bir otur, iki dikiş atayım...');
       F.hero.anim.play('nod');
       for (let i = 0; i < 3; i++) {
-        A.sfx('zanaat');
         ses('makas', 'tik');
         await A.wait(0.4);
       }
@@ -574,14 +597,13 @@ const turBitti = F =>
     set('g_eyer');
     olay('gorev', { id: 'g_eyer' });
     await A.wait(0.5);
-    await A.say(null, `Rüzgâr kulağında, yeleler avucunda... ${F.name || ''}Artık uzun yollar daha kısa.`);
+    await A.say(null, 'Rüzgâr kulağında, yele avucunda... Artık uzun yollar daha kısa.');
     A.money(150);
     A.give('yag', 3);
     A.save();
   });
 async function kilimSec(A) {
-  const { EYER } = await import('../world/parca.js'),
-    L = SBL().renkler || [0],
+  const L = SBL().renkler || [0],
     i = await A.ask([...L.map(k => EYER[k].n), 'Kalsın']);
   if (i < L.length) {
     SBL().renk = L[i];
@@ -589,13 +611,6 @@ async function kilimSec(A) {
     await A.say(P.sarac, `${EYER[L[i]].n}. Güle güle kullan, yakıştı doğrusu.`);
   }
 }
-/** ilan rütbesinin ödülü: yeni eyer kilimi */
-export const kilimVer = k => {
-  const q = SBL();
-  q.renkler = q.renkler || [0];
-  if (!q.renkler.includes(k)) q.renkler.push(k);
-  q.renk = k;
-};
 STORY.ova.obj = STORY.ova.obj || [];
 for (const [id, x, z, n, d] of PARCA)
   STORY.ova.obj.push({

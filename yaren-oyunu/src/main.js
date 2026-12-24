@@ -11,6 +11,9 @@ import { S, SET, loadSettings, newGame, loadGame, hasSave, save, fl, set } from 
 import { F } from './game/field.js';
 import './game/betik.js';
 import './game/gorevisik.js';
+import './ui/hudek.js';
+import './game/binek.js';
+import './game/kayik.js';
 import { YolBul } from './game/yolbul.js';
 import { GOREV } from './data/gorev.js';
 import { Ark } from './game/arkadas.js';
