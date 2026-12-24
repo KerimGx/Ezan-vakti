@@ -29,7 +29,7 @@ export const Kamera = {
     c.yaw += IN.yaw;
     c.pitch = Math.max(0.06, Math.min(1.12, c.pitch + IN.pitch));
     IN.yaw = IN.pitch = 0;
-    if (this.spd > 0.6 && G.t - IN.drag > 1.1 && !this.busy) {
+    if (this.spd > 0.6 && G.t - IN.drag > 1.1 && (!this.busy || this.serbest)) {
       let d = (this.ry + Math.PI - c.yaw) % 6.2832;
       if (d > Math.PI) d -= 6.2832;
       if (d < -Math.PI) d += 6.2832;

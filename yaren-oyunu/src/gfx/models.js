@@ -3,6 +3,7 @@ import { inflateSync } from 'fflate';
 import { toon } from './materials.js';
 import { faceAtlas } from './face.js';
 import { Animator } from './anim.js';
+import { vekil } from '../data/vekil.js';
 let HEAD = null,
   BUF = null,
   CUR = null;
@@ -16,7 +17,7 @@ export function initModels(ab) {
   BUF.base = 8 + n;
 }
 export const hasModel = n => HEAD.has(n);
-export const modelInfo = n => HEAD.get(n);
+export const modelInfo = n => HEAD.get(vekil(n, HEAD));
 export const modelNames = () => [...HEAD.keys()].filter(n => !n.includes('@'));
 const raw = ([o, n]) => CUR.subarray(o, o + n),
   open = h => {
@@ -135,6 +136,7 @@ function geos(name) {
 export class Actor extends THREE.Group {
   constructor(name, o = {}) {
     super();
+    name = vekil(name, HEAD);
     const lo = o.lo && HEAD.has(name + '@lo'),
       E = geos(lo ? name + '@lo' : name),
       { g, d, h } = E;

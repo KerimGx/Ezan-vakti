@@ -1,6 +1,7 @@
 // Küçük DOM araçları, simgeler ve portreler
 import { ELEM } from '../data/elements.js';
 import { SPECIES } from '../data/species.js';
+import { VEKIL } from '../data/vekil.js';
 import { sfx } from '../audio.js';
 export const h = (t, c, ...k) => {
   const e = document.createElement(t);
@@ -295,7 +296,7 @@ export const setPortraits = m => {
 /** portre: yaratık ya da kişi */
 export function pic(name, c = '', o = {}) {
   const s = h('div', 'pic ' + c),
-    m = PMAP && PMAP.at[name];
+    m = PMAP && (PMAP.at[name] || PMAP.at[VEKIL[name]]);
   if (m) {
     const n = PMAP.cols,
       r = PMAP.rows;

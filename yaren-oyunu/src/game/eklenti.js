@@ -1,5 +1,6 @@
 // Eklentiler: çekirdek döngüye (field.js) dokunmadan dünyaya yeni davranış katar.
-const L = [];
+const L = [],
+  uyur = e => globalThis.F?.ani && !e.ani; // geçmişten bir sahne oynanırken yalnız `ani: 1` eklentiler çalışır
 /**
  * e: {
  *   kur(F)                bölge kuruldu (kişiler, nesneler, yoldaş hazır; ekran hâlâ kapalı)
@@ -10,6 +11,7 @@ const L = [];
  *   yenile(F)             hikâye durumu değişti (F.refresh)
  *   yolda(v, F)           → v    truthy dönerse o karede çıkış/kapı geçişleri çalışmaz
  *   olay(ad, veri, F)     aşağıdaki olaylar
+ *   ani: 1                anı sahnelerinde de çalışsın (yoksa F.ani varken uyur)
  * }
  * Olaylar: bolge {z, once} · savas {res, foes, tr, wild, caught} · fener {f} · esya {k, n} · bag {sp} ·
  *          balik {sp} · vakit {gir|az} · gun {gun} · gorev {id} · bayrak {k, v}
@@ -20,6 +22,7 @@ export const eklenti = e => {
 };
 export const her = (ad, ...a) => {
   for (const e of L)
+    if (!uyur(e))
     try {
       e[ad]?.(...a);
     } catch (x) {
@@ -27,13 +30,13 @@ export const her = (ad, ...a) => {
     }
 };
 export const gecir = (ad, v, ...a) => {
-  for (const e of L) if (e[ad]) v = e[ad](v, ...a);
+  for (const e of L) if (e[ad] && !uyur(e)) v = e[ad](v, ...a);
   return v;
 };
 export const enYakin = (F, px, pz, d) => {
   let b = null;
   for (const e of L) {
-    const q = e.yakin?.(F, px, pz);
+    const q = uyur(e) ? null : e.yakin?.(F, px, pz);
     if (q && q.d < d) {
       d = q.d;
       b = q;

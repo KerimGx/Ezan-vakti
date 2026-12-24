@@ -56,7 +56,7 @@ export const Izci = {
       n.el = null;
       if (key) {
         n.el = h('div', 'mark', k && icon(k), nm && n.n);
-        if (k) n.el.style.setProperty('--m', k === 'akce' ? '#3aa39f' : k === 'yildiz' ? '#4aa85a' : n.d.tr ? '#ec6a4c' : '#f0a428');
+        if (k) n.el.style.setProperty('--m', k === 'akce' ? '#3aa39f' : k === 'can' ? '#e0607e' : k === 'yildiz' ? '#4aa85a' : n.d.tr ? '#ec6a4c' : '#f0a428');
         root().append(n.el);
       }
     }
@@ -70,8 +70,9 @@ export const Izci = {
     }
   },
   compass() {
-    const o = this.hedef || this.ob;
-    if (!o || !o.z || this.busy) {
+    const sb = this.serbest,
+      o = sb ? sb.hedef() : this.hedef || this.ob;
+    if (!o || !o.z || (this.busy && !sb)) {
       this.hud?.point(null);
       return;
     }
@@ -88,7 +89,7 @@ export const Izci = {
     }
     const d = hyp(x - this.p.x, z - this.p.z);
     if (d < 3) {
-      if (this.hedef && o.z === this.zone) {
+      if (!sb && this.hedef && o.z === this.zone) {
         this.hedef = null;
         this.refresh();
       }
