@@ -1,5 +1,5 @@
 // tools/yarenler.mjs içindeki kısa tariflerden oyun verisi üretir → src/data/species2.js
-import fs from 'fs'; import path from 'path'; import { TUR } from './yarenler.mjs'; import { MOVES } from '../src/data/moves.js';
+import fs from 'fs'; import path from 'path'; import { TUR } from './yarenler.mjs'; import './yarenler2.mjs'; import { MOVES } from '../src/data/moves.js';
 const root = path.resolve(import.meta.dirname, '..'), by = Object.fromEntries(TUR.map(t => [t.id, t])), pre = {}; for (const t of TUR) if (t.ev) pre[t.ev[1]] = t;
 const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }, rnd = k => { let s = hash(k) || 1; return () => (s = Math.imul(s ^ s >>> 15, 2246822519) + 1 >>> 0) / 4294967296; };
 const ROL = { hizli: [.9, 1.02, .82, 1.26], guclu: [1.02, 1.24, .96, .78], dayanikli: [1.1, .92, 1.3, .68], can: [1.38, .86, 1.02, .74], buyucu: [.9, 1.18, .88, 1.04], denge: [1, 1.02, .98, 1] };
