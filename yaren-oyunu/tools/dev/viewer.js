@@ -1,3 +1,4 @@
+import { BINEK } from '../../src/data/binek.js';
 import * as THREE from 'three';
 import { initModels, Actor, modelNames } from '../../src/gfx/models.js';
 import { U } from '../../src/gfx/materials.js';
@@ -39,6 +40,17 @@ window.shots = async (names, cols, cell, opt = {}) => {
       a.anim.phase = opt.phase ?? 1.2;
     }
     a.update(0.0001);
+    if (opt.binici && BINEK[n]) {
+      // binek denetimi: oturma noktasına hero1 yerleştirir
+      const k = BINEK[n],
+        q = new Actor('hero1', { cull: false });
+      q.update(0.0001);
+      q.position.set(0, a.height * k.y - 0.4 / k.s, a.height * k.z);
+      q.scale.setScalar(1 / k.s);
+      for (const [b, z] of [['legL', 0.55], ['legR', -0.55]]) q.B[b].rotation.set(-1.15, 0, z);
+      for (const b of ['legL2', 'legR2']) q.B[b].rotation.x = 1.0;
+      a.add(q);
+    }
     a.rotation.y = opt.yaw ?? 0.5;
     const s = new THREE.DirectionalLight('#fff0dc', 2.5);
     s.position.copy(U.uSun.value).multiplyScalar(9);
