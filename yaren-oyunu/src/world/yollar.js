@@ -229,7 +229,7 @@ function kur(id, q) {
   return Z;
 }
 /** yol namazgâhı: taş döşeme, kıble taşı ve abdest musluğu */
-function namazgah(W, { x, z }) {
+export function namazgah(W, { x, z }) {
   const KIB = W.Z.kible ?? KIBLE,
     y = W.height(x, z),
     s = S(KIB),

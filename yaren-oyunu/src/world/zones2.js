@@ -363,6 +363,7 @@ export const YENI = {
           [66, -23],
         ],
         w: 1.6,
+        max: 5.4,
       },
       {
         pts: [
@@ -391,7 +392,7 @@ export const YENI = {
         at: 'w',
         name: 'Bulut Yaylası',
         need: 'f_derin',
-        msg: 'Derenin yukarısı bembeyaz. Ak Sis geçit vermiyor. Önce Derin Şehir\'in feneri yanmalı.',
+        msg: "Derenin yukarısı bembeyaz. Ak Sis geçit vermiyor. Önce Derin Şehir'in feneri yanmalı.",
       },
       { x: -43.5, z: -7, r: 1.1, to: 'gz_kovuk', at: 'a', name: 'Dev Çınar Kovuğu', gizli: 1 },
     ],

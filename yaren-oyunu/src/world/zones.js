@@ -737,6 +737,7 @@ export const ZONES = {
         ],
         w: 1.7,
         soft: 5,
+        max: 4.4,
       },
       {
         pts: [
@@ -790,7 +791,7 @@ export const ZONES = {
         at: 'w',
         name: 'Derin Şehir',
         need: 'f_ada',
-        msg: 'Ak Sis kanyonun ağzını doldurmuş, güvercinler bile yolunu bulamıyor. Önce İmbat Adası\'nın feneri yanmalı.',
+        msg: "Ak Sis kanyonun ağzını doldurmuş, güvercinler bile yolunu bulamıyor. Önce İmbat Adası'nın feneri yanmalı.",
       },
     ],
     entry: { e: { x: 52, z: -6, ry: -PI / 2 }, w: { x: -53, z: 6.5, ry: PI / 2 }, n: { x: 0, z: -45, ry: 0 }, s: { x: 0, z: 52, ry: PI } },
@@ -932,6 +933,7 @@ export const ZONES = {
       { x: -5, z: 31, r: 3, h: 0.9 },
       { x: 24, z: 8, r: 4, h: 0.9 },
       { x: -24, z: 8, r: 4, h: 0.9 },
+      { x: -25.6, z: 14, r: 2, h: 1, fall: 2.4 },
       { x: 18, z: -22, r: 4, h: 0.9 },
       { x: -18, z: -22, r: 4, h: 0.9 },
     ],
@@ -977,9 +979,9 @@ export const ZONES = {
     exits: [
       { x: 0, z: 44, r: 2.6, to: 'vadi', at: 'n', name: 'Peri Vadisi' },
       { x: 0, z: -43, r: 2.6, to: 'doruk', at: 's', name: 'Ak Doruk', need: 'f_magara' },
-      { x: -31.4, z: 17.4, r: 1.1, to: 'gz_ayna', at: 'a', name: 'Ayna Mağarası', gizli: 1 },
+      { x: -26.6, z: 14.8, r: 1.1, to: 'gz_ayna', at: 'a', name: 'Ayna Mağarası', gizli: 1 },
     ],
-    entry: { gz: { x: -27.4, z: 14.6, ry: 2.2 }, s: { x: 0, z: 38, ry: PI }, n: { x: 0, z: -37, ry: 0 } },
+    entry: { gz: { x: -22.4, z: 11.8, ry: 2.07 }, s: { x: 0, z: 38, ry: PI }, n: { x: 0, z: -37, ry: 0 } },
     wild: [
       {
         x: -20,

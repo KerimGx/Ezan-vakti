@@ -459,6 +459,7 @@ export class World {
   }
   height(x, z) {
     let h = this.T.h(x, z);
+    /* eğimli şerit üstünde mi (ek yerlerindeki küçük basamağa izin) */ this.rampa = false;
     /* açık deniz: kayık suyun yüzünde */ if (this.Z.deniz) return Math.max(h, this.Z.water.y);
     for (const b of [this.bridge, this.pier, ...this.decks])
       if (b) {
@@ -470,7 +471,13 @@ export class World {
             dz = z - b.z;
           w = dx * c - dz * s;
           u = dx * s + dz * c;
-          if (u > -0.4 && u < b.L && Math.abs(w) < b.w / 2) h = Math.max(h, b.y1 === undefined ? b.y : lerp(b.y, b.y1, Math.max(0, Math.min(1, u / b.L))));
+          if (u > -0.4 && u < b.L && Math.abs(w) < b.w / 2) {
+            const y = b.y1 === undefined ? b.y : lerp(b.y, b.y1, u / b.L);
+            if (y > h) {
+              h = y;
+              this.rampa = b.y1 !== undefined;
+            }
+          }
         } else {
           u = b.ns ? z - b.z : x - b.x;
           w = b.ns ? x - b.x : z - b.z;
@@ -499,7 +506,9 @@ export class World {
       if (!this.walkable(x, z, p.y)) return false;
       const L = Math.hypot(x - p.x, z - p.z),
         h = this.height(x, z) - p.y;
-      /* uçurum kenarı: aşağı adım da engel */ return !(h > 0 && h / (L + 1e-6) > 1.35) && !(this.Z.ucurum && h < -0.12 && -h / (L + 1e-6) > 1.8);
+      /* uçurum kenarı: aşağı adım da engel */ return (
+        !(h > 0 && h / (L + 1e-6) > 1.35 && !(this.rampa && h < 0.35)) && !(this.Z.ucurum && h < -0.12 && -h / (L + 1e-6) > 1.8)
+      );
     };
     let x = p.x + dx,
       z = p.z + dz;

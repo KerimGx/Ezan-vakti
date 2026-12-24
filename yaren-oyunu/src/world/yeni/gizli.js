@@ -26,7 +26,7 @@ export const GIZLI = {
     lamp: 10,
     water: { y: 0, a: '#5fe0cc', b: '#174f66', em: 0.1, foam: '#a8f4ea' },
     h: (x, z) => {
-      const d = Math.max(Math.abs(x) - 22.5, Math.abs(z) - 24);
+      const d = Math.max(Math.abs(x) - 22.5, Math.abs(z) - 24.4);
       return lerp(-0.3 + (noise(x * 0.4, z * 0.4) - 0.5) * 0.1, 11, ss(0, 1.6, d));
     },
     flats: [
@@ -39,8 +39,8 @@ export const GIZLI = {
       { x: 13, z: -8, r: 3, h: 0.45, fall: 1 },
     ],
     paths: [],
-    exits: [{ x: 0, z: 25.6, r: 1.1, to: 'kale', at: 'gz', name: 'Sis Kalesi' }],
-    entry: { a: { x: 0, z: 22.4, ry: PI } },
+    exits: [{ x: 0, z: 24.4, r: 1.1, to: 'kale', at: 'gz', name: 'Sis Kalesi' }],
+    entry: { a: { x: 0, z: 21.6, ry: PI } },
     build() {},
   },
   gz_kovuk: {

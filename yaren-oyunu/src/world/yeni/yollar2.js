@@ -17,7 +17,6 @@ export const ADACIK = [
   [-46, 20, 8, 4.4],
   [-30, -27, 10, 6],
   [-6, 25, 6, 2.4],
-  [8, -10, 4.4, 1.2],
   [16, -44, 9, 7],
   [30, 30, 11, 5.4],
   [46, -22, 7, 3.4],
@@ -71,7 +70,7 @@ export const Q2 = {
       return h;
     },
     tas: [8, -10],
-    duz: [{ u: 8, v: -10, r: 1.7, h: 0.7, fall: 2.6 }],
+    duz: [{ u: 8, v: -10, r: 1, h: 0.6, fall: 2.2 }],
     kurul() {},
     ek() {},
   },
@@ -303,14 +302,16 @@ export const Q2 = {
     min: undefined,
     kiyi: (h, u, v, d) => {
       const uc = Math.abs(u) > 58 ? 0 : 1,
-        kes = Math.max(ss(6.5, 4.5, Math.abs(u + 24) + (noise(v * 0.3, 2) - 0.5) * 2), ss(6.5, 4.5, Math.abs(u - 30) + (noise(v * 0.3, 7) - 0.5) * 2)) * ss(22, 16, Math.abs(v < 0 ? v + 16 : v - 14) * (u > 0 && v > 0 ? 0 : 1) + (u > 0 && v > 0 ? 99 : 0));
+        kes =
+          Math.max(ss(6.5, 4.5, Math.abs(u + 24) + (noise(v * 0.3, 2) - 0.5) * 2), ss(6.5, 4.5, Math.abs(u - 30) + (noise(v * 0.3, 7) - 0.5) * 2)) *
+          ss(22, 16, Math.abs(v < 0 ? v + 16 : v - 14) * (u > 0 && v > 0 ? 0 : 1) + (u > 0 && v > 0 ? 99 : 0));
       return lerp(h, -18, Math.max(ss(5.4, 9.6, d) * uc, kes));
     },
     tas: [-6, 15.4],
     namaz: [30, 21],
     kurul(W, K, Y) {
-      asma(W, Y, -34.4, 14, 20.8);
-      asma(W, Y, 19.6, -16, 20.8);
+      asma(W, Y, -35.6, 14, 23.4);
+      asma(W, Y, 18.6, -16, 23);
     },
     ek() {},
   },

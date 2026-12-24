@@ -317,7 +317,7 @@ export const showQ = (who, x, z, ry, q) => ({
 });
 export const SIDE = [
   { f: 'q_ece', n: "Ece'nin merakı", t: "Çınaraltı Köyü'ndeki Ece'ye bir Pırıl göster." },
-  { f: 'q_boncuk', n: 'Kayıp boncuklar', t: "Bulduğun nazar boncuklarını Hatice Nine'ye götür. Toplam elli tane.", open: () => beadN() > 0 },
+  { f: 'q_boncuk', n: 'Kayıp boncuklar', t: "Bulduğun nazar boncuklarını Hatice Nine'ye götür. Ellisi kolyeye yeter, fazlası nazarlık olur.", open: () => beadN() > 0 },
   { f: 'q_riza', n: 'Sürünün bekçisi', t: "Çiftçi Rıza'ya bir Kangalcık ya da Kayakangal göster." },
   { f: 'q_temel', n: 'Uğurlu olta', t: "Temel Reis'in kumsalda kaybettiği oltayı bul." },
   { f: 'q_gulce', n: 'Bir bardak çay', t: "Şifacı Gülce'ye bir Semavur göster." },

@@ -13,8 +13,12 @@ export const MP = {
   orman: [352, 466],
   bozkir: [556, 468],
   mekke: [868, 420],
+  ada: [150, 600],
+  derin: [420, 600],
+  yayla: [660, 600],
+  kaf: [880, 600],
 };
-export const ORDER = ['koy', 'ova', 'teras', 'vadi', 'magara', 'doruk', 'kale', 'liman', 'orman', 'bozkir', 'mekke'];
+export const ORDER = ['koy', 'ova', 'teras', 'vadi', 'magara', 'doruk', 'kale', 'liman', 'orman', 'bozkir', 'mekke', 'ada', 'derin', 'yayla', 'kaf'];
 const T = {
   koy: ['#a9d57f', '#7fb35e'],
   ova: ['#bfe07f', '#e2574c'],
@@ -27,6 +31,10 @@ const T = {
   orman: ['#7fbf72', '#3f7f46'],
   bozkir: ['#fbe6cf', '#c0603f'],
   mekke: ['#fff3cf', '#c8922e'],
+  ada: ['#fdfaf0', '#2f7fc0'],
+  derin: ['#e2bd8c', '#a8704a'],
+  yayla: ['#a8dc84', '#7a5a44'],
+  kaf: ['#7fdcb8', '#2f8f86'],
 };
 const lamp = on =>
   `<g transform="translate(0,-44)"><path d="M-9 18h18l3 26h-24z" fill="#fff4dc" stroke="#4b3a63" stroke-width="3"/><path d="M-12 18h24l-4-14h-16z" fill="${on ? '#ffd15c' : '#8b80a3'}" stroke="#4b3a63" stroke-width="3"/><path d="M-14 5L0-9 14 5z" fill="${on ? '#e2574c' : '#75698f'}" stroke="#4b3a63" stroke-width="3" stroke-linejoin="round"/>${on ? '<circle r="30" cy="11" fill="#ffe08a" opacity=".28"/><circle r="17" cy="11" fill="#fff2b8" opacity=".45"/>' : ''}</g>`;
@@ -76,7 +84,7 @@ export const pin = (id, p) => {
 export function mapSvg(cur, sel, target, yer = MP[cur], es = null) {
   const lit = z => (ZONES[z].aydin ? true : z === 'koy' ? !!fl('son') : !!fl(ZONES[z].lit)),
     seen = z => !!fl('v_' + z);
-  return `<svg viewBox="0 0 1000 545" preserveAspectRatio="xMidYMid meet"><defs><pattern id="wv" width="60" height="30" patternUnits="userSpaceOnUse"><path d="M6 14q7-7 14 0t14 0" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/></pattern><filter id="bl"><feGaussianBlur stdDeviation="9"/></filter></defs><rect x="-600" y="-600" width="2200" height="1700" fill="#5dbcc4"/><rect x="-600" y="-600" width="2200" height="1700" fill="url(#wv)"/><path d="M42 330C28 262 98 236 158 240 196 196 172 150 210 112 262 58 380 74 424 118 470 156 516 148 560 116 604 54 706 40 766 34 826 4 946 14 968 74 986 134 906 172 842 178 796 206 756 240 726 286 722 330 736 392 740 442 738 500 690 532 616 530 548 534 510 504 470 516 420 536 330 532 282 504 262 480 246 470 226 484 200 520 96 524 62 492 34 462 66 420 52 388 46 370 46 350 42 330z" fill="#fff" opacity=".5" transform="translate(0,5)" stroke="#fff" stroke-width="26" stroke-linejoin="round"/><path d="M42 330C28 262 98 236 158 240 196 196 172 150 210 112 262 58 380 74 424 118 470 156 516 148 560 116 604 54 706 40 766 34 826 4 946 14 968 74 986 134 906 172 842 178 796 206 756 240 726 286 722 330 736 392 740 442 738 500 690 532 616 530 548 534 510 504 470 516 420 536 330 532 282 504 262 480 246 470 226 484 200 520 96 524 62 492 34 462 66 420 52 388 46 370 46 350 42 330z" fill="#f3e2b8" stroke="#c9a96f" stroke-width="5"/><path d="M752 470C742 424 772 372 822 352 880 334 948 340 972 382 988 420 976 476 936 498 884 520 790 520 752 470z" fill="#fff" opacity=".5" transform="translate(0,5)" stroke="#fff" stroke-width="22"/><path d="M700 494C728 470 742 452 752 428 772 380 790 362 822 352 880 334 948 340 972 382 988 420 976 476 936 498 884 520 760 526 700 520z" fill="#f3e2b8" stroke="#c9a96f" stroke-width="5"/><path d="M690 500l40-12v34l-44-2z" fill="#f3e2b8"/>
+  return `<svg viewBox="0 0 1000 670" preserveAspectRatio="xMidYMid meet"><defs><pattern id="wv" width="60" height="30" patternUnits="userSpaceOnUse"><path d="M6 14q7-7 14 0t14 0" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/></pattern><filter id="bl"><feGaussianBlur stdDeviation="9"/></filter></defs><rect x="-600" y="-600" width="2200" height="1700" fill="#5dbcc4"/><rect x="-600" y="-600" width="2200" height="1700" fill="url(#wv)"/><path d="M42 330C28 262 98 236 158 240 196 196 172 150 210 112 262 58 380 74 424 118 470 156 516 148 560 116 604 54 706 40 766 34 826 4 946 14 968 74 986 134 906 172 842 178 796 206 756 240 726 286 722 330 736 392 740 442 738 500 690 532 616 530 548 534 510 504 470 516 420 536 330 532 282 504 262 480 246 470 226 484 200 520 96 524 62 492 34 462 66 420 52 388 46 370 46 350 42 330z" fill="#fff" opacity=".5" transform="translate(0,5)" stroke="#fff" stroke-width="26" stroke-linejoin="round"/><path d="M42 330C28 262 98 236 158 240 196 196 172 150 210 112 262 58 380 74 424 118 470 156 516 148 560 116 604 54 706 40 766 34 826 4 946 14 968 74 986 134 906 172 842 178 796 206 756 240 726 286 722 330 736 392 740 442 738 500 690 532 616 530 548 534 510 504 470 516 420 536 330 532 282 504 262 480 246 470 226 484 200 520 96 524 62 492 34 462 66 420 52 388 46 370 46 350 42 330z" fill="#f3e2b8" stroke="#c9a96f" stroke-width="5"/><path d="M752 470C742 424 772 372 822 352 880 334 948 340 972 382 988 420 976 476 936 498 884 520 790 520 752 470z" fill="#fff" opacity=".5" transform="translate(0,5)" stroke="#fff" stroke-width="22"/><path d="M700 494C728 470 742 452 752 428 772 380 790 362 822 352 880 334 948 340 972 382 988 420 976 476 936 498 884 520 760 526 700 520z" fill="#f3e2b8" stroke="#c9a96f" stroke-width="5"/><path d="M690 500l40-12v34l-44-2z" fill="#f3e2b8"/>
 ${ORDER.map(z => `<ellipse cx="${MP[z][0]}" cy="${MP[z][1]}" rx="104" ry="58" fill="${T[z][0]}" filter="url(#bl)" opacity="${seen(z) ? 1 : 0.35}"/>`).join('')}
 ${YOL_IDS.map(id => {
   const [a, b] = ZONES[id].yol,
@@ -88,7 +96,7 @@ ${YOL_IDS.map(id => {
 }).join('')}
 ${ORDER.map(z => {
   const s = seen(z);
-  return `<g data-z="${z}" transform="translate(${MP[z]})"><ellipse rx="84" ry="52" fill="${z === sel ? '#fff' : 'transparent'}" fill-opacity=".45" stroke="${z === sel ? '#ec6a4c' : 'none'}" stroke-width="4" stroke-dasharray="10 7"/>${s ? ART[z] : '<g fill="#8d80a8"><circle cx="-34" cy="-6" r="20"/><circle cx="-8" cy="-14" r="24"/><circle cx="24" cy="-8" r="22"/><circle cx="6" cy="4" r="22"/></g>'}${s ? (z === 'mekke' ? '' : lamp(lit(z))) : '<text y="4" text-anchor="middle" font-family="Lemonada" font-size="30" fill="#fff">?</text>'}<g transform="translate(0,34)"><rect x="-76" y="-15" width="152" height="28" rx="14" fill="#fff7e6" stroke="${z === cur ? '#ec6a4c' : '#c9a96f'}" stroke-width="3"/><text y="6" text-anchor="middle" font-family="'Baloo 2'" font-weight="700" font-size="19" fill="#2b2142">${s ? ZONES[z].name : '???'}</text></g>${z === target ? '<g transform="translate(58,-46)"><circle r="15" fill="#f5b83d" stroke="#2b2142" stroke-width="3"/><path d="M-3-8h6l-1.500 9h-3zM-2.500 4h5v5h-5z" fill="#2b2142"/></g>' : ''}</g>`;
+  return `<g data-z="${z}" transform="translate(${MP[z]})"><ellipse rx="84" ry="52" fill="${z === sel ? '#fff' : 'transparent'}" fill-opacity=".45" stroke="${z === sel ? '#ec6a4c' : 'none'}" stroke-width="4" stroke-dasharray="10 7"/>${s ? ART[z] || '' : '<g fill="#8d80a8"><circle cx="-34" cy="-6" r="20"/><circle cx="-8" cy="-14" r="24"/><circle cx="24" cy="-8" r="22"/><circle cx="6" cy="4" r="22"/></g>'}${s ? (z === 'mekke' ? '' : lamp(lit(z))) : '<text y="4" text-anchor="middle" font-family="Lemonada" font-size="30" fill="#fff">?</text>'}<g transform="translate(0,34)"><rect x="-76" y="-15" width="152" height="28" rx="14" fill="#fff7e6" stroke="${z === cur ? '#ec6a4c' : '#c9a96f'}" stroke-width="3"/><text y="6" text-anchor="middle" font-family="'Baloo 2'" font-weight="700" font-size="19" fill="#2b2142">${s ? ZONES[z].name : '???'}</text></g>${z === target ? '<g transform="translate(58,-46)"><circle r="15" fill="#f5b83d" stroke="#2b2142" stroke-width="3"/><path d="M-3-8h6l-1.500 9h-3zM-2.500 4h5v5h-5z" fill="#2b2142"/></g>' : ''}</g>`;
 }).join('')}
 ${YOL_IDS.filter(seen)
   .map(id => {

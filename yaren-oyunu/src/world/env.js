@@ -49,7 +49,7 @@ export class Terrain {
       pts.push(q[q.length - 1]);
       let hs = pts.map(a => base(a[0], a[1]));
       for (let it = 0; it < 6; it++) hs = hs.map((h, i) => (hs[Math.max(0, i - 1)] + h * 2 + hs[Math.min(hs.length - 1, i + 1)]) / 4);
-      return { w: p.w || 1.7, pts, hs, soft: p.soft ?? 3.5, vis: p.vis !== false, min: p.min };
+      return { w: p.w || 1.7, pts, hs, soft: p.soft ?? 3.5, vis: p.vis !== false, min: p.min, max: p.max };
     });
     this.paths = paths;
     for (let j = 0; j <= N; j++)
@@ -76,6 +76,7 @@ export class Terrain {
             }
           }
           if (p.min !== undefined) bh = Math.max(bh, p.min);
+          if (p.max !== undefined) bh = Math.min(bh, p.max);
           h = lerp(h, bh, 1 - ss(p.w, p.w + p.soft, bd));
           if (p.vis) this.PD[k] = Math.min(this.PD[k], bd - p.w);
         }

@@ -73,7 +73,7 @@ export const oyuk = (x, z) => {
   for (const g of GECIT) d = Math.min(d, kap(x, z, g));
   for (const k in OYUK) d = Math.min(d, hyp(x - OYUK[k][0], z - OYUK[k][1]) - OYUK[k][2]);
   // caminin avlusu
-  d = Math.min(d, hyp(x - 13, z - 38) - 14.4, hyp(x - 8, z - 26) - 11.5);
+  d = Math.min(d, hyp(x - 14.6, z - 41) - 14, hyp(x - 9, z - 29) - 11.5);
   return d;
 };
 /** giriş vadisi: üstü açık */
