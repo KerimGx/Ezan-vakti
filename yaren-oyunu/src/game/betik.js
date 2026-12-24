@@ -20,6 +20,8 @@ import { VK, abdestBoz, bekleSaat, kildi } from './vakit.js';
 import { savas } from './yaban.js';
 import { olay } from './eklenti.js';
 import { F } from './field.js';
+import { sinavOyna } from './sinav/index.js';
+import { toren } from './sinav/toren.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
   r = Math.random,
   hyp = Math.hypot;
@@ -392,86 +394,16 @@ export const A = (F.A = {
     sfx('fener');
   },
   /** fener yakma töreni */
-  async ceremony(flag, seal) {
-    const W = F.W,
-      t = W.Z.tower || { x: 0, z: -34 },
-      ly = W.towerY || W.height(t.x, t.z) + 8;
-    closeDialog();
-    cine(true);
-    music('toren', { once: true });
-    const a = Math.atan2(F.p.x - t.x, F.p.z - t.z),
-      D = 15;
-    F.hero.anim.play('lift');
-    F.camFix = { p: V(F.p.x + Math.sin(a + 0.5) * 3.4, F.p.y + 1.5, F.p.z + Math.cos(a + 0.5) * 3.4), l: V(F.p.x, F.p.y + 1.1, F.p.z), k: 3 };
-    sfx('fener');
-    await wait(1.3);
-    const o = V(0, 0, 0),
-      s = V(F.p.x, F.p.y + 1.7, F.p.z),
-      e = V(t.x, ly, t.z),
-      gl = glowSprite('#ffd98a', 1.6);
-    W.scene.add(gl);
-    F.camFix = {
-      p: V(t.x + Math.sin(a + 0.35) * D, Math.max(ly + 1.5, W.height(t.x + Math.sin(a + 0.35) * D, t.z + Math.cos(a + 0.35) * D) + 2), t.z + Math.cos(a + 0.35) * D),
-      l: V(t.x, ly - 1.6, t.z),
-      k: 1.6,
-    };
-    await tween(
-      1.9,
-      k => {
-        o.lerpVectors(s, e, k);
-        o.x += Math.sin(k * 9) * (1 - k) * 1.2;
-        o.y += Math.sin(k * 3.14) * 1.6;
-        gl.position.copy(o);
-        F.fx.emit({ kind: 'star', n: 2, p: o, r: 0.1, c: ['#fff2c0', '#ffd15c'], s: [0.2, 0.5], s1: 0.05, life: 0.9, g: 0.4 });
-      },
-      E.io,
-    );
-    W.scene.remove(gl);
-    set(flag);
-    olay('fener', { f: flag });
-    G.shake = 0.25;
-    sfx('isilti');
-    sfx('gurle');
-    F.fx.shock(e, '#fff0b8', 14, 1.4, { up: G.cam.position });
-    F.fx.emit({ kind: 'star', n: 60, p: e, r: 0.6, sp: [3, 8], c: ['#fff6d0', '#ffd15c', '#ffb0c8'], s: [0.4, 1], life: [1, 2], drag: 1.5 });
-    W.ignite();
-    await wait(1.5);
-    F.camFix = { p: V(t.x + Math.sin(a + 0.9) * (D + 12), ly + 9, t.z + Math.cos(a + 0.9) * (D + 12)), l: V(t.x, ly - 3, t.z), k: 0.7 };
-    await wait(4.2);
-    cine(false);
-    healAll();
-    if (seal) {
-      const im = icon('fener');
-      im.style.cssText = 'width:6rem;height:6rem;color:#f5b83d;filter:drop-shadow(0 .25rem 0 #c9851a)';
-      sfx('gorev');
-      await modal(
-        seal,
-        h(
-          'div',
-          '',
-          im,
-          h('p', '', 'Fener yandı! Bölgenin renkleri geri geldi.'),
-          h(
-            'p',
-            '',
-            KAYIP.includes(flag)
-              ? `Kayıp fener: ${KAYIP.filter(fl).length} / 3`
-              : `Yanan fener: ${['f_ova', 'f_teras', 'f_vadi', 'f_magara', 'f_doruk', 'f_kale', 'son'].filter(fl).length} / 7`,
-          ),
-        ),
-        'Yola devam!',
-      );
-    }
-    F.muzik();
-    const n = F.npcs.find(q => q.d.keeper);
-    if (n && flag !== 'f_kale') F.two(n);
-    else F.camFix = null;
-    F.refresh();
-    F.save();
+  /** fener: önce sınavı, sonra töreni. kim: bekçi (P kişisi). Sınav geçilmezse false döner, bayrak yazılmaz */
+  async ceremony(flag, seal, kim) {
+    if (!(await sinavOyna(flag, { kim })).ok) return false;
+    await toren(F, flag, seal);
+    return true;
   },
   async karabasan() {
     const n = F.npcs.find(q => q.d.who === 'gece');
     F.two(n);
+    if (fl('f_kale_d')) return A.geceSinav(n, true);
     cine(true);
     music('gerilim');
     G.shake = 0.4;
@@ -522,6 +454,7 @@ export const A = (F.A = {
     set('t_gece');
     const ok = await A.wild('karabasan', 48, { boss: 3, ai: 3, ult: 1, nobond: 1, noflee: 1, mus: 'final' });
     if (!ok) return;
+    set('f_kale_d');
     F.two(n);
     cine(true);
     music('huzur');
@@ -555,22 +488,46 @@ export const A = (F.A = {
     G.shake = 0.15;
     await A.say(P.anka, 'Yanan her fener benim bir tüyümdür. Yandım, söndüm; şimdi yeniden doğuyorum.');
     await A.say(P.anka, 'Küçük bekçi, senin fenerin hiç sönmedi. Yalnızca üstünü örttün. Haydi, birlikte yakalım.');
-    await A.ceremony('f_kale', 'Gece Mührü');
+    F.fx.update = u;
+    F.W.scene.remove(a);
+    a.dispose();
+    F.save();
+    await A.geceSinav(n);
+  },
+  /** Karabasan küçüldü: kalenin son sınavı ve altıncı fener. Bırakılırsa Gece Hanım beklemeyi sürdürür */
+  async geceSinav(n, yine) {
+    if (yine) {
+      await A.say(P.gece, 'Mühürler hâlâ kapalı. Gölgeler bana değil, ışığa kulak verir artık.');
+      if ((await A.ask(['Hazırım, girelim!', 'Biraz daha dinleneyim'])) !== 0) return;
+    }
+    if (!(await A.ceremony('f_kale', 'Gece Mührü', P.gece))) {
+      await A.say(P.gece, 'Ben buradayım. Hazır olduğunda yeniden deneriz, acele yok.');
+      return;
+    }
     await A.say(P.gece, 'Yıldızlar... Unutmuşum, ne kadar çoklar.');
     await A.say(P.gece, 'Köyünün feneri kaldı. Hadi git {ad}. Ben de arkandan geleceğim. Söz.');
-    F.fx.update = u;
     F.save();
     await fade(1, true);
     await F.load('koy', { x: 9, z: 1, ry: -Math.PI / 2 }, { nofade: 1, noenter: 1 });
   },
   async ending() {
-    cine(true);
-    await A.say(P.dede, 'Geldin... Altı fenerin ışığı ufukta göründü, bir bir saydım.');
-    await A.say(P.dede, 'Ben bu feneri altmış yıl yaktım. Son kez yakmak bana değil, sana düşer.');
+    if (!fl('son_d')) {
+      cine(true);
+      await A.say(P.dede, 'Geldin... Altı fenerin ışığı ufukta göründü, bir bir saydım.');
+      await A.say(P.dede, 'Ben bu feneri altmış yıl yaktım. Son kez yakmak bana değil, sana düşer.');
+      set('son_d');
+      cine(false);
+    } else if ((await A.ask(['Işıkları karşılayalım!', 'Az sonra dede'])) !== 0) return;
+    if (!(await sinavOyna('son', { kim: P.dede })).ok) {
+      await A.say(P.dede, 'Işıklar altmış yıl bekledi, biraz daha bekler. Sen hazır olunca gel evladım.');
+      return;
+    }
     await A.say(P.dede, 'Hadi {ad}. Kaldır fenerini, köyümüz renklerini özledi.');
+    await fade(1);
     set('son');
     F.populate();
-    await A.ceremony('son', null);
+    await fade(0);
+    await toren(F, 'son', null);
     const names = F.npcs;
     closeDialog();
     await A.say(P.nine, 'Ay benim aslan kuzum! Mis gibi oldu her yer!');

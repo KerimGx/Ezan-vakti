@@ -249,14 +249,26 @@ export const keeper = (id, pos, tr, o) => ({
       for (const l of o.wait) await A.say(P[id], l);
       return;
     }
-    for (const l of o.pre) await A.say(P[id], l);
-    if ((await A.ask(['Hazırım!', 'Biraz daha hazırlanayım'])) !== 0) {
-      await A.say(P[id], "Acele yok. Fener Taşı'nda dinlenmeyi unutma.");
+    const d = o.f + '_d'; // düello kazanıldı, sınav kaldı
+    if (!fl(d) && !fl('t_' + tr)) {
+      for (const l of o.pre) await A.say(P[id], l);
+      if ((await A.ask(['Hazırım!', 'Biraz daha hazırlanayım'])) !== 0) {
+        await A.say(P[id], "Acele yok. Fener Taşı'nda dinlenmeyi unutma.");
+        return;
+      }
+      if (!(await A.duel(tr))) return;
+      A.set(d);
+      A.save();
+      for (const l of o.win) await A.say(P[id], l);
+    } else {
+      A.set(d);
+      await A.say(P[id], 'Düelloda kendini gösterdin. Şimdi sıra fenerin sınavında. Hazır mısın?');
+      if ((await A.ask(['Sınava hazırım!', 'Biraz daha hazırlanayım'])) !== 0) return;
+    }
+    if (!(await A.ceremony(o.f, o.seal, P[id]))) {
+      await A.say(P[id], 'Fener bir yere gitmiyor. Hazır olduğunda gel, düelloyu yeniden yapmamız gerekmez.');
       return;
     }
-    if (!(await A.duel(tr))) return;
-    for (const l of o.win) await A.say(P[id], l);
-    await A.ceremony(o.f, o.seal);
     for (const l of o.next) await A.say(P[id], l);
     for (const [k, n] of o.gift) A.give(k, n);
     A.save();
