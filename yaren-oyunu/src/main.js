@@ -23,6 +23,7 @@ import { applyQuality } from './quality.js';
 import { ZONES } from './world/zones.js';
 import { U } from './gfx/materials.js';
 import { P } from './data/story.js';
+import { efsaneYerlestir } from './data/efsane2.js';
 import { glowSprite } from './gfx/fx.js';
 import { IN } from './ui/hud.js';
 import { stats } from './game/rules.js';
@@ -398,4 +399,5 @@ async function intro() {
   F.hint();
   Ark.basla();
 }
+efsaneYerlestir();
 boot();
