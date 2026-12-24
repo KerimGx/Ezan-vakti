@@ -302,7 +302,7 @@ person('vefa', {
     });
     // sırtında eski el feneri: deri kayışla asılı
     parca(m, 'fener', 0.0165, () => {
-      m.bone('lamp', 'cape', [0.02, 0.72, -0.23]);
+      m.bone('lamp', 'chest', [0.02, 0.72, -0.23]);
       m.chain(
         'chest',
         [
