@@ -1,8 +1,4 @@
-// Yeni diyarların yapı yerleşimi: ev listeleri hem sahne kurulumunda hem kapı ve yer hesabında kullanılır
-import * as P from '../props.js';
-import { noise } from '../kit.js';
-const PI = Math.PI,
-  T = P.trees;
+// Eğimli yürünür şeritler: havadaki basamaklar
 /** havada duran basamaklar: [x, z, y] noktaları arasında eğimli yürünür şerit */
 export const basamakYol = (W, L, w = 2.1) => {
   for (let i = 0; i < L.length - 1; i++) {
@@ -19,7 +15,3 @@ export const ANKA = [
   [-39.4, -29, 15.4],
   [-33.4, -34.2, 20.05],
 ];
-export const kafKur = W => {
-  basamakYol(W, ANKA);
-  W.scatter(30, (x, z, r) => W.put(P.crystal('#5fe0b0', '#1f8f78', (r() * 3) | 0, 0.3), x, z, { s: 0.8 + r() * 1.2, col: 0.5 }), { r1: 46, pd: 3 });
-};
