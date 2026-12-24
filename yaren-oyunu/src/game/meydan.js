@@ -1,7 +1,9 @@
 // Çok kişilik savaş kuralları: arkadaş düellosu (1'e 1) ve ikili savaş (2'ye 2). Görüntüden ve ağdan bağımsızdır.
 // İki cihazda aynı tohum ve aynı girdilerle adım adım aynı yürür: sonucu etkileyen her rastgelelik this.r() ile çekilir.
 // io: sec(b,y) seçim · vurus(b,y,m) · kalkan(b,y,m) · sonraki(b,y) · bag(b,y,yag) · ev(tür, veri, b)
-import { stats, stage, applyItem, bondChance, MAX_EN } from './rules.js';
+import { stats, stage, applyItem, bondChance, nameOf, MAX_EN, KOL, AHENK, ahenk, ahenkIsle, ekGuc } from './rules.js';
+import { Reis, genis, unuttu } from './reis.js';
+import { aiSev, degisSec, hamleSec, ikramSec, siradaki } from './zeka.js';
 import { SPECIES } from '../data/species.js';
 import { MOVES, ULT } from '../data/moves.js';
 import { eff, STATUS } from '../data/elements.js';
@@ -26,12 +28,16 @@ export const dostca = m => !m.pow && !m.st && !m.foe;
 export const YAY = 0.75,
   OMUZ = 1.2,
   KOLLA = 0.62;
+/** tek yuvada en çok iki kez aynı işi yapan reisin ikinci vuruşu için yavaşlık */
+const CIFT = 0.45;
 const sifir = () => ({ guc: 0, sav: 0, hiz: 0 });
 
 export class Meydan {
-  /** o: {tur:'duello'|'ikili', yuva:[{t:taraf, s:'a'|'b'|'ai', team, uy, cift}], tohum, io, ai, wild, easy, ult} */
+  /** o: {tur:'duello'|'ikili', yuva:[{t:taraf, s:'a'|'b'|'ai', team, uy, cift}], tohum, io, ai, wild, easy, ult, zor, reis, canta} */
   constructor(o) {
-    Object.assign(this, { ai: 0, easy: 1, wild: 0, ult: 0 }, o);
+    Object.assign(this, { ai: 0, easy: 1, wild: 0, ult: 0, zor: 1, reis: null }, o);
+    this.aiS = aiSev(this.ai, this.zor);
+    this.canta = this.zor ? [...(o.canta || [])] : [];
     this.r = tohumla(o.tohum || 1);
     this.tur_ = 0;
     this.dost = 0;
@@ -46,7 +52,23 @@ export class Meydan {
       const bos = i < 0;
       if (bos) i = 0;
       else al.add(i);
-      return { n, t: q.t, s: q.s, team: q.team, cift: q.cift || 0, uy: Math.max(0, Math.min(100, Math.round(q.uy || 0))), i, en: 2, sg: sifir(), sh: 0, bos };
+      return {
+        n,
+        t: q.t,
+        s: q.s,
+        team: q.team,
+        cift: q.cift || 0,
+        uy: Math.max(0, Math.min(100, Math.round(q.uy || 0))),
+        i,
+        en: 2,
+        sg: sifir(),
+        sh: 0,
+        bos,
+        zin: null,
+        unut: null,
+        degis: 0,
+        taze: 0,
+      };
     });
     this.katil();
   }
@@ -72,11 +94,35 @@ export class Meydan {
         for (const y of this.Y) if (y.s !== 'ai' && !y.bos) (m[y.n] = m[y.n] || new Set()).add(this.cur(y).id);
       }
   }
+  /** yuvadaki reise kitabını aç */
+  async reisGir(y) {
+    const c = this.cur(y);
+    if (y.s !== 'ai' || y.bos || !c.boss || c.basi || y.rs) return;
+    y.rs = new Reis(this.reis || c.sp, {
+      zor: this.zor,
+      y,
+      r: () => this.r(),
+      c: () => this.cur(y),
+      K: () => this.canli(1 - y.t).map(q => ({ c: this.cur(q), S: q, n: q.n })),
+      T: () => this.Y.filter(q => q.t !== y.t).map(q => q.team),
+      ev: (t, d) => this.ev(t, { s: y.n, ...d }),
+      buff: b => this.buff(y, b),
+      can: n => this.ev('can', { h: y, n }),
+      durum: (h, st) => this.durum(h.S, st, y),
+    });
+    await y.rs.gir();
+  }
+  async durum(h, st, y) {
+    const d = this.cur(h);
+    d.st = st;
+    d.stT = STATUS[st].turns + (this.r() < 0.5 ? 1 : 0);
+    h.sar = y.n;
+    await this.ev('durum', { h, st });
+  }
   hiz(y) {
     const c = this.cur(y);
     return stats(c).hiz * stage(y.sg.hiz) * (c.st === 'donuk' ? 0.5 : 1);
   }
-  /** beklenen hasar (zamanlama hariç) */
   /** uzayan savaş kilitlenmesin: 14. turdan sonra vuruşlar güçlenir, iyileşme azalır */
   get yor() {
     return Math.max(0, this.tur_ - 14);
@@ -84,27 +130,33 @@ export class Meydan {
   get sifa() {
     return Math.max(0, 1 - this.yor * 0.1);
   }
+  /** beklenen hasar (zamanlama hariç) */
   dmg(y, h, m, k0 = 1) {
     const a = this.cur(y),
       d = this.cur(h),
+      sil = y.unut?.t === 'element',
       A = stats(a).guc * stage(y.sg.guc) * (a.st === 'yanik' ? 0.85 : 1),
       D = stats(d).sav * stage(h.sg.sav),
-      k = eff(m.el, SPECIES[d.sp].el);
+      k = sil ? 1 : eff(m.el, SPECIES[d.sp].el);
     return {
       k,
       n:
         (((m.pow / 50) * A * A) / (A + D)) *
         0.92 *
-        (SPECIES[a.sp].el.includes(m.el) ? 1.2 : 1) *
+        (!sil && SPECIES[a.sp].el.includes(m.el) ? 1.2 : 1) *
         k *
         (a.st === 'urkek' ? 0.72 : 1) *
         (y.s === 'ai' ? this.easy : 1) *
         (1 + this.yor * 0.12) *
+        ekGuc(m, d) *
+        (y.s !== 'ai' || this.zor > 1 ? 1 + AHENK * ahenk(y, m) : 1) *
+        (h.rs ? h.rs.al(m) : 1) *
+        (y.rs ? y.rs.ver(m, h, d) : 1) *
         k0,
     };
   }
   uyum(y, n) {
-    if (y.s !== 'ai') y.uy = Math.min(100, y.uy + Math.round(n * (this.cur(y).huy === 'sicak' ? 1.3 : 1)));
+    if (y.s !== 'ai' && y.unut?.t !== 'uyum') y.uy = Math.min(100, y.uy + Math.round(n * (this.cur(y).huy === 'sicak' ? 1.3 : 1)));
   }
   dostluk(n) {
     if (this.tur === 'ikili') this.dost = Math.min(100, this.dost + n);
@@ -112,8 +164,16 @@ export class Meydan {
   /** seçilebilir mi: ağdan gelen seçim de aynı süzgeçten geçer */
   temel(y) {
     const c = this.cur(y),
-      id = c.mv.find(x => MOVES[x].cost === 0 && MOVES[x].pow) || c.mv.find(x => MOVES[x].cost <= y.en) || c.mv[0];
+      id = c.mv.find(x => MOVES[x].cost === 0 && MOVES[x].pow) || c.mv.find(x => this.olur(y, x)) || c.mv[0];
     return { t: 'move', id };
+  }
+  /** hareket seçilebilir mi: Işığı yetiyor ve Unutuş onu silmemiş */
+  olur(y, id) {
+    return MOVES[id].cost <= y.en && !unuttu(y, id);
+  }
+  /** Yaren Nefesi hazır mı */
+  nefes(y) {
+    return y.uy >= 100 && y.unut?.t !== 'uyum';
   }
   suz(y, a) {
     if (!a || typeof a !== 'object') a = { t: '-' };
@@ -122,10 +182,10 @@ export class Meydan {
     if (a.t === 'kac' && this.wild && this.kac) return { t: 'kac' };
     if (y.bos) return { t: 'moral', g: a.g === 3 ? 3 : a.g === 2 ? 2 : 1 };
     const c = this.cur(y);
-    if (a.t === 'move' && c.mv.includes(a.id) && MOVES[a.id].cost <= y.en) return { t: 'move', id: a.id, h: a.h | 0 };
-    if (a.t === 'ult' && y.uy >= 100) return { t: 'ult', h: a.h | 0 };
+    if (a.t === 'move' && c.mv.includes(a.id) && this.olur(y, a.id)) return { t: 'move', id: a.id, h: a.h | 0 };
+    if (a.t === 'ult' && this.nefes(y)) return { t: 'ult', h: a.h | 0 };
     if (a.t === 'dost' && this.dost >= 100 && es && !es.bos) return { t: 'dost' };
-    if (a.t === 'kolla' && es && !es.bos) return { t: 'kolla' };
+    if (a.t === 'kolla') return { t: 'kolla' };
     if (a.t === 'swap') {
       const i = a.i | 0;
       if (i !== y.i && y.team[i]?.hp > 0) return { t: 'swap', i };
@@ -142,10 +202,23 @@ export class Meydan {
   }
   async run() {
     await this.ev('basla');
+    for (const y of this.Y) await this.reisGir(y);
     for (;;) {
       this.tur_++;
       for (const y of this.Y) y.kol = 0;
       this.vur = new Map();
+      /* reisin bu turki işi seçimlerden önce bellidir */
+      const N = new Map();
+      for (const y of this.Y)
+        if (y.rs && !y.bos) {
+          let a = await y.rs.tur();
+          if (!a) {
+            a = this.dusun(y);
+            y.rs.niyet(a);
+          }
+          N.set(y, a);
+          await this.ev('niyet', { s: y.n, R: y.rs, nt: y.rs.nt });
+        }
       const I = this.Y.filter(y => y.s !== 'ai' && (!y.bos || (this.es(y) && !this.es(y).bos))),
         P = await Promise.all(I.map(y => this.io.sec(this, y))),
         A = new Map(I.map((y, i) => [y, this.suz(y, P[i])]));
@@ -161,10 +234,30 @@ export class Meydan {
           if (ok) return this.bitir('flee');
           break;
         }
+      /* usta rakipler: değişme ve ikram */
+      for (const y of this.Y)
+        if (y.s === 'ai' && !y.bos && !y.rs && !this.wild && this.aiS > 1) {
+          const b = this.akil(y),
+            K = this.canli(1 - y.t).map(q => this.cur(q)),
+            i = degisSec(b, y, K, this.dolu(y));
+          if (i >= 0) {
+            y.degis++;
+            y.taze = 3;
+            N.set(y, { t: 'swap' });
+            await this.gir(y, i);
+            continue;
+          }
+          const id = ikramSec(b, y, this.canta);
+          if (id) {
+            N.set(y, { t: 'ikram' });
+            await this.ikram(y, id);
+          }
+        }
       for (const y of I) {
         const a = A.get(y);
         if (a.t === 'kolla') {
           y.kol = 1;
+          y.en = Math.min(MAX_EN, y.en + 1);
           await this.ev('kolla', { y });
         } else if (a.t === 'swap') await this.gir(y, a.i);
         else if (a.t === 'item') await this.item(y, a);
@@ -180,11 +273,12 @@ export class Meydan {
         if (y.bos) continue;
         const c = this.cur(y);
         if (y.s === 'ai') {
-          const a = this.dusun(y);
+          const a = N.get(y) || this.dusun(y);
+          if (a.t === 'swap' || a.t === 'ikram') continue;
           q.push({ y, c, a, sp: this.hiz(y), z });
-          if (y.cift) {
+          if (y.cift && !['bos', 'topla', 'buyuk'].includes(a.t)) {
             const d = this.canli(0).find(h => h.n !== a.h);
-            if (d) q.push({ y, c, a: { ...this.temel(y), h: d.n }, sp: this.hiz(y) * 0.45, z });
+            if (d) q.push({ y, c, a: { ...this.temel(y), h: d.n }, sp: this.hiz(y) * CIFT, z });
           }
         } else {
           const a = A.get(y);
@@ -202,7 +296,12 @@ export class Meydan {
       for (const y of this.Y) if (!y.bos) await this.tik(y);
       const s = await this.bayilan();
       if (s) return this.bitir(s);
-      for (const y of this.Y) y.en = Math.min(MAX_EN, y.en + 1 + (y.cift ? 1 : 0));
+      const isik = this.Y.every(y => !y.rs || y.rs.isikVar);
+      for (const y of this.Y) if (y.rs && !y.bos) await y.rs.tick();
+      for (const y of this.Y) {
+        y.taze = Math.max(0, y.taze - 1);
+        if (y.s === 'ai' || isik) y.en = Math.min(MAX_EN, y.en + 1 + (y.cift ? 1 : 0));
+      }
       await this.ev('tur');
     }
   }
@@ -221,9 +320,25 @@ export class Meydan {
     y.i = i;
     y.sg = sifir();
     y.sh = 0;
+    y.f2 = 0;
+    if (y.unut && y.unut.t !== 'uyum') y.unut = null;
     if (zor) y.en = Math.max(y.en, 2);
     this.katil();
     await this.ev('gir', { y, zor });
+    await this.reisGir(y);
+  }
+  /** takımı paylaşan öteki yuvanın sahadaki yareni */
+  dolu(y) {
+    return this.Y.filter(q => q !== y && !q.bos && q.team === y.team).map(q => q.i);
+  }
+  /** rakip hoca cebinden yarenine bir şey yedirir */
+  async ikram(y, id) {
+    const c = this.cur(y),
+      M = stats(c).can,
+      n = Math.min(M - c.hp, Math.round(M * 0.4 * this.sifa));
+    this.canta.splice(this.canta.indexOf(id), 1);
+    c.hp += n;
+    await this.ev('ikram', { s: y.n, id, n });
   }
   async item(y, a) {
     const it = ITEMS[a.id],
@@ -272,35 +387,53 @@ export class Meydan {
       await this.ev('atla', { y, st: 'uyku' });
       return;
     }
+    const R = y.rs;
+    if (R && a.t !== 'bos' && R.d.sr) return;
+    if (R && a.t !== 'bos' && R.d.x > 0) {
+      R.d.x = 0;
+      R.d.sr = 1;
+      if (a.t === 'topla') R.d.tp = 0;
+      await this.ev('bos', { s: y.n, R, nt: { t: 'sersem' } });
+      return;
+    }
     if ((c.st === 'uyusuk' || c.st === 'donuk') && this.r() < 0.27) {
       await this.ev('atla', { y, st: c.st });
       return;
     }
+    if (a.t === 'bos') return this.ev('bos', { s: y.n, R, nt: R.nt });
+    if (a.t === 'topla') return this.ev('topla', { s: y.n, R });
     if (a.t === 'dost') return this.dostNefes(y);
+    let b = a.t === 'buyuk';
+    if (b && !R.gecerli) {
+      b = false;
+      await this.ev('kural', { s: y.n, R, yaz: `${nameOf(c)} dengesini kaybetti, büyük vuruş boşa gitti!`, iyi: 1, ne: 'kir' });
+      a = { ...this.temel(y), h: a.h };
+    }
     const u = a.t === 'ult',
-      m = u ? { id: 'ult', n: ULT[SPECIES[c.sp].el[0]], el: SPECIES[c.sp].el[0], pow: 165, cost: 0, an: 'nefes' } : MOVES[a.id];
-    if (m.cost > y.en) return;
+      m = b ? R.buyuk : u ? { id: 'ult', n: ULT[SPECIES[c.sp].el[0]], el: SPECIES[c.sp].el[0], pow: 165, cost: 0, an: 'nefes' } : MOVES[a.id];
+    if (m.cost > y.en || (!u && !b && unuttu(y, m.id))) return;
     if (u) {
       if (y.s === 'ai') y.ulted = 1;
       else y.uy = 0;
     }
     y.en -= m.cost;
-    if (!m.cost && m.pow && !u) y.en = Math.min(MAX_EN, y.en + 1);
+    if (!m.cost && m.pow && !u && !b) y.en = Math.min(MAX_EN, y.en + 1);
     const es = this.es(y),
       D = dostca(m) ? (es && !es.bos && es.n === a.h ? es : y) : y;
+    const KO = this.tur === 'duello' ? KOL : KOLLA;
     let T = dostca(m) ? [] : [this.hedef(y, a.h)].filter(Boolean),
       kol = 1;
     if (!dostca(m) && !T.length) return;
-    if (T.length && m.pow && this.canli(1 - y.t).length > 1 && (m.an === 'dalga' || (u && y.s === 'ai'))) T = this.canli(1 - y.t);
+    if (T.length && m.pow && this.canli(1 - y.t).length > 1 && (m.an === 'dalga' || (u && y.s === 'ai') || (b && genis(m)))) T = this.canli(1 - y.t);
     else if (T.length) {
       const k = this.es(T[0]);
       if (k && k.kol && !k.bos && this.cur(k).hp > 0 && !T[0].kol) {
         await this.ev('siper', { y: k, h: T[0] });
         T = [k];
       }
-      if (T[0].kol) kol = KOLLA;
+      if (T[0].kol) kol = KO;
     }
-    await this.ev('kullan', { y, m, u, T, D });
+    await this.ev('kullan', { y, m, u, b, T, D });
     if (m.pow) {
       const G = await Promise.all([y.s === 'ai' ? 1 : this.io.vurus(this, y, m, T), ...T.map(h => (h.s === 'ai' ? 1 : this.io.kalkan(this, h, m, y)))]).then(L =>
           L.map(v => this.g(v)),
@@ -309,24 +442,25 @@ export class Meydan {
         yay = T.length > 1 ? YAY : 1,
         V = [];
       let top = 0;
+      const ah = y.s !== 'ai' || this.zor > 1 ? ahenk(y, m) : 0;
       for (const [i, h] of T.entries()) {
         const d = this.cur(h),
           g = G[i + 1],
           tk = h.s === 'ai' ? 1 : [0, 1, 0.82, 0.62][g],
           omuz = !!es && [...(this.vur.get(h.n) || [])].some(n => n !== y.n),
-          e = this.dmg(y, h, m, tv * tk * yay * kol * (omuz ? OMUZ : 1)),
+          e = this.dmg(y, h, m, tv * tk * yay * (T.length > 1 && h.kol ? KO : kol) * (omuz ? OMUZ : 1)),
           cr = this.r() < 0.06 + (m.crit || 0) + (c.huy === 'kismetli' ? 0.08 : 0) && !(h.s !== 'ai' && g === 3);
         let n = Math.max(1, Math.round(e.n * (cr ? 1.5 : 1) * (0.93 + this.r() * 0.14))),
           ab = 0;
         if (h.sh > 0) {
           ab = Math.min(h.sh, n);
-          h.sh -= ab;
-          n -= ab;
+          h.sh = m.kir ? 0 : h.sh - ab;
+          if (!m.kir) n -= ab;
         }
-        n = Math.min(n, d.hp);
+        n = Math.min(n, d.hp - (h.rs ? Math.min(d.hp, h.rs.taban()) : 0));
         d.hp -= n;
         top += n;
-        V.push({ h, n, ab, k: e.k, cr, g, omuz });
+        V.push({ h, n, ab, k: e.k, cr, g, omuz, ah, kol: h.kol, sav: !!h.kol || g >= (this.zor ? 3 : 2) || (ab > 0 && !n) });
         if (es) {
           const q = this.vur.get(h.n) || new Set();
           q.add(y.n);
@@ -337,8 +471,9 @@ export class Meydan {
         if (h.s !== 'ai') this.dostluk(g === 3 ? 4 : g === 2 ? 3 : 1);
         this.uyum(y, i ? 0 : (G[0] === 3 ? 13 : G[0] === 2 ? 8 : 5) + (e.k > 1 ? 3 : 0));
       }
+      ahenkIsle(y, m);
       if (y.s !== 'ai') this.dostluk(G[0] === 3 ? 9 : G[0] === 2 ? 6 : 3);
-      await this.ev('vurdu', { y, m, u, g: G[0], V });
+      await this.ev('vurdu', { y, m, u, b, g: G[0], V });
       if (m.drain && top) {
         const h = Math.min(stats(c).can - c.hp, Math.round(top * m.drain * this.sifa));
         if (h > 0) {
@@ -354,6 +489,19 @@ export class Meydan {
           await this.ev('gecti', { h, st: 'uyku' });
         }
       }
+      for (const v of V) {
+        const h = v.h;
+        if (h.rs && this.cur(h).hp > 0) {
+          for (const f of this.Y) if (f.rs && y.s !== 'ai') await f.rs.zaman({ c, S: y, n: y.n }, G[0]);
+          await h.rs.vuruldu({ m, k: v.k, g: G[0], n: v.n, c, S: y });
+          await h.rs.evre();
+        }
+        if (R) {
+          await R.zaman({ c: this.cur(h), S: h, n: h.n }, v.g);
+          await R.vurdu({ m, S: h, c: this.cur(h), n: h.n, sav: v.sav });
+        }
+      }
+      if (b) await R.buyukSon();
     } else await this.ev('destek', { y, m, T, D });
     const dc = this.cur(D);
     if (m.heal) {
@@ -370,7 +518,7 @@ export class Meydan {
       await this.ev('gecti', { h: D, st });
     }
     if (m.shield) {
-      D.sh = Math.round((stats(dc).can * m.shield * this.sifa) / (dc.boss || 1));
+      D.sh = Math.max(D.sh, Math.round((stats(dc).can * m.shield * this.sifa) / (dc.boss || 1)));
       await this.ev('zirh', { h: D, n: D.sh });
       if (D !== y) this.dostluk(8);
     }
@@ -382,13 +530,13 @@ export class Meydan {
     for (const h of T) {
       const d = this.cur(h);
       if (d.hp <= 0) continue;
+      if (m.temiz && Object.values(h.sg).some(x => x > 0)) {
+        for (const k in h.sg) h.sg[k] = Math.min(0, h.sg[k]);
+        await this.ev('temiz', { s: h.n });
+      }
       if (m.foe) await this.buff(h, m.foe);
-      if (m.st && !d.st && this.r() < m.st[1] * (d.boss ? 0.5 : 1)) {
-        d.st = m.st[0];
-        d.stT = STATUS[d.st].turns + (this.r() < 0.5 ? 1 : 0);
-        h.sar = y.n;
-        await this.ev('durum', { h, st: d.st });
-      } else if (m.st && !m.pow) await this.ev('bosa', { h });
+      if (m.st && !d.st && this.r() < m.st[1] * (d.boss ? 0.5 : 1)) await this.durum(h, m.st[0], y);
+      else if (m.st && !m.pow) await this.ev('bosa', { h });
     }
   }
   /** iki oyuncunun birlikte yaptığı ortak nefes: bütün rakiplere, iki yarenin en uygun elementiyle */
@@ -422,17 +570,22 @@ export class Meydan {
         h.sh -= ab;
         n -= ab;
       }
-      n = Math.min(n, d.hp);
+      n = Math.min(n, d.hp - (h.rs ? Math.min(d.hp, h.rs.taban()) : 0));
       d.hp -= n;
       V.push({ h, n, ab, k, cr: false, g: 1 });
     }
     await this.ev('dostvurdu', { y, L, V, G });
+    for (const v of V)
+      if (v.h.rs && this.cur(v.h).hp > 0) {
+        await v.h.rs.vuruldu({ m: { el: SPECIES[this.cur(L[0]).sp].el[0], pow: 200 }, k: v.k, g: Math.max(...G), n: v.n, c: this.cur(y), S: y });
+        await v.h.rs.evre();
+      }
   }
   async tik(y) {
     const c = this.cur(y);
     if (c.hp <= 0 || !c.st) return;
     if (c.st === 'yanik' || c.st === 'sarmasik') {
-      const n = Math.min(c.hp, Math.max(1, Math.round((stats(c).can / (c.boss || 1)) * (c.st === 'yanik' ? 0.065 : 0.06))));
+      const n = Math.max(0, Math.min(c.hp - (y.rs ? y.rs.taban() : 0), Math.max(1, Math.round((stats(c).can / (c.boss || 1)) * (c.st === 'yanik' ? 0.065 : 0.06)))));
       c.hp -= n;
       await this.ev('kemir', { h: y, n, st: c.st });
       const o = this.Y[y.sar];
@@ -442,8 +595,9 @@ export class Meydan {
         q.hp += h;
         if (h > 0) await this.ev('can', { h: o, n: h });
       }
+      if (y.rs) await y.rs.evre();
     }
-    if (--c.stT <= 0 && c.hp > 0) {
+    if (c.st && --c.stT <= 0 && c.hp > 0) {
       const st = c.st;
       c.st = null;
       c.stT = 0;
@@ -455,10 +609,15 @@ export class Meydan {
   }
   /** yere düşenler, yerine geçecekler ve savaşın bitip bitmediği */
   async bayilan() {
-    const D = this.Y.filter(y => !y.bos && this.cur(y).hp <= 0);
+    const D = [];
+    for (const y of this.Y) if (!y.bos && this.cur(y).hp <= 0 && !(y.rs && (await y.rs.dus()))) D.push(y);
     if (!D.length) return null;
     for (const y of D) {
       const c = this.cur(y);
+      if (y.rs) {
+        y.rs = null;
+        for (const q of this.Y) q.unut = null;
+      }
       c.st = null;
       c.stT = 0;
       if (y.s === 'ai') this.yenilen.push({ c, m: this.K.get(c) || {} });
@@ -479,8 +638,12 @@ export class Meydan {
     for (const y of D) {
       let i;
       if (y.s === 'ai') {
-        const al = this.Y.filter(q => q !== y && !q.bos && q.team === y.team).map(q => q.i);
-        i = y.team.findIndex((c, k) => c.hp > 0 && !al.includes(k));
+        i = siradaki(
+          { ai: this.aiS },
+          y,
+          this.canli(1 - y.t).map(q => this.cur(q)),
+          this.dolu(y),
+        );
       } else i = N[sira.indexOf(y)];
       if (i < 0) {
         y.bos = true;
@@ -490,57 +653,50 @@ export class Meydan {
     }
     return null;
   }
-  /** yapay rakip: hareket ve hedefi birlikte tartar */
+  /** zeka.js'in bu yuva için gözü */
+  akil(y) {
+    return {
+      ai: y.s === 'ai' ? this.aiS : 3,
+      r: () => this.r(),
+      dmg: (m, o) => this.dmg(y, this.Y[o.n], m),
+      gelir: () => {
+        let n = 0;
+        for (const q of this.canli(1 - y.t)) for (const id of this.cur(q).mv) if (MOVES[id].pow && MOVES[id].cost <= q.en) n = Math.max(n, this.dmg(q, y, MOVES[id]).n);
+        return n;
+      },
+    };
+  }
+  /** yapay rakip (ya da yoldaş): hareket ve hedefi birlikte tartar */
   dusun(y) {
     const c = this.cur(y),
-      r = this.r,
-      M = stats(c),
-      h = c.hp / M.can,
       H = this.canli(1 - y.t);
     if (!H.length) return this.temel(y);
-    if (this.ult && c.boss && !y.ulted && h < 0.5) return { t: 'ult', h: H[(r() * H.length) | 0].n };
-    const L = c.mv.map(id => MOVES[id]).filter(m => m.cost <= y.en);
-    if (!L.length) return this.temel(y);
-    if (!this.ai) {
-      const w = L.map(m => (m.pow ? 1 + m.cost * 0.6 : 0.5)),
-        T = w.reduce((a, b) => a + b, 0),
-        hd = H[(r() * H.length) | 0].n;
-      let x = r() * T;
-      for (let i = 0; i < L.length; i++) if ((x -= w[i]) <= 0) return { t: 'move', id: L[i].id, h: hd };
-      return { t: 'move', id: L[0].id, h: hd };
-    }
-    let best = null,
-      bs = -1;
-    for (const m of L)
-      for (const o of H) {
-        const d = this.cur(o);
-        let s;
-        if (m.pow) {
-          const n = this.dmg(y, o, m).n;
-          s =
-            Math.min(1.25, n / d.hp) * 1.1 + (n >= d.hp ? 0.8 : 0) - m.cost * 0.05 + (m.st && !d.st ? m.st[1] * 0.15 : 0) + (m.an === 'dalga' && H.length > 1 ? 0.3 : 0);
-        } else {
-          s = 0;
-          if (m.heal) s += h < 0.45 ? 0.95 : 0;
-          if (m.shield) s += y.sh ? 0 : 0.42;
-          if (m.self) s += (m.self.guc ? (y.sg.guc < 2 ? 0.4 : 0) : 0.12) * (h > 0.5 ? 1 : 0.4);
-          if (m.en) s += y.en < 3 ? 0.42 : 0;
-          if (m.st) s += d.st ? 0 : 0.5 * m.st[1];
-          if (m.foe) s += y.f2 ? 0.05 : 0.32;
-        }
-        s *= 1 + (r() - 0.5) * (this.ai === 1 ? 0.9 : this.ai === 2 ? 0.5 : 0.25);
-        if (s > bs) {
-          bs = s;
-          best = { m, o };
-        }
-      }
-    if (best.m.foe && !best.m.pow) y.f2 = 1;
-    return { t: 'move', id: best.m.id, h: best.o.n };
+    if (this.ult && c.boss && !y.rs && !y.ulted && c.hp / stats(c).can < 0.5) return { t: 'ult', h: H[(this.r() * H.length) | 0].n };
+    if (!c.mv.some(id => this.olur(y, id))) return this.temel(y);
+    return hamleSec(
+      this.akil(y),
+      y,
+      H.map(q => ({ c: this.cur(q), S: q, n: q.n })),
+    );
   }
   // --- iki cihazın aynı kaldığını denetleme ---
   ozet() {
     return (
-      this.Y.map(y => [y.i, y.en, y.sh, y.uy, y.bos ? 1 : 0, y.sg.guc, y.sg.sav, y.sg.hiz, y.team.map(c => c.hp + (c.st || '') + c.stT).join(',')].join('/')).join('|') +
+      this.Y.map(y =>
+        [
+          y.i,
+          y.en,
+          y.sh,
+          y.uy,
+          y.bos ? 1 : 0,
+          y.sg.guc,
+          y.sg.sav,
+          y.sg.hiz,
+          y.team.map(c => c.hp + (c.st || '') + c.stT).join(','),
+          y.rs ? y.rs.ozet() : '',
+          y.unut ? y.unut.t + y.unut.k : '',
+        ].join('/'),
+      ).join('|') +
       '#' +
       this.dost +
       '#' +
@@ -553,6 +709,7 @@ export class Meydan {
       t: this.tur_,
       d: this.dost,
       x: this.bagX,
+      k: [...this.canta],
       y: this.Y.map(y => ({
         i: y.i,
         en: y.en,
@@ -563,6 +720,10 @@ export class Meydan {
         u: y.ulted || 0,
         f: y.f2 || 0,
         s: y.sar,
+        z: y.zin,
+        n: y.unut && { ...y.unut },
+        g: [y.degis, y.taze],
+        rs: y.rs ? y.rs.al_() : null,
         c: y.team.map(c => [c.hp, c.st, c.stT]),
       })),
     };
@@ -571,9 +732,25 @@ export class Meydan {
     this.r.koy(q.r);
     this.dost = q.d;
     this.bagX = q.x;
+    this.canta = [...(q.k || [])];
     q.y.forEach((v, n) => {
       const y = this.Y[n];
-      Object.assign(y, { i: v.i, en: v.en, sh: v.sh, uy: v.uy, bos: v.bos, sg: { ...v.sg }, ulted: v.u, f2: v.f, sar: v.s });
+      Object.assign(y, {
+        i: v.i,
+        en: v.en,
+        sh: v.sh,
+        uy: v.uy,
+        bos: v.bos,
+        sg: { ...v.sg },
+        ulted: v.u,
+        f2: v.f,
+        sar: v.s,
+        zin: v.z || null,
+        unut: v.n || null,
+        degis: v.g?.[0] || 0,
+        taze: v.g?.[1] || 0,
+      });
+      if (v.rs && y.rs) y.rs.koy(v.rs);
       v.c.forEach(([hp, st, t], i) => Object.assign(y.team[i], { hp, st, stT: t }));
     });
   }
