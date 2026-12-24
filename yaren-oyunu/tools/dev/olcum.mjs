@@ -18,7 +18,9 @@ if (is === 'poz-kars') {
       continue;
     }
     n++;
+    // ilk yarım saniye geçiştir, sayılmaz
     a[k].forEach((v, i) => {
+      if (i < a[k].length * 0.4) return;
       const d = Math.abs(v - b[k][i]);
       if (d > en) {
         en = d;
@@ -29,8 +31,7 @@ if (is === 'poz-kars') {
   console.log(n, 'duruş karşılaştırıldı, en büyük fark', en.toFixed(6), ad);
   process.exit(0);
 }
-const bos = () =>
-  new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'data' ? [] : bos()), apply: () => bos(), set: () => true });
+const bos = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => 0 : k === 'data' ? [] : bos()), apply: () => bos(), set: () => true });
 globalThis.document = { createElement: () => ({ getContext: () => bos(), width: 0, height: 0, style: {} }) };
 globalThis.window = globalThis;
 const f = path.join(root, '.cache/olcum-' + process.pid + '.mjs');
@@ -51,7 +52,17 @@ fs.unlinkSync(f);
 const bin = fs.readFileSync(path.join(root, 'assets/models.bin'));
 initModels(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length));
 if (is === 'hiz') {
-  const M = { human: ['hero4', 'dede', 'hanci', 'rakip'], quad: ['kozkuzu', 'tulpar', 'karapars'], biped: ['findicik', 'lalecik'], bird: ['leylim', 'badik'], hop: ['kardelik'], fly: ['piril'], float: ['balonik'], spirit: ['karabasan'], fish: ['hamsik'] };
+  const M = {
+    human: ['hero4', 'dede', 'hanci', 'rakip'],
+    quad: ['kozkuzu', 'tulpar', 'karapars'],
+    biped: ['findicik', 'lalecik'],
+    bird: ['leylim', 'badik'],
+    hop: ['kardelik'],
+    fly: ['piril'],
+    float: ['balonik'],
+    spirit: ['karabasan'],
+    fish: ['hamsik'],
+  };
   for (const hal of ['dur', 'yuru', 'kos', 'konus']) {
     const sat = [];
     let top = 0,
@@ -99,7 +110,8 @@ if (is === 'poz') {
       for (let i = 0; i < 100; i++) {
         if (k === 'otur') A.selam = i > 50 ? 1 : 0;
         a.update(1 / 60);
-        if (i % 9 === 0) for (const b of a.bones) L.push(...[b.rotation.x, b.rotation.y, b.rotation.z, ...b.position.toArray(), ...b.scale.toArray()].map(x => +x.toFixed(6)));
+        if (i % 9 === 0)
+          for (const b of a.bones) L.push(...[b.rotation.x, b.rotation.y, b.rotation.z, ...b.position.toArray(), ...b.scale.toArray()].map(x => +x.toFixed(6)));
       }
       o[m + '/' + k] = L;
     }
@@ -120,7 +132,7 @@ if (is === 'kayma') {
         ayak = a.bones.map((b, i) => [b.name, i]).filter(([n]) => /^leg.*2$/.test(n));
       const T = ayak.map(([n, i]) => {
         const q = [];
-        for (let k = 0; k < P.count; k++) if (si.getX(k) === i && sw.getX(k) > 0.9 && P.getY(k) < 0.035) q.push(k);
+        for (let k = 0; k < P.count; k++) if (si.getX(k) === i && sw.getX(k) > 0.5 && P.getY(k) < 0.045) q.push(k);
         return q.filter((_, k) => k % Math.max(1, Math.floor(q.length / 40)) === 0);
       });
       a.anim.bekle = false;
@@ -164,7 +176,9 @@ if (is === 'kayma') {
         if (en < -0.012) bat++;
         if (en > 0.02) hav++;
       }
-      out.push(`${v} m/sn: kayma %${((100 * kay) / Math.max(1, yer) / (v / 60)).toFixed(0)} batma %${((100 * bat) / kare).toFixed(0)} havada %${((100 * hav) / kare).toFixed(0)}`);
+      out.push(
+        `${v} m/sn: kayma %${((100 * kay) / Math.max(1, yer) / (v / 60)).toFixed(0)} batma %${((100 * bat) / kare).toFixed(0)} havada %${((100 * hav) / kare).toFixed(0)}`,
+      );
     }
     console.log(out.join(' | '));
   }

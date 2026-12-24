@@ -92,6 +92,7 @@ export const F = {
     this.kapiT = 1.1;
     this.camFix = null;
     this.hero = new Actor(kilik());
+    if (!ic) this.hero.anim.zemin = (x, z) => W.height(x, z);
     this.hizA = null;
     sc.add(this.hero);
     this.spd = 0;
@@ -954,6 +955,7 @@ export const F = {
     this.W.scene.remove(o);
     o.dispose();
     this.W.scene.add(a);
+    a.anim.zemin = o.anim.zemin;
     this.hero = a;
   },
   /** yolda gidip gelen yolcu: oyuncu yaklaşınca durup selam verir */
