@@ -85,6 +85,7 @@ export const REIS = {
     ],
   },
   karabasan: {
+    can: 1,
     guc: 0.82,
     n: 'Korkuyla Büyüyen',
     ipucu: 'Karabasan korkuyla büyür: <b>Ürkek</b> ya da uyuyan yarene çok sert vurur. Korkanı geri çek!',
@@ -177,6 +178,7 @@ export const REIS = {
     ],
   },
   unutus: {
+    can: 1,
     guc: 0.72,
     n: 'Unutuş',
     ipucu: 'Unutuş her evrede bir şeyi unutturur. İyi zamanlanan her vuruş ve korunma onu <b>geri getirir</b>.',
@@ -191,6 +193,8 @@ export const REIS = {
   },
   // ---- Efsaneler ----
   tepegoz: {
+    can: 2.1,
+    guc: 1.1,
     n: 'Uykucu Dev',
     ipucu: 'Tepegöz büyük vuruşundan sonra yorulup <b>uyuklar</b>. O turu kaçırma!',
     b: { n: 'Dev Topuz', el: 'tas', pow: 140, an: 'yer', yaz: 'topuzunu iki eliyle kaldırıyor!' },
@@ -198,6 +202,7 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Tepegöz ayağını yere vurdu, mağara inledi!', self: { guc: 1 } }],
   },
   sahmeran: {
+    can: 1.2,
     n: 'Şifalı Bahçe',
     ipucu: 'Şahmeran bahçesine kök salınca her tur iyileşir. <b>Etkili</b> bir vuruş kökleri söker.',
     b: { n: 'Yeraltı Bahçesi', el: 'yaprak', pow: 122, an: 'yer', yaz: 'bahçesini uyandırıyor!' },
@@ -205,6 +210,7 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Şahmeran doğruldu, pulları ışıldadı!', self: { guc: 1 } }],
   },
   tulpar: {
+    can: 1.55,
     n: 'Yıldız Dörtnalı',
     ipucu: 'Tulpar bir yarenini gözüne kestirir. Dörtnala kalkmadan <b>yaren değiştirirsen</b> ıskalar.',
     b: { n: 'Yıldız Dörtnalı', el: 'yel', pow: 130, an: 'kes', yaz: 'kanatlarını açıyor, dörtnala kalkacak!' },
@@ -212,6 +218,8 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Tulpar kişnedi, yelesinden yıldızlar döküldü!', self: { hiz: 1 } }],
   },
   anka: {
+    can: 1.02,
+    guc: 0.78,
     n: 'Küllerinden Doğan',
     ipucu: 'Zümrüdüanka küllerinden <b>bir kez daha</b> doğar. Bütün ışığını hemen harcama!',
     b: { n: 'Bin Yıllık Alev', el: 'koz', pow: 126, an: 'nefes', yaz: 'kanatlarını ateşle dolduruyor!' },

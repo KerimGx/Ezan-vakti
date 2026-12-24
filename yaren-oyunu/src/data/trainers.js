@@ -1050,6 +1050,8 @@ export const REISLER = {
 const GOZDE = [0, 1.3, 1.45],
   /** bekçilerin reisi: Masal'da yazıldığı kadar, öbürlerinde reis kitabındaki can kadar daha dayanıklı */
   REISCAN = [0, 1, 1.35];
+/** reisin zorluğa göre can payı */
+export const reisPay = id => 1 + REISCAN[SET.zor ?? 1] * ((REIS[reisAdi(id)].can || 1.3) - 1);
 export const teamOf = (t, st, make) => {
   const L = (typeof t.team === 'function' ? t.team(st) : t.team).map(([s, l, o]) => make(s, l, o)),
     g =
@@ -1069,7 +1071,7 @@ export const teamOf = (t, st, make) => {
   if (t.boss)
     for (const c of L)
       if (c.boss) {
-        const k = 1 + REISCAN[SET.zor ?? 1] * ((REIS[reisAdi(t.rs || t.id)].can || 1.3) - 1);
+        const k = reisPay(t.rs || t.id);
         c.boss *= k;
         c.hp = Math.round(c.hp * k);
       }

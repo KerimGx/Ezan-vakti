@@ -7,7 +7,7 @@ import { glowSprite } from '../gfx/fx.js';
 import { S, SET, addYaren, avgLv, fl, give, healAll, set } from './state.js';
 import { MAX_LV, make, nameOf, stats } from './rules.js';
 import { SPECIES } from '../data/species.js';
-import { REISLER, TR, arasSp, modelSor, starters, teamOf } from '../data/trainers.js';
+import { REISLER, TR, reisPay, arasSp, modelSor, starters, teamOf } from '../data/trainers.js';
 import { P, STORY } from '../data/story.js';
 import { btn, elTag, h, icon, pic, root } from '../ui/dom.js';
 import { ask, cine, closeDialog, fade, itemToast, modal, say, toast } from '../ui/hud.js';
@@ -247,8 +247,8 @@ export const A = (F.A = {
   async wild(sp, lv, o = {}) {
     cine(false);
     closeDialog();
-    const c = make(sp, lv, { mist: o.mist, boss: o.boss, shiny: o.shiny, nick: o.ad });
     if (o.boss && !o.reis) o = { ...o, reis: sp };
+    const c = make(sp, lv, { mist: o.mist, boss: o.boss ? o.boss * reisPay(o.reis) : 0, shiny: o.shiny, nick: o.ad });
     const x = await savas({
       arena: F.W.Z.arena,
       foes: [c],

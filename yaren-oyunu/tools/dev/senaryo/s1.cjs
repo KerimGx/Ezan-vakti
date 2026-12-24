@@ -1,4 +1,4 @@
-// savaş 2.0: reis uyarısı, yaren değiştiren hoca, Aras'lı ikili, Unutuş'un üç evresi. HANGI=reis,yaban,kule,cift,ikili,unutus
+// savaş 2.0: reis uyarısı, yaren değiştiren hoca, Aras'lı ikili, Unutuş'un üç evresi. HANGI=reis,yaban,eski,degisim,kule,cift,ikili,unutus
 module.exports = async ({ ac, KAY, ok, bek, sure }) => {
   const HANGI = (process.env.HANGI || 'reis,cift,ikili,unutus,yaban').split(','),
     SV = +(process.env.SV || 66);
@@ -102,6 +102,47 @@ module.exports = async ({ ac, KAY, ok, bek, sure }) => {
     };
     await yab('suru_basi', 'yabandom', { boss: 1.35, basi: 1 }, '.bt:not(.busy) .cmds .mv', 0.1);
     await yab('kacacak', 'leyleka', { boss: 0, st: null }, '.nyt.topla', 0.3);
+  }
+  if (HANGI.includes('eski')) {
+    // 60. seviyede kalmış eski kayıt: yeni usta hareketleri öğrenilmiş sayılır, tecrübe yeniden işler
+    const d = () =>
+      a.evaluate(() =>
+        window.S.team.map(c => [c.sp, c.lv, c.xp, c.kn.length, (window.__dev.SPECIES?.[c.sp]?.L || []).filter(([l, m]) => l <= c.lv && !c.kn.includes(m)).length]),
+      );
+    const x = await d();
+    await bas("A.duel('masalci')");
+    await bitir('eski kayıt');
+    const y = await d();
+    ok(
+      'eski kayıt ilerliyor',
+      y.some((c, i) => c[1] > x[i][1] || c[2] > x[i][2]),
+      JSON.stringify(x[0]) + ' ' + JSON.stringify(y[0]),
+    );
+  }
+  if (HANGI.includes('degisim')) {
+    // hoca kötü eşleşmede yaren değiştiriyor: Yaren değiştiği an dondurulur
+    for (let k = 0; k < 6; k++) {
+      await bas("A.duel('muhafiz2')");
+      await a.evaluate(() => {
+        const s = window.__bt.constructor.prototype;
+        if (!s.__e) {
+          s.__e = s.e_recall;
+          s.e_recall = function (d) {
+            if (d.s && !d.forced && !window.__dgs) {
+              window.__dgs = 1;
+              const e = document.createElement('b');
+              e.className = 'dgs';
+              e.style.cssText = 'position:fixed;width:2px;height:2px';
+              document.body.append(e);
+            }
+            return s.__e.call(this, d);
+          };
+        }
+      });
+      if (await yakala('degisim', '.dgs', 60, 0.5)) k = 9;
+      await a.evaluate(() => document.querySelector('.dgs')?.remove());
+      await bitir('hoca ' + k);
+    }
   }
   if (HANGI.includes('kule')) {
     await a.evaluate(() => {
