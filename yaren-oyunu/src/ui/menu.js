@@ -30,6 +30,11 @@ const TABS = [
   ['gorev', 'gorev', 'Görevler'],
   ['ayar', 'ayar', 'Ayarlar'],
 ];
+/** başka dosyalardan menü sekmesi: sayfa(pg, F, go, close), acik() doğruysa görünür */
+export const sekmeEkle = (k, ic, n, sayfa, acik, sira = 3) => {
+  TABS.splice(sira, 0, [k, ic, n, acik]);
+  PAGES[k] = sayfa;
+};
 const col = (w, ...k) => {
   const e = h('div', 'col', k);
   e.style.flex = w;
@@ -65,7 +70,7 @@ export function openMenu(tab, F) {
       h(
         'div',
         'tabs',
-        TABS.map(([k, i, n]) => (tb[k] = tap(h('button', 'tab', icon(i), n), () => go(k)))),
+        TABS.filter(q => !q[3] || q[3]()).map(([k, i, n]) => (tb[k] = tap(h('button', 'tab', icon(i), n), () => go(k)))),
       ),
       pg,
     );

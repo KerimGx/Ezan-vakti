@@ -139,7 +139,7 @@ export class Battle {
         (SPECIES[a.sp].el.includes(m.el) ? 1.2 : 1) *
         k *
         (a.st === 'urkek' ? 0.72 : 1) *
-        (s === 1 ? this.easy : 1) *
+        (s === 1 ? this.easy : this.gucK || 1) *
         (o.t || 1),
     };
   }

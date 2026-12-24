@@ -82,7 +82,7 @@ export const F = {
     const e = typeof at === 'string' ? Z.entry[at] : at || Z.spawn;
     this.ry = e.ry ?? 0;
     this.p = V(e.x, W.height(e.x, e.z), e.z);
-    if (at && typeof at === 'object' && this.dar()) {
+    if (at && typeof at === 'object' && !Z.deniz && this.dar()) {
       const q = Z.shrine || Z.spawn;
       this.p.set(q.x, W.height(q.x, q.z + 2.4), q.z + 2.4);
     }
@@ -182,7 +182,7 @@ export const F = {
     this.hac = null;
     this.kul?.sil();
     this.kul = null;
-    this.sabitY = null;
+    this.sabitY = this.kiyi = this.yc = null;
     for (const x of [...this.npcs, ...this.wild, ...this.objs, ...(this.balik || []), ...(this.sakin || []), ...(this.yuzen ? [this.yuzen] : [])]) this.drop(x);
     this.balik = [];
     this.sakin = [];
@@ -315,7 +315,8 @@ export const F = {
     return e.kapi ? false : ihramYol(e) ? true : this.zone === 'koy' ? !fl('t_aras0') : e.need && !fl(e.need);
   },
   save() {
-    S.pos = { x: +this.p.x.toFixed(2), z: +this.p.z.toFixed(2), ry: +this.ry.toFixed(2) };
+    const p = this.kiyi || this.p; // sudayken son basılan kıyı
+    S.pos = { x: +p.x.toFixed(2), z: +p.z.toFixed(2), ry: +this.ry.toFixed(2) };
     save();
   },
   // ---------- etkileşim ----------
@@ -390,6 +391,7 @@ export const F = {
     const a = this.near;
     if (!a || this.busy) return;
     if (a.ark) G.ark.panel();
+    else if (a.ek?.hizli) a.ek.hizli(this.A);
     else if (a.ek)
       this.run(async () => {
         await a.ek.do(this.A);
@@ -669,7 +671,7 @@ export const F = {
     if (this.spd > 0.08) {
       const x0 = p.x,
         z0 = p.z;
-      W.move(p, Math.sin(this.ry) * this.spd * dt, Math.cos(this.ry) * this.spd * dt, 0.32);
+      W.move(p, Math.sin(this.ry) * this.spd * dt, Math.cos(this.ry) * this.spd * dt, this.yc || 0.32);
       const re = hyp(p.x - x0, p.z - z0);
       if (re < this.spd * dt * 0.3) this.spd *= 0.8;
       const ad = Math.floor((this.hero.anim.phase + 0.25) / Math.PI);

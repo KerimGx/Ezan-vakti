@@ -155,6 +155,8 @@ export class BattleScene {
       ult: this.ult || this.trainer?.boss,
       noflee: this.noflee || !this.wild,
       xpk: this.xpk,
+      gucK: this.gucK || 1,
+      bondX: this.bagK || 0,
     });
     W.apply();
     G.scene = W.scene;
@@ -927,7 +929,7 @@ export class BattleScene {
         h('h2', '', baslik),
         ek,
         rows,
-        h('p', '', icon('akce'), ` ${pay} akçe kazandın.${this.xpk > 1 ? ' Huzur bereketi: +%25 tecrübe.' : ''}`),
+        h('p', '', icon('akce'), ` ${pay} akçe kazandın.${this.xpk > 1 ? ` ${this.xpNot || 'Huzur bereketi'}: +%${Math.round((this.xpk - 1) * 100)} tecrübe.` : ''}`),
         h(
           'div',
           'row',

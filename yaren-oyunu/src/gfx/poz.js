@@ -629,4 +629,92 @@ Object.assign(P, {
 });
 for (const k of ['k_secde', 'k_dua']) P[k].goz = 2;
 P.sema.goz = 1;
+// ---- uğraşlar: binek, kürek, toplama, ocak ----
+Object.assign(P, {
+  /** binek sırtında. A.binV: 0-1 hız (dörtnala öne eğilir), A.binF: bineğin adım evresi, A.binG: sırt genişliği 0-1. Kök, eyerin üstüdür */
+  bin(r, mv, sc, t, A) {
+    const v = A.binV || 0,
+      f = A.binF || 0,
+      g = 0.5 + (A.binG ?? 0.5) * 0.6,
+      z = S(f + 0.6) * v,
+      b = S(t * 1.5) * 0.012;
+    mv('root', 0, -0.35 + Math.max(0, z) * 0.05, -0.02);
+    r('hips', -0.04 + v * 0.1);
+    r('legL', -1.02 - v * 0.12, 0, g);
+    r('legR', -1.02 - v * 0.12, 0, -g);
+    r('legL2', 1.05 + v * 0.35 + z * 0.05, 0, -g * 0.55);
+    r('legR2', 1.05 + v * 0.35 + z * 0.05, 0, g * 0.55);
+    mv('etek', 0, 0.02, 0.05);
+    sc('etek', 1.34, 0.62, 1.3);
+    r('chest', 0.04 + v * 0.3 - z * 0.07 + b, A.yl * 0.25, A.yl * 0.12);
+    r('head', -0.02 - v * 0.26 + z * 0.05, A.yl * -0.3);
+    r('armL', -0.82 - v * 0.22 + z * 0.06, 0, -0.2);
+    r('armR', -0.82 - v * 0.22 + z * 0.06, 0, 0.2);
+    r('armL2', -0.62 + v * 0.18, 0, -0.32);
+    r('armR2', -0.62 + v * 0.18, 0, 0.32);
+    r('cape', 0.05 + v * 0.75 + S(t * 7) * 0.07 * v, A.yl * 0.4);
+    r('cape2', v * 0.25 + S(t * 7 - 1) * 0.12 * v);
+    r('hairB', v * 0.55 + S(t * 6) * 0.08 * v, A.yl * 0.4);
+  },
+  /** kayıkta oturup kürek çekme. A.kurF: çekiş evresi, A.kurV: 0-1 güç */
+  kurek(r, mv, sc, t, A) {
+    const f = A.kurF || 0,
+      v = A.kurV || 0,
+      k = S(f) * v;
+    mv('root', 0, -0.33, 0);
+    r('legL', -1.5, 0.12, 0.1);
+    r('legR', -1.5, -0.12, -0.1);
+    r('legL2', 0.62);
+    r('legR2', 0.62);
+    mv('etek', 0, 0.02, 0.1);
+    sc('etek', 1.12, 0.6, 1.5);
+    r('chest', 0.14 + k * 0.34);
+    r('head', -0.04 - k * 0.2 + S(t * 1.5) * 0.01);
+    r('armL', -1.12 - k * 0.42, 0, 0.2);
+    r('armR', -1.12 - k * 0.42, 0, -0.2);
+    r('armL2', -0.72 + k * 0.62 + C(f) * 0.12 * v);
+    r('armR2', -0.72 + k * 0.62 + C(f) * 0.12 * v);
+    r('cape', 0.1 + k * 0.1);
+  },
+  /** eğilip yerden toplama: A.topF 0-1-0 iner kalkar */
+  topla(r, mv, sc, t, A) {
+    const k = A.topF ?? 1;
+    mv('root', 0, -0.1 * k, -0.05 * k);
+    r('hips', 0.18 * k);
+    r('legL', -0.78 * k);
+    r('legL2', 1.05 * k);
+    r('legR', -0.2 * k);
+    r('legR2', 0.95 * k);
+    r('chest', 0.62 * k);
+    r('head', -0.2 * k);
+    r('armR', -1.12 * k + S(t * 9) * 0.12 * k, 0, 0.12);
+    r('armR2', -0.25 * k);
+    r('armL', -0.55 * k, 0, -0.2);
+    r('armL2', -0.8 * k);
+    r('cape', -0.45 * k);
+    r('hairB', -0.4 * k);
+  },
+  /** ocak başında: sağ el kepçede döner (A.karF), sol el kulpta */
+  ocak(r, mv, sc, t, A) {
+    const f = A.karF || 0;
+    r('chest', 0.24 + C(f) * 0.03, S(f) * 0.05);
+    r('head', 0.24, S(f) * 0.05);
+    r('armR', -1.12 + C(f) * 0.14, 0, 0.16 + S(f) * 0.16);
+    r('armR2', -0.62 + C(f + 0.6) * 0.12);
+    r('armL', -0.82, 0, -0.12);
+    r('armL2', -0.75, 0, -0.2);
+  },
+  /** iki eli öne uzatıp yarene işaret verme (hüner) */
+  isaret(r, mv, sc, t, A) {
+    ayakta(r, mv, t);
+    r('chest', 0.1);
+    r('head', -0.02);
+    r('legL', -0.22);
+    r('legR', 0.24);
+    r('armR', -1.5 + S(t * 4) * 0.03, 0, 0.06);
+    r('armR2', -0.08);
+    r('armL', -0.35, 0, -0.32);
+    r('armL2', -0.9, 0, 0.3);
+  },
+});
 export const POZ = P;
