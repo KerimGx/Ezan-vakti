@@ -1,7 +1,9 @@
 // İki kişilik oda: aynı kodu yazan iki oyuncu buluşur. Hesap ve özel sunucu yok.
 // Herkese açık aktarıcılar yalnızca şifreli paketleri taşır (anahtar oda kodundan türetilir); mümkünse iki cihaz WebRTC ile doğrudan konuşur.
 import { Aktarici } from './mqtt.js';
-export const SURUM = 1,
+/** 1: 1.x sürümleri · 2: 2.0 (birlikte etkinlikler). Değişirse eski ve yeni oyunlar birbirini görür ama oynayamaz */
+export const SURUM = 2,
+  YAZI = '2.0',
   HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789',
   KODN = 6;
 export const AKTARICILAR = [
@@ -61,6 +63,9 @@ export class Oda {
       son: 0,
       rttD: 9999,
       deneme: 0,
+      esV: 0,
+      olcu: [],
+      fark: 0,
     });
   }
   async ac() {
@@ -98,6 +103,24 @@ export class Oda {
     const e = this.durum;
     this.durum = s;
     this.olay.durum?.(s, e);
+  }
+  /** arkadaşın saatiyle bizimki arasındaki fark (ms): onun saati = Date.now() + fark. En kısa gidiş dönüşlü ölçüm geçerlidir */
+  olc(q, s, t) {
+    if (!Number.isFinite(s)) return;
+    const L = this.olcu;
+    L.push({ q, f: s - (t - q / 2), t });
+    if (L.length > 14) L.shift();
+    let b = L[0];
+    for (const m of L) if (m.q + (t - m.t) / 2000 < b.q + (t - b.t) / 2000) b = m;
+    this.fark = b.f;
+    this.enaz = b.q;
+  }
+  /** art arda saat ölçümü (etkinlik başlamadan) */
+  async saatOlc(n = 6, ara = 110) {
+    for (let i = 0; i < n && !this.bitti; i++) {
+      this.gonder({ k: 'q', t: Date.now() });
+      await new Promise(r => setTimeout(r, ara));
+    }
   }
   /** hiç aktarıcıya bağlanılamadı mı (internet yok ya da adres engelli) */
   get aktarici() {
@@ -158,7 +181,7 @@ export class Oda {
     this.al(p, r);
   }
   merhaba(r, y) {
-    const p = { k: 'm', v: SURUM, c: this.ben.cihaz, ad: this.ben.ad, hr: this.ben.hr, t: Date.now() };
+    const p = { k: 'm', v: SURUM, sy: YAZI, c: this.ben.cihaz, ad: this.ben.ad, hr: this.ben.hr, t: Date.now() };
     if (y) p.y = y;
     return this.gonder(p, r || 'hep');
   }
@@ -167,9 +190,11 @@ export class Oda {
     const t = Date.now();
     if (p.k === 'm') {
       if (p.v !== SURUM) {
+        this.esV = +p.v || 0;
         if (!this.es) this.d('surum');
         return;
       }
+      if (typeof p.o !== 'string') return;
       const E = this.es;
       if (E && p.o !== E.o) {
         if (p.c !== E.c && t - this.son < 12000) {
@@ -192,7 +217,7 @@ export class Oda {
         this.es.hr = p.hr;
         this.olay.es?.(this.es, false);
       }
-      this.gonder({ k: 'p', t: p.t }, r || undefined);
+      this.gonder({ k: 'p', t: p.t, s: t }, r || undefined);
       return;
     }
     if (p.k === 'd' && p.y === this.o && !this.es) {
@@ -202,9 +227,11 @@ export class Oda {
     if (!this.es || p.o !== this.es.o || p.y !== this.o) return;
     if (r) r.son = t;
     this.canli(t);
-    if (p.k === 'p') {
+    if (p.k === 'q') this.gonder({ k: 'p', t: p.t, s: t }, r || undefined);
+    else if (p.k === 'p') {
       const q = t - p.t;
       if (q >= 0 && q < 20000) {
+        this.olc(q, p.s, t);
         if (r) r.rtt = r.rtt > 9000 ? q : r.rtt * 0.7 + q * 0.3;
         else this.rttD = this.rttD > 9000 ? q : this.rttD * 0.7 + q * 0.3;
       }
@@ -225,7 +252,11 @@ export class Oda {
     } else if (p.k === 'u') {
       if (p.s > this.aniG) {
         this.aniG = p.s;
-        this.olay.ani?.(p.d);
+        try {
+          this.olay.ani?.(p.d);
+        } catch (e) {
+          console.error(e);
+        }
       }
     } else if (p.k === 'b') {
       this.rtcKapat();
@@ -241,6 +272,8 @@ export class Oda {
     this.bek = 1;
     this.tut.clear();
     this.aniS = this.aniG = 0;
+    this.olcu = [];
+    this.fark = 0;
     this.deneme = 0;
     for (const r of this.R) r.son = 0;
     this.merhaba();
@@ -269,6 +302,10 @@ export class Oda {
     this.cikan.push(m);
     this.gonder({ k: 'g', n: m.n, d });
     return true;
+  }
+  /** son iletinin üzerinden geçen süre (ms) */
+  get sessiz() {
+    return Date.now() - this.son;
   }
   /** kaybolabilir, yalnızca sonuncusu önemli mesaj (konum) */
   ani(d) {
