@@ -1,4 +1,5 @@
-// Hareket ölçümü (tarayıcısız): node tools/dev/olcum.mjs hiz | kayma [model,...] | poz dosya.json | poz-kars a.json b.json
+// Hareket ölçümü (tarayıcısız): node tools/dev/olcum.mjs tum | hiz | kayma [model,...] | poz dosya.json | poz-kars a.json b.json
+//   tum: bütün modeller bütün hareketlerle çalışır; sayı olmayan ya da aşırı açı arar
 //   hiz: Animator.update süresi; kayma: yerdeki ayağın kayması, yere batma ve havada durma; poz: bütün duruşların kemik açıları
 // env: SRC başka kaynak kökü
 import { build } from 'esbuild';
@@ -38,7 +39,7 @@ const f = path.join(root, '.cache/olcum-' + process.pid + '.mjs');
 fs.mkdirSync(path.dirname(f), { recursive: true });
 await build({
   stdin: {
-    contents: `export { initModels, Actor, modelNames, modelInfo } from './src/gfx/models.js'; export { POZ } from './src/gfx/poz.js'; export * as THREE from 'three';`,
+    contents: `export { ACT } from './src/gfx/anim.js'; export { initModels, Actor, modelNames, modelInfo } from './src/gfx/models.js'; export { POZ } from './src/gfx/poz.js'; export * as THREE from 'three';`,
     resolveDir: root,
   },
   bundle: true,
@@ -47,7 +48,7 @@ await build({
   outfile: f,
   logLevel: 'error',
 });
-const { initModels, Actor, modelNames, modelInfo, POZ, THREE } = await import(pathToFileURL(f));
+const { ACT, initModels, Actor, modelNames, modelInfo, POZ, THREE } = await import(pathToFileURL(f));
 fs.unlinkSync(f);
 const bin = fs.readFileSync(path.join(root, 'assets/models.bin'));
 initModels(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length));
@@ -182,4 +183,55 @@ if (is === 'kayma') {
     }
     console.log(out.join(' | '));
   }
+}
+
+if (is === 'tum') {
+  let n = 0,
+    kotu = 0;
+  const L = modelNames();
+  for (const m of L) {
+    const a = new Actor(m, { lo: true }),
+      A = a.anim,
+      bak = ne => {
+        for (const b of a.bones) {
+          const e = b.rotation,
+            p = b.position,
+            t = e.x + e.y + e.z + p.x + p.y + p.z + b.scale.x + b.scale.y + b.scale.z;
+          if (!Number.isFinite(t) || (p.length() > 4 && b.name !== 'root')) {
+            if (kotu++ < 12) console.log('KÖTÜ', m, ne, b.name, e.toArray().slice(0, 3), p.toArray());
+            return;
+          }
+        }
+        n++;
+      },
+      sur = (sn, v, ne, w = 0) => {
+        for (let i = 0; i < sn * 30; i++) {
+          a.position.x += (Math.sin(a.rotation.y) * v) / 30;
+          a.position.z += (Math.cos(a.rotation.y) * v) / 30;
+          a.rotation.y += w / 30;
+          A.speed = v / A.REF;
+          a.update(1 / 30);
+        }
+        bak(ne);
+      };
+    sur(1, 0, 'dur');
+    for (const v of [0.3, 1.5, 3, 5.6]) sur(1, v, 'v' + v, v);
+    sur(0.5, 0, 'dön', 3);
+    for (const k in ACT) {
+      A.play(k);
+      sur(0.35, 0, k);
+      sur(0.6, 0, k + '+');
+    }
+    A.act = null;
+    A.sleep = true;
+    sur(1, 0, 'uyku');
+    A.sleep = false;
+    A.otur = 1;
+    sur(1, 0, 'otur');
+    A.otur = 0;
+    A.talking = 1;
+    sur(1, 0, 'konuş');
+    a.dispose();
+  }
+  console.log(L.length, 'model,', n, 'hâl, kötü', kotu);
 }

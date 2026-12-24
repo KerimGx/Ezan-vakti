@@ -24,8 +24,8 @@ export function yaratikKur(A, E) {
   let i = 0;
   for (const c of ad) i = (i * 31 + c.charCodeAt(0)) % 997;
   A.huyNo = i;
+  /* kızak kayar, zıplamaz */ A.kizak = ad === 'carikcik';
   A.agir = M.heavy || /^(domdom|mandacik|ayulu|yabandom|balinay|umbalina)$/.test(ad) ? 1 : 0;
-  A.L = null;
   if (P === 'quad' || P === 'hop') {
     const L = ['legBL', 'legFL', 'legBR', 'legFR'].map(n => bacakKur(E, n)).filter(Boolean);
     if (L.length < 4) for (const n of ['legL', 'legR']) L.push(bacakKur(E, n));
@@ -39,8 +39,8 @@ export function yaratikKur(A, E) {
     A.L = [bacakKur(E, 'legL', 0), bacakKur(E, 'legR', 0.5)].filter(Boolean);
     A.mz = MIZAC[P === 'bird' ? (BADI.test(ad) ? 'badi' : 'sek') : M.heavy ? 'agir' : en / boy > 0.6 ? 'badi' : i % 2 ? 'sek' : 'mars'];
   }
-  if (A.L && !A.L.length) A.L = null;
-  if (A.L) A.BL = A.L.reduce((t, q) => t + q.boy, 0) / A.L.length;
+  A.L = A.L || [];
+  A.BL = A.L.length ? A.L.reduce((t, q) => t + q.boy, 0) / A.L.length : 0.15;
   const k = o.kanatL;
   // kanat örgüde gövdeye kapalıysa: uç yönü, dış yüzü ve üçüncü ekseni (sol kanat)
   A.kd = null;
@@ -65,7 +65,7 @@ export function yaratikKur(A, E) {
 /** evre hızı (radyan/sn). Adım boyu, basma payı ve çevrim süresini A'ya yazar */
 export function yaratikAdim(A, v) {
   const P = A.plan,
-    L = A.BL || 0.25,
+    L = A.BL,
     dn = A.dn > 0.5;
   if (P === 'quad' || P === 'hop') {
     if (P === 'hop') {
@@ -140,10 +140,10 @@ function dortAyak(A, w, t) {
     const q = kes(f),
       s = cl((q - du) / (1 - du)),
       yer = cl(q / du);
-    hava = 4 * s * (1 - s) * (0.085 + 0.1 * cl(v / 4)) * lp(1, 0.6, A.dn) * (0.7 + A.uzun * 0.45);
+    hava = 4 * s * (1 - s) * (0.085 + 0.1 * cl(v / 4)) * lp(1, 0.6, A.dn) * (0.7 + A.uzun * 0.45) * (A.kizak ? 0.2 : 1);
     ez = q < du ? S(yer * PI) : 0;
     const egil = q < du ? lp(0.2, -0.26, ease(yer)) : lp(-0.26, 0.2, s);
-    ph = egil * (1 - A.dn * 0.7);
+    ph = egil * (1 - A.dn * 0.7) * (A.kizak ? 0.35 : 1);
     y = -ez * L * 0.42 + hava - L * 0.04;
     pc = -ph * 0.4;
   } else {
