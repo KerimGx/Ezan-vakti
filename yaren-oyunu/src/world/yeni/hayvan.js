@@ -76,6 +76,30 @@ const TUR = {
     b.cyl(0, -0.4, 0.02, 0.09, 0.05, 0.13, 7, '#e8b84a', { gl: 0.8 });
     return [g, b, [0, 1.16, 0.86]];
   },
+  geyik: c => {
+    const g = G(),
+      b = G();
+    g.blob(0, 0.98, 0, [0.28, 0.32, 0.62], c, { c2: mixc(c, '#8fd8c4', 0.4), ...O, seg: 8 });
+    ayak(g, 0.16, 0.42, 0.78, 0.06, c, '#d9a84a');
+    g.blob(0, 1.1, -0.62, [0.08, 0.12, 0.1], '#ffffff', O);
+    b.rod([0, -0.36, -0.12], [0, 0.18, 0.1], 0.15, 0.1, 6, c);
+    b.blob(0, 0.26, 0.2, [0.12, 0.13, 0.24], c, O).blob(0, 0.22, 0.42, [0.05, 0.05, 0.05], '#4a3f4a', O);
+    kulak(b, 0.09, 0.32, 0.08, 0.2, 0.08, c);
+    for (const s of [-1, 1]) {
+      b.rod([s * 0.06, 0.36, 0.1], [s * 0.26, 0.8, -0.06], 0.035, 0.025, 5, '#f2c65a', { gl: 0.8 }).rod(
+        [s * 0.26, 0.8, -0.06],
+        [s * 0.2, 1.16, 0.06],
+        0.025,
+        0.01,
+        5,
+        '#f2c65a',
+        { gl: 0.8 },
+      );
+      b.rod([s * 0.2, 0.66, 0], [s * 0.12, 0.92, 0.16], 0.022, 0.01, 4, '#f2c65a').rod([s * 0.26, 0.8, -0.06], [s * 0.46, 1.04, -0.06], 0.022, 0.01, 4, '#f2c65a');
+    }
+    goz(b, 0.1, 0.3, 0.28, 0.03);
+    return [g, b, [0, 1.34, 0.52]];
+  },
   tavuk: c => {
     const g = G(),
       b = G();
@@ -126,7 +150,7 @@ export const hayvan = (W, tur, x, z, o = {}) => {
   m.rotation.order = 'YXZ';
   m.rotation.y = ry;
   if (!gez && col) W.collide(x, z, col * s);
-  const ot = tur === 'keci' || tur === 'koyun' || tur === 'inek' || tur === 'tavuk';
+  const ot = tur === 'keci' || tur === 'koyun' || tur === 'inek' || tur === 'geyik' || tur === 'tavuk';
   let a = ry,
     q = f;
   if (gez) m.position.set(x + S(q) * gez, W.T.h(x + S(q) * gez, z + C(q * 1.3) * gez), z + C(q * 1.3) * gez);

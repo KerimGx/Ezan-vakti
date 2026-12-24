@@ -1,6 +1,7 @@
 // Yeni diyar denetimi: YER2 noktaları erişilebilir ve boş mu; çıkış, giriş, taş, sandık, boncuk
 import { World, Q } from '../../src/world/world.js';
 import { ZONES } from '../../src/world/zones.js';
+import { VAHSI } from '../../src/data/yasam.js';
 import { YER2 } from '../../src/data/yer2.js';
 import { PLACES } from '../../src/data/places.js';
 import { STORY } from '../../src/data/story.js';
@@ -105,7 +106,7 @@ window.yer2Bak = id => {
       if (e.length) L.push(`YER2.${k} çakışıyor ${e}`);
     }
   (Y.tur || []).forEach((q, i) => bak('tur' + i, q[0], q[1], 0.75));
-  for (const [i, g] of (Y.yaban || []).entries()) {
+  for (const [i, g] of [...(Y.yaban || []), ...(VAHSI[id] || [])].entries()) {
     let n = 0;
     for (let k = 0; k < 60; k++) {
       const a = k * 2.4,
