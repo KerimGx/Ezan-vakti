@@ -1,46 +1,231 @@
-import * as THREE from 'three'; import { inflateSync } from 'fflate';
+import * as THREE from 'three';
+import { inflateSync } from 'fflate';
 import { toon } from './materials.js';
 import { faceAtlas } from './face.js';
 import { Animator } from './anim.js';
-let HEAD = null, BUF = null, CUR = null; const geoCache = new Map(); let tick = 0;
-export function initModels(ab) { const dv = new DataView(ab), n = dv.getUint32(4, true); HEAD = new Map(JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 8, n))).map(h => [h.n, h])); BUF = ab; BUF.base = 8 + n; }
-export const hasModel = n => HEAD.has(n); export const modelInfo = n => HEAD.get(n); export const modelNames = () => [...HEAD.keys()].filter(n => !n.includes('@'));
-const raw = ([o, n]) => CUR.subarray(o, o + n), open = h => { const [o, n, r] = h.z; CUR = inflateSync(new Uint8Array(BUF, BUF.base + o, Math.min(n + 8, BUF.byteLength - BUF.base - o)), { out: new Uint8Array(r) }); }; // sondaki birkaç bayt pay: açıcı dizinin dışını okumasın
+let HEAD = null,
+  BUF = null,
+  CUR = null;
+const geoCache = new Map();
+let tick = 0;
+export function initModels(ab) {
+  const dv = new DataView(ab),
+    n = dv.getUint32(4, true);
+  HEAD = new Map(JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 8, n))).map(h => [h.n, h]));
+  BUF = ab;
+  BUF.base = 8 + n;
+}
+export const hasModel = n => HEAD.has(n);
+export const modelInfo = n => HEAD.get(n);
+export const modelNames = () => [...HEAD.keys()].filter(n => !n.includes('@'));
+const raw = ([o, n]) => CUR.subarray(o, o + n),
+  open = h => {
+    const [o, n, r] = h.z;
+    CUR = inflateSync(new Uint8Array(BUF, BUF.base + o, Math.min(n + 8, BUF.byteLength - BUF.base - o)), { out: new Uint8Array(r) });
+  }; // sondaki birkaç bayt pay: açıcı dizinin dışını okumasın
 /** kullanılmayan ağları bellekten at (yaklaşık `keep` model kalır) */
-export function trimModels(keep = 26) { const L = [...geoCache.values()].filter(e => e.use <= 0).sort((a, b) => a.at - b.at); let n = geoCache.size - keep; for (const e of L) { if (n-- <= 0) break; e.g.dispose(); e.d?.dispose(); geoCache.delete(e.h.n); } }
+export function trimModels(keep = 26) {
+  const L = [...geoCache.values()].filter(e => e.use <= 0).sort((a, b) => a.at - b.at);
+  let n = geoCache.size - keep;
+  for (const e of L) {
+    if (n-- <= 0) break;
+    e.g.dispose();
+    e.d?.dispose();
+    geoCache.delete(e.h.n);
+  }
+}
 export const modelCount = () => geoCache.size;
 // delta + bayt düzlemi çözücü. pad: hedef adım (ör. 3->4)
-function un(e, n, st, bytes, T, pad = st) { const a = raw(e), o = new T(n * pad); for (let c = 0; c < st; c++) { let v = 0; if (bytes === 1) for (let i = 0, k = c * n; i < n; i++) { v = (v + a[k + i]) & 255; o[i * pad + c] = v; } else for (let i = 0, k = c * 2 * n; i < n; i++) { const z = a[k + i] | a[k + n + i] << 8; v += (z >>> 1) ^ -(z & 1); o[i * pad + c] = v; } } return o; }
+function un(e, n, st, bytes, T, pad = st) {
+  const a = raw(e),
+    o = new T(n * pad);
+  for (let c = 0; c < st; c++) {
+    let v = 0;
+    if (bytes === 1)
+      for (let i = 0, k = c * n; i < n; i++) {
+        v = (v + a[k + i]) & 255;
+        o[i * pad + c] = v;
+      }
+    else
+      for (let i = 0, k = c * 2 * n; i < n; i++) {
+        const z = a[k + i] | (a[k + n + i] << 8);
+        v += (z >>> 1) ^ -(z & 1);
+        o[i * pad + c] = v;
+      }
+  }
+  return o;
+}
 // değişken uzunluklu tam sayılar. Dizinin dışı hiç okunmaz, bir sayı en çok 4 bayttır: bozuk veride bile döngü biter
 function unIdx(e, n, big) {
-  const a = raw(e), L = a.length, o = big ? new Uint32Array(n) : new Uint16Array(n); let p = 0, v = 0;
-  for (let i = 0; i < n; i++) { let d = 0; for (let s = 0; s < 28 && p < L; s += 7) { const b = a[p]; p = p + 1 | 0; d = d | (b & 127) << s; if (b < 128) break; } v = v + (d & 1 ? -(d + 1 >> 1) : d >> 1) | 0; o[i] = v; }
+  const a = raw(e),
+    L = a.length,
+    o = big ? new Uint32Array(n) : new Uint16Array(n);
+  let p = 0,
+    v = 0;
+  for (let i = 0; i < n; i++) {
+    let d = 0;
+    for (let s = 0; s < 28 && p < L; s += 7) {
+      const b = a[p];
+      p = (p + 1) | 0;
+      d = d | ((b & 127) << s);
+      if (b < 128) break;
+    }
+    v = (v + (d & 1 ? -((d + 1) >> 1) : d >> 1)) | 0;
+    o[i] = v;
+  }
   return o;
 }
 const BA = THREE.BufferAttribute;
-function posAttr(e, n, S) { const q = un(e, n, 3, 2, Float32Array), k = S / 16383; for (let i = 0; i < q.length; i++) q[i] *= k; return new BA(q, 3); }
+function posAttr(e, n, S) {
+  const q = un(e, n, 3, 2, Float32Array),
+    k = S / 16383;
+  for (let i = 0; i < q.length; i++) q[i] *= k;
+  return new BA(q, 3);
+}
 function geos(name) {
-  if (geoCache.has(name)) return geoCache.get(name); const h = HEAD.get(name); if (!h) throw new Error('model yok: ' + name); const n = h.nv; open(h);
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', posAttr(h.p, n, h.S)); const nrm = (e, n) => new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(un(e, n, 3, 1, Int8Array, 4), 4), 3, 0, true);
-  g.setAttribute('normal', nrm(h.nn, n)); g.setAttribute('acol', new BA(un(h.c, n, 4, 1, Uint8Array), 4, true)); g.setAttribute('aux', new BA(un(h.a, n, 2, 1, Uint8Array, 4), 4, true)); g.setAttribute('skinIndex', new BA(un(h.si, n, 2, 1, Uint8Array, 4), 4)); g.setAttribute('skinWeight', new BA(un(h.sw, n, 2, 1, Uint8Array, 4), 4, true)); g.setIndex(new BA(unIdx(h.i, h.ni, n > 65535), 1));
-  const R = Math.max(h.bb[1], h.bb[2]) * 1.3; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, h.bb[1] / 2, 0), R); g.boundingBox = new THREE.Box3(new THREE.Vector3(-R, h.bb[0], -R), new THREE.Vector3(R, h.bb[1], R));
-  let d = null; if (h.d) { const q = h.d, n = q.nv, k = raw(q.k), b = raw(q.b); d = new THREE.BufferGeometry(); d.setAttribute('position', posAttr(q.p, n, h.S)); d.setAttribute('normal', nrm(q.nn, n)); d.setAttribute('duv', new BA(un(q.uv, n, 2, 1, Uint8Array), 2, true)); const dc = new Float32Array(n * 2), si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { const kn = q.kinds[k[i]]; dc[i * 2] = k[i]; dc[i * 2 + 1] = kn.startsWith('eye') || kn === 'nazar' || kn.startsWith('brow') ? 0 : kn === 'mouth' ? 1 : 2; si[i * 4] = b[i]; sw[i * 4] = 255; } d.setAttribute('dcell', new BA(dc, 2)); d.setAttribute('skinIndex', new BA(si, 4)); d.setAttribute('skinWeight', new BA(sw, 4, true)); d.setIndex(new BA(unIdx(q.i, q.ni), 1)); d.boundingSphere = g.boundingSphere; }
-  CUR = null; const r = { g, d, h, use: 0, at: 0 }; geoCache.set(name, r); return r;
+  if (geoCache.has(name)) return geoCache.get(name);
+  const h = HEAD.get(name);
+  if (!h) throw new Error('model yok: ' + name);
+  const n = h.nv;
+  open(h);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', posAttr(h.p, n, h.S));
+  const nrm = (e, n) => new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(un(e, n, 3, 1, Int8Array, 4), 4), 3, 0, true);
+  g.setAttribute('normal', nrm(h.nn, n));
+  g.setAttribute('acol', new BA(un(h.c, n, 4, 1, Uint8Array), 4, true));
+  g.setAttribute('aux', new BA(un(h.a, n, 2, 1, Uint8Array, 4), 4, true));
+  g.setAttribute('skinIndex', new BA(un(h.si, n, 2, 1, Uint8Array, 4), 4));
+  g.setAttribute('skinWeight', new BA(un(h.sw, n, 2, 1, Uint8Array, 4), 4, true));
+  g.setIndex(new BA(unIdx(h.i, h.ni, n > 65535), 1));
+  const R = Math.max(h.bb[1], h.bb[2]) * 1.3;
+  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, h.bb[1] / 2, 0), R);
+  g.boundingBox = new THREE.Box3(new THREE.Vector3(-R, h.bb[0], -R), new THREE.Vector3(R, h.bb[1], R));
+  let d = null;
+  if (h.d) {
+    const q = h.d,
+      n = q.nv,
+      k = raw(q.k),
+      b = raw(q.b);
+    d = new THREE.BufferGeometry();
+    d.setAttribute('position', posAttr(q.p, n, h.S));
+    d.setAttribute('normal', nrm(q.nn, n));
+    d.setAttribute('duv', new BA(un(q.uv, n, 2, 1, Uint8Array), 2, true));
+    const dc = new Float32Array(n * 2),
+      si = new Uint8Array(n * 4),
+      sw = new Uint8Array(n * 4);
+    for (let i = 0; i < n; i++) {
+      const kn = q.kinds[k[i]];
+      dc[i * 2] = k[i];
+      dc[i * 2 + 1] = kn.startsWith('eye') || kn === 'nazar' || kn.startsWith('brow') ? 0 : kn === 'mouth' ? 1 : 2;
+      si[i * 4] = b[i];
+      sw[i * 4] = 255;
+    }
+    d.setAttribute('dcell', new BA(dc, 2));
+    d.setAttribute('skinIndex', new BA(si, 4));
+    d.setAttribute('skinWeight', new BA(sw, 4, true));
+    d.setIndex(new BA(unIdx(q.i, q.ni), 1));
+    d.boundingSphere = g.boundingSphere;
+  }
+  CUR = null;
+  const r = { g, d, h, use: 0, at: 0 };
+  geoCache.set(name, r);
+  return r;
 }
 /** Canlı model: iskelet + gövde + yüz + animatör */
 export class Actor extends THREE.Group {
   constructor(name, o = {}) {
-    super(); const lo = o.lo && HEAD.has(name + '@lo'), E = geos(lo ? name + '@lo' : name), { g, d, h } = E; E.use++; E.at = ++tick; this.ent = E; this.modelName = name; this.info = h; this.meta = h.meta;
-    this.bones = h.bones.map(b => { const x = new THREE.Bone(); x.name = b[0]; return x; }); this.rest = {}; h.bones.forEach((b, i) => { const p = b[1] < 0 ? [0, 0, 0] : h.bones[b[1]].slice(2); this.bones[i].position.set(b[2] - p[0], b[3] - p[1], b[4] - p[2]); if (b[1] >= 0) this.bones[b[1]].add(this.bones[i]); this.rest[b[0]] = this.bones[i].position.clone(); });
-    this.B = Object.fromEntries(this.bones.map(b => [b.name, b])); this.add(this.bones[0]); this.updateMatrixWorld(true); const sk = new THREE.Skeleton(this.bones);
-    const mat = toon({ attr: 'acol', creature: 1 }); this.mat = mat; this.body = new THREE.SkinnedMesh(g, mat); this.body.bind(sk, new THREE.Matrix4()); this.body.castShadow = o.shadow !== false; this.body.receiveShadow = false; this.body.frustumCulled = o.cull !== false; this.add(this.body); this.u = mat.userData.u;
-    if (d) { const at = faceAtlas(h.d.kinds, this.meta); this.cells = { value: new THREE.Vector4(0, 0, at.rows, 0) }; const dm = toon({ decal: 1, creature: 1, transparent: true, noRim: 1, uniforms: { uAtlas: { value: at.tex }, uCells: this.cells } }); for (const k of ['uFlash', 'uHue', 'uMist', 'uDiss']) dm.userData.u[k] = this.u[k]; dm.userData.u.uHue = { value: 0 }; dm.polygonOffset = true; dm.polygonOffsetFactor = -1; dm.polygonOffsetUnits = -2; dm.depthWrite = false; this.face = new THREE.SkinnedMesh(d, dm); this.face.bind(sk, new THREE.Matrix4()); this.face.frustumCulled = this.body.frustumCulled; this.face.renderOrder = 1; this.add(this.face); }
-    this.anim = new Animator(this); this.height = h.bb[1]; this.radius = h.bb[2];
+    super();
+    const lo = o.lo && HEAD.has(name + '@lo'),
+      E = geos(lo ? name + '@lo' : name),
+      { g, d, h } = E;
+    E.use++;
+    E.at = ++tick;
+    this.ent = E;
+    this.modelName = name;
+    this.info = h;
+    this.meta = h.meta;
+    this.bones = h.bones.map(b => {
+      const x = new THREE.Bone();
+      x.name = b[0];
+      return x;
+    });
+    this.rest = {};
+    h.bones.forEach((b, i) => {
+      const p = b[1] < 0 ? [0, 0, 0] : h.bones[b[1]].slice(2);
+      this.bones[i].position.set(b[2] - p[0], b[3] - p[1], b[4] - p[2]);
+      if (b[1] >= 0) this.bones[b[1]].add(this.bones[i]);
+      this.rest[b[0]] = this.bones[i].position.clone();
+    });
+    this.B = Object.fromEntries(this.bones.map(b => [b.name, b]));
+    this.add(this.bones[0]);
+    this.updateMatrixWorld(true);
+    const sk = new THREE.Skeleton(this.bones);
+    const mat = toon({ attr: 'acol', creature: 1 });
+    this.mat = mat;
+    this.body = new THREE.SkinnedMesh(g, mat);
+    this.body.bind(sk, new THREE.Matrix4());
+    this.body.castShadow = o.shadow !== false;
+    this.body.receiveShadow = false;
+    this.body.frustumCulled = o.cull !== false;
+    this.add(this.body);
+    this.u = mat.userData.u;
+    if (d) {
+      const at = faceAtlas(h.d.kinds, this.meta);
+      this.cells = { value: new THREE.Vector4(0, 0, at.rows, 0) };
+      const dm = toon({ decal: 1, creature: 1, transparent: true, noRim: 1, uniforms: { uAtlas: { value: at.tex }, uCells: this.cells } });
+      for (const k of ['uFlash', 'uHue', 'uMist', 'uDiss']) dm.userData.u[k] = this.u[k];
+      dm.userData.u.uHue = { value: 0 };
+      dm.polygonOffset = true;
+      dm.polygonOffsetFactor = -1;
+      dm.polygonOffsetUnits = -2;
+      dm.depthWrite = false;
+      this.face = new THREE.SkinnedMesh(d, dm);
+      this.face.bind(sk, new THREE.Matrix4());
+      this.face.frustumCulled = this.body.frustumCulled;
+      this.face.renderOrder = 1;
+      this.add(this.face);
+    }
+    this.anim = new Animator(this);
+    this.height = h.bb[1];
+    this.radius = h.bb[2];
   }
-  setFace(e, m) { if (this.cells) { if (e != null) this.cells.value.x = e; if (m != null) this.cells.value.y = m; } }
-  flash(r, g, b, a) { this.u.uFlash.value.set(r, g, b, a); }
+  setFace(e, m) {
+    if (this.cells) {
+      if (e != null) this.cells.value.x = e;
+      if (m != null) this.cells.value.y = m;
+    }
+  }
+  flash(r, g, b, a) {
+    this.u.uFlash.value.set(r, g, b, a);
+  }
   /** kameraya uzaklığa göre sade örgüye geçer (aynı iskelet, dörtte bir üçgen): hem gövde hem gölge hafifler */
-  ayrinti(d) { const az = this.az ? d > 10 : d > 11.5; if (az === !!this.az || !this.ent || (!this.entS && (this.modelName.includes('@') || !HEAD.has(this.modelName + '@lo') || this.ent.h.n.includes('@')))) return; if (!this.entS) { this.entS = geos(this.modelName + '@lo'); this.entS.use++; } this.entS.at = this.ent.at = ++tick; this.az = az; const E = az ? this.entS : this.ent; if (E.d && this.face && E.h.d.kinds.join() === this.ent.h.d.kinds.join()) this.face.geometry = E.d; this.body.geometry = E.g; }
-  update(dt) { this.anim.update(dt); }
-  dispose() { if (this.ent) { this.ent.use--; this.ent = null; } if (this.entS) { this.entS.use--; this.entS = null; } this.body.skeleton.dispose(); this.mat.dispose(); this.face?.material.dispose(); }
+  ayrinti(d) {
+    const az = this.az ? d > 10 : d > 11.5;
+    if (az === !!this.az || !this.ent || (!this.entS && (this.modelName.includes('@') || !HEAD.has(this.modelName + '@lo') || this.ent.h.n.includes('@')))) return;
+    if (!this.entS) {
+      this.entS = geos(this.modelName + '@lo');
+      this.entS.use++;
+    }
+    this.entS.at = this.ent.at = ++tick;
+    this.az = az;
+    const E = az ? this.entS : this.ent;
+    if (E.d && this.face && E.h.d.kinds.join() === this.ent.h.d.kinds.join()) this.face.geometry = E.d;
+    this.body.geometry = E.g;
+  }
+  update(dt) {
+    this.anim.update(dt);
+  }
+  dispose() {
+    if (this.ent) {
+      this.ent.use--;
+      this.ent = null;
+    }
+    if (this.entS) {
+      this.entS.use--;
+      this.entS = null;
+    }
+    this.body.skeleton.dispose();
+    this.mat.dispose();
+    this.face?.material.dispose();
+  }
 }
