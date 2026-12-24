@@ -38,9 +38,12 @@ import { LOOT } from '../data/ganimet.js';
 import '../data/mekke.js';
 import '../data/kultur.js';
 import '../data/yolcular.js';
+import '../data/sakin2.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
   r = Math.random,
-  hyp = Math.hypot;
+  hyp = Math.hypot,
+  /** kilit bayrağı tek ad ya da liste olabilir; biri bile yanmadıysa kapalı */
+  eksik = n => !!n && [].concat(n).some(k => !fl(k));
 export const F = {
   ...Kamera,
   ...Yaban,
@@ -312,7 +315,7 @@ export const F = {
     }
   },
   locked(e) {
-    return e.kapi ? false : ihramYol(e) ? true : this.zone === 'koy' ? !fl('t_aras0') : e.need && !fl(e.need);
+    return e.kapi ? false : ihramYol(e) ? true : this.zone === 'koy' ? !fl('t_aras0') : eksik(e.need);
   },
   save() {
     const p = this.kiyi || this.p; // sudayken son basılan kıyı
@@ -411,7 +414,7 @@ export const F = {
   /** kapıdan içeri */
   gir(k) {
     if (this.busy) return;
-    if (k.need && !fl(k.need)) {
+    if (eksik(k.need)) {
       if (this.kapiT > 0) return;
       this.kapiT = 4;
       this.run(() => say(null, k.msg || 'Kapı kilitli.'));
@@ -439,7 +442,7 @@ export const F = {
       bd = 13;
       for (const e of W.Z.exits || []) {
         const d = hyp(e.x - p.x, e.z - p.z);
-        if (d < bd) {
+        if (d < bd && !(e.gizli && d > 5)) {
           bd = d;
           b = e;
         }
@@ -460,7 +463,7 @@ export const F = {
         const el = h(
           'div',
           'mark kapim',
-          icon((b.nx == null ? this.locked(b) : b.need && !fl(b.need)) ? 'kilit' : b.nx == null ? 'pusula' : 'kapi'),
+          icon((b.nx == null ? this.locked(b) : eksik(b.need)) ? 'kilit' : b.nx == null ? 'pusula' : 'kapi'),
           b.name,
           b.hedef ? h('small', '', b.hedef) : null,
         );
