@@ -184,8 +184,8 @@ export class MeydanSahne extends BattleScene {
       ik = this.tur === 'ikili';
     this.k = {
       sw: key('', 'degis', 'Değiş', () => this.menu('swap')),
-      it: ik ? key('', 'canta', 'Çanta', () => this.bagAc('item')) : null,
       kl: key('', 'kalkan', 'Kolla', () => this.pickA?.({ t: 'kolla' })),
+      it: ik ? key('', 'canta', 'Çanta', () => this.bagAc('item')) : null,
       bd: this.wild && !this.nobond ? key('bond', 'fener', 'Bağ Kur', () => this.bagAc('bond')) : null,
       fl: !ik ? key('', 'kac', 'Pes Et', () => this.pesEt()) : this.wild && !this.noflee ? key('', 'kac', 'Kaç', () => this.pickA?.({ t: 'kac' })) : null,
     };
