@@ -1,6 +1,9 @@
 // Yeni diyarların yolları: Açık Deniz, Güvercin Boğazı, Sisli Dere, Zümrüt Geçit
 import * as P from '../props.js';
+import * as X from '../props2.js';
 import { noise, ss, lerp } from '../kit.js';
+import { adaYol, derinYol, yaylaYol, kafYol, halatKopru } from './yolsus.js';
+import { isikAgac } from './masal.js';
 const T = P.trees,
   hyp = Math.hypot;
 export const YOL2_IDS = ['yol_ada', 'yol_derin', 'yol_yayla', 'yol_kaf'];
@@ -71,7 +74,9 @@ export const Q2 = {
     },
     tas: [8, -10],
     duz: [{ u: 8, v: -10, r: 1, h: 0.6, fall: 2.2 }],
-    kurul() {},
+    kurul(W, K, Y) {
+      adaYol(W, K, Y, ADACIK);
+    },
     ek() {},
   },
   yol_derin: {
@@ -139,8 +144,19 @@ export const Q2 = {
     kenar: 10,
     tas: [-19, 6.4],
     namaz: [44, -32],
-    kurul() {},
-    ek() {},
+    kurul: derinYol,
+    ek(W, { yakin, R }) {
+      sac(W, yakin, R, [
+        [34, (x, z, r) => W.put(P.rock((r() * 6) | 0, '#f3d6b4', '#c98f76'), x, z, { s: 0.4 + r() * 0.8, ry: r() * 6, col: 0.55 }), { slope: 0.8 }],
+        [
+          40,
+          (x, z, r) => W.put(P.bush('#a9b45c', '#6f7a3c', (r() * 4) | 0, ['#ffd54a', '#ff8f7a', '#ffffff'][(r() * 3) | 0]), x, z, { s: 0.6 + r() * 0.6 }),
+          { slope: 0.8 },
+        ],
+        [16, (x, z, r) => W.put(T.zeytin((r() * 3) | 0), x, z, { s: 0.8 + r() * 0.4, ry: r() * 6, col: 0.4 }), { pd: 3, slope: 0.7 }],
+        [7, (x, z, r) => W.put(P.chimneyRock((r() * 4) | 0, 4 + r() * 3, 1), x, z, { ry: r() * 6, col: 1.9 }), { pd: 5, slope: 0.7, avoid: 2.4 }],
+      ]);
+    },
   },
   yol_yayla: {
     ad: 'Sisli Dere',
@@ -222,12 +238,16 @@ export const Q2 = {
     kopru: [6, 8, 13, 3, 4.2],
     tas: [-25.5, -12.4],
     namaz: [48, -23],
-    kurul() {},
+    kurul: yaylaYol,
     ek(W, { yakin, R }) {
       sac(W, yakin, R, [
         [70, (x, z, r) => W.put(T.cam((r() * 3) | 0), x, z, { s: 1.1 + r() * 0.8, ry: r() * 6, col: 0.4 }), { pd: 3.6, minY: 0.8, slope: 1.1 }],
         [30, (x, z, r) => W.put(T.yaprakli((r() * 4) | 0, '#7fc458', '#3f8a48'), x, z, { s: 1 + r() * 0.5, ry: r() * 6, col: 0.4 }), { pd: 3.4, minY: 0.8 }],
-        [40, (x, z, r) => W.put(P.bush('#6fbb52', '#3f8a44', (r() * 4) | 0), x, z, { s: 0.6 + r() * 0.6 }), { minY: 0.6 }],
+        [40, (x, z, r) => W.put(P.bush('#6fbb52', '#3f8a44', (r() * 4) | 0, r() < 0.4 ? '#c98cff' : undefined), x, z, { s: 0.6 + r() * 0.6 }), { minY: 0.6 }],
+        [30, (x, z, r) => W.put(X.egrelti((r() * 3) | 0), x, z, { s: 0.9 + r() * 0.6, ry: r() * 6 }), { minY: 0.5 }],
+        [12, (x, z, r) => W.put(X.yosunTas(1.4 + r() * 1.4, (r() * 3) | 0), x, z, { ry: r() * 6, col: 0.8 }), { minY: 0.5, pd: 3 }],
+        [8, (x, z, r) => W.put(X.kutuk((r() * 2) | 0), x, z, { ry: r() * 6, col: 0.6 }), { minY: 0.6 }],
+        [10, (x, z, r) => W.put(P.mushroom(['#e2574c', '#f0b03f'][(r() * 2) | 0]), x, z, { s: 0.6 + r() * 0.5 }), { minY: 0.6 }],
       ]);
     },
   },
@@ -310,10 +330,19 @@ export const Q2 = {
     tas: [-6, 15.4],
     namaz: [30, 21],
     kurul(W, K, Y) {
-      asma(W, Y, -35.6, 14, 23.4);
-      asma(W, Y, 18.6, -16, 23);
+      halatKopru(W, asma(W, Y, -35.6, 14, 23.4));
+      halatKopru(W, asma(W, Y, 18.6, -16, 23));
+      kafYol(W, K, Y);
     },
-    ek() {},
+    ek(W, { yakin, R }) {
+      const kara = f => (x, z, r) => W.T.h(x, z) > 1.5 && f(x, z, r);
+      sac(W, yakin, R, [
+        [22, kara((x, z, r) => W.put(isikAgac((r() * 3) | 0), x, z, { s: 0.9 + r() * 0.6, ry: r() * 6, col: 0.4 })), { pd: 3 }],
+        [26, kara((x, z, r) => W.put(P.crystal('#5fe0b0', '#1f8f78', (r() * 4) | 0, 0.3), x, z, { s: 0.6 + r() * 1.2, ry: r() * 6, col: 0.5 })), { pd: 2.4 }],
+        [26, kara((x, z, r) => W.put(P.bush('#4fbf9a', '#267a6a', (r() * 4) | 0, ['#ffe9a0', '#c98cff', '#ffffff'][(r() * 3) | 0]), x, z, { s: 0.7 + r() * 0.7 }))],
+        [16, kara((x, z, r) => W.put(P.rock((r() * 6) | 0, '#8fc8b4', '#4a8f86'), x, z, { s: 0.5 + r() * 0.8, ry: r() * 6, col: 0.55 }))],
+      ]);
+    },
   },
 };
 /** halat köprü: yerel u başlangıcından L boyunca, ortası hafif sarkık */
