@@ -46,7 +46,11 @@ const goster = (id, n, kim, dis, H, sp, t, odul) => ({
   grup: 'gonul',
   acik: gor(dis),
   t: () =>
-    !alindi(id) ? `${kim} seninle konuşmak istiyor.` : sp.some(has) ? `Aradığı yaren sende. ${kim} seni bekliyor, git göster.` : `${t} bul, onunla bağ kur, sonra ${kim} görsün.`,
+    !alindi(id)
+      ? `${kim} seninle konuşmak istiyor.`
+      : sp.some(has)
+        ? `Aradığı yaren sende. ${kim} seni bekliyor, git göster.`
+        : `${t} bul, onunla bağ kur, sonra ${kim} görsün.`,
   hedef: () => (!alindi(id) || sp.some(has) ? H : yuva(...sp)),
 });
 /** düellodan sonra verilen, bir şey buldurma görevi */
@@ -225,7 +229,9 @@ gorevEkle(
     t: () => {
       const i = BON.findIndex((n, i) => beadN() >= n && !fl('b_' + i)),
         n = BON.find(n => n > beadN());
-      return i >= 0 ? 'Hatice Nine armağanını hazırladı. Boncukları ona götür.' : `Diyarlara saçılan mavi nazar boncuklarını topla.${n ? ` ${n} olunca Hatice Nine'ye uğra.` : ''}`;
+      return i >= 0
+        ? 'Hatice Nine armağanını hazırladı. Boncukları ona götür.'
+        : `Diyarlara saçılan mavi nazar boncuklarını topla.${n ? ` ${n} olunca Hatice Nine'ye uğra.` : ''}`;
     },
     hedef: () => (BON.some((n, i) => beadN() >= n && !fl('b_' + i)) ? yer('koy', -9.4, 9.2) : null),
     ileri: () => [Math.min(50, beadN()), 50],
@@ -245,8 +251,7 @@ gorevEkle(
           : !fl('haz2')
             ? 'İkinci işaret: "Ağaçların hocası yedi taşın ortasında oturur."'
             : 'Son işaret: "Taştan krallar nöbet tutar, hazine onların gölgesinde."',
-    hedef: () =>
-      !alindi('q_hazine') ? yer('o_reis', 0.3, 0.1) : !fl('haz1') ? yer('liman', 41, 32) : !fl('haz2') ? yer('orman', 0, 39.6) : yer('bozkir', 38, -45.6),
+    hedef: () => (!alindi('q_hazine') ? yer('o_reis', 0.3, 0.1) : !fl('haz1') ? yer('liman', 41, 32) : !fl('haz2') ? yer('orman', 0, 39.6) : yer('bozkir', 38, -45.6)),
     ileri: () => (alindi('q_hazine') ? [['haz1', 'haz2', 'haz3'].filter(fl).length, 3] : null),
     odul: 'Hazinenin kendisi: nadir bir yaren, 3 Bilge Cevizi, 2 Gök Yağı, 1500 akçe',
   },
@@ -275,7 +280,9 @@ gorevEkle(
     acik: () => fl('t_aras0'),
     t: () =>
       umreAdim()?.t ||
-      (!fl('mk_kervan') && !fl('mk_giris') ? 'Köyün güneyinde Kervancı Bekir hacı adaylarını bekliyor.' : "Hicaz Yolu'nun ortasındaki beyaz mescitte, mîkatta ihrama gir."),
+      (!fl('mk_kervan') && !fl('mk_giris')
+        ? 'Köyün güneyinde Kervancı Bekir hacı adaylarını bekliyor.'
+        : "Hicaz Yolu'nun ortasındaki beyaz mescitte, mîkatta ihrama gir."),
     hedef: () => umreAdim() || (uzak('yol_mekke') > 6 || (!fl('mk_kervan') && !fl('mk_giris')) ? yer('koy', 16, 26) : yer('yol_mekke', 19.6, -14)),
     ileri: () => (S.umre?.a > 0 ? [S.umre.a - 1, 5] : null),
     odul: 'Gönül huzuru ve haber getiren bir yaren: Hüthüt',
@@ -303,7 +310,12 @@ gorevEkle(
     kim: 'Oltacı Usta',
     grup: 'usta',
     acik: () => S.olta === 2,
-    t: () => (!alindi('q_usta') ? "Uğurlu Olta'yı Oltacı Usta'ya göster." : kabuk() < 40 ? 'Balık tut, kırk Sedef Kabuk biriktir.' : "Kırk Sedef Kabuk tamam. Oltacı Usta'ya götür."),
+    t: () =>
+      !alindi('q_usta')
+        ? "Uğurlu Olta'yı Oltacı Usta'ya göster."
+        : kabuk() < 40
+          ? 'Balık tut, kırk Sedef Kabuk biriktir.'
+          : "Kırk Sedef Kabuk tamam. Oltacı Usta'ya götür.",
     hedef: () => (!alindi('q_usta') || kabuk() >= 40 ? yer('o_olta', 0, -2.45) : yer('liman', ...KIYI.liman)),
     ileri: () => (alindi('q_usta') ? [Math.min(40, kabuk()), 40] : null),
     odul: 'Derin suların kapısını açan Yakamoz Oltası',
@@ -332,7 +344,11 @@ gorevEkle(
     grup: 'usta',
     acik: gor('o_balik'),
     t: () =>
-      boy() >= 70 ? "Yetmişliği tuttun! Lokantacı Dursun'a anlat." : !alindi('q_pazar') ? 'Lokantacı Dursun ile konuş.' : `Yetmiş santimden büyük bir balık tut. En büyüğü ${boy()} cm.`,
+      boy() >= 70
+        ? "Yetmişliği tuttun! Lokantacı Dursun'a anlat."
+        : !alindi('q_pazar')
+          ? 'Lokantacı Dursun ile konuş.'
+          : `Yetmiş santimden büyük bir balık tut. En büyüğü ${boy()} cm.`,
     hedef: () => (boy() >= 70 || !alindi('q_pazar') ? yer('o_balik', 0.4, -1.7) : yer('liman', ...KIYI.liman)),
     odul: [
       ['baklava', 2],
@@ -349,7 +365,11 @@ gorevEkle(
     acik: () => fl('t_aras0'),
     t: () => {
       const q = kulYer();
-      return q ? (q.usta ? `${ZONES[q.z].name}: ustanın yanına otur, zanaatını öğren.` : `${ZONES[q.z].name}: halkanın yanına git, oyuna katıl.`) : 'On şehrin oyununu ve zanaatını öğren.';
+      return q
+        ? q.usta
+          ? `${ZONES[q.z].name}: ustanın yanına otur, zanaatını öğren.`
+          : `${ZONES[q.z].name}: halkanın yanına git, oyuna katıl.`
+        : 'On şehrin oyununu ve zanaatını öğren.';
     },
     hedef: () => kulYer(),
     ileri: () => [S.kul ? kulN() : 0, 20],
@@ -461,12 +481,11 @@ function kulYer() {
 }
 /** SIDE'a yazılıp kayda geçmemiş görevler (eski düzen) de defterde görünür */
 export function gorevTamamla() {
-  for (const q of SIDE)
-    if (!gBul(q.f)) GOREV.push({ id: q.f, n: q.n, grup: 'diyar', t: () => q.t, alindi: () => fl(q.f + '_a') || !!q.open?.() });
+  for (const q of SIDE) if (!gBul(q.f)) GOREV.push({ id: q.f, n: q.n, grup: 'diyar', t: () => q.t, alindi: () => fl(q.f + '_a') || !!q.open?.() });
 }
 // ---------- hikâyenin özeti: "Şimdiye dek" ----------
 export const OZET = [
-  { t: 'Bir gece Çınaraltı\'nın feneri de söndü. Nuri Dede sana hiç sönmeyen el fenerini ve bir yaren emanet etti.', if: () => fl('starter') },
+  { t: "Bir gece Çınaraltı'nın feneri de söndü. Nuri Dede sana hiç sönmeyen el fenerini ve bir yaren emanet etti.", if: () => fl('starter') },
   { t: 'Çocukluk arkadaşın Aras da yola çıktı. İlk düellonuzu çınarın altında yaptınız.', if: () => fl('t_aras0') },
   { t: "Gelincik Ovası'nda üç değirmeni sisten kurtardın, Lale'nin fenerini yaktın. Gelincikler yeniden kızardı.", if: () => fl('f_ova') },
   { t: "Ak Teraslar'da üç inciyi bulup Poyraz'ın kırık merceğini onardın. Deniz turkuaz rengini geri aldı.", if: () => fl('f_teras') },

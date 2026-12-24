@@ -128,7 +128,7 @@ export const Izci = {
       M.set(n.x, n.a.position.y + 1.72 + (k ? Math.sin(G.t * 4) * 0.06 : 0), n.z);
       const s = toScreen(M, SP);
       const R = Math.min(innerHeight * 0.0365, innerWidth * 0.0195),
-        hud = s.y < 5.4 * R && (s.x > innerWidth - 17 * R || s.x < 30 * R),
+        hud = s.y < 6.6 * R && (s.x > innerWidth - 21 * R || s.x < 31 * R),
         c = nm ? 1 : Math.max(0.5, Math.min(1, 13 / d));
       n.el.style.display = s.v && !hud ? '' : 'none';
       n.el.style.left = s.x + 'px';

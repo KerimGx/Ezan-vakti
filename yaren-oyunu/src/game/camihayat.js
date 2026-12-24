@@ -50,8 +50,7 @@ const SAYFA = [
   ['Yol üstünde insanlara zarar veren bir dal vardı. Bir adam o dalı yoldan uzaklaştırdı ve bundan dolayı cennete girdi.', 'Hadis, İbn Mâce'],
 ];
 export const KIDS = Object.keys(IMAM);
-const
-  gezilen = () => KIDS.filter(k => fl('v_' + camiId(k))).length;
+const gezilen = () => KIDS.filter(k => fl('v_' + camiId(k))).length;
 for (const k of KIDS) P['im_' + k] = { n: IMAM[k][0], m: IMAM[k][1], pt: k.length % 2 ? 0.78 : 0.84 };
 SIDE.push(
   { f: 'q_vakit', n: 'Beş vaktin ışığı', t: 'Bir günde beş vakit namazın hepsini kıl. Şehirlerin camilerinde ya da yolda seccadenle.', open: () => fl('imam0') },

@@ -3,7 +3,7 @@ import { h, html, root, pause, icon, itIcon, pic, tap, btn, show, fmt } from './
 import { S, SET, lead } from '../game/state.js';
 import { stats } from '../game/rules.js';
 import { ITEMS } from '../data/items.js';
-import { sfx } from '../audio.js';
+import { sfx, sfxYa } from '../audio.js';
 import { G } from '../core.js';
 import { simdiki, sonraki, kildi, saatYaz } from '../game/vakit.js';
 let F = null;
@@ -41,8 +41,20 @@ export class Hud {
   constructor(o) {
     this.o = o;
     this.lead = h('div', 'lead', (this.lp = h('div', '')), (this.ls = html('', '')), (this.ll = h('b', '')));
-    this.q = h('div', 'quest', (this.qs = h('small', '', '')), (this.qt = h('span', '')));
-    this.qa = h('span', 'qa');
+    this.q = tap(
+      h(
+        'div',
+        'quest touch',
+        h('div', 'qg', (this.qs = h('small', '', '')), (this.qt = h('span', 'qt')), h('div', 'qd', (this.qk = h('span', 'qk')), (this.qu = h('span', 'qu')))),
+        h('div', 'qok', icon('ok')),
+      ),
+      () => {
+        if (!o.busy()) o.gorev?.();
+      },
+    );
+    this.izk = tap(h('div', 'key touch izk', icon('iz')), () => {
+      if (!o.busy()) o.iz?.();
+    });
     this.purse = h('div', 'purse', icon('akce'), (this.pt = h('span', '')));
     ((this.vk = tap(h('div', 'vkt touch', (this.vi = h('span', '')), (this.vs = h('b', '')), (this.vn = h('small', ''))), () => o.vakit())),
       (this.mk = tap(h('div', 'key touch', icon('menu')), () => o.menu())),
@@ -63,7 +75,14 @@ export class Hud {
       '<svg viewBox="0 0 40 40"><path d="M20 3l13 27-13-7-13 7z" fill="#ffd76f" stroke="#2b2142" stroke-width="3" stroke-linejoin="round"/></svg>',
     );
     this.q.prepend(this.arrow);
-    this.el = h('div', 'hud', h('div', 'tl', this.lead, this.q), h('div', 'tr', h('div', 'trs', this.vk, this.purse), this.dk, this.hk, this.mk), this.joy, this.act);
+    this.el = h(
+      'div',
+      'hud',
+      h('div', 'tl', this.lead, this.q, this.izk),
+      h('div', 'tr', h('div', 'trs', this.vk, this.purse), this.dk, this.hk, this.mk),
+      this.joy,
+      this.act,
+    );
     this.pad = h('div', 'pad touch');
     root().append(this.pad, this.el);
     this.home();
@@ -148,6 +167,7 @@ export class Hud {
         IN.y = y / l;
       }
       if (e.type === 'keydown' && !e.repeat && (e.key === ' ' || e.key === 'e' || e.key === 'Enter') && !this.o.busy()) this.o.action();
+      if (e.type === 'keydown' && !e.repeat && (e.key === 't' || e.key === 'T') && !this.o.busy() && !/INPUT|TEXTAREA/.test(e.target?.tagName)) this.o.iz?.();
     };
     addEventListener('keydown', this.kd);
     addEventListener('keyup', this.kd);
@@ -185,10 +205,55 @@ export class Hud {
     this.vk.classList.toggle('su', !!v && !k);
     this.vk.classList.toggle('bk', !v);
   }
-  quest(t, s) {
-    this.qs.textContent = s || 'Görev';
-    this.qt.textContent = t || '';
-    show(this.q, !!t);
+  /** görev kartı. o: { t, s, k, tur, id }. Adım değişince önce onay, sonra yeni adım; ilerleme artınca kart parlar */
+  quest(o) {
+    if (this.el.classList.contains('hide') && this.qo) {
+      this.qb = o;
+      return;
+    }
+    const e = this.qo,
+      key = q => `${q.s}|${q.t}`.replace(/\d+/g, '#');
+    this.qo = o;
+    if (!e || (e.tur === o.tur && e.id === o.id && key(e) === key(o))) {
+      if (!this.qz) this.qyaz();
+      if (e?.k && o.k && o.k[0] > e.k[0]) this.qpar('art', 'gorev_adim');
+      return;
+    }
+    if (e.tur !== o.tur || e.id !== o.id) {
+      clearTimeout(this.qz);
+      this.qz = 0;
+      this.qyaz();
+      this.qpar('yeni');
+      return;
+    }
+    clearTimeout(this.qz);
+    this.qpar('oldu', 'gorev_adim');
+    this.qz = setTimeout(() => {
+      this.qz = 0;
+      this.qyaz();
+      this.qpar('yeni');
+    }, 950);
+  }
+  /** kartın içini yazar */
+  qyaz() {
+    const o = this.qo,
+      k = o.k;
+    this.qs.textContent = o.s || 'Görev';
+    this.qt.textContent = (o.t || '').replace(/\s*\(\d+\s*\/\s*\d+[^)]*\)/, '');
+    this.qk.replaceChildren(...(!k ? [] : k[1] <= 6 ? Array.from({ length: k[1] }, (_, i) => h('i', i < k[0] ? 'on' : '')) : [`${k[0]}/${k[1]}`]));
+    this.q.dataset.tur = o.tur || 'ana';
+    show(this.q, !!o.t);
+    show(this.izk, !!o.t);
+  }
+  /** kartı canlandırır: oldu (onay), yeni (büyüyüp oturur), art (parlar) */
+  qpar(c, ses) {
+    this.q.classList.remove('oldu', 'yeni', 'art');
+    void this.q.offsetWidth;
+    this.q.classList.add(c);
+    if (ses) sfxYa(ses, 'gorev');
+  }
+  uzaklik(t) {
+    if (this.qut !== t) this.qu.textContent = this.qut = t;
   }
   point(a) {
     this.arrow.style.opacity = a == null ? 0 : 1;
@@ -216,6 +281,11 @@ export class Hud {
     this.el.classList.toggle('hide', !v);
     this.pad.classList.toggle('hide', !v);
     if (!v) this.stop();
+    else if (this.qb) {
+      const o = this.qb;
+      this.qb = null;
+      this.quest(o);
+    }
   }
 }
 // ---- konuşma ----

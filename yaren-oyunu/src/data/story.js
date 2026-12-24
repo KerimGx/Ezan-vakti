@@ -496,7 +496,9 @@ export const STORY = {
         talk: async A => {
           await A.say(
             P.aras,
-            fl('t_aras3') ? 'Bugünlük pes! Fenerlerin ışığında oturup köyü seyrediyorum. Sen de otur biraz.' : 'Fenerler yandı, dünya kurtuldu... Ama bizim hesap kapanmadı!',
+            fl('t_aras3')
+              ? 'Bugünlük pes! Fenerlerin ışığında oturup köyü seyrediyorum. Sen de otur biraz.'
+              : 'Fenerler yandı, dünya kurtuldu... Ama bizim hesap kapanmadı!',
           );
           if (fl('t_aras3')) return;
           if ((await A.ask(['Son bir düello!', 'Sonra'])) === 0 && (await A.duel('aras3'))) {

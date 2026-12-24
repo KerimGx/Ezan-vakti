@@ -1616,7 +1616,7 @@ export const kayipAdim = f => {
 /** ana hikâye bitince gösterilecek hedefler */
 export function sonra() {
   const f = KAYIP.find(k => !fl(k) && fl(KAYIPLAR[k].z + '_giris')) || KAYIP.find(k => !fl(k));
-  return f ? { ...kayipAdim(f), s: `Kayıp Fenerler ${kayip()}/3` } : null;
+  return f ? { ...kayipAdim(f), s: `Kayıp Fenerler · ${kayip() + 1}. fener` } : null;
 }
 export const EFSANE = [
   ['anka', "Sis Kalesi'nin avlusu gün doğumu gibi aydınlık.", 'kale', 0, -17],
