@@ -118,8 +118,20 @@ export const YENI = {
         min: 1.15,
       },
     ],
-    exits: [{ x: 0, z: -50, r: 3, to: 'koy', at: 's', name: 'Çınaraltı Köyü' }],
-    entry: { n: { x: 0, z: -44, ry: 0 } },
+    exits: [
+      { x: 0, z: -50, r: 3, to: 'koy', at: 's', name: 'Çınaraltı Köyü' },
+      {
+        x: 19,
+        z: 19,
+        r: 1.3,
+        to: 'ada',
+        at: 'n',
+        name: 'İmbat Adası',
+        need: 'k2',
+        msg: 'İskelenin ucunda bir kayık bağlı. Rüzgâr sormuş gibi esiyor: Nereye? Henüz gidecek bir adresin yok.',
+      },
+    ],
+    entry: { s: { x: 19, z: 14.8, ry: PI }, n: { x: 0, z: -44, ry: 0 } },
     build(W) {
       const y = W.T.h(0, 0);
       ev(W, { seed: 11, c: '#fff4dc', roof: '#c9574a', shut: '#3f7fb8', door: '#3f7fb8' }, -20, -4.6, 0, 'kahve');
@@ -346,6 +358,14 @@ export const YENI = {
       },
       {
         pts: [
+          [35, -20.6],
+          [46, -23],
+          [66, -23],
+        ],
+        w: 1.6,
+      },
+      {
+        pts: [
           [0, 9.5],
           [6, 8],
           [9.5, 6],
@@ -361,8 +381,21 @@ export const YENI = {
         w: 1.2,
       },
     ],
-    exits: [{ x: 0, z: -55, r: 3, to: 'ova', at: 's', name: 'Gelincik Ovası' }],
-    entry: { n: { x: 0, z: -49, ry: 0 } },
+    exits: [
+      { x: 0, z: -55, r: 3, to: 'ova', at: 's', name: 'Gelincik Ovası' },
+      {
+        x: 55,
+        z: -23,
+        r: 3,
+        to: 'yayla',
+        at: 'w',
+        name: 'Bulut Yaylası',
+        need: 'f_derin',
+        msg: 'Derenin yukarısı bembeyaz. Ak Sis geçit vermiyor. Önce Derin Şehir\'in feneri yanmalı.',
+      },
+      { x: -43.5, z: -7, r: 1.1, to: 'gz_kovuk', at: 'a', name: 'Dev Çınar Kovuğu', gizli: 1 },
+    ],
+    entry: { e: { x: 49, z: -23, ry: -PI / 2 }, gz: { x: -39.4, z: -6.6, ry: PI / 2 }, n: { x: 0, z: -49, ry: 0 } },
     build(W) {
       W.put(X.kocaAgac(), 0, 2, { col: 3.2 });
       W.put(X.mantarEv(), -28, 14, { ry: 2.2, col: 1.7 });

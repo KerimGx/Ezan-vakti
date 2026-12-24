@@ -125,7 +125,8 @@ export class Terrain {
       sd = col(P.sand || P.path),
       rk = col(P.rock),
       rk2 = col(P.rock2 || P.rock),
-      wl = Z.water?.y ?? -99;
+      wl0 = Z.water?.y ?? -99,
+      wa = Z.water?.at;
     const hf = THREE.DataUtils.toHalfFloat;
     for (let j = 0; j < W; j++)
       for (let i = 0; i < W; i++) {
@@ -143,6 +144,7 @@ export class Terrain {
           ny = 2 / ln;
         pos.set([x, h, z], k * 3);
         nor.set([nx / ln, ny, nz / ln], k * 3);
+        const wl = wa && Math.hypot(x - wa[0], z - wa[1]) > wa[2] ? -99 : wl0;
         const n = fbm(x * 0.07 + 3, z * 0.07 + 8, 3),
           n2 = noise(x * 0.4, z * 0.4);
         let q = mixc(mixc(g1, g2, ss(0.35, 0.65, n)), g3, ss(0.55, 0.85, noise(x * 0.11 + 40, z * 0.11)) * 0.7),

@@ -105,6 +105,8 @@ function beamGeo() {
   g.setAttribute('color', new THREE.BufferAttribute(c, 3));
   return g;
 }
+/** yerel göl: su yalnızca [x, z, yarıçap] içinde */
+const suIci = (w, x, z) => !w.at || Math.hypot(x - w.at[0], z - w.at[1]) < w.at[2];
 export class World {
   constructor(id, { arena = false, lit = true } = {}) {
     SM = SM || statMat();
@@ -123,6 +125,7 @@ export class World {
           water: A.su ? { ...Z0.water, y: -0.12 } : A.sea ? Z0.water : null,
           fish: null,
           doors: null,
+          deniz: 0,
           exits: [],
           wild: [],
           mount: Z0.mount && { ...Z0.mount },
@@ -152,8 +155,8 @@ export class World {
     (A || Z).build(this);
     if (Z.tower && !A) {
       const t = Z.tower,
-        g = P.tower({ h: t.h, r: t.r || 1.7, ...(t.c ? { c: t.c } : {}), ...(t.c2 ? { c2: t.c2 } : {}) });
-      this.put(g, t.x, t.z, { col: (t.r || 1.7) * 1.6, ry: Math.atan2(-t.x, -t.z + 3) });
+        g = t.g ? t.g() : P.tower({ h: t.h, r: t.r || 1.7, ...(t.c ? { c: t.c } : {}), ...(t.c2 ? { c2: t.c2 } : {}) });
+      this.put(g, t.x, t.z, { col: (t.r || 1.7) * 1.6, ry: t.ry ?? Math.atan2(-t.x, -t.z + 3) });
       this.towerY = this.T.h(t.x, t.z) + g.lampY;
       const L = new Geo().blob(0, 0, 0, 0.62, '#ffe9a0', { em: 1, seg: 12, am: 0 }).build();
       this.towerLamp = new THREE.Mesh(L, toon({ attr: 'acol' }));
@@ -214,7 +217,11 @@ export class World {
       this.grass = makeGrass(this.T, Z, arena ? Math.round(Q.grass * 0.8) : Q.grass, arena ? 15 : 22);
       this.scene.add(this.grass);
     }
-    if (Z.water) this.scene.add((this.water = makeWater(this.T, Z.water, Z.seaSize || Z.size * 1.0)));
+    if (Z.water) {
+      const a = Z.water.at;
+      this.scene.add((this.water = makeWater(this.T, Z.water, a ? a[2] * 2 : Z.seaSize || Z.size * 1.0)));
+      if (a) this.water.position.set(a[0], Z.water.y, a[1]);
+    }
     this.sky = makeSky();
     this.scene.add(this.sky);
     this.sky.scale.setScalar(50);
@@ -355,7 +362,7 @@ export class World {
       if (o.r0 && Math.hypot(x, z) < o.r0) continue;
       if (this.T.pd(x, z) < (o.pd ?? 1.5)) continue;
       const h = this.T.h(x, z);
-      if (h < (o.minY ?? (this.Z.water ? this.Z.water.y + 0.5 : -9))) continue;
+      if (h < (o.minY ?? (this.Z.water && suIci(this.Z.water, x, z) ? this.Z.water.y + 0.5 : -9))) continue;
       if (this.T.slope(x, z) > (o.slope ?? 0.7)) continue;
       if (!this.free(x, z, o.avoid ?? 1) || this.alan?.(x, z, 0.8)) continue;
       f(x, z, r);
@@ -372,7 +379,7 @@ export class World {
         z = (C(a) * q) / m;
       if (Math.abs(x) > this.T.off - 1 || Math.abs(z) > this.T.off - 1) continue;
       if (this.T.pd(x, z) < 3.2 || this.alan?.(x, z, 0.6)) continue;
-      if (this.Z.water && this.T.h(x, z) < this.Z.water.y + 0.4) continue;
+      if (this.Z.water && suIci(this.Z.water, x, z) && this.T.h(x, z) < this.Z.water.y + 0.4) continue;
       f(x, z, r);
     }
   }
@@ -448,10 +455,11 @@ export class World {
   /** su derinliği (kara için eksi) */
   depth(x, z) {
     const w = this.Z.water;
-    return w && Math.abs(x) < this.T.off - 1 && Math.abs(z) < this.T.off - 1 ? w.y - this.T.h(x, z) : -9;
+    return w && suIci(w, x, z) && Math.abs(x) < this.T.off - 1 && Math.abs(z) < this.T.off - 1 ? w.y - this.T.h(x, z) : -9;
   }
   height(x, z) {
     let h = this.T.h(x, z);
+    /* açık deniz: kayık suyun yüzünde */ if (this.Z.deniz) return Math.max(h, this.Z.water.y);
     for (const b of [this.bridge, this.pier, ...this.decks])
       if (b) {
         let u, w;
@@ -462,7 +470,7 @@ export class World {
             dz = z - b.z;
           w = dx * c - dz * s;
           u = dx * s + dz * c;
-          if (u > -0.4 && u < b.L && Math.abs(w) < b.w / 2) h = Math.max(h, b.y);
+          if (u > -0.4 && u < b.L && Math.abs(w) < b.w / 2) h = Math.max(h, b.y1 === undefined ? b.y : lerp(b.y, b.y1, Math.max(0, Math.min(1, u / b.L))));
         } else {
           u = b.ns ? z - b.z : x - b.x;
           w = b.ns ? x - b.x : z - b.z;
@@ -480,7 +488,8 @@ export class World {
     const o = this.T.off - 2;
     if (Math.abs(x) > o || Math.abs(z) > o) return false;
     const h = this.height(x, z);
-    if (this.Z.water && h < this.Z.water.y - 0.42) return false;
+    if (this.Z.deniz) return this.depth(x, z) > 0.45;
+    if (this.Z.water && h < this.Z.water.y - 0.42 && suIci(this.Z.water, x, z)) return false;
     if (h - y > 0.55) return false;
     return true;
   }
@@ -490,7 +499,7 @@ export class World {
       if (!this.walkable(x, z, p.y)) return false;
       const L = Math.hypot(x - p.x, z - p.z),
         h = this.height(x, z) - p.y;
-      return !(h > 0 && h / (L + 1e-6) > 1.35);
+      /* uçurum kenarı: aşağı adım da engel */ return !(h > 0 && h / (L + 1e-6) > 1.35) && !(this.Z.ucurum && h < -0.12 && -h / (L + 1e-6) > 1.8);
     };
     let x = p.x + dx,
       z = p.z + dz;
