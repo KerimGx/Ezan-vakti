@@ -23,7 +23,7 @@ export function seviye(F, lv) {
     n = cl(Math.round(avgLv() - 2.5 + r() * 3), a, b);
   }
   if (fl('son')) n = Math.max(n, Math.round(avgLv() - 8 + r() * 4));
-  return cl(n, 2, 70);
+  return cl(n, 2, 76);
 }
 export const sec = t => {
   let u = r() * t.reduce((a, q) => a + q[1], 0);

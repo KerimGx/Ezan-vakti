@@ -1078,7 +1078,7 @@ export const VAHSI = {
   yol_derin: [
     yE(
       -47,
-      1,
+      14,
       7,
       3,
       [50, 53],
