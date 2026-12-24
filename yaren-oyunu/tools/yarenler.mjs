@@ -3,9 +3,9 @@ import { def } from './creatures.mjs';
 import { S, C, PI, D, T2, v, hex, rotv, P, Rr, ince, govde, sub, yuz, burun, gaga, kulak, boynuz, tepe, tac, atki, sapka, kuyruk, serit, benek, kilim, ust, alt, uzun, cicek, mantar, kristal, kume, bulut, kaya, yildiz, kabarcik, sirt, zar, camkanat, kelebek, dort, ayakta, kus, balik, ucan, tek, torna, kurtcuk, yilan, kiskac, etek, dev, petal, disc, spike, tail, wool, mir, seed, curl, face, wing } from './tur.mjs';
 export const TUR = [];
 /** id, ad, unvan, elementler, rol, seçenek {ev:[sv,tür], hab, asama}, hikâye, model */
-const Y = (id, n, t, el, rol, o, d, f) => { def(id, f); TUR.push({ id, n, t, el, rol, d, ...o }); };
-const W = { plan: 'fish', ex: .62, ey: .14, es: .58, my: -.32, mw: .42, cx: .76, cy: -.3, yaw: 1 }; // balık yüzü
-const su = 'su';
+export const Y = (id, n, t, el, rol, o, d, f) => { def(id, f); TUR.push({ id, n, t, el, rol, d, ...o }); };
+export const W = { plan: 'fish', ex: .62, ey: .14, es: .58, my: -.32, mw: .42, cx: .76, cy: -.3, yaw: 1 }; // balık yüzü
+export const su = 'su';
 
 // ================= SU: BALIKLAR =================
 const palamut = (m, st) => { const q = st ? 1.55 : 1.05, k = balik(m, { q, y: st ? .62 : .45, g: [.14, .15, .3], c: ['#4d93c9', '#2f6aa6'][st], b: '#f2f8fb', ky: 'hilal', sy: st ? 'uc' : 'dik', f: ['#ffcf5a', '#ffb63d'][st], f2: '#fff0b8', kL: 1.1, ay: 1 }); serit(m, ['#2b5f94', '#173e70'][st], { f: 46 / q, w: .55, eg: 0, dal: 1.6, kosul: (x, y, z) => y > k.y + .035 * q && z < .1 * q }); if (st) sub(m, 'tepe', .018, () => { for (let i = 0; i < 4; i++) petal(m, 'tail1', [0, k.y + .1 * q - i * .014 * q, (-.17 - i * .055) * q], [0, 1, -.9], .07 * q, .05 * q, .2, '#ffb63d', { up: [1, 0, 0], tip: 1 }); }); govde(m); yuz(m, k.h, { ...W, ir: ['#e0862a', '#f2a92e'][st], goz: st ? 'fierce' : 'round', tilt: st ? -6 : 0, lid: '#4d93c9', cheek: !st }); };

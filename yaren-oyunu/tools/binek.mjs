@@ -5,9 +5,9 @@ import { SPECIES } from '../src/data/species.js';
 const root = path.resolve(import.meta.dirname, '..');
 /** tür: 'kara' yürür, 'su' yalnız suda, 'hava' süzülür. İkinci değer sırt düz değilse elle verilen oturma z'si (model birimi) */
 const L = {
-  kara: 'yilkihan taycik kervansah devecan buzboga mamudev kayakangal volkoc mandabas merkebey kilimbaga tasaslan alaguz ayulu boynuzbey yabandom karapars sahvan porsukaga kaplanur cemresu cemretoprak',
-  su: 'umbalina vatozhan karetta kopuksah vangol yunusay',
-  hava: 'tulpar cemreyel uckilim kartalhan leyleka',
+  kara: 'yilkihan taycik kervansah devecan buzboga mamudev kayakangal volkoc mandabas merkebey kilimbaga tasaslan alaguz ayulu boynuzbey yabandom karapars sahvan porsukaga kaplanur cemresu cemretoprak enginarslan pansihan tespihan devrantas yaylinek tulumbey egreltan yedibas zumrutay',
+  su: 'umbalina vatozhan karetta kopuksah vangol yunusay orkahan burgubal',
+  hava: 'tulpar cemreyel uckilim kartalhan leyleka kartaslan imbathan',
 };
 const ELLE = {};
 /** pişmiş modelden oturma yeri: yukarıdan indirilen ışınla sırt çizgisi; boyun ile kuyruk arasındaki en alçak düzlük */

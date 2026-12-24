@@ -1,4 +1,4 @@
-// tools/build-species.mjs üretir (kaynak: tools/yarenler.mjs). [id, ad, elementler, [can,güç,sav,hız], bağ kolaylığı, seçenekler, öğrenilenler, hikâye]
+// tools/build-species.mjs üretir (kaynak: tools/yarenler.mjs, tools/yarenler2.mjs). [id, ad, elementler, [can,güç,sav,hız], bağ kolaylığı, seçenekler, öğrenilenler, hikâye]
 export const YENI = [
   [
     'palamik',
@@ -7,7 +7,7 @@ export const YENI = [
     [42, 48, 38, 63],
     0.77,
     { t: 'Şerit Balığı', h: 'su', ev: [20, 'palamir'] },
-    '1:damla 5:kanat 9:kopuk 12:sis_perdesi 19:hortum 24:dalga_kirbaci 30:yel_dansi 37:tufan',
+    '1:damla 5:kanat 9:kopuk 12:sis_perdesi 19:hortum 24:dalga_kirbaci 30:yel_dansi 37:tufan 48:girdap 55:yel_bicagi 60:lodos',
     'Sürüsünün en telaşlısıdır; hep geç kalmış gibi yüzer. Sırtındaki şeritleri saymaya kalkanı uyutur.',
   ],
   [
@@ -17,7 +17,7 @@ export const YENI = [
     [64, 76, 59, 92],
     0.28,
     { t: 'Boğaz Yelcisi', h: 'su' },
-    '1:damla 5:kanat 9:kopuk 12:sis_perdesi 19:hortum 24:dalga_kirbaci 30:yel_dansi 37:tufan',
+    '1:damla 5:kanat 9:kopuk 12:sis_perdesi 19:hortum 24:dalga_kirbaci 30:yel_dansi 37:tufan 48:girdap 55:yel_bicagi 60:lodos',
     'İki deniz arasını bir solukta geçer. Akıntıya karşı yüzmek onun için dinlenmektir.',
   ],
   [
@@ -27,7 +27,7 @@ export const YENI = [
     [53, 45, 67, 33],
     0.68,
     { t: 'Kum Kalkanı', h: 'su', ev: [24, 'kalkanaga'] },
-    '1:damla 5:tas_kafa 7:kopuk 13:sis_perdesi 17:kaya_firlat 23:dalga_kirbaci 30:sarsinti 38:tufan',
+    '1:damla 5:tas_kafa 7:kopuk 13:sis_perdesi 17:kaya_firlat 23:dalga_kirbaci 30:sarsinti 38:tufan 49:girdap 55:cakil_seli 60:peri_bacasi',
     'Kumun üstüne serilince görünmez olduğunu sanır. Gözleri hep yukarıda, gelen geçene bakar.',
   ],
   [
@@ -37,7 +37,7 @@ export const YENI = [
     [79, 69, 98, 51],
     0.28,
     { t: 'Dip Bekçisi', h: 'su' },
-    '1:damla 5:tas_kafa 7:kopuk 13:sis_perdesi 17:kaya_firlat 23:dalga_kirbaci 30:sarsinti 38:tufan',
+    '1:damla 5:tas_kafa 7:kopuk 13:sis_perdesi 17:kaya_firlat 23:dalga_kirbaci 30:sarsinti 38:tufan 49:girdap 55:cakil_seli 60:peri_bacasi',
     'Sırtındaki pullar altın kabaralı bir kalkana benzer. Batık gemilerin kapısında nöbet tutar.',
   ],
   [
@@ -47,7 +47,7 @@ export const YENI = [
     [46, 51, 49, 49],
     0.72,
     { t: 'Bıyıklı Balık', h: 'su', ev: [22, 'barbunaz'] },
-    '1:damla 4:pirilti 9:kopuk 14:sis_perdesi 17:isik_huzmesi 25:girdap 29:safak 37:tufan',
+    '1:damla 4:pirilti 9:kopuk 14:sis_perdesi 17:isik_huzmesi 25:girdap 29:safak 37:tufan 50:dalga_kirbaci 54:renk_cumbusu 60:gunes_halkasi',
     'Çenesindeki iki bıyıkla kumun altındaki masalları okur. Şaşırınca pembesi kızıla döner.',
   ],
   [
@@ -57,7 +57,7 @@ export const YENI = [
     [65, 86, 64, 80],
     0.28,
     { t: 'Mercan Hanımı', h: 'su' },
-    '1:damla 5:pirilti 9:kopuk 12:sis_perdesi 19:isik_huzmesi 23:girdap 29:renk_cumbusu 39:tufan 44:gunes_halkasi',
+    '1:damla 5:pirilti 9:kopuk 12:sis_perdesi 19:isik_huzmesi 23:girdap 29:renk_cumbusu 39:tufan 44:gunes_halkasi 49:dalga_kirbaci 54:safak',
     'Yüzgeçlerini tül gibi savurarak süzülür. Gün batımında bütün koy onun rengine boyanır.',
   ],
   [
@@ -67,7 +67,7 @@ export const YENI = [
     [49, 48, 49, 50],
     0.7,
     { t: 'Denizatı', h: 'su', ev: [23, 'nilsuvar'] },
-    '1:damla 3:pirilti 7:kopuk 14:sis_perdesi 19:isik_huzmesi 25:dalga_kirbaci 30:dilek 37:tufan',
+    '1:damla 3:pirilti 7:kopuk 14:sis_perdesi 19:isik_huzmesi 25:dalga_kirbaci 30:dilek 37:tufan 48:girdap 56:safak 60:gunes_halkasi',
     'Kuyruğuyla yosunlara tutunup sallanır. Akıntı güçlenince arkadaşının kuyruğuna sarılır.',
   ],
   [
@@ -77,7 +77,7 @@ export const YENI = [
     [65, 75, 62, 93],
     0.28,
     { t: 'Dalga Süvarisi', h: 'su' },
-    '1:damla 3:pirilti 7:kopuk 14:sis_perdesi 19:isik_huzmesi 25:dalga_kirbaci 30:nazar_degmesi 37:tufan',
+    '1:damla 3:pirilti 7:kopuk 14:sis_perdesi 19:isik_huzmesi 25:dalga_kirbaci 30:nazar_degmesi 37:tufan 48:girdap 56:renk_cumbusu 60:gunes_halkasi',
     'Denizin altındaki geçit törenlerinin en önünde yüzer. Yelesi ay ışığında renk değiştirir.',
   ],
   [
@@ -87,7 +87,7 @@ export const YENI = [
     [65, 43, 49, 36],
     0.75,
     { t: 'Deniz Tülü', h: 'su', ev: [21, 'peltenur'] },
-    '1:damla 5:citirti 7:kopuk 12:kaynak 18:simsek_oku 24:dalga_kirbaci 31:sarj 38:tufan',
+    '1:damla 5:citirti 7:kopuk 12:kaynak 18:simsek_oku 24:dalga_kirbaci 31:sarj 38:tufan 50:girdap 55:akim_dalgasi 62:gok_gurultusu',
     'Gövdesi pelte gibi titrer, kendi gülüşüne kendi de sallanır. Dokununca parmağın hafifçe karıncalanır.',
   ],
   [
@@ -97,7 +97,7 @@ export const YENI = [
     [66, 83, 66, 78],
     0.28,
     { t: 'Derin Avize', h: 'su' },
-    '1:damla 5:citirti 7:kopuk 12:kaynak 18:simsek_oku 24:dalga_kirbaci 31:sarj 38:tufan 46:gok_gurultusu',
+    '1:damla 5:citirti 7:kopuk 12:kaynak 18:simsek_oku 24:dalga_kirbaci 31:sarj 38:tufan 46:gok_gurultusu 49:girdap 55:akim_dalgasi',
     'Derinlerin avizesidir: şimşekten püskülleriyle karanlık suları aydınlatır. Fırtınayı önce o hisseder.',
   ],
   [
@@ -107,7 +107,7 @@ export const YENI = [
     [52, 50, 50, 49],
     0.64,
     { t: 'Meraklı Kol', h: 'su', ev: [26, 'sekizbey'] },
-    '1:damla 4:golge_pence 7:kopuk 12:kaynak 17:sis_oku 25:girdap 30:can_emme 37:tufan',
+    '1:damla 4:golge_pence 7:kopuk 12:kaynak 17:sis_oku 25:girdap 30:can_emme 37:tufan 48:dalga_kirbaci 55:pusu 60:tutulma',
     'Sekiz koluyla aynı anda sekiz şeye uzanır, hiçbirini tutamaz. Utanınca mürekkebinin ardına saklanır.',
   ],
   [
@@ -117,7 +117,7 @@ export const YENI = [
     [75, 93, 72, 59],
     0.28,
     { t: 'Liman Kaptanı', h: 'su' },
-    '1:damla 4:golge_pence 7:kopuk 12:kaynak 17:sis_oku 25:girdap 30:can_emme 37:tufan 44:tutulma',
+    '1:damla 4:golge_pence 7:kopuk 12:kaynak 17:sis_oku 25:girdap 30:can_emme 37:tufan 44:tutulma 49:dalga_kirbaci 56:kabus',
     'Batık bir geminin dümenini hâlâ çevirir. Aynı anda dört gemiyi yanaştırdığı anlatılır.',
   ],
   [
@@ -127,7 +127,7 @@ export const YENI = [
     [45, 50, 41, 64],
     0.66,
     { t: 'Çıtır Yılanbalığı', h: 'su', ev: [25, 'cizgol'] },
-    '1:citirti 4:damla 8:simsek_oku 13:sarj 18:kopuk 23:cakim 29:sis_perdesi 38:gok_gurultusu',
+    '1:citirti 4:damla 8:simsek_oku 13:sarj 18:kopuk 23:cakim 29:sis_perdesi 38:gok_gurultusu 49:akim_dalgasi 54:girdap 61:tufan',
     'Heyecanlanınca bütün göl karıncalanır. Balıkçılar oltasına takılınca saçları dikilir.',
   ],
   [
@@ -137,7 +137,7 @@ export const YENI = [
     [68, 85, 66, 79],
     0.28,
     { t: 'Göl Yıldırımı', h: 'su' },
-    '1:citirti 5:damla 8:simsek_oku 13:simsek_zirhi 18:kopuk 24:akim_dalgasi 30:dalga_kirbaci 37:gok_gurultusu 45:tufan',
+    '1:citirti 5:damla 8:simsek_oku 13:simsek_zirhi 18:kopuk 24:akim_dalgasi 30:dalga_kirbaci 37:gok_gurultusu 45:tufan 49:cakim 55:girdap',
     'Gölün dibine yıldırım düştüğü gece doğdu. Yüzdüğü yerde su bir an gündüz olur.',
   ],
   [
@@ -147,7 +147,7 @@ export const YENI = [
     [68, 41, 50, 37],
     0.7,
     { t: 'Şişme Balık', h: 'su', ev: [23, 'fofodev'] },
-    '1:damla 3:tas_kafa 8:kopuk 12:kaynak 18:kaya_firlat 24:girdap 30:kis_uykusu 39:tufan',
+    '1:damla 3:tas_kafa 8:kopuk 12:kaynak 18:kaya_firlat 24:girdap 30:kis_uykusu 39:tufan 48:dalga_kirbaci 56:sarsinti 61:peri_bacasi',
     'Şaşırınca top gibi şişer, sonra nasıl ineceğini unutur. Çocuklar onunla voleybol oynamaya bayılır.',
   ],
   [
@@ -157,7 +157,7 @@ export const YENI = [
     [82, 69, 97, 48],
     0.28,
     { t: 'Dikenli Kaya', h: 'su' },
-    '1:damla 5:tas_kafa 7:kopuk 13:sis_perdesi 17:kaya_firlat 24:girdap 30:kis_uykusu 38:tufan',
+    '1:damla 5:tas_kafa 7:kopuk 13:sis_perdesi 17:kaya_firlat 24:girdap 30:kis_uykusu 38:tufan 50:dalga_kirbaci 54:cakil_seli 61:peri_bacasi',
     'Uyurken kaya sanılıp üstüne midye yapışır. Kızınca dikenleri taş gibi sertleşir.',
   ],
   [
@@ -167,7 +167,7 @@ export const YENI = [
     [51, 48, 50, 48],
     0.68,
     { t: 'Deniz Uçurtması', h: 'su', ev: [24, 'vatozhan'] },
-    '1:damla 3:kanat 9:kopuk 12:kaynak 17:hortum 23:girdap 29:yel_bicagi 39:tufan',
+    '1:damla 3:kanat 9:kopuk 12:kaynak 17:hortum 23:girdap 29:yel_bicagi 39:tufan 48:dalga_kirbaci 56:tuy_firtinasi 62:lodos',
     'Suyun altında uçtuğuna inanır. Kumsaldaki çocukların uçurtmalarına el sallar.',
   ],
   [
@@ -177,7 +177,7 @@ export const YENI = [
     [68, 74, 61, 93],
     0.28,
     { t: 'Uçan Seccare', h: 'su' },
-    '1:damla 3:kanat 7:kopuk 12:kaynak 18:hortum 25:dalga_kirbaci 29:yel_dansi 37:tufan',
+    '1:damla 3:kanat 7:kopuk 12:kaynak 18:hortum 25:dalga_kirbaci 29:yel_dansi 37:tufan 50:girdap 54:tuy_firtinasi 62:lodos',
     'Kanatlarındaki nakışlar eski dokumacıların motiflerine benzer. Sırtına binen, denizin altını bir masal gibi dinler.',
   ],
   [
@@ -187,7 +187,7 @@ export const YENI = [
     [48, 61, 46, 37],
     0.77,
     { t: 'Diş Kaşıyan', h: 'su', ev: [20, 'disdalga'] },
-    '1:damla 3:golge_pence 7:kopuk 14:kaynak 18:sis_oku 25:girdap 29:sinsi_bakis 37:tufan 45:tutulma',
+    '1:damla 3:golge_pence 7:kopuk 14:kaynak 18:sis_oku 25:girdap 29:sinsi_bakis 37:tufan 45:tutulma 48:dalga_kirbaci 56:pusu',
     'Yeni çıkan dişleri kaşındığı için iskeleleri kemirir. Kemirdiği tahtayı sonra gizlice onarır.',
   ],
   [
@@ -197,7 +197,7 @@ export const YENI = [
     [61, 76, 60, 49],
     0.4,
     { t: 'Akıntı Avcısı', h: 'su', ev: [36, 'kopuksah'] },
-    '1:damla 3:golge_pence 7:kopuk 14:kaynak 18:sis_oku 25:girdap 29:sinsi_bakis 37:tufan 45:tutulma',
+    '1:damla 3:golge_pence 7:kopuk 14:kaynak 18:sis_oku 25:girdap 29:sinsi_bakis 37:tufan 45:tutulma 48:dalga_kirbaci 56:pusu',
     'Gövdesindeki izleri birer madalya gibi taşır. Yolunu kaybeden kayıkları koya kadar iter.',
   ],
   [
@@ -207,7 +207,7 @@ export const YENI = [
     [86, 102, 76, 62],
     0.28,
     { t: 'Yedi Denizin Sultanı', h: 'su', as: 3 },
-    '1:damla 3:golge_pence 7:kopuk 14:kaynak 18:sis_oku 25:girdap 29:sinsi_bakis 37:tufan 45:tutulma',
+    '1:damla 3:golge_pence 7:kopuk 14:kaynak 18:sis_oku 25:girdap 29:sinsi_bakis 37:tufan 45:tutulma 48:dalga_kirbaci 56:pusu',
     'Yelesi hiç dağılmayan deniz köpüğündendir. Kükreyince dalgalar hizaya girer.',
   ],
   [
@@ -217,7 +217,7 @@ export const YENI = [
     [52, 51, 51, 53],
     0.55,
     { t: 'Dip Fenercisi', h: 'su', ev: [30, 'dipfener'] },
-    '1:golge_pence 4:pirilti 8:sis_oku 14:ninni 18:isik_huzmesi 25:kabus 31:dilek 38:tutulma',
+    '1:golge_pence 4:pirilti 8:sis_oku 14:ninni 18:isik_huzmesi 25:kabus 31:dilek 38:tutulma 49:pusu 54:renk_cumbusu 62:gunes_halkasi',
     'Karanlıktan korktuğu için alnında kendi fenerini taşır. Yolunu kaybeden küçük balıkları evine bırakır.',
   ],
   [
@@ -227,7 +227,7 @@ export const YENI = [
     [77, 96, 73, 58],
     0.28,
     { t: 'Uçurum Bekçisi', h: 'su' },
-    '1:golge_pence 4:pirilti 8:sis_oku 13:ninni 19:isik_huzmesi 24:kabus 31:nazar_degmesi 39:tutulma 45:gunes_halkasi',
+    '1:golge_pence 4:pirilti 8:sis_oku 13:ninni 19:isik_huzmesi 24:kabus 31:nazar_degmesi 39:tutulma 45:gunes_halkasi 49:pusu 54:renk_cumbusu',
     'Görünüşü ürkütücü, sesi ninni gibidir. Işığını izleyen hazineyi değil, dostluğu bulur.',
   ],
   [
@@ -237,7 +237,7 @@ export const YENI = [
     [45, 53, 41, 65],
     0.61,
     { t: 'Oyuncu Yunus', h: 'su', ev: [27, 'yunusay'] },
-    '1:damla 3:kanat 7:kopuk 13:kaynak 18:hortum 23:dalga_kirbaci 30:yel_bicagi 38:tufan',
+    '1:damla 3:kanat 7:kopuk 13:kaynak 18:hortum 23:dalga_kirbaci 30:yel_bicagi 38:tufan 49:girdap 56:tuy_firtinasi 60:lodos',
     'Her kayığa eşlik eder, alkış almadan da gitmez. Üç takla atamazsa o gün uyumaz.',
   ],
   [
@@ -247,7 +247,7 @@ export const YENI = [
     [67, 77, 62, 94],
     0.28,
     { t: 'Ay Dalgıcı', h: 'su' },
-    '1:damla 3:kanat 7:kopuk 13:kaynak 18:hortum 23:dalga_kirbaci 30:yel_bicagi 38:tufan',
+    '1:damla 3:kanat 7:kopuk 13:kaynak 18:hortum 23:dalga_kirbaci 30:yel_bicagi 38:tufan 49:girdap 56:tuy_firtinasi 60:lodos',
     'Dolunayda sudan öyle yüksek sıçrar ki aya dokunduğunu söyler. Alnındaki iz oradan kalmaymış.',
   ],
   [
@@ -257,7 +257,7 @@ export const YENI = [
     [72, 48, 53, 38],
     0.5,
     { t: 'Küçük Fıskiye', h: 'su', ev: [32, 'umbalina'] },
-    '1:damla 4:kiragi 7:kopuk 13:kaynak 19:buz_sacagi 24:girdap 30:tipi 37:tufan',
+    '1:damla 4:kiragi 7:kopuk 13:kaynak 19:buz_sacagi 24:girdap 30:tipi 37:tufan 49:dalga_kirbaci 54:ayaz_nefesi 60:cig',
     'Fıskiyesiyle gökkuşağı yapmayı yeni öğrendi. Annesinin şarkısını duyunca hemen uykusu gelir.',
   ],
   [
@@ -267,7 +267,7 @@ export const YENI = [
     [104, 66, 81, 56],
     0.28,
     { t: 'Yüzen Fener', h: 'su' },
-    '1:damla 4:kiragi 7:kopuk 13:kaynak 19:buz_sacagi 24:girdap 30:tipi 37:tufan',
+    '1:damla 4:kiragi 7:kopuk 13:kaynak 19:buz_sacagi 24:girdap 30:tipi 37:tufan 49:dalga_kirbaci 54:ayaz_nefesi 60:cig',
     'Sırtında bir ada, adada minik bir fener taşır. Denizciler onu haritaya çizer, o da her sabah yer değiştirir.',
   ],
   [
@@ -277,7 +277,7 @@ export const YENI = [
     [44, 52, 40, 63],
     0.68,
     { t: 'Göç Balığı', h: 'su', ev: [24, 'incisultan'] },
-    '1:damla 4:pirilti 8:kopuk 13:kaynak 17:isik_huzmesi 25:dalga_kirbaci 29:dilek 37:tufan',
+    '1:damla 4:pirilti 8:kopuk 13:kaynak 17:isik_huzmesi 25:dalga_kirbaci 29:dilek 37:tufan 48:girdap 56:renk_cumbusu 60:gunes_halkasi',
     'Her bahar akıntının tersine, uçarak yüzer. Doğduğu dereye dönmeden bayram etmez.',
   ],
   [
@@ -287,7 +287,7 @@ export const YENI = [
     [64, 92, 66, 74],
     0.28,
     { t: "Van'ın Gelini", h: 'su' },
-    '1:damla 4:pirilti 8:kopuk 12:sis_perdesi 19:isik_huzmesi 23:dalga_kirbaci 31:safak 37:tufan 46:gunes_halkasi',
+    '1:damla 4:pirilti 8:kopuk 12:sis_perdesi 19:isik_huzmesi 23:dalga_kirbaci 31:safak 37:tufan 46:gunes_halkasi 49:girdap 54:renk_cumbusu',
     'Tuzlu gölün en zarif sakinidir. Pullarından düşen inciler kıyıda bir gün boyunca ışıldar.',
   ],
   [
@@ -297,7 +297,7 @@ export const YENI = [
     [45, 51, 42, 63],
     0.64,
     { t: 'Acemi Silahşor', h: 'su', ev: [26, 'kilicbey'] },
-    '1:damla 5:tas_kafa 9:kopuk 13:sis_perdesi 19:kaya_firlat 25:dalga_kirbaci 31:kis_uykusu 38:tufan',
+    '1:damla 5:tas_kafa 9:kopuk 13:sis_perdesi 19:kaya_firlat 25:dalga_kirbaci 31:kis_uykusu 38:tufan 50:girdap 56:cakil_seli 61:peri_bacasi',
     'Burnuyla yosunlara karşı talim yapar. Selam vermeden düelloya başlamaz, terbiyelidir.',
   ],
   [
@@ -307,7 +307,7 @@ export const YENI = [
     [76, 93, 72, 58],
     0.28,
     { t: 'Pala Ustası', h: 'su' },
-    '1:damla 5:tas_kafa 9:kopuk 13:sis_perdesi 19:kaya_firlat 25:girdap 31:kis_uykusu 38:tufan 46:peri_bacasi',
+    '1:damla 5:tas_kafa 9:kopuk 13:sis_perdesi 19:kaya_firlat 25:girdap 31:kis_uykusu 38:tufan 46:peri_bacasi 50:dalga_kirbaci 55:cakil_seli',
     'Pala gibi kıvrık burnuyla dalgayı ikiye böler. Hiç yenilmemiş, hiç de böbürlenmemiştir.',
   ],
   [
@@ -317,7 +317,7 @@ export const YENI = [
     [54, 75, 54, 67],
     0.5,
     { t: 'Kutlu Göl Balığı', h: 'su' },
-    '1:pirilti 5:damla 7:isik_huzmesi 14:nazar_degmesi 18:kopuk 25:renk_cumbusu 31:dalga_kirbaci 38:gunes_halkasi 44:tufan',
+    '1:pirilti 5:damla 7:isik_huzmesi 14:nazar_degmesi 18:kopuk 25:renk_cumbusu 31:dalga_kirbaci 38:gunes_halkasi 44:tufan 50:safak 54:girdap',
     'Bir köz yığını onun için göle dönmüş, der masallar. Kimse ona olta atmaz, o kendisi gelir.',
   ],
   [
@@ -327,7 +327,7 @@ export const YENI = [
     [46, 48, 40, 60],
     0.75,
     { t: 'Zıpzıp', h: 'su', ev: [21, 'karidar'] },
-    '1:damla 5:koz_pati 7:kopuk 13:sis_perdesi 18:kivilcim 23:dalga_kirbaci 29:kor_yurek 39:tufan',
+    '1:damla 5:koz_pati 7:kopuk 13:sis_perdesi 18:kivilcim 23:dalga_kirbaci 29:kor_yurek 39:tufan 48:girdap 55:ocak_carpmasi 61:yanardag',
     'İleri gitmek isterken hep geriye zıplar. Kabuğu heyecandan kızarır.',
   ],
   [
@@ -337,7 +337,7 @@ export const YENI = [
     [72, 92, 70, 58],
     0.28,
     { t: 'Kızıl Zırhlı', h: 'su' },
-    '1:damla 3:koz_pati 8:kopuk 13:sis_perdesi 17:kivilcim 23:dalga_kirbaci 31:kor_yurek 37:tufan 45:yanardag',
+    '1:damla 3:koz_pati 8:kopuk 13:sis_perdesi 17:kivilcim 23:dalga_kirbaci 31:kor_yurek 37:tufan 45:yanardag 49:girdap 55:ocak_carpmasi',
     'Kıskacını şaklatınca su bir anlığına kaynar. Zırhını her dolunayda baştan parlatır.',
   ],
   [
@@ -347,7 +347,7 @@ export const YENI = [
     [62, 76, 63, 49],
     0.5,
     { t: 'Kor Kıskaç', h: 'su', dip: 1 },
-    '1:koz_pati 5:damla 8:kivilcim 13:dem 17:kopuk 24:alev 31:kaynak 38:yanardag 44:tufan',
+    '1:koz_pati 5:damla 8:kivilcim 13:dem 17:kopuk 24:alev 31:kaynak 38:yanardag 44:tufan 50:ocak_carpmasi 55:dalga_kirbaci',
     'Deniz dibindeki sıcak pınarların demircisidir. Bir kıskacı çekiç, öteki örs gibi çalışır.',
   ],
   [
@@ -357,7 +357,7 @@ export const YENI = [
     [70, 57, 80, 42],
     0.5,
     { t: 'Deniz Kestanesi', h: 'su', dip: 1 },
-    '1:damla 3:golge_pence 7:kopuk 14:kaynak 18:sis_oku 25:girdap 30:pusu 38:tufan',
+    '1:damla 3:golge_pence 7:kopuk 14:kaynak 18:sis_oku 25:girdap 30:pusu 38:tufan 49:dalga_kirbaci 55:kabus 61:tutulma',
     'Dikenleri naz içindir, batırmaz. Kucaklanmayı çok ister ama kimse cesaret edemez.',
   ],
   [
@@ -367,7 +367,7 @@ export const YENI = [
     [45, 50, 39, 61],
     0.72,
     { t: 'Dere Benekli', h: 'su', ev: [22, 'alaselale'] },
-    '1:damla 5:yaprak_tokat 7:kopuk 12:kaynak 18:findik_yagmuru 25:dalga_kirbaci 30:kok_kalkani 37:tufan',
+    '1:damla 5:yaprak_tokat 7:kopuk 12:kaynak 18:findik_yagmuru 25:dalga_kirbaci 30:kok_kalkani 37:tufan 49:girdap 56:cicek_firtinasi 62:orman_ofkesi',
     'Soğuk yayla derelerinde büyür. Beneklerini birbirine çizgiyle bağlarsan bir harita çıkar.',
   ],
   [
@@ -377,7 +377,7 @@ export const YENI = [
     [72, 75, 75, 72],
     0.28,
     { t: 'Çağlayan Beyi', h: 'su' },
-    '1:damla 5:yaprak_tokat 7:kopuk 12:sis_perdesi 18:findik_yagmuru 25:dalga_kirbaci 30:kok_kalkani 37:tufan',
+    '1:damla 5:yaprak_tokat 7:kopuk 12:sis_perdesi 18:findik_yagmuru 25:dalga_kirbaci 30:kok_kalkani 37:tufan 49:girdap 56:diken_yagmuru 62:orman_ofkesi',
     'Şelaleyi yukarı doğru tırmanır, tepesinde bir eğrelti ormanı büyütür. Türkü söyleyen dereler onundur.',
   ],
   [
@@ -387,7 +387,7 @@ export const YENI = [
     [45, 59, 47, 52],
     0.61,
     { t: 'Mürekkep Yavrusu', h: 'su', ev: [27, 'hattatmur'] },
-    '1:golge_pence 4:damla 9:sis_oku 12:ninni 19:kopuk 23:kabus 29:dalga_kirbaci 39:tutulma 46:tufan',
+    '1:golge_pence 4:damla 9:sis_oku 12:ninni 19:kopuk 23:kabus 29:dalga_kirbaci 39:tutulma 46:tufan 50:pusu 56:girdap',
     'Heyecanlanınca her yeri mürekkep içinde bırakır. Lekelerin şekline bakıp kendince fal tutar.',
   ],
   [
@@ -397,7 +397,7 @@ export const YENI = [
     [64, 91, 65, 80],
     0.28,
     { t: 'Derin Hattat', h: 'su' },
-    '1:golge_pence 4:damla 9:sis_oku 12:ninni 19:kopuk 23:kabus 29:dalga_kirbaci 39:tutulma 46:tufan',
+    '1:golge_pence 4:damla 9:sis_oku 12:ninni 19:kopuk 23:kabus 29:dalga_kirbaci 39:tutulma 46:tufan 50:pusu 56:girdap',
     'Suyun içine kaybolmayan yazılar yazar. En güzel şiiri bir istiridyenin içinde sakladığı söylenir.',
   ],
   [
@@ -407,7 +407,7 @@ export const YENI = [
     [57, 49, 65, 34],
     0.59,
     { t: 'İnci Bekçisi', h: 'su', ev: [28, 'incidede'], dip: 1 },
-    '1:pirilti 3:damla 7:isik_huzmesi 13:dilek 19:kopuk 25:safak 31:sis_perdesi 39:gunes_halkasi',
+    '1:pirilti 3:damla 7:isik_huzmesi 13:dilek 19:kopuk 25:safak 31:sis_perdesi 39:gunes_halkasi 50:renk_cumbusu 56:dalga_kirbaci 60:tufan',
     'Kabuğunun içinde tek bir inci büyütür ve ona ninni söyler. Kapağını çalmadan açarsan küser.',
   ],
   [
@@ -417,7 +417,7 @@ export const YENI = [
     [100, 66, 80, 56],
     0.28,
     { t: 'Ak Sakallı İnci', h: 'su', dip: 1 },
-    '1:pirilti 4:damla 9:isik_huzmesi 14:sifa_isigi 19:kopuk 24:safak 31:kaynak 39:gunes_halkasi',
+    '1:pirilti 4:damla 9:isik_huzmesi 14:sifa_isigi 19:kopuk 24:safak 31:kaynak 39:gunes_halkasi 48:renk_cumbusu 54:girdap 60:tufan',
     'Sakalındaki her inci dinlediği bir sırdır. Sırları asla anlatmaz, yalnızca gülümser.',
   ],
   [
@@ -427,7 +427,7 @@ export const YENI = [
     [62, 65, 61, 63],
     0.5,
     { t: 'Deniz Yıldızı', h: 'su', dip: 1 },
-    '1:damla 5:pirilti 7:kopuk 12:kaynak 18:isik_huzmesi 25:dalga_kirbaci 29:renk_cumbusu 37:tufan',
+    '1:damla 5:pirilti 7:kopuk 12:kaynak 18:isik_huzmesi 25:dalga_kirbaci 29:renk_cumbusu 37:tufan 50:girdap 55:safak 61:gunes_halkasi',
     'Gökten düşen bir yıldızın denizde büyüyen kardeşidir. Kollarından biri hep dilek tutanın elini arar.',
   ],
   [
@@ -437,7 +437,7 @@ export const YENI = [
     [125, 78, 98, 71],
     0.08,
     { t: 'Göl Canavarı', h: 'su', leg: 1, dip: 1 },
-    '1:damla 4:golge_pence 8:kopuk 12:kaynak 19:sis_oku 24:girdap 31:can_emme 37:tufan',
+    '1:damla 4:golge_pence 8:kopuk 12:kaynak 19:sis_oku 24:girdap 31:can_emme 37:tufan 50:dalga_kirbaci 56:pusu 61:tutulma',
     'Bir gözü mavi, bir gözü kehribar. Yüz yıldır kimse onu net çekemedi, çünkü fotoğraf çektirmeyi hiç sevmez.',
   ],
   [
@@ -447,7 +447,7 @@ export const YENI = [
     [54, 44, 63, 33],
     0.72,
     { t: 'Yan Yürüyen', h: 'kiyi', ev: [22, 'yengebas'] },
-    '1:damla 3:tas_kafa 7:kopuk 13:sis_perdesi 19:kaya_firlat 23:girdap 31:toz_duman 39:tufan',
+    '1:damla 3:tas_kafa 7:kopuk 13:sis_perdesi 19:kaya_firlat 23:girdap 31:toz_duman 39:tufan 49:dalga_kirbaci 56:cakil_seli 60:peri_bacasi',
     'Düz yürüyebilir ama yan yürümenin daha havalı olduğunu düşünür. Selamı kıskacıyla verir.',
   ],
   [
@@ -457,7 +457,7 @@ export const YENI = [
     [81, 67, 97, 49],
     0.28,
     { t: 'Mercan Kale', h: 'kiyi' },
-    '1:damla 3:tas_kafa 7:kopuk 13:sis_perdesi 19:kaya_firlat 23:girdap 31:toz_duman 39:tufan',
+    '1:damla 3:tas_kafa 7:kopuk 13:sis_perdesi 19:kaya_firlat 23:girdap 31:toz_duman 39:tufan 49:dalga_kirbaci 56:cakil_seli 60:peri_bacasi',
     'Sırtında bir kayalık taşır; gelgitte üstüne çocuklar oturur. Kımıldadığını kimse fark etmez.',
   ],
   [
@@ -467,7 +467,7 @@ export const YENI = [
     [68, 43, 51, 35],
     0.7,
     { t: 'Kar Topağı', h: 'kiyi', ev: [23, 'fokbaba'] },
-    '1:damla 3:kiragi 8:kopuk 12:kaynak 19:buz_sacagi 25:girdap 30:ayaz_nefesi 39:tufan',
+    '1:damla 3:kiragi 8:kopuk 12:kaynak 19:buz_sacagi 25:girdap 30:ayaz_nefesi 39:tufan 49:dalga_kirbaci 55:tipi 62:cig',
     'Karnının üstünde kayarak yol alır. Bir kere hız aldı mı durması yarım gün sürer.',
   ],
   [
@@ -477,7 +477,7 @@ export const YENI = [
     [79, 70, 95, 52],
     0.28,
     { t: 'Buz Kıran', h: 'kiyi' },
-    '1:damla 3:kiragi 8:kopuk 12:kaynak 19:buz_sacagi 25:girdap 30:ayaz_nefesi 39:tufan',
+    '1:damla 3:kiragi 8:kopuk 12:kaynak 19:buz_sacagi 25:girdap 30:ayaz_nefesi 39:tufan 49:dalga_kirbaci 55:tipi 62:cig',
     'Atkısını bir balıkçı ninesi örmüş. Donan koyları karnıyla kırıp kayıklara yol açar.',
   ],
   [
@@ -487,7 +487,7 @@ export const YENI = [
     [44, 49, 40, 60],
     0.75,
     { t: 'Dere Samuru', h: 'kiyi', ev: [21, 'lulebey'] },
-    '1:damla 4:kopuk 9:kaynak 12:buz_sacagi 19:dalga_kirbaci 25:buz_uykusu 29:tipi 39:tufan',
+    '1:damla 4:kopuk 9:kaynak 12:buz_sacagi 19:dalga_kirbaci 25:buz_uykusu 29:tipi 39:tufan 49:girdap 55:ayaz_nefesi 61:cig',
     'En sevdiği midyeyi hep göğsünde taşır, onsuz uyuyamaz. Sırtüstü yüzerken türkü mırıldanır.',
   ],
   [
@@ -497,7 +497,7 @@ export const YENI = [
     [75, 73, 72, 72],
     0.28,
     { t: 'Kürek Ustası', h: 'kiyi' },
-    '1:damla 5:kopuk 8:kaynak 14:buz_sacagi 17:girdap 25:kar_ortusu 31:tipi 37:tufan',
+    '1:damla 5:kopuk 8:kaynak 14:buz_sacagi 17:girdap 25:kar_ortusu 31:tipi 37:tufan 50:dalga_kirbaci 55:ayaz_nefesi 62:cig',
     'Dereden denize kadar her akıntıyı ezbere bilir. Küreğiyle hem sal yürütür hem çorba karıştırır.',
   ],
   [
@@ -507,7 +507,7 @@ export const YENI = [
     [68, 59, 83, 41],
     0.5,
     { t: 'Bent Ustası', h: 'kiyi' },
-    '1:damla 4:yaprak_tokat 9:kopuk 14:kaynak 17:findik_yagmuru 23:girdap 31:diken_yagmuru 39:tufan',
+    '1:damla 4:yaprak_tokat 9:kopuk 14:kaynak 17:findik_yagmuru 23:girdap 31:diken_yagmuru 39:tufan 50:dalga_kirbaci 56:cicek_firtinasi 61:orman_ofkesi',
     'Cetvelsiz, terazisiz bent kurar, yine de bir damla sızdırmaz. Ağacın yaşını koklayıp bilir, gencine dokunmaz.',
   ],
   [
@@ -517,7 +517,7 @@ export const YENI = [
     [49, 48, 46, 45],
     0.81,
     { t: 'Paytak Yavru', h: 'kiyi', ev: [18, 'badisah'] },
-    '1:damla 5:kanat 8:kopuk 13:sis_perdesi 17:hortum 24:girdap 31:tuy_firtinasi 39:tufan',
+    '1:damla 5:kanat 8:kopuk 13:sis_perdesi 17:hortum 24:girdap 31:tuy_firtinasi 39:tufan 48:dalga_kirbaci 56:yel_bicagi 60:lodos',
     'Paytak paytak yürür, herkesin peşine takılır. Annesi sandığı kişi sayısı on ikiyi geçmiştir.',
   ],
   [
@@ -527,7 +527,7 @@ export const YENI = [
     [71, 71, 70, 76],
     0.28,
     { t: 'Sazlık Padişahı', h: 'kiyi' },
-    '1:damla 5:kanat 8:kopuk 13:sis_perdesi 17:hortum 24:girdap 31:tuy_firtinasi 39:tufan',
+    '1:damla 5:kanat 8:kopuk 13:sis_perdesi 17:hortum 24:girdap 31:tuy_firtinasi 39:tufan 48:dalga_kirbaci 56:yel_bicagi 60:lodos',
     'Tacını gölün dibinde buldu, o günden beri ferman okur. Fermanlarının hepsi simit üzerinedir.',
   ],
   [
@@ -537,7 +537,7 @@ export const YENI = [
     [45, 47, 40, 59],
     0.77,
     { t: 'Simit Avcısı', h: 'kiyi', ev: [20, 'martireis'] },
-    '1:damla 3:kanat 8:kopuk 12:kaynak 18:hortum 25:dalga_kirbaci 29:yel_bicagi 37:tufan',
+    '1:damla 3:kanat 8:kopuk 12:kaynak 18:hortum 25:dalga_kirbaci 29:yel_bicagi 37:tufan 49:girdap 55:tuy_firtinasi 61:lodos',
     'Vapurun arkasından uçar, havada simit kapar. Susamını döktüğü için özür diler.',
   ],
   [
@@ -547,7 +547,7 @@ export const YENI = [
     [62, 75, 61, 94],
     0.28,
     { t: 'Vapur Kılavuzu', h: 'kiyi' },
-    '1:damla 3:kanat 8:kopuk 12:kaynak 18:hortum 25:dalga_kirbaci 29:yel_bicagi 37:tufan',
+    '1:damla 3:kanat 8:kopuk 12:kaynak 18:hortum 25:dalga_kirbaci 29:yel_bicagi 37:tufan 49:girdap 55:tuy_firtinasi 61:lodos',
     'Sisli sabahlarda vapurların önünde uçup yol gösterir. Ücreti sabit: bir simit, az çay.',
   ],
   [
@@ -557,7 +557,7 @@ export const YENI = [
     [56, 64, 50, 80],
     0.5,
     { t: 'Yalıçapkını', h: 'kiyi' },
-    '1:damla 5:kanat 8:kopuk 12:kaynak 17:hortum 24:dalga_kirbaci 31:meltem 38:tufan',
+    '1:damla 5:kanat 8:kopuk 12:kaynak 17:hortum 24:dalga_kirbaci 31:meltem 38:tufan 48:girdap 54:tuy_firtinasi 62:lodos',
     'Suya öyle temiz dalar ki halka bile bırakmaz. Aynaya bakar gibi göle bakmayı çok sever.',
   ],
   [
@@ -567,7 +567,7 @@ export const YENI = [
     [48, 52, 47, 51],
     0.68,
     { t: 'Tek Ayak', h: 'kiyi', ev: [24, 'allituna'] },
-    '1:damla 4:pirilti 9:kopuk 14:sis_perdesi 17:isik_huzmesi 24:dalga_kirbaci 31:dilek 39:tufan',
+    '1:damla 4:pirilti 9:kopuk 14:sis_perdesi 17:isik_huzmesi 24:dalga_kirbaci 31:dilek 39:tufan 48:girdap 55:renk_cumbusu 60:gunes_halkasi',
     'Tek ayak üstünde durma rekoru üç dakikadır, sonra devrilir. Pembeleşmek için gün doğumunu bekler.',
   ],
   [
@@ -577,7 +577,7 @@ export const YENI = [
     [65, 88, 65, 78],
     0.28,
     { t: 'Tuz Gölü Gelini', h: 'kiyi' },
-    '1:damla 5:pirilti 9:kopuk 12:kaynak 18:isik_huzmesi 25:dalga_kirbaci 30:nazar_degmesi 37:tufan 45:gunes_halkasi',
+    '1:damla 5:pirilti 9:kopuk 12:kaynak 18:isik_huzmesi 25:dalga_kirbaci 30:nazar_degmesi 37:tufan 45:gunes_halkasi 49:girdap 54:renk_cumbusu',
     'Binlercesi bir araya gelince göl alev alev görünür. Dansını izleyen, adımlarını bir ömür unutmaz.',
   ],
   [
@@ -587,7 +587,7 @@ export const YENI = [
     [49, 50, 51, 49],
     0.66,
     { t: 'Kor Semenderi', h: 'kiyi', ev: [25, 'semendag'] },
-    '1:damla 4:koz_pati 8:kopuk 13:kaynak 17:kivilcim 23:girdap 30:ocak_carpmasi 38:tufan',
+    '1:damla 4:koz_pati 8:kopuk 13:kaynak 17:kivilcim 23:girdap 30:ocak_carpmasi 38:tufan 48:dalga_kirbaci 54:alev 60:yanardag',
     'Hem ateşte ısınır hem suda serinler. İkisine birden dokununca buhar çıkarıp kıkırdar.',
   ],
   [
@@ -597,7 +597,7 @@ export const YENI = [
     [65, 88, 67, 78],
     0.28,
     { t: 'Buhar Ejderi', h: 'kiyi' },
-    '1:damla 4:koz_pati 7:kopuk 12:sis_perdesi 18:kivilcim 24:girdap 30:alev 37:tufan 46:yanardag',
+    '1:damla 4:koz_pati 7:kopuk 12:sis_perdesi 18:kivilcim 24:girdap 30:alev 37:tufan 46:yanardag 48:dalga_kirbaci 55:ocak_carpmasi',
     'Kaplıcaları ısıtan odur derler. Beneklerinin parlamasına bakıp suyun sıcaklığını anlarsın.',
   ],
   [
@@ -607,7 +607,7 @@ export const YENI = [
     [69, 43, 51, 38],
     0.64,
     { t: 'Çamur Keyfi', h: 'kiyi', ev: [26, 'mandabas'] },
-    '1:damla 3:tas_kafa 9:kopuk 14:kaynak 17:kaya_firlat 23:girdap 30:kis_uykusu 37:tufan',
+    '1:damla 3:tas_kafa 9:kopuk 14:kaynak 17:kaya_firlat 23:girdap 30:kis_uykusu 37:tufan 48:dalga_kirbaci 56:cakil_seli 60:peri_bacasi',
     'Çamur banyosu onun için bayramdır. Temizlenince tanınmaz, hemen yeniden batar.',
   ],
   [
@@ -617,7 +617,7 @@ export const YENI = [
     [83, 70, 96, 51],
     0.28,
     { t: 'Sazlık Beyi', h: 'kiyi' },
-    '1:damla 5:tas_kafa 7:kopuk 14:kaynak 19:kaya_firlat 23:girdap 29:kis_uykusu 38:tufan',
+    '1:damla 5:tas_kafa 7:kopuk 14:kaynak 19:kaya_firlat 23:girdap 29:kis_uykusu 38:tufan 48:dalga_kirbaci 54:cakil_seli 60:peri_bacasi',
     'Kaymağıyla ünlü bir soydan gelir. Sırtındaki nilüfer, orada bir baharda unuttuğu tohumdan açtı.',
   ],
   [
@@ -627,7 +627,7 @@ export const YENI = [
     [43, 47, 40, 61],
     0.77,
     { t: 'Cam Kanat', h: 'kiyi', ev: [20, 'yusufsah'] },
-    '1:damla 4:kanat 8:kopuk 13:sis_perdesi 18:hortum 23:dalga_kirbaci 30:meltem 37:tufan',
+    '1:damla 4:kanat 8:kopuk 13:sis_perdesi 18:hortum 23:dalga_kirbaci 30:meltem 37:tufan 48:girdap 56:tuy_firtinasi 61:lodos',
     'Kanatları öyle incedir ki rüzgâr içinden geçer. Omzuna konduğu kişiye o gün iyi haber gelir.',
   ],
   [
@@ -637,7 +637,7 @@ export const YENI = [
     [65, 72, 59, 95],
     0.28,
     { t: 'Göl Akıncısı', h: 'kiyi' },
-    '1:damla 4:kanat 8:kopuk 13:sis_perdesi 18:hortum 23:dalga_kirbaci 30:meltem 37:tufan',
+    '1:damla 4:kanat 8:kopuk 13:sis_perdesi 18:hortum 23:dalga_kirbaci 30:meltem 37:tufan 48:girdap 56:tuy_firtinasi 61:lodos',
     'Dört kanadını ayrı ayrı çırpar, geri geri bile uçar. Sazlıkta ondan hızlısı yalnızca yankısıdır.',
   ],
   [
@@ -647,7 +647,7 @@ export const YENI = [
     [41, 45, 36, 60],
     0.9,
     { t: 'Avlu Serçesi', h: 'cayir', ev: [14, 'cikbey'] },
-    '1:kanat 3:hortum 7:meltem 13:simsek_oku 18:yel_bicagi 24:sarj 29:cakim 38:lodos',
+    '1:kanat 3:hortum 7:meltem 13:simsek_oku 18:yel_bicagi 24:sarj 29:cakim 38:lodos 49:tuy_firtinasi 56:akim_dalgasi 62:gok_gurultusu',
     'Her sabah köyün dedikodusunu damdan dama taşır. Kırıntı verene bütün sırları anlatır.',
   ],
   [
@@ -657,7 +657,7 @@ export const YENI = [
     [56, 61, 49, 75],
     0.4,
     { t: 'Dam Muhtarı', h: 'cayir', ev: [30, 'cikan'] },
-    '1:kanat 3:hortum 7:meltem 13:simsek_oku 18:yel_bicagi 24:sarj 29:cakim 38:lodos',
+    '1:kanat 3:hortum 7:meltem 13:simsek_oku 18:yel_bicagi 24:sarj 29:cakim 38:lodos 49:tuy_firtinasi 56:akim_dalgasi 62:gok_gurultusu',
     'Damların muhtarı seçildiğinden beri atkısını çıkarmaz. Kavgaları iki cıvıltıda tatlıya bağlar.',
   ],
   [
@@ -667,7 +667,7 @@ export const YENI = [
     [72, 88, 65, 101],
     0.28,
     { t: 'Şafak Hanı', h: 'cayir', as: 3 },
-    '1:kanat 3:hortum 7:meltem 13:simsek_oku 18:yel_bicagi 24:sarj 29:cakim 38:lodos 45:gok_gurultusu',
+    '1:kanat 3:hortum 7:meltem 13:simsek_oku 18:yel_bicagi 24:sarj 29:cakim 38:lodos 45:gok_gurultusu 50:tuy_firtinasi 54:akim_dalgasi',
     'Şafağın ilk ışığını kanatlarıyla çeker. Ötüşünü duyan horozlar saygıdan susar.',
   ],
   [
@@ -677,7 +677,7 @@ export const YENI = [
     [51, 44, 62, 31],
     0.83,
     { t: 'Elma Hamalı', h: 'cayir', ev: [17, 'kestirpi'] },
-    '1:yaprak_tokat 3:tas_kafa 9:findik_yagmuru 13:kok_kalkani 17:kaya_firlat 25:cicek_firtinasi 29:tas_kabuk 39:orman_ofkesi',
+    '1:yaprak_tokat 3:tas_kafa 9:findik_yagmuru 13:kok_kalkani 17:kaya_firlat 25:cicek_firtinasi 29:tas_kabuk 39:orman_ofkesi 50:diken_yagmuru 54:cakil_seli 60:peri_bacasi',
     'Sırtına takılan elmayı evine kadar fark etmez. Fark edince de herkese ikram eder.',
   ],
   [
@@ -687,7 +687,7 @@ export const YENI = [
     [80, 66, 93, 49],
     0.28,
     { t: 'Meşe Kirpisi', h: 'cayir' },
-    '1:yaprak_tokat 3:tas_kafa 9:findik_yagmuru 13:kok_kalkani 17:kaya_firlat 25:cicek_firtinasi 29:tas_kabuk 39:orman_ofkesi',
+    '1:yaprak_tokat 3:tas_kafa 9:findik_yagmuru 13:kok_kalkani 17:kaya_firlat 25:cicek_firtinasi 29:tas_kabuk 39:orman_ofkesi 50:diken_yagmuru 54:cakil_seli 60:peri_bacasi',
     'Kış uykusunda sırtında bir meşe fidanı kök salmış. Şimdi gittiği yere gölgesini de götürür.',
   ],
   [
@@ -697,7 +697,7 @@ export const YENI = [
     [49, 48, 46, 45],
     0.81,
     { t: 'Tünel Yavrusu', h: 'cayir', ev: [18, 'kostebey'] },
-    '1:tas_kafa 4:kaya_firlat 9:toz_duman 12:kivilcim 19:sarsinti 23:kor_yurek 30:ocak_carpmasi 39:peri_bacasi',
+    '1:tas_kafa 4:kaya_firlat 9:toz_duman 12:kivilcim 19:sarsinti 23:kor_yurek 30:ocak_carpmasi 39:peri_bacasi 49:cakil_seli 56:alev 62:yanardag',
     'Yolu sormak yerine kendi yolunu kazar. Çıktığı yer hep birinin bostanı olur.',
   ],
   [
@@ -707,7 +707,7 @@ export const YENI = [
     [72, 93, 67, 56],
     0.28,
     { t: 'Yer Altı Ustabaşı', h: 'cayir' },
-    '1:tas_kafa 5:kaya_firlat 7:toz_duman 13:kivilcim 19:sarsinti 24:kor_yurek 31:ocak_carpmasi 38:peri_bacasi 46:yanardag',
+    '1:tas_kafa 5:kaya_firlat 7:toz_duman 13:kivilcim 19:sarsinti 24:kor_yurek 31:ocak_carpmasi 38:peri_bacasi 46:yanardag 48:cakil_seli 54:alev',
     'Köyün altında üç durağı olan bir tünel hattı işletir. Baretini uyurken bile çıkarmaz.',
   ],
   [
@@ -717,7 +717,7 @@ export const YENI = [
     [47, 58, 44, 36],
     0.86,
     { t: 'Buğday Hamalı', h: 'cayir', ev: [16, 'karincabey'] },
-    '1:tas_kafa 5:kaya_firlat 7:tas_kabuk 13:kivilcim 19:sarsinti 23:kor_yurek 30:ocak_carpmasi 37:peri_bacasi 44:yanardag',
+    '1:tas_kafa 5:kaya_firlat 7:tas_kabuk 13:kivilcim 19:sarsinti 23:kor_yurek 30:ocak_carpmasi 37:peri_bacasi 44:yanardag 50:cakil_seli 56:alev',
     'Kendinden büyük bir taneyi hiç dinlenmeden taşır. Yardım istersen kırk kuzenini çağırır.',
   ],
   [
@@ -727,7 +727,7 @@ export const YENI = [
     [75, 89, 70, 52],
     0.28,
     { t: 'Yuva Kumandanı', h: 'cayir' },
-    '1:tas_kafa 5:kaya_firlat 7:tas_kabuk 13:kivilcim 19:sarsinti 23:kor_yurek 30:ocak_carpmasi 37:peri_bacasi 44:yanardag',
+    '1:tas_kafa 5:kaya_firlat 7:tas_kabuk 13:kivilcim 19:sarsinti 23:kor_yurek 30:ocak_carpmasi 37:peri_bacasi 44:yanardag 50:cakil_seli 56:alev',
     'Bir düdük çalar, on bin adım aynı anda atılır. Miğferindeki püskülü kraliçesi bağlamıştır.',
   ],
   [
@@ -737,7 +737,7 @@ export const YENI = [
     [46, 48, 46, 45],
     0.86,
     { t: 'Yedi Benek', h: 'cayir', ev: [16, 'ugurhan'] },
-    '1:yaprak_tokat 3:pirilti 9:findik_yagmuru 14:sarmasik 17:isik_huzmesi 25:diken_yagmuru 30:renk_cumbusu 38:orman_ofkesi',
+    '1:yaprak_tokat 3:pirilti 9:findik_yagmuru 14:sarmasik 17:isik_huzmesi 25:diken_yagmuru 30:renk_cumbusu 38:orman_ofkesi 48:cicek_firtinasi 55:safak 61:gunes_halkasi',
     'Parmağına konarsa dilek tutulur, uçunca dilek yola çıkar. Benekleri yaşını değil, dost sayısını gösterir.',
   ],
   [
@@ -747,7 +747,7 @@ export const YENI = [
     [97, 61, 73, 54],
     0.28,
     { t: 'Dilek Taşıyan', h: 'cayir' },
-    '1:yaprak_tokat 3:pirilti 9:findik_yagmuru 14:bahar 17:isik_huzmesi 25:diken_yagmuru 30:renk_cumbusu 38:orman_ofkesi',
+    '1:yaprak_tokat 3:pirilti 9:findik_yagmuru 14:bahar 17:isik_huzmesi 25:diken_yagmuru 30:renk_cumbusu 38:orman_ofkesi 48:cicek_firtinasi 55:safak 61:gunes_halkasi',
     'Topladığı dilekleri kanatlarının altında saklar. Gerçekleşen her dilek bir beneğini parlatır.',
   ],
   [
@@ -757,7 +757,7 @@ export const YENI = [
     [43, 49, 38, 58],
     0.81,
     { t: 'Bal Çırağı', h: 'cayir', ev: [18, 'balsultan'] },
-    '1:kanat 5:yaprak_tokat 8:hortum 13:meltem 17:findik_yagmuru 24:tuy_firtinasi 29:diken_yagmuru 39:lodos',
+    '1:kanat 5:yaprak_tokat 8:hortum 13:meltem 17:findik_yagmuru 24:tuy_firtinasi 29:diken_yagmuru 39:lodos 49:yel_bicagi 55:cicek_firtinasi 61:orman_ofkesi',
     'Çiçeklere tek tek hâl hatır sorar. Bacakları polenden sapsarı döner eve.',
   ],
   [
@@ -767,7 +767,7 @@ export const YENI = [
     [66, 86, 62, 76],
     0.28,
     { t: 'Kovan Sultanı', h: 'cayir' },
-    '1:kanat 5:yaprak_tokat 9:hortum 13:meltem 18:findik_yagmuru 23:tuy_firtinasi 30:diken_yagmuru 38:lodos 46:orman_ofkesi',
+    '1:kanat 5:yaprak_tokat 9:hortum 13:meltem 18:findik_yagmuru 23:tuy_firtinasi 30:diken_yagmuru 38:lodos 46:orman_ofkesi 49:yel_bicagi 55:cicek_firtinasi',
     'Bir damla balı bin çiçeğin selamıdır. Kovanında kavga çıkmaz, çünkü herkesin ağzı tatlıdır.',
   ],
   [
@@ -777,7 +777,7 @@ export const YENI = [
     [57, 64, 50, 79],
     0.5,
     { t: 'Çayır Zıpırı', h: 'cayir' },
-    '1:yaprak_tokat 3:findik_yagmuru 9:polen 14:isik_huzmesi 17:cicek_firtinasi 23:dilek 29:renk_cumbusu 37:orman_ofkesi',
+    '1:yaprak_tokat 3:findik_yagmuru 9:polen 14:isik_huzmesi 17:cicek_firtinasi 23:dilek 29:renk_cumbusu 37:orman_ofkesi 49:diken_yagmuru 56:safak 62:gunes_halkasi',
     'Bir sıçrayışta üç tarla geçer. Nereye ineceğini kendisi de bilmez, heyecanı oradadır.',
   ],
   [
@@ -787,7 +787,7 @@ export const YENI = [
     [67, 40, 48, 35],
     0.79,
     { t: 'Dut Obur', h: 'cayir', ev: [19, 'ipekhan'] },
-    '1:yaprak_tokat 3:pirilti 8:findik_yagmuru 12:bahar 19:isik_huzmesi 23:diken_yagmuru 31:sifa_isigi 39:orman_ofkesi',
+    '1:yaprak_tokat 3:pirilti 8:findik_yagmuru 12:bahar 19:isik_huzmesi 23:diken_yagmuru 31:sifa_isigi 39:orman_ofkesi 50:cicek_firtinasi 54:safak 60:gunes_halkasi',
     'Bir oturuşta bir dut ağacını bitirir. Doyunca ağzından gümüş bir iplik sarkar, utanır.',
   ],
   [
@@ -797,7 +797,7 @@ export const YENI = [
     [64, 86, 65, 74],
     0.28,
     { t: 'Bursa Güzeli', h: 'cayir' },
-    '1:yaprak_tokat 3:pirilti 8:findik_yagmuru 12:polen 19:isik_huzmesi 23:diken_yagmuru 31:nazar_degmesi 39:orman_ofkesi 46:gunes_halkasi',
+    '1:yaprak_tokat 3:pirilti 8:findik_yagmuru 12:polen 19:isik_huzmesi 23:diken_yagmuru 31:nazar_degmesi 39:orman_ofkesi 46:gunes_halkasi 48:cicek_firtinasi 54:safak',
     'Kanatları bin arşın ipekten dokunmuştur. Uçarken çıkardığı hışırtı, eski bir ninniyi andırır.',
   ],
   [
@@ -807,7 +807,7 @@ export const YENI = [
     [53, 44, 61, 33],
     0.77,
     { t: 'İnatçı Sıpa', h: 'cayir', ev: [20, 'merkebey'] },
-    '1:tas_kafa 5:kaya_firlat 7:kis_uykusu 13:sis_oku 17:cakil_seli 24:ninni 30:can_emme 38:peri_bacasi',
+    '1:tas_kafa 5:kaya_firlat 7:kis_uykusu 13:sis_oku 17:cakil_seli 24:ninni 30:can_emme 38:peri_bacasi 49:sarsinti 56:kabus 62:tutulma',
     'Bir kere durdu mu onu ancak bir fıkra yürütür. Güldüğünde kulakları birbirine çarpar.',
   ],
   [
@@ -817,7 +817,7 @@ export const YENI = [
     [81, 68, 94, 48],
     0.28,
     { t: 'Heybeli Hoca', h: 'cayir' },
-    '1:tas_kafa 5:kaya_firlat 7:kis_uykusu 13:sis_oku 17:cakil_seli 24:ninni 30:can_emme 38:peri_bacasi',
+    '1:tas_kafa 5:kaya_firlat 7:kis_uykusu 13:sis_oku 17:cakil_seli 24:ninni 30:can_emme 38:peri_bacasi 49:sarsinti 56:kabus 62:tutulma',
     'Heybesinde her derde bir fıkra taşır. Tersine binilmesini hiç yadırgamaz, alışkındır.',
   ],
   [
@@ -827,7 +827,7 @@ export const YENI = [
     [42, 49, 40, 60],
     0.77,
     { t: 'Kor Civciv', h: 'cayir', ev: [20, 'horozan'] },
-    '1:koz_pati 5:kanat 7:kivilcim 14:dem 19:hortum 25:alev 29:yel_bicagi 38:yanardag',
+    '1:koz_pati 5:kanat 7:kivilcim 14:dem 19:hortum 25:alev 29:yel_bicagi 38:yanardag 50:ocak_carpmasi 55:tuy_firtinasi 60:lodos',
     'Heyecanlanınca ibiği tüter, üfleyince söner. Güneşi kendi doğurduğuna emindir.',
   ],
   [
@@ -837,7 +837,7 @@ export const YENI = [
     [74, 93, 68, 56],
     0.28,
     { t: 'Şafak Çığlığı', h: 'cayir' },
-    '1:koz_pati 5:kanat 7:kivilcim 14:kor_yurek 19:hortum 25:ocak_carpmasi 29:tuy_firtinasi 38:yanardag 46:lodos',
+    '1:koz_pati 5:kanat 7:kivilcim 14:kor_yurek 19:hortum 25:ocak_carpmasi 29:tuy_firtinasi 38:yanardag 46:lodos 49:alev 56:yel_bicagi',
     "Bir öter, gece üç tepe geri çekilir. Denizli'den gelen kuzenleriyle uzun ötme yarışına girer.",
   ],
   [
@@ -847,7 +847,7 @@ export const YENI = [
     [65, 58, 83, 44],
     0.5,
     { t: 'Avlu Paşası', h: 'cayir' },
-    '1:tas_kafa 3:kanat 9:kaya_firlat 12:toz_duman 17:hortum 24:sarsinti 29:tuy_firtinasi 39:peri_bacasi',
+    '1:tas_kafa 3:kanat 9:kaya_firlat 12:toz_duman 17:hortum 24:sarsinti 29:tuy_firtinasi 39:peri_bacasi 50:cakil_seli 54:yel_bicagi 61:lodos',
     'Kabarınca iki katına çıkar, kendi gölgesinden ürker. Gıcırdayan kapıya cevap yetiştirir.',
   ],
   [
@@ -857,7 +857,7 @@ export const YENI = [
     [86, 54, 63, 47],
     0.5,
     { t: 'Ayaz Kazı', h: 'kar' },
-    '1:kiragi 5:kanat 7:buz_sacagi 14:buz_uykusu 19:hortum 25:ayaz_nefesi 29:yel_bicagi 37:cig',
+    '1:kiragi 5:kanat 7:buz_sacagi 14:buz_uykusu 19:hortum 25:ayaz_nefesi 29:yel_bicagi 37:cig 49:tipi 55:tuy_firtinasi 60:lodos',
     'Kar yağınca keyfi yerine gelir, kanatlarını yorgan gibi açar. Altına sığmayan yavru yoktur.',
   ],
   [
@@ -867,7 +867,7 @@ export const YENI = [
     [50, 48, 48, 49],
     0.72,
     { t: 'Bulut Oğlak', h: 'cayir', ev: [22, 'tiftikhan'] },
-    '1:kanat 3:pirilti 9:hortum 13:meltem 18:isik_huzmesi 23:tuy_firtinasi 31:dilek 38:lodos',
+    '1:kanat 3:pirilti 9:hortum 13:meltem 18:isik_huzmesi 23:tuy_firtinasi 31:dilek 38:lodos 49:yel_bicagi 55:renk_cumbusu 62:gunes_halkasi',
     'Tüyleri öyle hafiftir ki rüzgârlı günde ayağına taş bağlar. Kaşınırken etrafa pamuk saçılır.',
   ],
   [
@@ -877,7 +877,7 @@ export const YENI = [
     [64, 87, 66, 77],
     0.28,
     { t: 'Ankara Güzeli', h: 'cayir' },
-    '1:kanat 3:pirilti 9:hortum 13:meltem 18:isik_huzmesi 23:tuy_firtinasi 31:nazar_degmesi 38:lodos 45:gunes_halkasi',
+    '1:kanat 3:pirilti 9:hortum 13:meltem 18:isik_huzmesi 23:tuy_firtinasi 31:nazar_degmesi 38:lodos 45:gunes_halkasi 49:yel_bicagi 56:renk_cumbusu',
     'Yününden dokunan şal hiç eskimez, giyeni de üşütmez. Yılda bir kez kırkılır, o gün panayır kurulur.',
   ],
   [
@@ -887,7 +887,7 @@ export const YENI = [
     [66, 43, 48, 37],
     0.75,
     { t: 'Yün Yumağı', h: 'cayir', ev: [21, 'pofsah'] },
-    '1:pirilti 4:kanat 7:isik_huzmesi 12:nazar_degmesi 18:hortum 25:renk_cumbusu 29:yel_dansi 38:gunes_halkasi',
+    '1:pirilti 4:kanat 7:isik_huzmesi 12:nazar_degmesi 18:hortum 25:renk_cumbusu 29:yel_dansi 38:gunes_halkasi 49:safak 54:tuy_firtinasi 61:lodos',
     'Yüzünün nerede olduğunu bulmak biraz zaman alır. Sarılınca uyuyakalmamak imkânsızdır.',
   ],
   [
@@ -897,7 +897,7 @@ export const YENI = [
     [67, 85, 66, 75],
     0.28,
     { t: 'Ay Tavşanı', h: 'cayir' },
-    '1:pirilti 4:kanat 7:isik_huzmesi 12:nazar_degmesi 18:hortum 25:renk_cumbusu 29:yel_dansi 38:gunes_halkasi 45:lodos',
+    '1:pirilti 4:kanat 7:isik_huzmesi 12:nazar_degmesi 18:hortum 25:renk_cumbusu 29:yel_dansi 38:gunes_halkasi 45:lodos 48:safak 54:tuy_firtinasi',
     'Aydaki gölge onun dedesiymiş. Dolunayda tüylerinden yıldız tozu dökülür.',
   ],
   [
@@ -907,7 +907,7 @@ export const YENI = [
     [43, 46, 37, 60],
     0.83,
     { t: 'Peynir Peşinde', h: 'cayir', ev: [17, 'ambarbey'] },
-    '1:tas_kafa 3:golge_pence 7:kaya_firlat 12:kis_uykusu 18:sis_oku 25:sarsinti 31:kabus 37:peri_bacasi',
+    '1:tas_kafa 3:golge_pence 7:kaya_firlat 12:kis_uykusu 18:sis_oku 25:sarsinti 31:kabus 37:peri_bacasi 50:cakil_seli 56:pusu 60:tutulma',
     'Peynirin kokusunu yedi kapı öteden alır. Aldığı her lokmanın yerine bir düğme bırakır.',
   ],
   [
@@ -917,7 +917,7 @@ export const YENI = [
     [66, 72, 62, 87],
     0.28,
     { t: 'Kiler Ustası', h: 'cayir' },
-    '1:tas_kafa 3:golge_pence 7:kaya_firlat 12:kis_uykusu 18:sis_oku 25:sarsinti 31:kabus 37:peri_bacasi',
+    '1:tas_kafa 3:golge_pence 7:kaya_firlat 12:kis_uykusu 18:sis_oku 25:sarsinti 31:kabus 37:peri_bacasi 50:cakil_seli 56:pusu 60:tutulma',
     'Bozulan saatleri, kilitleri, düdüklü tencereleri onarır. Ücretini kaşar olarak alır.',
   ],
   [
@@ -927,7 +927,7 @@ export const YENI = [
     [41, 49, 38, 62],
     0.79,
     { t: 'Palamut Bankeri', h: 'orman', ev: [19, 'sincinar'] },
-    '1:yaprak_tokat 3:findik_yagmuru 8:polen 12:isik_huzmesi 19:cicek_firtinasi 23:dilek 31:renk_cumbusu 37:orman_ofkesi',
+    '1:yaprak_tokat 3:findik_yagmuru 8:polen 12:isik_huzmesi 19:cicek_firtinasi 23:dilek 31:renk_cumbusu 37:orman_ofkesi 49:diken_yagmuru 54:safak 61:gunes_halkasi',
     'Palamutlarını gömer, yerini unutur, orman da böyle büyür. Hesap defterini kabuklara kazır.',
   ],
   [
@@ -937,7 +937,7 @@ export const YENI = [
     [64, 73, 60, 94],
     0.28,
     { t: 'Çınar Kuyruk', h: 'orman' },
-    '1:yaprak_tokat 3:findik_yagmuru 8:polen 12:isik_huzmesi 19:cicek_firtinasi 23:dilek 31:renk_cumbusu 37:orman_ofkesi',
+    '1:yaprak_tokat 3:findik_yagmuru 8:polen 12:isik_huzmesi 19:cicek_firtinasi 23:dilek 31:renk_cumbusu 37:orman_ofkesi 49:diken_yagmuru 54:safak 61:gunes_halkasi',
     'Kuyruğu üç yüz yıllık bir çınarın dalından sürmüş. Sonbaharda her adımı bir yağmur gibi hışırdar.',
   ],
   [
@@ -947,7 +947,7 @@ export const YENI = [
     [44, 51, 41, 62],
     0.68,
     { t: 'Fener Kuyruk', h: 'orman', ev: [24, 'tilkandil'] },
-    '1:koz_pati 5:pirilti 8:kivilcim 13:kul_bulutu 18:isik_huzmesi 25:ocak_carpmasi 31:safak 39:yanardag',
+    '1:koz_pati 5:pirilti 8:kivilcim 13:kul_bulutu 18:isik_huzmesi 25:ocak_carpmasi 31:safak 39:yanardag 49:alev 56:renk_cumbusu 62:gunes_halkasi',
     'Kuyruğunun ucundaki kor, gece yolunu bulanlara göz kırpar. Kurnaz sanılır, aslında çok meraklıdır.',
   ],
   [
@@ -957,7 +957,7 @@ export const YENI = [
     [68, 90, 64, 75],
     0.28,
     { t: 'Üç Kandil', h: 'orman' },
-    '1:koz_pati 4:pirilti 8:kivilcim 14:kul_bulutu 19:isik_huzmesi 24:ocak_carpmasi 31:safak 39:yanardag 45:gunes_halkasi',
+    '1:koz_pati 4:pirilti 8:kivilcim 14:kul_bulutu 19:isik_huzmesi 24:ocak_carpmasi 31:safak 39:yanardag 45:gunes_halkasi 50:alev 55:renk_cumbusu',
     'Üç kuyruğunun her biri başka bir masalı aydınlatır. Üçü birden yanınca kimse yolunu kaybetmez.',
   ],
   [
@@ -967,7 +967,7 @@ export const YENI = [
     [51, 55, 52, 51],
     0.55,
     { t: 'Hilal Yavrusu', h: 'kar', ev: [30, 'ayulu'] },
-    '1:kiragi 5:golge_pence 8:buz_sacagi 13:kar_ortusu 19:sis_oku 23:ayaz_nefesi 29:ninni 37:cig',
+    '1:kiragi 5:golge_pence 8:buz_sacagi 13:kar_ortusu 19:sis_oku 23:ayaz_nefesi 29:ninni 37:cig 50:tipi 55:can_emme 62:tutulma',
     'Aya her gece bir soru sorar, sabaha kadar cevabı bekler. İlk uluması hıçkırığa benzer.',
   ],
   [
@@ -977,7 +977,7 @@ export const YENI = [
     [76, 97, 71, 60],
     0.28,
     { t: 'Bozkırın Uluyanı', h: 'kar' },
-    '1:kiragi 5:golge_pence 8:buz_sacagi 13:kar_ortusu 19:sis_oku 23:ayaz_nefesi 29:ninni 37:cig 46:tutulma',
+    '1:kiragi 5:golge_pence 8:buz_sacagi 13:kar_ortusu 19:sis_oku 23:ayaz_nefesi 29:ninni 37:cig 46:tutulma 49:tipi 55:can_emme',
     'Eski göçlerde yolu o göstermiş, derler. Uluduğunda kar taneleri havada durup dinler.',
   ],
   [
@@ -987,7 +987,7 @@ export const YENI = [
     [45, 52, 41, 63],
     0.64,
     { t: 'Benekli Ceylan', h: 'orman', ev: [26, 'alaguz'] },
-    '1:yaprak_tokat 5:pirilti 8:findik_yagmuru 14:polen 17:isik_huzmesi 24:cicek_firtinasi 29:safak 39:orman_ofkesi',
+    '1:yaprak_tokat 5:pirilti 8:findik_yagmuru 14:polen 17:isik_huzmesi 24:cicek_firtinasi 29:safak 39:orman_ofkesi 50:diken_yagmuru 55:renk_cumbusu 62:gunes_halkasi',
     'Sabah çiyinde kendi yansımasını kovalar. Ormanın en ince sesini o duyar.',
   ],
   [
@@ -997,7 +997,7 @@ export const YENI = [
     [103, 66, 74, 56],
     0.28,
     { t: 'Koru Sultanı', h: 'orman' },
-    '1:yaprak_tokat 5:pirilti 7:findik_yagmuru 13:bahar 17:isik_huzmesi 23:cicek_firtinasi 31:nazar_degmesi 38:orman_ofkesi',
+    '1:yaprak_tokat 5:pirilti 7:findik_yagmuru 13:bahar 17:isik_huzmesi 23:cicek_firtinasi 31:nazar_degmesi 38:orman_ofkesi 50:diken_yagmuru 56:safak 61:gunes_halkasi',
     'Boynuzları her bahar yeniden yaprak verir. Geçtiği patikada kurumuş dallar bile tomurcuklanır.',
   ],
   [
@@ -1007,7 +1007,7 @@ export const YENI = [
     [52, 60, 47, 38],
     0.7,
     { t: 'Çizgili Yavru', h: 'orman', ev: [23, 'yabandom'] },
-    '1:tas_kafa 5:kaya_firlat 8:tas_kabuk 12:sis_oku 18:sarsinti 23:sinsi_bakis 30:pusu 37:peri_bacasi 44:tutulma',
+    '1:tas_kafa 5:kaya_firlat 8:tas_kabuk 12:sis_oku 18:sarsinti 23:sinsi_bakis 30:pusu 37:peri_bacasi 44:tutulma 48:cakil_seli 55:can_emme',
     'Bir palamut kokusu uğruna bütün ormanı sürer. Ardında bıraktığı toprak çiçeğe durur.',
   ],
   [
@@ -1017,7 +1017,7 @@ export const YENI = [
     [77, 89, 73, 56],
     0.28,
     { t: 'Meşe Koçbaşı', h: 'orman' },
-    '1:tas_kafa 5:kaya_firlat 8:tas_kabuk 12:sis_oku 18:sarsinti 23:sinsi_bakis 30:pusu 37:peri_bacasi 44:tutulma',
+    '1:tas_kafa 5:kaya_firlat 8:tas_kabuk 12:sis_oku 18:sarsinti 23:sinsi_bakis 30:pusu 37:peri_bacasi 44:tutulma 48:cakil_seli 55:can_emme',
     'Kızınca önüne meşe çıksa meşe yol verir. Sırtındaki mantarları kimseye elletmez.',
   ],
   [
@@ -1027,7 +1027,7 @@ export const YENI = [
     [56, 62, 53, 79],
     0.5,
     { t: 'Sokak Beyi', h: 'cayir' },
-    '1:golge_pence 5:citirti 7:sis_oku 12:ninni 17:simsek_oku 25:pusu 31:cakim 38:tutulma',
+    '1:golge_pence 5:citirti 7:sis_oku 12:ninni 17:simsek_oku 25:pusu 31:cakim 38:tutulma 49:kabus 54:akim_dalgasi 62:gok_gurultusu',
     'Her esnafın kedisidir, hiçbirinin değildir. Pencere önünde güneşi, gece damda ayı bekler.',
   ],
   [
@@ -1037,7 +1037,7 @@ export const YENI = [
     [48, 51, 46, 46],
     0.77,
     { t: 'Tomurcuk', h: 'orman', ev: [20, 'lalezar'] },
-    '1:yaprak_tokat 5:findik_yagmuru 8:sarmasik 13:isik_huzmesi 18:cicek_firtinasi 24:dilek 30:safak 37:orman_ofkesi',
+    '1:yaprak_tokat 5:findik_yagmuru 8:sarmasik 13:isik_huzmesi 18:cicek_firtinasi 24:dilek 30:safak 37:orman_ofkesi 49:diken_yagmuru 56:renk_cumbusu 62:gunes_halkasi',
     'Geceleri yapraklarını kapatıp içine kapanır. Sabah "günaydın" demezsen açılmaz.',
   ],
   [
@@ -1047,7 +1047,7 @@ export const YENI = [
     [62, 88, 63, 78],
     0.28,
     { t: 'Lale Devri', h: 'orman' },
-    '1:yaprak_tokat 5:findik_yagmuru 8:polen 13:isik_huzmesi 18:cicek_firtinasi 24:nazar_degmesi 30:safak 37:orman_ofkesi 45:gunes_halkasi',
+    '1:yaprak_tokat 5:findik_yagmuru 8:polen 13:isik_huzmesi 18:cicek_firtinasi 24:nazar_degmesi 30:safak 37:orman_ofkesi 45:gunes_halkasi 50:diken_yagmuru 56:renk_cumbusu',
     'Bir soğanına köşk teklif edilen o meşhur laledir. O ise bir çocuğun gülüşünü seçmiştir.',
   ],
   [
@@ -1057,7 +1057,7 @@ export const YENI = [
     [47, 50, 49, 50],
     0.72,
     { t: 'Güneş Takipçisi', h: 'cayir', ev: [22, 'gunebey'] },
-    '1:pirilti 4:yaprak_tokat 8:isik_huzmesi 14:nazar_degmesi 18:findik_yagmuru 25:safak 30:diken_yagmuru 37:gunes_halkasi',
+    '1:pirilti 4:yaprak_tokat 8:isik_huzmesi 14:nazar_degmesi 18:findik_yagmuru 25:safak 30:diken_yagmuru 37:gunes_halkasi 49:renk_cumbusu 56:cicek_firtinasi 61:orman_ofkesi',
     'Bulutlu günde yönünü şaşırıp olduğu yerde döner. En parlak gülümseyeni güneş sanır.',
   ],
   [
@@ -1067,7 +1067,7 @@ export const YENI = [
     [73, 90, 72, 59],
     0.28,
     { t: 'Öğle Vakti', h: 'cayir' },
-    '1:pirilti 4:yaprak_tokat 8:isik_huzmesi 13:dilek 18:findik_yagmuru 25:safak 30:kok_kalkani 38:gunes_halkasi 45:orman_ofkesi',
+    '1:pirilti 4:yaprak_tokat 8:isik_huzmesi 13:dilek 18:findik_yagmuru 25:safak 30:kok_kalkani 38:gunes_halkasi 45:orman_ofkesi 48:renk_cumbusu 55:diken_yagmuru',
     'Asasındaki güneşle akşamı bir saat geciktirebilir. Çekirdek kabuğunu yere atanı sevmez.',
   ],
   [
@@ -1077,7 +1077,7 @@ export const YENI = [
     [52, 43, 66, 32],
     0.75,
     { t: 'Yağmur Şapkalı', h: 'orman', ev: [21, 'mantaraga'] },
-    '1:yaprak_tokat 5:golge_pence 8:findik_yagmuru 13:kok_kalkani 19:sis_oku 24:cicek_firtinasi 29:can_emme 37:orman_ofkesi',
+    '1:yaprak_tokat 5:golge_pence 8:findik_yagmuru 13:kok_kalkani 19:sis_oku 24:cicek_firtinasi 29:can_emme 37:orman_ofkesi 50:diken_yagmuru 55:kabus 61:tutulma',
     'Yağmur başlayınca altına bütün karıncaları toplar. Zehirli olup olmadığını sormak ayıptır.',
   ],
   [
@@ -1087,7 +1087,7 @@ export const YENI = [
     [62, 89, 66, 75],
     0.28,
     { t: 'Işıltılı İhtiyar', h: 'orman' },
-    '1:yaprak_tokat 4:golge_pence 8:findik_yagmuru 14:polen 18:sis_oku 23:cicek_firtinasi 29:can_emme 39:orman_ofkesi 45:tutulma',
+    '1:yaprak_tokat 4:golge_pence 8:findik_yagmuru 14:polen 18:sis_oku 23:cicek_firtinasi 29:can_emme 39:orman_ofkesi 45:tutulma 49:diken_yagmuru 55:kabus',
     'Benekleri geceleri ormanın sokak lambalarıdır. Her masalı "bir varmış" ile başlatıp yarıda uyur.',
   ],
   [
@@ -1097,7 +1097,7 @@ export const YENI = [
     [70, 59, 81, 40],
     0.5,
     { t: 'Dikenli İncir', h: 'bozkir' },
-    '1:yaprak_tokat 5:tas_kafa 7:findik_yagmuru 13:kok_kalkani 18:kaya_firlat 25:cicek_firtinasi 29:cakil_seli 37:orman_ofkesi',
+    '1:yaprak_tokat 5:tas_kafa 7:findik_yagmuru 13:kok_kalkani 18:kaya_firlat 25:cicek_firtinasi 29:cakil_seli 37:orman_ofkesi 49:diken_yagmuru 55:sarsinti 61:peri_bacasi',
     'Kucaklanmak ister ama kimse yanaşmaz. Meyvesini koparanla ömür boyu dost olur.',
   ],
   [
@@ -1107,7 +1107,7 @@ export const YENI = [
     [67, 43, 50, 35],
     0.72,
     { t: 'Bostan Neşesi', h: 'cayir', ev: [22, 'karniyar'] },
-    '1:yaprak_tokat 4:golge_pence 8:findik_yagmuru 13:bahar 17:sis_oku 23:cicek_firtinasi 31:sinsi_bakis 37:orman_ofkesi',
+    '1:yaprak_tokat 4:golge_pence 8:findik_yagmuru 13:bahar 17:sis_oku 23:cicek_firtinasi 31:sinsi_bakis 37:orman_ofkesi 50:diken_yagmuru 56:kabus 62:tutulma',
     'Mor rengiyle övünür, közün lafını duyunca sararır. Gülünce parlak karnı ışıldar.',
   ],
   [
@@ -1117,7 +1117,7 @@ export const YENI = [
     [76, 91, 69, 58],
     0.28,
     { t: 'Sofra Paşası', h: 'cayir' },
-    '1:yaprak_tokat 3:golge_pence 7:findik_yagmuru 13:sarmasik 18:sis_oku 24:cicek_firtinasi 29:pusu 39:orman_ofkesi 46:tutulma',
+    '1:yaprak_tokat 3:golge_pence 7:findik_yagmuru 13:sarmasik 18:sis_oku 24:cicek_firtinasi 29:pusu 39:orman_ofkesi 46:tutulma 48:diken_yagmuru 56:can_emme',
     'Fesini hiç çıkarmaz, altında bir baş sarımsak saklar. Sofraya oturmadan kavga etmez.',
   ],
   [
@@ -1127,7 +1127,7 @@ export const YENI = [
     [87, 53, 63, 46],
     0.5,
     { t: 'Göz Yaşartan', h: 'cayir' },
-    '1:yaprak_tokat 5:findik_yagmuru 7:sarmasik 12:kaya_firlat 19:diken_yagmuru 25:kis_uykusu 30:sarsinti 38:orman_ofkesi',
+    '1:yaprak_tokat 5:findik_yagmuru 7:sarmasik 12:kaya_firlat 19:diken_yagmuru 25:kis_uykusu 30:sarsinti 38:orman_ofkesi 48:cicek_firtinasi 56:cakil_seli 62:peri_bacasi',
     'Duygusaldır; ağlayınca yanındaki herkesi de ağlatır. Yedi kat gömleğinin altında yumuşacık bir kalbi var.',
   ],
   [
@@ -1137,7 +1137,7 @@ export const YENI = [
     [48, 59, 48, 37],
     0.75,
     { t: 'Acı Sürprizi', h: 'bozkir', ev: [21, 'isotan'] },
-    '1:koz_pati 5:yaprak_tokat 7:kivilcim 14:kor_yurek 19:findik_yagmuru 23:alev 31:cicek_firtinasi 37:yanardag 45:orman_ofkesi',
+    '1:koz_pati 5:yaprak_tokat 7:kivilcim 14:kor_yurek 19:findik_yagmuru 23:alev 31:cicek_firtinasi 37:yanardag 45:orman_ofkesi 50:ocak_carpmasi 54:diken_yagmuru',
     'Tatlı mı acı mı, kendisi de bilmez. Yanağından öpenin dudağı yarım saat uyuşur.',
   ],
   [
@@ -1147,7 +1147,7 @@ export const YENI = [
     [75, 88, 71, 58],
     0.28,
     { t: 'Urfa Ateşi', h: 'bozkir' },
-    '1:koz_pati 5:yaprak_tokat 7:kivilcim 14:kor_yurek 19:findik_yagmuru 23:alev 31:cicek_firtinasi 37:yanardag 45:orman_ofkesi',
+    '1:koz_pati 5:yaprak_tokat 7:kivilcim 14:kor_yurek 19:findik_yagmuru 23:alev 31:cicek_firtinasi 37:yanardag 45:orman_ofkesi 50:ocak_carpmasi 54:diken_yagmuru',
     'Gündüz güneşte kavrulur, gece kendi kendine terler. "Az acılı" lafını hakaret sayar.',
   ],
   [
@@ -1157,7 +1157,7 @@ export const YENI = [
     [48, 51, 51, 50],
     0.66,
     { t: 'Bin Tane', h: 'bozkir', ev: [25, 'narsultan'] },
-    '1:koz_pati 3:pirilti 9:kivilcim 13:dem 19:isik_huzmesi 23:alev 31:safak 39:yanardag',
+    '1:koz_pati 3:pirilti 9:kivilcim 13:dem 19:isik_huzmesi 23:alev 31:safak 39:yanardag 49:ocak_carpmasi 54:renk_cumbusu 62:gunes_halkasi',
     'Çarşıdan alınınca bir tane, eve gelince bin tane. Bilmeceyi kendi sorar, kendi cevaplar.',
   ],
   [
@@ -1167,7 +1167,7 @@ export const YENI = [
     [100, 68, 76, 54],
     0.28,
     { t: 'Bereket Beyi', h: 'bozkir' },
-    '1:koz_pati 5:pirilti 8:kivilcim 14:dem 17:isik_huzmesi 25:alev 29:sifa_isigi 38:yanardag',
+    '1:koz_pati 5:pirilti 8:kivilcim 14:dem 17:isik_huzmesi 25:alev 29:sifa_isigi 38:yanardag 48:ocak_carpmasi 55:safak 60:gunes_halkasi',
     'Kapı eşiğinde kırılan her nar ona selam sayılır. Pelerinini açınca eve bolluk dolar.',
   ],
   [
@@ -1177,7 +1177,7 @@ export const YENI = [
     [87, 55, 62, 47],
     0.5,
     { t: 'Yaz Serini', h: 'cayir' },
-    '1:yaprak_tokat 4:damla 8:findik_yagmuru 14:bahar 17:kopuk 24:cicek_firtinasi 31:kaynak 37:orman_ofkesi',
+    '1:yaprak_tokat 4:damla 8:findik_yagmuru 14:bahar 17:kopuk 24:cicek_firtinasi 31:kaynak 37:orman_ofkesi 49:diken_yagmuru 55:girdap 62:tufan',
     'Vurunca çıkan ses "tok" ise keyfi yerindedir. Diyarbakır\'daki kuzeni bir araba büyüklüğündeymiş.',
   ],
   [
@@ -1187,7 +1187,7 @@ export const YENI = [
     [58, 72, 54, 66],
     0.5,
     { t: 'Bostan Feneri', h: 'orman' },
-    '1:golge_pence 5:koz_pati 9:sis_oku 14:sinsi_bakis 18:kivilcim 25:kabus 30:kul_bulutu 37:tutulma 45:yanardag',
+    '1:golge_pence 5:koz_pati 9:sis_oku 14:sinsi_bakis 18:kivilcim 25:kabus 30:kul_bulutu 37:tutulma 45:yanardag 48:pusu 56:alev',
     'İçindeki mumu rüzgâr değil, yalnızca kahkaha söndürür. Tarlada kaybolanı eve o bırakır.',
   ],
   [
@@ -1197,7 +1197,7 @@ export const YENI = [
     [53, 45, 64, 34],
     0.7,
     { t: 'Ege Tanesi', h: 'cayir', ev: [23, 'zeytinene'] },
-    '1:yaprak_tokat 3:findik_yagmuru 7:kok_kalkani 13:isik_huzmesi 18:diken_yagmuru 23:dilek 31:safak 37:orman_ofkesi',
+    '1:yaprak_tokat 3:findik_yagmuru 7:kok_kalkani 13:isik_huzmesi 18:diken_yagmuru 23:dilek 31:safak 37:orman_ofkesi 48:cicek_firtinasi 54:renk_cumbusu 60:gunes_halkasi',
     'Kahvaltı lafı geçince masanın altına saklanır. Acısını atması kırk gün sürer, sonra tatlı olur.',
   ],
   [
@@ -1207,7 +1207,7 @@ export const YENI = [
     [102, 63, 76, 54],
     0.28,
     { t: 'Bin Yıllık Nine', h: 'cayir' },
-    '1:yaprak_tokat 3:findik_yagmuru 8:bahar 13:isik_huzmesi 17:diken_yagmuru 25:sifa_isigi 29:safak 37:orman_ofkesi',
+    '1:yaprak_tokat 3:findik_yagmuru 8:bahar 13:isik_huzmesi 17:diken_yagmuru 25:sifa_isigi 29:safak 37:orman_ofkesi 48:cicek_firtinasi 54:renk_cumbusu 61:gunes_halkasi',
     'Gövdesindeki her kıvrım bir asırdır. Gölgesinde barışan iki komşu bir daha küsmez.',
   ],
   [
@@ -1217,7 +1217,7 @@ export const YENI = [
     [49, 50, 48, 48],
     0.72,
     { t: 'Asma Yavrusu', h: 'bozkir', ev: [22, 'bagbozan'] },
-    '1:yaprak_tokat 3:golge_pence 9:findik_yagmuru 12:sarmasik 18:sis_oku 23:cicek_firtinasi 30:kabus 39:orman_ofkesi',
+    '1:yaprak_tokat 3:golge_pence 9:findik_yagmuru 12:sarmasik 18:sis_oku 23:cicek_firtinasi 30:kabus 39:orman_ofkesi 49:diken_yagmuru 55:pusu 60:tutulma',
     'Tanelerinin her biri ayrı bir şarkı bilir, hep bir ağızdan söylerler. En alttaki tane biraz falsoludur.',
   ],
   [
@@ -1227,7 +1227,7 @@ export const YENI = [
     [74, 92, 69, 58],
     0.28,
     { t: 'Bağ Ağası', h: 'bozkir' },
-    '1:yaprak_tokat 4:golge_pence 7:findik_yagmuru 14:bahar 17:sis_oku 24:cicek_firtinasi 29:sinsi_bakis 37:orman_ofkesi 46:tutulma',
+    '1:yaprak_tokat 4:golge_pence 7:findik_yagmuru 14:bahar 17:sis_oku 24:cicek_firtinasi 29:sinsi_bakis 37:orman_ofkesi 46:tutulma 49:diken_yagmuru 55:pusu',
     'Bağ bozumunda sepetleri tek başına taşır. Pekmezi kaynatırken kimseyi tencereye yaklaştırmaz.',
   ],
   [
@@ -1237,7 +1237,7 @@ export const YENI = [
     [87, 55, 62, 47],
     0.5,
     { t: 'Yayla Demi', h: 'orman' },
-    '1:yaprak_tokat 4:damla 9:findik_yagmuru 14:bahar 17:kopuk 23:diken_yagmuru 30:sis_perdesi 38:orman_ofkesi',
+    '1:yaprak_tokat 4:damla 9:findik_yagmuru 14:bahar 17:kopuk 23:diken_yagmuru 30:sis_perdesi 38:orman_ofkesi 49:cicek_firtinasi 55:dalga_kirbaci 61:tufan',
     "Rize'nin sisinde filizlendi. İki yaprak bir tomurcuk: işte bütün sırrı bu, gerisi demlenmek.",
   ],
   [
@@ -1247,7 +1247,7 @@ export const YENI = [
     [86, 55, 63, 47],
     0.5,
     { t: 'Çukurova Bulutu', h: 'cayir' },
-    '1:kanat 3:yaprak_tokat 8:hortum 12:yel_dansi 18:findik_yagmuru 23:yel_bicagi 31:diken_yagmuru 37:lodos',
+    '1:kanat 3:yaprak_tokat 8:hortum 12:yel_dansi 18:findik_yagmuru 23:yel_bicagi 31:diken_yagmuru 37:lodos 49:tuy_firtinasi 54:cicek_firtinasi 60:orman_ofkesi',
     'Yastık yapılmak onun en büyük hayalidir. Üstünde uyuyanın rüyasını sabah sana anlatır.',
   ],
   [
@@ -1257,7 +1257,7 @@ export const YENI = [
     [51, 50, 48, 49],
     0.68,
     { t: 'Köpük Ustası', h: 'koy', ev: [24, 'cezvehan'] },
-    '1:koz_pati 3:golge_pence 9:kivilcim 12:kor_yurek 18:sis_oku 24:alev 31:pusu 39:yanardag',
+    '1:koz_pati 3:golge_pence 9:kivilcim 12:kor_yurek 18:sis_oku 24:alev 31:pusu 39:yanardag 49:ocak_carpmasi 54:can_emme 62:tutulma',
     'Köpüğü taşmasın diye bütün gün nefesini tutar. Falında hep "yakında yol var" çıkar.',
   ],
   [
@@ -1267,7 +1267,7 @@ export const YENI = [
     [66, 88, 66, 77],
     0.28,
     { t: 'Kırk Yıl Hatır', h: 'koy' },
-    '1:koz_pati 3:golge_pence 8:kivilcim 13:kul_bulutu 19:sis_oku 23:alev 31:ninni 37:yanardag 45:tutulma',
+    '1:koz_pati 3:golge_pence 8:kivilcim 13:kul_bulutu 19:sis_oku 23:alev 31:ninni 37:yanardag 45:tutulma 50:ocak_carpmasi 55:pusu',
     'Bir fincanının kırk yıl hatırı vardır; o hatırların hepsini tek tek bilir.',
   ],
   [
@@ -1277,7 +1277,7 @@ export const YENI = [
     [88, 53, 64, 45],
     0.5,
     { t: 'Serin Çeşme', h: 'koy' },
-    '1:damla 5:pirilti 8:kopuk 14:kaynak 18:isik_huzmesi 23:dalga_kirbaci 30:safak 39:tufan',
+    '1:damla 5:pirilti 8:kopuk 14:kaynak 18:isik_huzmesi 23:dalga_kirbaci 30:safak 39:tufan 49:girdap 56:renk_cumbusu 62:gunes_halkasi',
     'Boş görünür ama hiç boşalmaz. Susayanın adını sormadan suyunu döker.',
   ],
   [
@@ -1287,7 +1287,7 @@ export const YENI = [
     [45, 59, 44, 53],
     0.64,
     { t: 'Cam Işığı', h: 'koy', ev: [26, 'avizar'] },
-    '1:pirilti 4:koz_pati 7:isik_huzmesi 13:nazar_degmesi 18:kivilcim 23:renk_cumbusu 30:kul_bulutu 37:gunes_halkasi 46:yanardag',
+    '1:pirilti 4:koz_pati 7:isik_huzmesi 13:nazar_degmesi 18:kivilcim 23:renk_cumbusu 30:kul_bulutu 37:gunes_halkasi 46:yanardag 50:safak 54:alev',
     "Kapalıçarşı'nın tavanında uyuyan bin kardeşi var. Biri uyanınca hepsi birden parlar.",
   ],
   [
@@ -1297,7 +1297,7 @@ export const YENI = [
     [65, 90, 64, 80],
     0.28,
     { t: 'Bin Renk', h: 'koy' },
-    '1:pirilti 4:koz_pati 7:isik_huzmesi 13:nazar_degmesi 18:kivilcim 23:renk_cumbusu 30:kul_bulutu 37:gunes_halkasi 46:yanardag',
+    '1:pirilti 4:koz_pati 7:isik_huzmesi 13:nazar_degmesi 18:kivilcim 23:renk_cumbusu 30:kul_bulutu 37:gunes_halkasi 46:yanardag 50:safak 54:alev',
     'Her kandili başka bir hatıranın rengidir. Işığında kimse yalan söyleyemez.',
   ],
   [
@@ -1307,7 +1307,7 @@ export const YENI = [
     [67, 41, 52, 37],
     0.7,
     { t: 'Güm Güm', h: 'koy', ev: [23, 'davulbaz'] },
-    '1:citirti 5:tas_kafa 7:simsek_oku 12:sarj 18:kaya_firlat 25:cakim 29:kis_uykusu 38:gok_gurultusu',
+    '1:citirti 5:tas_kafa 7:simsek_oku 12:sarj 18:kaya_firlat 25:cakim 29:kis_uykusu 38:gok_gurultusu 49:akim_dalgasi 56:cakil_seli 60:peri_bacasi',
     'Sevindiğinde karnına vurur, vurdukça daha çok sevinir. Mahalleyi sahura o kaldırır.',
   ],
   [
@@ -1317,7 +1317,7 @@ export const YENI = [
     [76, 89, 72, 58],
     0.28,
     { t: 'Gök Gürültüsü', h: 'koy' },
-    '1:citirti 3:tas_kafa 7:simsek_oku 13:simsek_zirhi 19:kaya_firlat 23:cakim 31:kis_uykusu 38:gok_gurultusu 46:peri_bacasi',
+    '1:citirti 3:tas_kafa 7:simsek_oku 13:simsek_zirhi 19:kaya_firlat 23:cakim 31:kis_uykusu 38:gok_gurultusu 46:peri_bacasi 50:akim_dalgasi 54:cakil_seli',
     'Tokmağını indirince uzak dağlarda şimşek çakar. Düğünde de fırtınada da aynı ritmi çalar.',
   ],
   [
@@ -1327,7 +1327,7 @@ export const YENI = [
     [57, 74, 56, 63],
     0.5,
     { t: 'Yedi Tel', h: 'koy' },
-    '1:kanat 4:pirilti 9:hortum 14:yel_dansi 18:isik_huzmesi 25:tuy_firtinasi 31:renk_cumbusu 38:lodos 46:gunes_halkasi',
+    '1:kanat 4:pirilti 9:hortum 14:yel_dansi 18:isik_huzmesi 25:tuy_firtinasi 31:renk_cumbusu 38:lodos 46:gunes_halkasi 48:yel_bicagi 54:safak',
     'Göğsündeki teller kendi kendine çalar. Âşıkların unuttuğu türküleri o hatırlar.',
   ],
   [
@@ -1337,7 +1337,7 @@ export const YENI = [
     [58, 65, 50, 77],
     0.5,
     { t: 'Zil Topu', h: 'koy' },
-    '1:citirti 4:kanat 8:simsek_oku 12:sarj 18:hortum 24:cakim 30:yel_dansi 37:gok_gurultusu',
+    '1:citirti 4:kanat 8:simsek_oku 12:sarj 18:hortum 24:cakim 30:yel_dansi 37:gok_gurultusu 48:akim_dalgasi 55:tuy_firtinasi 60:lodos',
     'Yuvarlanarak gezer, her dönüşü bir şıngırtıdır. Sessiz kalması istenince titremeye başlar.',
   ],
   [
@@ -1347,7 +1347,7 @@ export const YENI = [
     [55, 73, 57, 65],
     0.5,
     { t: 'Perde Gölgesi', h: 'koy' },
-    '1:golge_pence 4:sis_oku 7:ninni 14:hortum 17:kabus 23:yel_dansi 31:tuy_firtinasi 39:tutulma 46:lodos',
+    '1:golge_pence 4:sis_oku 7:ninni 14:hortum 17:kabus 23:yel_dansi 31:tuy_firtinasi 39:tutulma 46:lodos 50:pusu 55:yel_bicagi',
     '"Yıktın perdeyi, eyledin viran!" diye bağırır ama perdeyi hep kendi diker. Işık sönünce uyur.',
   ],
   [
@@ -1357,7 +1357,7 @@ export const YENI = [
     [54, 45, 63, 35],
     0.68,
     { t: 'Su Yolu', h: 'koy', ev: [24, 'kupdede'] },
-    '1:tas_kafa 4:damla 7:kaya_firlat 14:tas_kabuk 19:kopuk 25:sarsinti 29:sis_perdesi 37:peri_bacasi',
+    '1:tas_kafa 4:damla 7:kaya_firlat 14:tas_kabuk 19:kopuk 25:sarsinti 29:sis_perdesi 37:peri_bacasi 48:cakil_seli 55:dalga_kirbaci 62:tufan',
     'Su yolunda kırılmaktan korkar, o yüzden hep yastıkla gezer. İçindeki su yazın bile buz gibidir.',
   ],
   [
@@ -1367,7 +1367,7 @@ export const YENI = [
     [103, 61, 79, 53],
     0.28,
     { t: 'Çömlek Atası', h: 'koy' },
-    '1:tas_kafa 3:damla 9:kaya_firlat 14:kis_uykusu 19:kopuk 23:sarsinti 31:girdap 37:peri_bacasi',
+    '1:tas_kafa 3:damla 9:kaya_firlat 14:kis_uykusu 19:kopuk 23:sarsinti 31:girdap 37:peri_bacasi 49:cakil_seli 56:dalga_kirbaci 62:tufan',
     'Toprağın altında bin yıl uyudu, uyanınca ilk işi çiçek dikmek oldu. İçine fısıldanan sözü saklar.',
   ],
   [
@@ -1377,7 +1377,7 @@ export const YENI = [
     [55, 47, 67, 35],
     0.61,
     { t: 'İznik Karosu', h: 'bozkir', ev: [27, 'cinihan'] },
-    '1:pirilti 5:tas_kafa 9:isik_huzmesi 14:nazar_degmesi 17:kaya_firlat 23:safak 29:tas_kabuk 37:gunes_halkasi',
+    '1:pirilti 5:tas_kafa 9:isik_huzmesi 14:nazar_degmesi 17:kaya_firlat 23:safak 29:tas_kabuk 37:gunes_halkasi 48:renk_cumbusu 54:cakil_seli 62:peri_bacasi',
     'Fırında pişerken ağzını açık unutmuş, o günden beri konuşur. Duvardan kaçtığı için boşluğu hep durur.',
   ],
   [
@@ -1387,7 +1387,7 @@ export const YENI = [
     [84, 71, 93, 52],
     0.28,
     { t: 'Kubbe Yapan', h: 'bozkir' },
-    '1:pirilti 5:tas_kafa 9:isik_huzmesi 14:nazar_degmesi 17:kaya_firlat 23:safak 29:tas_kabuk 37:gunes_halkasi',
+    '1:pirilti 5:tas_kafa 9:isik_huzmesi 14:nazar_degmesi 17:kaya_firlat 23:safak 29:tas_kabuk 37:gunes_halkasi 48:renk_cumbusu 54:cakil_seli 62:peri_bacasi',
     'Üstündeki mercan kırmızısının sırrını dört yüz yıldır söylemez. Yorulunca duvara yaslanır, duvar güzelleşir.',
   ],
   [
@@ -1397,7 +1397,7 @@ export const YENI = [
     [55, 64, 49, 82],
     0.5,
     { t: 'Uçan Dokuma', h: 'bozkir' },
-    '1:kanat 5:pirilti 7:hortum 14:yel_dansi 19:isik_huzmesi 24:yel_bicagi 31:nazar_degmesi 37:lodos',
+    '1:kanat 5:pirilti 7:hortum 14:yel_dansi 19:isik_huzmesi 24:yel_bicagi 31:nazar_degmesi 37:lodos 48:tuy_firtinasi 54:renk_cumbusu 61:gunes_halkasi',
     'Üstüne basılmasından hiç hoşlanmaz, ama binilmesine bayılır. Her ilmeği bir yolculuğun hatırasıdır.',
   ],
   [
@@ -1407,7 +1407,7 @@ export const YENI = [
     [57, 65, 49, 79],
     0.5,
     { t: 'Kayıp Teki', h: 'bozkir' },
-    '1:tas_kafa 4:kaya_firlat 9:tas_kabuk 12:sis_oku 19:sarsinti 24:ninni 30:pusu 37:peri_bacasi',
+    '1:tas_kafa 4:kaya_firlat 9:tas_kabuk 12:sis_oku 19:sarsinti 24:ninni 30:pusu 37:peri_bacasi 49:cakil_seli 54:can_emme 60:tutulma',
     'Diğer tekini yıllardır arar, bu yüzden hiç durmaz. Ponponunu sevene yol arkadaşı olur.',
   ],
   [
@@ -1417,7 +1417,7 @@ export const YENI = [
     [68, 59, 82, 42],
     0.5,
     { t: 'Yel Değirmeni', h: 'bozkir' },
-    '1:kanat 4:tas_kafa 7:hortum 14:yel_dansi 17:kaya_firlat 25:yel_bicagi 30:tas_kabuk 38:lodos',
+    '1:kanat 4:tas_kafa 7:hortum 14:yel_dansi 17:kaya_firlat 25:yel_bicagi 30:tas_kabuk 38:lodos 48:tuy_firtinasi 56:sarsinti 61:peri_bacasi',
     'Masalcılar onu dev sanır, o ise yalnızca un öğütür. Rüzgâr kesilince kollarını kendisi çevirir.',
   ],
   [
@@ -1427,7 +1427,7 @@ export const YENI = [
     [53, 51, 49, 51],
     0.59,
     { t: 'Beş Dakika Daha', h: 'koy', ev: [28, 'saatbaba'] },
-    '1:pirilti 3:tas_kafa 8:isik_huzmesi 13:dilek 18:kaya_firlat 23:renk_cumbusu 30:toz_duman 39:gunes_halkasi',
+    '1:pirilti 3:tas_kafa 8:isik_huzmesi 13:dilek 18:kaya_firlat 23:renk_cumbusu 30:toz_duman 39:gunes_halkasi 49:safak 54:cakil_seli 60:peri_bacasi',
     'Hep beş dakika ileridedir, çünkü geç kalmaktan ödü kopar. Çalınca önce kendisi irkilir.',
   ],
   [
@@ -1437,7 +1437,7 @@ export const YENI = [
     [80, 68, 101, 53],
     0.28,
     { t: 'Meydan Kulesi', h: 'koy' },
-    '1:pirilti 3:tas_kafa 8:isik_huzmesi 13:nazar_degmesi 18:kaya_firlat 23:renk_cumbusu 30:toz_duman 39:gunes_halkasi',
+    '1:pirilti 3:tas_kafa 8:isik_huzmesi 13:nazar_degmesi 18:kaya_firlat 23:renk_cumbusu 30:toz_duman 39:gunes_halkasi 49:safak 54:cakil_seli 60:peri_bacasi',
     '"Kulenin altında buluşalım" diyen herkesi hatırlar. Beklenen gelene kadar yelkovanı ağırdan alır.',
   ],
   [
@@ -1447,7 +1447,7 @@ export const YENI = [
     [68, 57, 81, 43],
     0.5,
     { t: 'Çeyiz Sandığı', h: 'bozkir' },
-    '1:tas_kafa 5:golge_pence 8:kaya_firlat 13:tas_kabuk 17:sis_oku 24:sarsinti 29:can_emme 38:peri_bacasi',
+    '1:tas_kafa 5:golge_pence 8:kaya_firlat 13:tas_kabuk 17:sis_oku 24:sarsinti 29:can_emme 38:peri_bacasi 50:cakil_seli 55:pusu 62:tutulma',
     'Hazine sandığı sanıp açanı "böö!" diye karşılar. İçinde lavanta kokulu eski mendiller vardır.',
   ],
   [
@@ -1457,7 +1457,7 @@ export const YENI = [
     [59, 47, 66, 37],
     0.53,
     { t: 'Çekiç Yastığı', h: 'magara', ev: [31, 'demirdoven'] },
-    '1:koz_pati 5:tas_kafa 8:kivilcim 13:kul_bulutu 19:kaya_firlat 23:ocak_carpmasi 30:tas_kabuk 38:yanardag',
+    '1:koz_pati 5:tas_kafa 8:kivilcim 13:kul_bulutu 19:kaya_firlat 23:ocak_carpmasi 30:tas_kabuk 38:yanardag 48:alev 55:sarsinti 60:peri_bacasi',
     'Kafasına vurulmasını masaj sanır. Her çekiçten sonra "biraz sola" der.',
   ],
   [
@@ -1467,7 +1467,7 @@ export const YENI = [
     [78, 93, 77, 58],
     0.28,
     { t: 'Ergenekon Ustası', h: 'magara' },
-    '1:koz_pati 4:tas_kafa 9:kivilcim 12:kor_yurek 18:kaya_firlat 24:ocak_carpmasi 30:sarsinti 38:yanardag 44:peri_bacasi',
+    '1:koz_pati 4:tas_kafa 9:kivilcim 12:kor_yurek 18:kaya_firlat 24:ocak_carpmasi 30:sarsinti 38:yanardag 44:peri_bacasi 48:alev 56:cakil_seli',
     'Bir dağı eritip yol açan ustaların ocağında uyandı. Göğsündeki ateş o günden beri sönmedi.',
   ],
   [
@@ -1477,7 +1477,7 @@ export const YENI = [
     [85, 54, 65, 46],
     0.5,
     { t: 'Sabah Halkası', h: 'koy' },
-    '1:koz_pati 4:pirilti 7:kivilcim 12:dem 18:isik_huzmesi 24:ocak_carpmasi 29:renk_cumbusu 38:yanardag',
+    '1:koz_pati 4:pirilti 7:kivilcim 12:dem 18:isik_huzmesi 24:ocak_carpmasi 29:renk_cumbusu 38:yanardag 50:alev 54:safak 60:gunes_halkasi',
     'Susamları dökülmesin diye yuvarlanmaz, zıplar. Sabah ezanından önce uyanıp fırını ısıtır.',
   ],
   [
@@ -1487,7 +1487,7 @@ export const YENI = [
     [69, 43, 50, 34],
     0.7,
     { t: 'Tatlı Söz', h: 'koy', ev: [23, 'lokumsah'] },
-    '1:pirilti 3:isik_huzmesi 7:sifa_isigi 13:hortum 17:renk_cumbusu 24:yel_dansi 29:tuy_firtinasi 37:gunes_halkasi',
+    '1:pirilti 3:isik_huzmesi 7:sifa_isigi 13:hortum 17:renk_cumbusu 24:yel_dansi 29:tuy_firtinasi 37:gunes_halkasi 49:safak 54:yel_bicagi 62:lodos',
     'Tatlı yemeden tatlı konuşan tek yaren. Üstündeki pudra şekerini üfleyince hapşırır.',
   ],
   [
@@ -1497,7 +1497,7 @@ export const YENI = [
     [101, 63, 76, 56],
     0.28,
     { t: 'Şeker Sarayı', h: 'koy' },
-    '1:pirilti 3:isik_huzmesi 7:sifa_isigi 13:hortum 17:renk_cumbusu 24:yel_dansi 29:tuy_firtinasi 37:gunes_halkasi',
+    '1:pirilti 3:isik_huzmesi 7:sifa_isigi 13:hortum 17:renk_cumbusu 24:yel_dansi 29:tuy_firtinasi 37:gunes_halkasi 49:safak 54:yel_bicagi 62:lodos',
     'Küskünlerin arasına bir tabak lokumla girer. Kavuğundaki zümrüt aslında fıstıktır.',
   ],
   [
@@ -1507,7 +1507,7 @@ export const YENI = [
     [53, 52, 49, 52],
     0.57,
     { t: 'Erimeyen Top', h: 'kar', ev: [29, 'marasdag'] },
-    '1:kiragi 3:pirilti 7:buz_sacagi 12:kar_ortusu 18:isik_huzmesi 25:tipi 31:renk_cumbusu 37:cig',
+    '1:kiragi 3:pirilti 7:buz_sacagi 12:kar_ortusu 18:isik_huzmesi 25:tipi 31:renk_cumbusu 37:cig 50:ayaz_nefesi 56:safak 62:gunes_halkasi',
     'Külahı ters çevirsen düşmez, kovalasan yetişemezsin. Yazın bile üşümeyi sever.',
   ],
   [
@@ -1517,7 +1517,7 @@ export const YENI = [
     [78, 97, 70, 58],
     0.28,
     { t: 'Dondurma Ustası', h: 'kar' },
-    '1:kiragi 4:pirilti 7:buz_sacagi 12:kar_ortusu 17:isik_huzmesi 24:tipi 31:sifa_isigi 38:cig 44:gunes_halkasi',
+    '1:kiragi 4:pirilti 7:buz_sacagi 12:kar_ortusu 17:isik_huzmesi 24:tipi 31:sifa_isigi 38:cig 44:gunes_halkasi 50:ayaz_nefesi 56:safak',
     'Külahı uzatır, çeker, çevirir; en sonunda mutlaka verir. Dövdüğü dondurma bıçakla kesilir.',
   ],
   [
@@ -1527,7 +1527,7 @@ export const YENI = [
     [64, 41, 46, 35],
     0.86,
     { t: 'Gökyüzü Koyunu', h: 'teras', ev: [16, 'yagmurhan'] },
-    '1:kanat 5:damla 9:hortum 14:yel_dansi 17:kopuk 25:tuy_firtinasi 30:dalga_kirbaci 38:lodos',
+    '1:kanat 5:damla 9:hortum 14:yel_dansi 17:kopuk 25:tuy_firtinasi 30:dalga_kirbaci 38:lodos 49:yel_bicagi 55:girdap 62:tufan',
     'Ne zaman ağlasa altındaki bostan sevinir. Rüzgâr üfleyince şekil değiştirir, en iyi yaptığı şey tavşandır.',
   ],
   [
@@ -1537,7 +1537,7 @@ export const YENI = [
     [83, 54, 61, 44],
     0.4,
     { t: 'Bereket Bulutu', h: 'teras', ev: [33, 'firtinabey'] },
-    '1:kanat 5:damla 9:hortum 14:yel_dansi 17:kopuk 25:tuy_firtinasi 30:dalga_kirbaci 38:lodos',
+    '1:kanat 5:damla 9:hortum 14:yel_dansi 17:kopuk 25:tuy_firtinasi 30:dalga_kirbaci 38:lodos 49:yel_bicagi 55:girdap 62:tufan',
     'Çiftçilerin duasını dinler, ama çamaşır günlerini hep karıştırır. Damlaları tek tek sayarak bırakır.',
   ],
   [
@@ -1547,7 +1547,7 @@ export const YENI = [
     [84, 97, 80, 65],
     0.28,
     { t: 'Gök Pehlivanı', h: 'teras', as: 3 },
-    '1:kanat 5:citirti 9:hortum 14:yel_dansi 17:simsek_oku 25:tuy_firtinasi 30:akim_dalgasi 38:lodos 45:gok_gurultusu',
+    '1:kanat 5:citirti 9:hortum 14:yel_dansi 17:simsek_oku 25:tuy_firtinasi 30:akim_dalgasi 38:lodos 45:gok_gurultusu 49:yel_bicagi 54:cakim',
     'Yağlı güreşi gökte tutar, her tuşunda bir şimşek çakar. Kızgınlığı on dakika sürer, ardından gökkuşağı kurar.',
   ],
   [
@@ -1557,7 +1557,7 @@ export const YENI = [
     [45, 54, 43, 62],
     0.61,
     { t: 'Perde Oynatan', h: 'teras', ev: [27, 'karayel'] },
-    '1:kanat 4:hortum 8:yel_dansi 12:isik_huzmesi 19:tuy_firtinasi 25:dilek 29:renk_cumbusu 37:lodos',
+    '1:kanat 4:hortum 8:yel_dansi 12:isik_huzmesi 19:tuy_firtinasi 25:dilek 29:renk_cumbusu 37:lodos 49:yel_bicagi 55:safak 61:gunes_halkasi',
     'Perdeyi oynatan, kapıyı aralayan, mektubu uçuran odur. Kulağına üfleyince bir sır söylemiş olur.',
   ],
   [
@@ -1567,7 +1567,7 @@ export const YENI = [
     [65, 74, 64, 97],
     0.28,
     { t: 'Kuzey Soluğu', h: 'kar' },
-    '1:kanat 5:kiragi 8:hortum 13:yel_dansi 17:buz_sacagi 25:yel_bicagi 31:tipi 37:lodos',
+    '1:kanat 5:kiragi 8:hortum 13:yel_dansi 17:buz_sacagi 25:yel_bicagi 31:tipi 37:lodos 49:tuy_firtinasi 55:ayaz_nefesi 61:cig',
     'Kuzeybatıdan eser, geldiği gün soba kurulur. Sert görünür ama kaybolan kuzuyu eve o iter.',
   ],
   [
@@ -1577,7 +1577,7 @@ export const YENI = [
     [46, 49, 40, 63],
     0.68,
     { t: 'İlk Kar', h: 'kar', ev: [24, 'kardede'] },
-    '1:kiragi 3:buz_sacagi 9:kar_ortusu 12:kaya_firlat 18:tipi 24:kis_uykusu 31:cakil_seli 37:cig',
+    '1:kiragi 3:buz_sacagi 9:kar_ortusu 12:kaya_firlat 18:tipi 24:kis_uykusu 31:cakil_seli 37:cig 49:ayaz_nefesi 56:sarsinti 61:peri_bacasi',
     'Yılın ilk karıyla doğar, burnu mutfaktan ödünçtür. Kartopu savaşında hep iki tarafta birden oynar.',
   ],
   [
@@ -1587,7 +1587,7 @@ export const YENI = [
     [79, 70, 97, 51],
     0.28,
     { t: 'Zirve Dedesi', h: 'kar' },
-    '1:kiragi 3:buz_sacagi 8:kar_ortusu 13:kaya_firlat 19:tipi 23:kis_uykusu 30:cakil_seli 39:cig',
+    '1:kiragi 3:buz_sacagi 8:kar_ortusu 13:kaya_firlat 19:tipi 23:kis_uykusu 30:cakil_seli 39:cig 48:ayaz_nefesi 55:sarsinti 62:peri_bacasi',
     'Yazı zirvede uyuyarak geçirir. Kışın bacalardan içeri bakıp çocukların üstünü örter.',
   ],
   [
@@ -1597,7 +1597,7 @@ export const YENI = [
     [71, 55, 80, 43],
     0.5,
     { t: 'Damla Sabrı', h: 'magara' },
-    '1:tas_kafa 3:kiragi 9:kaya_firlat 13:toz_duman 19:buz_sacagi 24:cakil_seli 29:tipi 39:peri_bacasi',
+    '1:tas_kafa 3:kiragi 9:kaya_firlat 13:toz_duman 19:buz_sacagi 24:cakil_seli 29:tipi 39:peri_bacasi 49:sarsinti 56:ayaz_nefesi 60:cig',
     'Bir santim uzamak için yüz yıl bekler, bu yüzden hiç acele etmez. Baş aşağı uyur, baş aşağı güler.',
   ],
   [
@@ -1607,7 +1607,7 @@ export const YENI = [
     [58, 74, 56, 63],
     0.5,
     { t: 'Gökkuşağı Yılanı', h: 'teras' },
-    '1:pirilti 4:damla 9:isik_huzmesi 14:nazar_degmesi 17:kopuk 23:safak 29:kaynak 38:gunes_halkasi 45:tufan',
+    '1:pirilti 4:damla 9:isik_huzmesi 14:nazar_degmesi 17:kopuk 23:safak 29:kaynak 38:gunes_halkasi 45:tufan 48:renk_cumbusu 55:dalga_kirbaci',
     'Yağmurla güneş barışınca ortaya çıkar. Altından geçmek isteyenle saklambaç oynar.',
   ],
   [
@@ -1617,7 +1617,7 @@ export const YENI = [
     [47, 53, 43, 64],
     0.55,
     { t: 'Düşen Dilek', h: 'teras', ev: [30, 'takimyildiz'] },
-    '1:pirilti 4:citirti 9:isik_huzmesi 14:sifa_isigi 17:simsek_oku 25:safak 30:sarj 37:gunes_halkasi',
+    '1:pirilti 4:citirti 9:isik_huzmesi 14:sifa_isigi 17:simsek_oku 25:safak 30:sarj 37:gunes_halkasi 50:renk_cumbusu 54:cakim 62:gok_gurultusu',
     'Kaydığını gören dilek tutar, o da hepsini not eder. Not defteri çoktan doldu, gökyüzüne yazıyor.',
   ],
   [
@@ -1627,7 +1627,7 @@ export const YENI = [
     [68, 90, 65, 81],
     0.28,
     { t: 'Gök Haritası', h: 'teras' },
-    '1:pirilti 5:citirti 8:isik_huzmesi 14:nazar_degmesi 19:simsek_oku 23:safak 31:simsek_zirhi 39:gunes_halkasi 44:gok_gurultusu',
+    '1:pirilti 5:citirti 8:isik_huzmesi 14:nazar_degmesi 19:simsek_oku 23:safak 31:simsek_zirhi 39:gunes_halkasi 44:gok_gurultusu 50:renk_cumbusu 54:cakim',
     'Göçebeler yönü onun eteğine bakıp bulurmuş. Yıldızlarını birleştirenin karşısına kendi resmi çıkar.',
   ],
   [
@@ -1637,7 +1637,7 @@ export const YENI = [
     [51, 54, 50, 54],
     0.53,
     { t: 'Ay Beşiği', h: 'magara', ev: [31, 'mehtabi'] },
-    '1:golge_pence 3:pirilti 9:sis_oku 13:ninni 19:isik_huzmesi 25:can_emme 30:sifa_isigi 38:tutulma',
+    '1:golge_pence 3:pirilti 9:sis_oku 13:ninni 19:isik_huzmesi 25:can_emme 30:sifa_isigi 38:tutulma 48:kabus 55:renk_cumbusu 61:gunes_halkasi',
     'Kendini sallayarak uyur, uykusunda gümüş gibi parlar. Ucuna yıldızını asar ki kaybolmasın.',
   ],
   [
@@ -1647,7 +1647,7 @@ export const YENI = [
     [69, 88, 69, 79],
     0.28,
     { t: 'Dolunay Dervişi', h: 'magara' },
-    '1:golge_pence 5:pirilti 8:sis_oku 14:sinsi_bakis 19:isik_huzmesi 24:can_emme 31:renk_cumbusu 37:tutulma 45:gunes_halkasi',
+    '1:golge_pence 5:pirilti 8:sis_oku 14:sinsi_bakis 19:isik_huzmesi 24:can_emme 31:renk_cumbusu 37:tutulma 45:gunes_halkasi 49:kabus 55:safak',
     'Denizdeki ışık yolunu o serer. Yolu yürüyebilen tek kişinin bir çocuk olduğunu anlatır.',
   ],
   [
@@ -1657,7 +1657,7 @@ export const YENI = [
     [72, 44, 53, 39],
     0.55,
     { t: 'Sıcak Lokma', h: 'bozkir', ev: [30, 'erciyan'] },
-    '1:koz_pati 4:tas_kafa 9:kivilcim 13:dem 17:kaya_firlat 24:ocak_carpmasi 31:kis_uykusu 39:yanardag',
+    '1:koz_pati 4:tas_kafa 9:kivilcim 13:dem 17:kaya_firlat 24:ocak_carpmasi 31:kis_uykusu 39:yanardag 50:alev 54:cakil_seli 60:peri_bacasi',
     'Hapşırınca küçük bir ada oluşur. Üstünde yumurta pişirilmesine alışkındır, tuzunu kendi ister.',
   ],
   [
@@ -1667,7 +1667,7 @@ export const YENI = [
     [83, 69, 100, 52],
     0.28,
     { t: 'Uyuyan Zirve', h: 'bozkir' },
-    '1:koz_pati 3:tas_kafa 8:kivilcim 14:kul_bulutu 18:kaya_firlat 23:ocak_carpmasi 30:kis_uykusu 39:yanardag',
+    '1:koz_pati 3:tas_kafa 8:kivilcim 14:kul_bulutu 18:kaya_firlat 23:ocak_carpmasi 30:kis_uykusu 39:yanardag 50:alev 56:cakil_seli 62:peri_bacasi',
     'Başı karlı, bağrı yangındır. Bir zamanlar öfkesinden yağan kül, peribacalarını yaptı.',
   ],
   [
@@ -1677,7 +1677,7 @@ export const YENI = [
     [50, 50, 50, 48],
     0.66,
     { t: 'Bir Tutam', h: 'bozkir', ev: [25, 'tuzkale'] },
-    '1:tas_kafa 5:kiragi 7:kaya_firlat 12:tas_kabuk 17:buz_sacagi 25:cakil_seli 30:tipi 38:peri_bacasi',
+    '1:tas_kafa 5:kiragi 7:kaya_firlat 12:tas_kabuk 17:buz_sacagi 25:cakil_seli 30:tipi 38:peri_bacasi 49:sarsinti 55:ayaz_nefesi 61:cig',
     'Her yemeğe girer, kendisi hiç yemek yemez. Yağmurda şemsiyesiz çıkmaya cesaret edemez.',
   ],
   [
@@ -1687,7 +1687,7 @@ export const YENI = [
     [81, 67, 98, 52],
     0.28,
     { t: 'Ak Sur', h: 'bozkir' },
-    '1:tas_kafa 3:kiragi 7:kaya_firlat 14:toz_duman 18:buz_sacagi 23:cakil_seli 30:kar_ortusu 38:peri_bacasi',
+    '1:tas_kafa 3:kiragi 7:kaya_firlat 14:toz_duman 18:buz_sacagi 23:cakil_seli 30:kar_ortusu 38:peri_bacasi 48:sarsinti 55:ayaz_nefesi 62:cig',
     'Kuruyan bir denizin ortasında kendini inşa etti. Burçlarında flamingolar nöbet tutar.',
   ],
   [
@@ -1697,7 +1697,7 @@ export const YENI = [
     [69, 43, 49, 37],
     0.68,
     { t: 'Kumdan Kale', h: 'liman', ev: [24, 'kumfirt'] },
-    '1:tas_kafa 5:kanat 7:kaya_firlat 12:kis_uykusu 19:hortum 24:cakil_seli 30:meltem 37:peri_bacasi',
+    '1:tas_kafa 5:kanat 7:kaya_firlat 12:kis_uykusu 19:hortum 24:cakil_seli 30:meltem 37:peri_bacasi 50:sarsinti 55:tuy_firtinasi 62:lodos',
     'Dalga gelince erir, çekilince yeniden kurulur. Üstüne bayrak dikene sadık kalır.',
   ],
   [
@@ -1707,7 +1707,7 @@ export const YENI = [
     [76, 95, 69, 57],
     0.28,
     { t: 'Kum Fırtınası', h: 'bozkir' },
-    '1:tas_kafa 5:kanat 7:kaya_firlat 12:toz_duman 19:hortum 24:sarsinti 30:meltem 37:peri_bacasi 46:lodos',
+    '1:tas_kafa 5:kanat 7:kaya_firlat 12:toz_duman 19:hortum 24:sarsinti 30:meltem 37:peri_bacasi 46:lodos 49:cakil_seli 54:tuy_firtinasi',
     'Geçtiği yerde saatler durur, içi kum dolar. Fırtınanın tam ortasında çay demler.',
   ],
   [
@@ -1717,7 +1717,7 @@ export const YENI = [
     [51, 51, 50, 50],
     0.64,
     { t: 'Ak Basamak', h: 'bozkir', ev: [26, 'traverdev'] },
-    '1:tas_kafa 4:damla 8:kaya_firlat 12:toz_duman 18:kopuk 23:sarsinti 29:kaynak 37:peri_bacasi',
+    '1:tas_kafa 4:damla 8:kaya_firlat 12:toz_duman 18:kopuk 23:sarsinti 29:kaynak 37:peri_bacasi 49:cakil_seli 56:dalga_kirbaci 60:tufan',
     'Havuzcuklarında serçeler yıkanır. Üstüne ayakkabıyla basılmasını hiç sevmez.',
   ],
   [
@@ -1727,7 +1727,7 @@ export const YENI = [
     [100, 65, 79, 55],
     0.28,
     { t: 'Pamuk Kale', h: 'bozkir' },
-    '1:tas_kafa 3:damla 8:kaya_firlat 12:kis_uykusu 17:kopuk 25:sarsinti 29:kaynak 39:peri_bacasi',
+    '1:tas_kafa 3:damla 8:kaya_firlat 12:kis_uykusu 17:kopuk 25:sarsinti 29:kaynak 39:peri_bacasi 49:cakil_seli 54:dalga_kirbaci 61:tufan',
     'Omuzlarındaki sıcak havuzlar her yarayı iyileştirir. Bin yıldır akar, bin yıldır bembeyazdır.',
   ],
   [
@@ -1737,7 +1737,7 @@ export const YENI = [
     [46, 61, 46, 56],
     0.53,
     { t: 'Kristal Filiz', h: 'magara', ev: [31, 'billurdev'] },
-    '1:tas_kafa 5:pirilti 7:kaya_firlat 13:toz_duman 18:isik_huzmesi 23:sarsinti 29:nazar_degmesi 38:peri_bacasi 45:gunes_halkasi',
+    '1:tas_kafa 5:pirilti 7:kaya_firlat 13:toz_duman 18:isik_huzmesi 23:sarsinti 29:nazar_degmesi 38:peri_bacasi 45:gunes_halkasi 49:cakil_seli 54:safak',
     'Karanlıkta büyür, ışığı biriktirir. Hıçkırdığında mağaranın duvarında renkler dans eder.',
   ],
   [
@@ -1747,7 +1747,7 @@ export const YENI = [
     [87, 67, 102, 50],
     0.28,
     { t: 'Bin Yüz', h: 'magara' },
-    '1:tas_kafa 5:pirilti 7:kaya_firlat 13:kis_uykusu 18:isik_huzmesi 23:sarsinti 29:nazar_degmesi 38:peri_bacasi',
+    '1:tas_kafa 5:pirilti 7:kaya_firlat 13:kis_uykusu 18:isik_huzmesi 23:sarsinti 29:nazar_degmesi 38:peri_bacasi 49:cakil_seli 55:renk_cumbusu 61:gunes_halkasi',
     'Her yüzünde başka bir gülümseme yansır. İçine bakan, olmak istediği kişiyi görür.',
   ],
   [
@@ -1757,7 +1757,7 @@ export const YENI = [
     [73, 45, 55, 38],
     0.5,
     { t: 'Zonguldak Karası', h: 'magara', ev: [32, 'karaelmas'] },
-    '1:tas_kafa 3:koz_pati 9:kaya_firlat 13:kis_uykusu 17:kivilcim 24:sarsinti 30:dem 38:peri_bacasi',
+    '1:tas_kafa 3:koz_pati 9:kaya_firlat 13:kis_uykusu 17:kivilcim 24:sarsinti 30:dem 38:peri_bacasi 50:cakil_seli 56:ocak_carpmasi 61:yanardag',
     'Dokunduğu her şeyi karartır, sonra özür diler. Kalbinde milyon yıllık bir orman yanar.',
   ],
   [
@@ -1767,7 +1767,7 @@ export const YENI = [
     [79, 94, 74, 60],
     0.28,
     { t: 'Sabrın Işığı', h: 'magara' },
-    '1:tas_kafa 5:pirilti 7:kaya_firlat 14:toz_duman 18:isik_huzmesi 23:sarsinti 30:safak 39:peri_bacasi 45:gunes_halkasi',
+    '1:tas_kafa 5:pirilti 7:kaya_firlat 14:toz_duman 18:isik_huzmesi 23:sarsinti 30:safak 39:peri_bacasi 45:gunes_halkasi 50:cakil_seli 56:renk_cumbusu',
     'Herkes ona kömür derdi, o sabretti. Şimdi karanlığı aydınlatan odur.',
   ],
   [
@@ -1777,7 +1777,7 @@ export const YENI = [
     [45, 54, 43, 62],
     0.59,
     { t: 'İlk Kıvılcım', h: 'kanyon', ev: [28, 'yildiray'] },
-    '1:citirti 5:tas_kafa 9:simsek_oku 13:sarj 17:kaya_firlat 23:cakim 31:cakil_seli 38:gok_gurultusu',
+    '1:citirti 5:tas_kafa 9:simsek_oku 13:sarj 17:kaya_firlat 23:cakim 31:cakil_seli 38:gok_gurultusu 48:akim_dalgasi 54:sarsinti 62:peri_bacasi',
     'Bir kardeşiyle tokuşunca kıvılcım çıkar, ikisi de güler. İnsanlara ateşi onun dedesi öğretmiş.',
   ],
   [
@@ -1787,7 +1787,7 @@ export const YENI = [
     [76, 96, 69, 60],
     0.28,
     { t: 'Gök Demirci', h: 'kanyon' },
-    '1:citirti 5:tas_kafa 9:simsek_oku 13:simsek_zirhi 17:kaya_firlat 23:akim_dalgasi 31:sarsinti 38:gok_gurultusu 44:peri_bacasi',
+    '1:citirti 5:tas_kafa 9:simsek_oku 13:simsek_zirhi 17:kaya_firlat 23:akim_dalgasi 31:sarsinti 38:gok_gurultusu 44:peri_bacasi 48:cakim 54:cakil_seli',
     'Şimşeği örse yatırıp döver, kılıç değil kandil yapar. Yumruğunu sıkınca hava ozon kokar.',
   ],
   [
@@ -1797,7 +1797,7 @@ export const YENI = [
     [43, 49, 42, 62],
     0.7,
     { t: 'Taş Isıtan', h: 'bozkir', ev: [23, 'kertenkor'] },
-    '1:koz_pati 3:tas_kafa 7:kivilcim 13:kor_yurek 17:kaya_firlat 23:ocak_carpmasi 30:toz_duman 39:yanardag',
+    '1:koz_pati 3:tas_kafa 7:kivilcim 13:kor_yurek 17:kaya_firlat 23:ocak_carpmasi 30:toz_duman 39:yanardag 49:alev 55:cakil_seli 61:peri_bacasi',
     'Güneşlenmek için en sıcak taşı seçer, sonra yanından geçene dil çıkarır. Kuyruğunu kaybedince yenisini ister.',
   ],
   [
@@ -1807,7 +1807,7 @@ export const YENI = [
     [73, 90, 72, 60],
     0.28,
     { t: 'Bazalt Pulu', h: 'bozkir' },
-    '1:koz_pati 3:tas_kafa 7:kivilcim 13:kor_yurek 18:kaya_firlat 25:alev 30:toz_duman 39:yanardag 45:peri_bacasi',
+    '1:koz_pati 3:tas_kafa 7:kivilcim 13:kor_yurek 18:kaya_firlat 25:alev 30:toz_duman 39:yanardag 45:peri_bacasi 49:ocak_carpmasi 55:cakil_seli',
     "Pullarının arasından kor sızar. Harran'ın kubbeli evlerinde kışı ocak yerine o ısıtır.",
   ],
   [
@@ -1817,7 +1817,7 @@ export const YENI = [
     [50, 50, 50, 51],
     0.66,
     { t: 'Saklambaççı', h: 'orman', ev: [25, 'bukalemhan'] },
-    '1:yaprak_tokat 5:pirilti 9:findik_yagmuru 13:sarmasik 17:isik_huzmesi 25:cicek_firtinasi 30:dilek 37:orman_ofkesi',
+    '1:yaprak_tokat 5:pirilti 9:findik_yagmuru 13:sarmasik 17:isik_huzmesi 25:cicek_firtinasi 30:dilek 37:orman_ofkesi 49:diken_yagmuru 55:renk_cumbusu 62:gunes_halkasi',
     'Saklambaçta rakipsizdir ama kıkırdadığı için hep bulunur. Bir gözü sana bakar, öbürü öğle yemeğine.',
   ],
   [
@@ -1827,7 +1827,7 @@ export const YENI = [
     [69, 84, 68, 77],
     0.28,
     { t: 'Bin Bir Renk', h: 'orman' },
-    '1:yaprak_tokat 5:pirilti 9:findik_yagmuru 13:polen 17:isik_huzmesi 25:cicek_firtinasi 30:nazar_degmesi 37:orman_ofkesi 45:gunes_halkasi',
+    '1:yaprak_tokat 5:pirilti 9:findik_yagmuru 13:polen 17:isik_huzmesi 25:cicek_firtinasi 30:nazar_degmesi 37:orman_ofkesi 45:gunes_halkasi 49:diken_yagmuru 54:renk_cumbusu',
     'O gün nasıl hissediyorsa o renktir. Mutluluğunun rengini henüz hiçbir ressam karıştıramadı.',
   ],
   [
@@ -1837,7 +1837,7 @@ export const YENI = [
     [46, 52, 41, 63],
     0.61,
     { t: 'Düğüm Ustası', h: 'magara', ev: [27, 'engerhan'] },
-    '1:golge_pence 5:yaprak_tokat 8:sis_oku 12:ninni 17:findik_yagmuru 23:pusu 29:kok_kalkani 37:tutulma',
+    '1:golge_pence 5:yaprak_tokat 8:sis_oku 12:ninni 17:findik_yagmuru 23:pusu 29:kok_kalkani 37:tutulma 48:kabus 55:cicek_firtinasi 61:orman_ofkesi',
     'Kendi kuyruğunu yabancı sanıp ona tıslar. Düğüm olunca çözülmesi yarım saat sürer.',
   ],
   [
@@ -1847,7 +1847,7 @@ export const YENI = [
     [67, 90, 64, 78],
     0.28,
     { t: 'Mor Başlık', h: 'magara' },
-    '1:golge_pence 4:yaprak_tokat 7:sis_oku 12:ninni 17:findik_yagmuru 23:kabus 31:diken_yagmuru 37:tutulma 45:orman_ofkesi',
+    '1:golge_pence 4:yaprak_tokat 7:sis_oku 12:ninni 17:findik_yagmuru 23:kabus 31:diken_yagmuru 37:tutulma 45:orman_ofkesi 50:pusu 55:cicek_firtinasi',
     "Şahmeran'ın sarayında kapıcıdır. Bakışı ürkütür, sözü şifadır.",
   ],
   [
@@ -1857,7 +1857,7 @@ export const YENI = [
     [52, 64, 50, 39],
     0.1,
     { t: 'Yumurta Isıtan', h: 'teras', ev: [28, 'evrenbay'] },
-    '1:koz_pati 5:kanat 9:kivilcim 13:kor_yurek 18:hortum 24:alev 29:meltem 39:yanardag 46:lodos',
+    '1:koz_pati 5:kanat 9:kivilcim 13:kor_yurek 18:hortum 24:alev 29:meltem 39:yanardag 46:lodos 50:ocak_carpmasi 54:tuy_firtinasi',
     'Eski masallarda ejderhaya "evren" denir; bu en küçüğü. Ateş püskürtmek isterken köpük çıkarır.',
   ],
   [
@@ -1867,7 +1867,7 @@ export const YENI = [
     [64, 78, 62, 48],
     0.06,
     { t: 'Kanat Açan', h: 'teras', ev: [44, 'uluevren'] },
-    '1:koz_pati 5:kanat 9:kivilcim 13:kor_yurek 18:hortum 24:alev 29:meltem 39:yanardag 46:lodos',
+    '1:koz_pati 5:kanat 9:kivilcim 13:kor_yurek 18:hortum 24:alev 29:meltem 39:yanardag 46:lodos 50:ocak_carpmasi 54:tuy_firtinasi',
     'İlk uçuşunu bir minare gölgesinde yaptı. Yükseklikten korktuğunu yalnızca sana söyler.',
   ],
   [
@@ -1877,7 +1877,7 @@ export const YENI = [
     [91, 105, 86, 70],
     0.03,
     { t: 'Göğü Çeviren', h: 'teras', as: 3 },
-    '1:koz_pati 5:kanat 9:kivilcim 13:kor_yurek 18:hortum 24:alev 29:meltem 39:yanardag 46:lodos',
+    '1:koz_pati 5:kanat 9:kivilcim 13:kor_yurek 18:hortum 24:alev 29:meltem 39:yanardag 46:lodos 50:ocak_carpmasi 54:tuy_firtinasi',
     'Kuyruğuyla gökyüzü çarkını çevirdiği, mevsimleri böyle getirdiği anlatılır. Göğsündeki küre bir güneş yavrusudur.',
   ],
   [
@@ -1887,7 +1887,7 @@ export const YENI = [
     [49, 49, 50, 49],
     0.68,
     { t: 'Gece Nöbeti', h: 'orman', ev: [24, 'puhubilge'] },
-    '1:golge_pence 3:kanat 7:sis_oku 14:ninni 18:hortum 25:kabus 30:yel_bicagi 38:tutulma',
+    '1:golge_pence 3:kanat 7:sis_oku 14:ninni 18:hortum 25:kabus 30:yel_bicagi 38:tutulma 49:pusu 56:tuy_firtinasi 62:lodos',
     'Başını tam tur çevirir, sonra hangi yöne baktığını unutur. Gündüz konuşanı "şşt" diye susturur.',
   ],
   [
@@ -1897,7 +1897,7 @@ export const YENI = [
     [66, 88, 64, 78],
     0.28,
     { t: 'Kütüphane Bekçisi', h: 'orman' },
-    '1:golge_pence 3:kanat 9:sis_oku 13:sinsi_bakis 19:hortum 24:kabus 30:yel_bicagi 38:tutulma 46:lodos',
+    '1:golge_pence 3:kanat 9:sis_oku 13:sinsi_bakis 19:hortum 24:kabus 30:yel_bicagi 38:tutulma 46:lodos 50:pusu 56:tuy_firtinasi',
     'Okumadığı kitap, bilmediği yıldız yoktur. Gözlüğü numarasızdır; bilge görünmek için takar.',
   ],
   [
@@ -1907,7 +1907,7 @@ export const YENI = [
     [51, 66, 50, 39],
     0.57,
     { t: 'Yuva Cesuru', h: 'kanyon', ev: [29, 'kartalhan'] },
-    '1:kanat 3:tas_kafa 8:hortum 12:meltem 18:kaya_firlat 25:yel_bicagi 31:kis_uykusu 37:lodos 46:peri_bacasi',
+    '1:kanat 3:tas_kafa 8:hortum 12:meltem 18:kaya_firlat 25:yel_bicagi 31:kis_uykusu 37:lodos 46:peri_bacasi 49:tuy_firtinasi 55:sarsinti',
     'Uçurumdan ilk o atlar, uçmayı düşerken öğrenir. Pençesiyle fındık bile kıramaz ama belli etmez.',
   ],
   [
@@ -1917,7 +1917,7 @@ export const YENI = [
     [78, 93, 70, 61],
     0.28,
     { t: 'Çift Bakış', h: 'kanyon' },
-    '1:kanat 3:tas_kafa 8:hortum 12:meltem 18:kaya_firlat 25:yel_bicagi 31:kis_uykusu 37:lodos 46:peri_bacasi',
+    '1:kanat 3:tas_kafa 8:hortum 12:meltem 18:kaya_firlat 25:yel_bicagi 31:kis_uykusu 37:lodos 46:peri_bacasi 49:tuy_firtinasi 55:sarsinti',
     'Eski sancaklardaki kartalın torunudur. Bir vadiyi baştan sona tek bakışta sayar.',
   ],
   [
@@ -1927,7 +1927,7 @@ export const YENI = [
     [43, 48, 38, 61],
     0.79,
     { t: 'Havada Perende', h: 'koy', ev: [19, 'posthan'] },
-    '1:kanat 4:hortum 7:meltem 13:simsek_oku 18:yel_bicagi 24:sarj 31:cakim 39:lodos',
+    '1:kanat 4:hortum 7:meltem 13:simsek_oku 18:yel_bicagi 24:sarj 31:cakim 39:lodos 50:tuy_firtinasi 55:akim_dalgasi 62:gok_gurultusu',
     'Uçarken takla atar, sonra nerede kaldığını şaşırır. Meydandaki yem saatini bir dakika şaşmaz.',
   ],
   [
@@ -1937,7 +1937,7 @@ export const YENI = [
     [67, 72, 60, 91],
     0.28,
     { t: 'Mektup Taşıyan', h: 'koy' },
-    '1:kanat 4:hortum 7:meltem 13:simsek_oku 18:yel_bicagi 24:sarj 31:cakim 39:lodos',
+    '1:kanat 4:hortum 7:meltem 13:simsek_oku 18:yel_bicagi 24:sarj 31:cakim 39:lodos 50:tuy_firtinasi 55:akim_dalgasi 62:gok_gurultusu',
     'Çantasında kırk yıllık bir mektup var, sahibini hâlâ arıyor. Adresi değil, kalbi okur.',
   ],
   [
@@ -1947,7 +1947,7 @@ export const YENI = [
     [52, 50, 48, 50],
     0.66,
     { t: 'Birecikli', h: 'bozkir', ev: [25, 'kelayhan'] },
-    '1:golge_pence 4:kanat 8:sis_oku 12:sinsi_bakis 18:hortum 24:kabus 30:yel_bicagi 37:tutulma',
+    '1:golge_pence 4:kanat 8:sis_oku 12:sinsi_bakis 18:hortum 24:kabus 30:yel_bicagi 37:tutulma 49:pusu 55:tuy_firtinasi 62:lodos',
     'Kel sanılır, aslında saçını ensesinde toplar. Baharı müjdelemeden kahvaltıya oturmaz.',
   ],
   [
@@ -1957,7 +1957,7 @@ export const YENI = [
     [100, 64, 76, 57],
     0.28,
     { t: 'Fırat Müjdecisi', h: 'bozkir' },
-    '1:golge_pence 4:kanat 7:sis_oku 13:sinsi_bakis 18:hortum 24:can_emme 29:tuy_firtinasi 38:tutulma',
+    '1:golge_pence 4:kanat 7:sis_oku 13:sinsi_bakis 18:hortum 24:can_emme 29:tuy_firtinasi 38:tutulma 49:kabus 56:yel_bicagi 61:lodos',
     'Bir zamanlar sayıları bir elin parmakları kadardı. Şimdi her yavrunun adını tek tek bilir.',
   ],
   [
@@ -1967,7 +1967,7 @@ export const YENI = [
     [49, 48, 48, 50],
     0.72,
     { t: 'Ceviz Kıran', h: 'cayir', ev: [22, 'kargabey'] },
-    '1:golge_pence 5:sis_oku 9:sinsi_bakis 12:buz_sacagi 17:can_emme 24:buz_uykusu 30:tipi 38:tutulma',
+    '1:golge_pence 5:sis_oku 9:sinsi_bakis 12:buz_sacagi 17:can_emme 24:buz_uykusu 30:tipi 38:tutulma 49:kabus 55:ayaz_nefesi 60:cig',
     'Cevizi yola bırakır, arabanın geçmesini bekler. Üç yüz yıl yaşadığını söyler, dün doğmuştur.',
   ],
   [
@@ -1977,7 +1977,7 @@ export const YENI = [
     [64, 88, 63, 78],
     0.28,
     { t: 'Parlak Şey Uzmanı', h: 'cayir' },
-    '1:golge_pence 3:sis_oku 7:sinsi_bakis 13:buz_sacagi 18:can_emme 24:buz_uykusu 30:ayaz_nefesi 38:tutulma 46:cig',
+    '1:golge_pence 3:sis_oku 7:sinsi_bakis 13:buz_sacagi 18:can_emme 24:buz_uykusu 30:ayaz_nefesi 38:tutulma 46:cig 48:kabus 56:tipi',
     'Kaybolan yüzüklerin koleksiyonunu tutar. İyilik edene iyiliği, taş atana taşı geri getirir.',
   ],
   [
@@ -1987,7 +1987,7 @@ export const YENI = [
     [56, 75, 55, 64],
     0.5,
     { t: 'Bahçe Süsü', h: 'orman' },
-    '1:pirilti 5:golge_pence 9:isik_huzmesi 12:nazar_degmesi 18:sis_oku 25:safak 29:ninni 39:gunes_halkasi 45:tutulma',
+    '1:pirilti 5:golge_pence 9:isik_huzmesi 12:nazar_degmesi 18:sis_oku 25:safak 29:ninni 39:gunes_halkasi 45:tutulma 48:renk_cumbusu 54:can_emme',
     'Kuyruğundaki her göz bir sırrı görür. Ayaklarını sorarsan konuyu hemen değiştirir.',
   ],
   [
@@ -1997,7 +1997,7 @@ export const YENI = [
     [55, 65, 51, 79],
     0.5,
     { t: 'Kınalı Ayak', h: 'kanyon' },
-    '1:tas_kafa 5:kanat 9:kaya_firlat 12:toz_duman 17:hortum 23:sarsinti 29:meltem 38:peri_bacasi',
+    '1:tas_kafa 5:kanat 9:kaya_firlat 12:toz_duman 17:hortum 23:sarsinti 29:meltem 38:peri_bacasi 49:cakil_seli 54:tuy_firtinasi 61:lodos',
     'Kayadan kayaya sekerken türkü tutturur. Ayaklarındaki kınayı her bayram tazeler.',
   ],
   [
@@ -2007,7 +2007,7 @@ export const YENI = [
     [47, 55, 42, 65],
     0.53,
     { t: 'Kar Pençesi', h: 'kar', ev: [31, 'vasakar'] },
-    '1:kiragi 5:citirti 7:buz_sacagi 14:buz_uykusu 17:simsek_oku 25:tipi 30:akim_dalgasi 39:cig',
+    '1:kiragi 5:citirti 7:buz_sacagi 14:buz_uykusu 17:simsek_oku 25:tipi 30:akim_dalgasi 39:cig 49:ayaz_nefesi 55:cakim 62:gok_gurultusu',
     'Kulak püskülleri karıncalanınca fırtına yaklaşıyor demektir. Kendi ayak izlerini takip edip şaşırır.',
   ],
   [
@@ -2017,7 +2017,7 @@ export const YENI = [
     [67, 82, 64, 93],
     0.28,
     { t: 'Ayaz Yıldırımı', h: 'kar' },
-    '1:kiragi 5:citirti 7:buz_sacagi 14:buz_uykusu 17:simsek_oku 25:tipi 30:akim_dalgasi 39:cig',
+    '1:kiragi 5:citirti 7:buz_sacagi 14:buz_uykusu 17:simsek_oku 25:tipi 30:akim_dalgasi 39:cig 49:ayaz_nefesi 55:cakim 62:gok_gurultusu',
     'Karda koşarken ardında mavi bir çizgi kalır. Sessizliği, gelecek gürültünün habercisidir.',
   ],
   [
@@ -2027,7 +2027,7 @@ export const YENI = [
     [57, 64, 49, 80],
     0.5,
     { t: 'Uzun Kulak', h: 'bozkir' },
-    '1:tas_kafa 5:golge_pence 7:kaya_firlat 12:tas_kabuk 18:sis_oku 24:cakil_seli 30:sinsi_bakis 37:peri_bacasi',
+    '1:tas_kafa 5:golge_pence 7:kaya_firlat 12:tas_kabuk 18:sis_oku 24:cakil_seli 30:sinsi_bakis 37:peri_bacasi 49:sarsinti 54:kabus 62:tutulma',
     'Kendi boyunun üç katı sıçrar, havada poz verir. Fısıltıyı bir tepe öteden duyar.',
   ],
   [
@@ -2037,7 +2037,7 @@ export const YENI = [
     [65, 74, 62, 49],
     0.5,
     { t: 'Çizgili Kahkaha', h: 'bozkir' },
-    '1:golge_pence 4:tas_kafa 8:sis_oku 13:ninni 19:kaya_firlat 23:kabus 31:toz_duman 39:tutulma 46:peri_bacasi',
+    '1:golge_pence 4:tas_kafa 8:sis_oku 13:ninni 19:kaya_firlat 23:kabus 31:toz_duman 39:tutulma 46:peri_bacasi 49:pusu 54:cakil_seli',
     'Olmadık yerde güler, sonra neye güldüğünü sorar. Sürüsünün en sadık bekçisidir, bunu kimse bilmez.',
   ],
   [
@@ -2047,7 +2047,7 @@ export const YENI = [
     [47, 51, 40, 65],
     0.61,
     { t: 'Uçurum Oğlağı', h: 'kanyon', ev: [27, 'boynuzbey'] },
-    '1:tas_kafa 3:kaya_firlat 8:kis_uykusu 12:kivilcim 18:sarsinti 23:kor_yurek 29:alev 38:peri_bacasi',
+    '1:tas_kafa 3:kaya_firlat 8:kis_uykusu 12:kivilcim 18:sarsinti 23:kor_yurek 29:alev 38:peri_bacasi 48:cakil_seli 55:ocak_carpmasi 62:yanardag',
     'Dümdüz duvarda durur, düz yolda tökezler. Aşağı bakmaz, çünkü yukarısı daha ilginçtir.',
   ],
   [
@@ -2057,7 +2057,7 @@ export const YENI = [
     [74, 93, 74, 60],
     0.28,
     { t: 'Sarp Bekçisi', h: 'kanyon' },
-    '1:tas_kafa 4:kaya_firlat 7:tas_kabuk 12:kivilcim 18:sarsinti 23:kor_yurek 30:alev 38:peri_bacasi 46:yanardag',
+    '1:tas_kafa 4:kaya_firlat 7:tas_kabuk 12:kivilcim 18:sarsinti 23:kor_yurek 30:alev 38:peri_bacasi 46:yanardag 50:cakil_seli 56:ocak_carpmasi',
     'Boynuzunun her halkası bir kıştır. Bütün vadinin yankısı onun toslaşmasından kalmadır.',
   ],
   [
@@ -2067,7 +2067,7 @@ export const YENI = [
     [55, 47, 67, 35],
     0.59,
     { t: 'Kervan Yavrusu', h: 'bozkir', ev: [28, 'kervansah'] },
-    '1:tas_kafa 5:koz_pati 8:kaya_firlat 13:tas_kabuk 17:kivilcim 24:cakil_seli 30:kul_bulutu 38:peri_bacasi',
+    '1:tas_kafa 5:koz_pati 8:kaya_firlat 13:tas_kabuk 17:kivilcim 24:cakil_seli 30:kul_bulutu 38:peri_bacasi 50:sarsinti 55:alev 62:yanardag',
     'Hörgücünde bir haftalık su, bir haftalık da masal taşır. Diken yer, "çıtır çıtır" der.',
   ],
   [
@@ -2077,7 +2077,7 @@ export const YENI = [
     [106, 67, 75, 54],
     0.28,
     { t: 'İpek Yolu', h: 'bozkir' },
-    '1:tas_kafa 4:koz_pati 8:kaya_firlat 12:kis_uykusu 18:kivilcim 24:cakil_seli 31:ocak_carpmasi 39:peri_bacasi',
+    '1:tas_kafa 4:koz_pati 8:kaya_firlat 12:kis_uykusu 18:kivilcim 24:cakil_seli 31:ocak_carpmasi 39:peri_bacasi 49:sarsinti 55:alev 62:yanardag',
     'Kırk kervansaray, kırk ayrı çorba bilir. Çanı sustu mu bütün kervan uyur.',
   ],
   [
@@ -2087,7 +2087,7 @@ export const YENI = [
     [45, 51, 42, 63],
     0.64,
     { t: 'Dört Nal Hevesi', h: 'bozkir', ev: [26, 'yilkihan'] },
-    '1:kanat 3:tas_kafa 8:hortum 13:yel_dansi 18:kaya_firlat 25:yel_bicagi 30:toz_duman 37:lodos',
+    '1:kanat 3:tas_kafa 8:hortum 13:yel_dansi 18:kaya_firlat 25:yel_bicagi 30:toz_duman 37:lodos 48:tuy_firtinasi 56:sarsinti 60:peri_bacasi',
     'Ayağa kalktığı gün koşmaya başladı, daha durmadı. Kelebek kovalarken yolu yarılar.',
   ],
   [
@@ -2097,7 +2097,7 @@ export const YENI = [
     [70, 78, 60, 91],
     0.28,
     { t: 'Özgür Yele', h: 'bozkir' },
-    '1:kanat 3:tas_kafa 8:hortum 13:yel_dansi 18:kaya_firlat 25:yel_bicagi 30:toz_duman 37:lodos',
+    '1:kanat 3:tas_kafa 8:hortum 13:yel_dansi 18:kaya_firlat 25:yel_bicagi 30:toz_duman 37:lodos 48:tuy_firtinasi 56:sarsinti 60:peri_bacasi',
     'Eyer tanımaz, dost tanır. Sürüsü geçerken bozkır davul gibi çalar.',
   ],
   [
@@ -2107,7 +2107,7 @@ export const YENI = [
     [55, 46, 62, 32],
     0.72,
     { t: 'Gece Kazıcısı', h: 'orman', ev: [22, 'porsukaga'] },
-    '1:tas_kafa 5:golge_pence 7:kaya_firlat 13:kis_uykusu 18:sis_oku 25:cakil_seli 30:sinsi_bakis 38:peri_bacasi',
+    '1:tas_kafa 5:golge_pence 7:kaya_firlat 13:kis_uykusu 18:sis_oku 25:cakil_seli 30:sinsi_bakis 38:peri_bacasi 48:sarsinti 56:can_emme 60:tutulma',
     'Yuvasını her gece baştan toplar, titizliğiyle ünlüdür. Misafire ayakkabısını çıkartır.',
   ],
   [
@@ -2117,7 +2117,7 @@ export const YENI = [
     [82, 66, 95, 51],
     0.28,
     { t: 'İnatçı Tepe', h: 'orman' },
-    '1:tas_kafa 5:golge_pence 7:kaya_firlat 13:kis_uykusu 18:sis_oku 25:cakil_seli 30:sinsi_bakis 38:peri_bacasi',
+    '1:tas_kafa 5:golge_pence 7:kaya_firlat 13:kis_uykusu 18:sis_oku 25:cakil_seli 30:sinsi_bakis 38:peri_bacasi 48:sarsinti 56:can_emme 60:tutulma',
     'Sırtında küçük bir tepe büyütür. Geri adım atmayı bilmez, çünkü öğreten olmamış.',
   ],
   [
@@ -2127,7 +2127,7 @@ export const YENI = [
     [55, 64, 53, 79],
     0.5,
     { t: 'Nöbetçi Gelengi', h: 'bozkir' },
-    '1:tas_kafa 3:kaya_firlat 8:toz_duman 14:sis_oku 17:cakil_seli 25:sinsi_bakis 31:pusu 39:peri_bacasi',
+    '1:tas_kafa 3:kaya_firlat 8:toz_duman 14:sis_oku 17:cakil_seli 25:sinsi_bakis 31:pusu 39:peri_bacasi 50:sarsinti 55:can_emme 60:tutulma',
     'İki ayağının üstünde nöbet tutar, ıslık çalınca bütün bozkır yere yatar. Yanağında öğle yemeğini saklar.',
   ],
   [
@@ -2137,7 +2137,7 @@ export const YENI = [
     [71, 48, 56, 39],
     0.46,
     { t: 'Buzul Bebeği', h: 'kar', ev: [34, 'mamudev'] },
-    '1:kiragi 3:tas_kafa 9:buz_sacagi 13:kar_ortusu 19:kaya_firlat 23:ayaz_nefesi 30:sarsinti 37:cig',
+    '1:kiragi 3:tas_kafa 9:buz_sacagi 13:kar_ortusu 19:kaya_firlat 23:ayaz_nefesi 30:sarsinti 37:cig 50:tipi 54:cakil_seli 61:peri_bacasi',
     'On bin yıl uyuyup uyandı, ilk sorusu "yemek hazır mı?" oldu. Hortumuyla kartopu yapar.',
   ],
   [
@@ -2147,7 +2147,7 @@ export const YENI = [
     [88, 69, 98, 55],
     0.28,
     { t: 'Buz Çağı', h: 'kar' },
-    '1:kiragi 5:tas_kafa 8:buz_sacagi 14:kar_ortusu 17:kaya_firlat 24:ayaz_nefesi 29:sarsinti 39:cig',
+    '1:kiragi 5:tas_kafa 8:buz_sacagi 14:kar_ortusu 17:kaya_firlat 24:ayaz_nefesi 29:sarsinti 39:cig 48:tipi 54:cakil_seli 61:peri_bacasi',
     'Yürüdüğü yolu buzul keser, ardında göl bırakır. Unutmaz; ama kin de tutmaz.',
   ],
   [
@@ -2157,7 +2157,7 @@ export const YENI = [
     [55, 65, 48, 40],
     0.55,
     { t: 'Kapı Yavrusu', h: 'bozkir', ev: [30, 'tasaslan'] },
-    '1:tas_kafa 3:pirilti 9:kaya_firlat 13:kis_uykusu 17:isik_huzmesi 23:sarsinti 31:renk_cumbusu 38:peri_bacasi 44:gunes_halkasi',
+    '1:tas_kafa 3:pirilti 9:kaya_firlat 13:kis_uykusu 17:isik_huzmesi 23:sarsinti 31:renk_cumbusu 38:peri_bacasi 44:gunes_halkasi 48:cakil_seli 54:safak',
     'Kükremeyi aynanın karşısında çalışır, şimdilik miyav çıkıyor. Bir gün büyük bir kapının önünde duracak.',
   ],
   [
@@ -2167,7 +2167,7 @@ export const YENI = [
     [80, 68, 103, 53],
     0.28,
     { t: 'Hattuşa Bekçisi', h: 'bozkir' },
-    '1:tas_kafa 3:pirilti 9:kaya_firlat 13:kis_uykusu 17:isik_huzmesi 23:sarsinti 31:renk_cumbusu 38:peri_bacasi',
+    '1:tas_kafa 3:pirilti 9:kaya_firlat 13:kis_uykusu 17:isik_huzmesi 23:sarsinti 31:renk_cumbusu 38:peri_bacasi 48:cakil_seli 54:safak 61:gunes_halkasi',
     'Üç bin yıldır aynı kapıyı bekler. Göğsündeki güneş her sabah ilk onun üstüne doğar.',
   ],
   [
@@ -2177,7 +2177,7 @@ export const YENI = [
     [78, 94, 75, 59],
     0.08,
     { t: 'Son Kaplan', h: 'orman' },
-    '1:koz_pati 5:golge_pence 8:kivilcim 12:kor_yurek 17:sis_oku 24:ocak_carpmasi 30:sinsi_bakis 38:yanardag 46:tutulma',
+    '1:koz_pati 5:golge_pence 8:kivilcim 12:kor_yurek 17:sis_oku 24:ocak_carpmasi 30:sinsi_bakis 38:yanardag 46:tutulma 49:alev 56:kabus',
     'Dağlarda bir daha görülmedi dediler; o yalnızca iyi saklanmış. Çizgileri geceleri kor gibi yanar.',
   ],
   [
@@ -2187,7 +2187,7 @@ export const YENI = [
     [85, 54, 66, 45],
     0.5,
     { t: 'Mis Kokulu', h: 'orman' },
-    '1:yaprak_tokat 5:golge_pence 9:findik_yagmuru 12:bahar 18:sis_oku 25:diken_yagmuru 29:sinsi_bakis 37:orman_ofkesi',
+    '1:yaprak_tokat 5:golge_pence 9:findik_yagmuru 12:bahar 18:sis_oku 25:diken_yagmuru 29:sinsi_bakis 37:orman_ofkesi 49:cicek_firtinasi 55:kabus 62:tutulma',
     'Akrabalarının aksine gül kokar. Korkunca kokusu artar, ortalık parfümcüye döner.',
   ],
   [
@@ -2197,7 +2197,7 @@ export const YENI = [
     [50, 51, 50, 51],
     0.64,
     { t: 'Yumak Taşıyan', h: 'orman', ev: [26, 'dantelor'] },
-    '1:golge_pence 3:pirilti 8:sis_oku 14:ninni 17:isik_huzmesi 24:kabus 29:renk_cumbusu 37:tutulma',
+    '1:golge_pence 3:pirilti 8:sis_oku 14:ninni 17:isik_huzmesi 24:kabus 29:renk_cumbusu 37:tutulma 48:pusu 55:safak 62:gunes_halkasi',
     'Ağ değil atkı örer, üşüyen herkese bir tane verir. Sekiz ayağına çorap yetiştirmekten yorgundur.',
   ],
   [
@@ -2207,7 +2207,7 @@ export const YENI = [
     [67, 91, 66, 75],
     0.28,
     { t: 'Çeyiz Ustası', h: 'orman' },
-    '1:golge_pence 4:pirilti 9:sis_oku 12:ninni 18:isik_huzmesi 23:kabus 29:safak 37:tutulma 45:gunes_halkasi',
+    '1:golge_pence 4:pirilti 9:sis_oku 12:ninni 18:isik_huzmesi 23:kabus 29:safak 37:tutulma 45:gunes_halkasi 48:pusu 56:renk_cumbusu',
     'Ördüğü dantelin üstüne ay ışığı düşünce desenler kıpırdar. Bir ilmek kaçırdığı görülmemiştir.',
   ],
   [
@@ -2217,7 +2217,7 @@ export const YENI = [
     [55, 47, 67, 34],
     0.61,
     { t: 'Tosbağa Böceği', h: 'orman', ev: [27, 'gergehan'] },
-    '1:tas_kafa 3:citirti 7:kaya_firlat 13:kis_uykusu 18:simsek_oku 24:cakil_seli 29:simsek_zirhi 37:peri_bacasi',
+    '1:tas_kafa 3:citirti 7:kaya_firlat 13:kis_uykusu 18:simsek_oku 24:cakil_seli 29:simsek_zirhi 37:peri_bacasi 49:sarsinti 56:cakim 61:gok_gurultusu',
     'Ağaç kütüğünü iter, iter, iter; neden ittiğini bilmez. Ters dönünce salıncak olduğunu sanır.',
   ],
   [
@@ -2227,7 +2227,7 @@ export const YENI = [
     [78, 91, 73, 58],
     0.28,
     { t: 'Altın Boynuz', h: 'orman' },
-    '1:tas_kafa 3:citirti 8:kaya_firlat 13:kis_uykusu 18:simsek_oku 23:sarsinti 31:akim_dalgasi 38:peri_bacasi 46:gok_gurultusu',
+    '1:tas_kafa 3:citirti 8:kaya_firlat 13:kis_uykusu 18:simsek_oku 23:sarsinti 31:akim_dalgasi 38:peri_bacasi 46:gok_gurultusu 48:cakil_seli 55:cakim',
     'Kendi ağırlığının yüz katını kaldırır, sonra nazikçe yerine koyar. Boynuzu yıldırımı mıknatıs gibi çeker.',
   ],
   [
@@ -2237,7 +2237,7 @@ export const YENI = [
     [57, 74, 54, 64],
     0.5,
     { t: 'Yaz Kemancısı', h: 'cayir' },
-    '1:golge_pence 4:kanat 7:sis_oku 12:ninni 19:hortum 23:can_emme 30:tuy_firtinasi 37:tutulma 46:lodos',
+    '1:golge_pence 4:kanat 7:sis_oku 12:ninni 19:hortum 23:can_emme 30:tuy_firtinasi 37:tutulma 46:lodos 48:kabus 55:yel_bicagi',
     'Yazın bütün geceler ona aittir. Karınca kuzenine kışlık borcu olduğunu inkâr eder.',
   ],
   [
@@ -2247,7 +2247,7 @@ export const YENI = [
     [56, 62, 51, 82],
     0.5,
     { t: 'Bayram Ayakkabısı', h: 'orman' },
-    '1:tas_kafa 4:citirti 7:kaya_firlat 12:tas_kabuk 19:simsek_oku 24:cakil_seli 29:sarj 38:peri_bacasi',
+    '1:tas_kafa 4:citirti 7:kaya_firlat 12:tas_kabuk 19:simsek_oku 24:cakil_seli 29:sarj 38:peri_bacasi 50:sarsinti 55:akim_dalgasi 62:gok_gurultusu',
     'Kırk pabucunu bağlamak bütün sabahını alır. Kunduracılar onu görünce bayram eder.',
   ],
   [
@@ -2257,7 +2257,7 @@ export const YENI = [
     [103, 66, 79, 58],
     0.08,
     { t: 'Issız Yol Devi', h: 'magara' },
-    '1:golge_pence 5:tas_kafa 8:sis_oku 13:sinsi_bakis 17:kaya_firlat 24:can_emme 31:cakil_seli 39:tutulma',
+    '1:golge_pence 5:tas_kafa 8:sis_oku 13:sinsi_bakis 17:kaya_firlat 24:can_emme 31:cakil_seli 39:tutulma 48:kabus 55:sarsinti 61:peri_bacasi',
     'Ters ayaklarıyla iz bırakır, izini süren hep yanlış yöne gider. Aslında yalnızlıktan sıkılmıştır, çay daveti bekler.',
   ],
   [
@@ -2267,7 +2267,7 @@ export const YENI = [
     [71, 88, 66, 80],
     0.08,
     { t: 'Üç Dilek', h: 'bozkir' },
-    '1:golge_pence 3:pirilti 7:sis_oku 12:ninni 19:isik_huzmesi 25:kabus 31:safak 38:tutulma 44:gunes_halkasi',
+    '1:golge_pence 3:pirilti 7:sis_oku 12:ninni 19:isik_huzmesi 25:kabus 31:safak 38:tutulma 44:gunes_halkasi 49:pusu 55:renk_cumbusu',
     'Dilek hakkını önce kendisi kullanır: üç dilim baklava. "Dile benden ne dilersen" derken esner.',
   ],
   [
@@ -2277,7 +2277,7 @@ export const YENI = [
     [86, 96, 84, 123],
     0.03,
     { t: 'Birinci Cemre', h: 'teras', leg: 1 },
-    '1:kanat 4:koz_pati 7:hortum 12:yel_dansi 18:kivilcim 23:yel_bicagi 30:alev 38:lodos 45:yanardag',
+    '1:kanat 4:koz_pati 7:hortum 12:yel_dansi 18:kivilcim 23:yel_bicagi 30:alev 38:lodos 45:yanardag 50:tuy_firtinasi 55:ocak_carpmasi',
     'Kışın bittiğini havaya ilk o fısıldar. Kanadının değdiği rüzgâr ılınır, kuşlar yola çıkar.',
   ],
   [
@@ -2287,7 +2287,7 @@ export const YENI = [
     [88, 115, 86, 100],
     0.03,
     { t: 'İkinci Cemre', h: 'liman', leg: 1 },
-    '1:damla 3:koz_pati 7:kopuk 12:sis_perdesi 18:kivilcim 23:girdap 31:kul_bulutu 39:tufan 45:yanardag',
+    '1:damla 3:koz_pati 7:kopuk 12:sis_perdesi 18:kivilcim 23:girdap 31:kul_bulutu 39:tufan 45:yanardag 48:dalga_kirbaci 54:ocak_carpmasi',
     'Donmuş derelerin üstünde yürür, bastığı yer çözülür. Göğsündeki kor suyun içinde bile sönmez.',
   ],
   [
@@ -2297,7 +2297,7 @@ export const YENI = [
     [109, 86, 128, 65],
     0.03,
     { t: 'Üçüncü Cemre', h: 'orman', leg: 1 },
-    '1:yaprak_tokat 5:koz_pati 9:findik_yagmuru 13:kok_kalkani 18:kivilcim 24:diken_yagmuru 29:kul_bulutu 38:orman_ofkesi 46:yanardag',
+    '1:yaprak_tokat 5:koz_pati 9:findik_yagmuru 13:kok_kalkani 18:kivilcim 24:diken_yagmuru 29:kul_bulutu 38:orman_ofkesi 46:yanardag 50:cicek_firtinasi 54:ocak_carpmasi',
     'Toprağa düşen son cemredir; bahar onun uyanmasıdır. Uyuduğu yerde kış uzun sürer.',
   ],
   [
@@ -2307,7 +2307,7 @@ export const YENI = [
     [107, 90, 124, 68],
     0.03,
     { t: 'Dağdaki Yüz', h: 'bozkir', leg: 1 },
-    '1:tas_kafa 4:pirilti 7:kaya_firlat 12:tas_kabuk 17:isik_huzmesi 24:sarsinti 30:renk_cumbusu 37:peri_bacasi 44:gunes_halkasi',
+    '1:tas_kafa 4:pirilti 7:kaya_firlat 12:tas_kabuk 17:isik_huzmesi 24:sarsinti 30:renk_cumbusu 37:peri_bacasi 44:gunes_halkasi 49:cakil_seli 54:safak',
     'Gün doğumunu iki bin yıldır aynı zirveden izler. Başı ara sıra yuvarlanır, aşağı inip almak bir haftasını alır.',
   ],
   [
@@ -2317,7 +2317,7 @@ export const YENI = [
     [52, 52, 51, 52],
     0.5,
     { t: 'Beş Vaktin Konuğu', h: 'koy', ev: [30, 'nurkanat'] },
-    '1:pirilti 3:kanat 9:isik_huzmesi 13:dilek 18:hortum 23:safak 29:tuy_firtinasi 39:gunes_halkasi',
+    '1:pirilti 3:kanat 9:isik_huzmesi 13:dilek 18:hortum 23:safak 29:tuy_firtinasi 39:gunes_halkasi 48:renk_cumbusu 55:yel_bicagi 60:lodos',
     'Göğsünde beş küçük ışık taşır, her vakit için bir tane. Yalnızca beşini de yakanın omzuna konar.',
   ],
   [
@@ -2327,7 +2327,7 @@ export const YENI = [
     [107, 64, 79, 54],
     0.3,
     { t: 'Kubbelerin Güvercini', h: 'koy' },
-    '1:pirilti 3:kanat 9:isik_huzmesi 13:dilek 18:hortum 23:safak 29:tuy_firtinasi 39:gunes_halkasi',
+    '1:pirilti 3:kanat 9:isik_huzmesi 13:dilek 18:hortum 23:safak 29:tuy_firtinasi 39:gunes_halkasi 48:renk_cumbusu 55:yel_bicagi 60:lodos',
     'Şafakla uyanır, yatsıyla kubbeye döner. Kanadının altından geçen esinti bütün telaşı alıp götürür.',
   ],
   [
@@ -2337,7 +2337,457 @@ export const YENI = [
     [82, 93, 76, 121],
     0.3,
     { t: 'Haberci Taç', h: 'mekke', leg: 1 },
-    '1:kanat 4:pirilti 7:hortum 12:yel_dansi 18:isik_huzmesi 25:yel_bicagi 30:nazar_degmesi 38:lodos',
+    '1:kanat 4:pirilti 7:hortum 12:yel_dansi 18:isik_huzmesi 25:yel_bicagi 30:nazar_degmesi 38:lodos 49:tuy_firtinasi 55:renk_cumbusu 60:gunes_halkasi',
     'Uzak diyarlardan haber getirir, hepsi de doğrudur. Tacını yalnızca güzel bir haber verirken açar.',
+  ],
+  [
+    'badanak',
+    'Badanak',
+    'tas su',
+    [69, 54, 79, 44],
+    0.42,
+    { t: 'Kiracı Yengeç', h: 'ada', ev: [54, 'pansihan'] },
+    '1:tas_kafa 5:damla 7:kaya_firlat 13:toz_duman 19:kopuk 23:cakil_seli 30:dalga_kirbaci 37:peri_bacasi 48:sarsinti 56:girdap 60:tufan',
+    'Kabuk ararken boş bir ada evine yerleşti, o gün bugündür kirasını deniz kabuğuyla öder. Her bahar duvarlarını kendi badanalar.',
+  ],
+  [
+    'pansihan',
+    'Pansihan',
+    'tas su',
+    [93, 75, 111, 57],
+    0.28,
+    { t: 'Sırtında Mahalle', h: 'ada' },
+    '1:tas_kafa 5:damla 7:kaya_firlat 13:toz_duman 19:kopuk 23:cakil_seli 30:dalga_kirbaci 37:peri_bacasi 48:sarsinti 56:girdap 60:tufan',
+    'Misafir geldikçe bir oda daha ekledi, sonunda sırtında koca bir sokak oldu. Akşam olunca bütün pencerelerini aynı anda yakar.',
+  ],
+  [
+    'singirik',
+    'Şıngırık',
+    'yel isik',
+    [61, 64, 60, 63],
+    0.42,
+    { t: 'Rüzgâr Çanı', h: 'ada', ev: [55, 'canozan'] },
+    '1:kanat 3:pirilti 7:hortum 12:yel_dansi 18:isik_huzmesi 24:tuy_firtinasi 30:dilek 39:lodos 48:yel_bicagi 56:safak 60:gunes_halkasi',
+    'Esinti geçince utanıp şıngırdar, esinti kesilince şaşırıp kendi sesini arar. Balkonların en tatlı sır tutamayanıdır.',
+  ],
+  [
+    'canozan',
+    'Çanozan',
+    'yel isik',
+    [74, 99, 76, 88],
+    0.28,
+    { t: 'Yel Ozanı', h: 'ada' },
+    '1:kanat 3:pirilti 7:hortum 12:yel_dansi 18:isik_huzmesi 24:tuy_firtinasi 30:nazar_degmesi 39:lodos 44:gunes_halkasi 50:yel_bicagi 55:safak',
+    'Her borusunda bir yıldızın sesi saklıdır, çaldıkça yelkenliler yolunu bulur. Unuttuğu ezgiyi rüzgâra sorar, rüzgâr da hep başka söyler.',
+  ],
+  [
+    'enginik',
+    'Enginik',
+    'yaprak',
+    [65, 63, 62, 60],
+    0.42,
+    { t: 'Tarla Tomurcuğu', h: 'ada', ev: [56, 'enginarslan'] },
+    '1:yaprak_tokat 3:findik_yagmuru 7:sarmasik 12:isik_huzmesi 17:cicek_firtinasi 25:dilek 29:renk_cumbusu 39:orman_ofkesi 49:diken_yagmuru 55:safak 62:gunes_halkasi',
+    'Kızınca yapraklarının içine kapanır, yalnızca burnu dışarıda kalır. Gönlünü almak için yapraklarını tek tek okşamak gerekir.',
+  ],
+  [
+    'enginarslan',
+    'Enginarslan',
+    'yaprak tas',
+    [86, 105, 82, 65],
+    0.28,
+    { t: 'Bağların Kralı', h: 'ada' },
+    '1:yaprak_tokat 5:tas_kafa 9:findik_yagmuru 12:polen 17:kaya_firlat 23:cicek_firtinasi 29:toz_duman 37:orman_ofkesi 46:peri_bacasi 49:diken_yagmuru 55:cakil_seli',
+    'Yelesi açınca bütün ada mor bir ışıkla uyanır. Görkemlidir ama kükremesi biraz limon ister.',
+  ],
+  [
+    'zeybocek',
+    'Zeyböcek',
+    'yaprak yel',
+    [54, 63, 49, 80],
+    0.42,
+    { t: 'Kollar Havada', h: 'ada', ev: [54, 'zeybeyi'] },
+    '1:yaprak_tokat 5:kanat 7:findik_yagmuru 13:sarmasik 19:hortum 25:cicek_firtinasi 30:yel_bicagi 37:orman_ofkesi 48:diken_yagmuru 54:tuy_firtinasi 60:lodos',
+    'Kollarını açıp ağır ağır döner, uçan arılar bile onu alkışlamak için yavaşlar. Bir türlü diz vurmayı beceremez, çünkü dizi çok fazladır.',
+  ],
+  [
+    'zeybeyi',
+    'Zeybeyi',
+    'yaprak yel',
+    [84, 103, 82, 65],
+    0.28,
+    { t: 'Ada Efesi', h: 'ada' },
+    '1:yaprak_tokat 4:kanat 7:findik_yagmuru 14:sarmasik 17:hortum 24:cicek_firtinasi 31:meltem 38:orman_ofkesi 45:lodos 48:diken_yagmuru 54:tuy_firtinasi',
+    'Meydana çıkınca rüzgâr bile adımını ona uydurur. Güçlüye boyun eğmez, ama bir çocuk el uzatırsa hemen halkayı genişletir.',
+  ],
+  [
+    'yelkenik',
+    'Yelkenik',
+    'yel su',
+    [69, 78, 62, 97],
+    0.4,
+    { t: 'Karada Kalan Kayık', h: 'ada' },
+    '1:kanat 5:damla 8:hortum 13:yel_dansi 17:kopuk 23:yel_bicagi 30:kaynak 38:lodos 50:tuy_firtinasi 55:girdap 60:tufan',
+    'Limandan ipini koparıp kaçmış, dalga bulamayınca rüzgârın üstünde yüzmeyi öğrenmiş. Rotası hep bir dondurmacıya çıkar.',
+  ],
+  [
+    'firlanat',
+    'Fırlanat',
+    'su yel',
+    [67, 79, 65, 94],
+    0.45,
+    { t: 'Dalga Sıçrayan', h: 'su' },
+    '1:damla 4:kanat 8:kopuk 12:kaynak 19:hortum 25:dalga_kirbaci 29:yel_bicagi 37:tufan 48:girdap 55:tuy_firtinasi 61:lodos',
+    'Suyun üstünde yüz kulaç uçar, sonra kuş olmadığını hatırlayıp dalar. Martılar ona hâlâ yer ayırır.',
+  ],
+  [
+    'orkay',
+    'Orkay',
+    'su golge',
+    [62, 77, 59, 49],
+    0.42,
+    { t: 'Kaptan Yardımcısı', h: 'su', ev: [55, 'orkahan'] },
+    '1:damla 4:golge_pence 7:kopuk 12:kaynak 18:sis_oku 23:girdap 31:sinsi_bakis 39:tufan 44:tutulma 50:dalga_kirbaci 55:pusu',
+    'Gemilerin önünde yüzüp yol gösterir, ücretini tek bir ıslık olarak alır. Karnı açken bile önce arkadaşlarını sayar.',
+  ],
+  [
+    'orkahan',
+    'Orkahan',
+    'su golge',
+    [87, 103, 82, 64],
+    0.28,
+    { t: 'Engin Denizin Beyi', h: 'su' },
+    '1:damla 4:golge_pence 7:kopuk 12:kaynak 18:sis_oku 23:girdap 31:sinsi_bakis 39:tufan 44:tutulma 50:dalga_kirbaci 55:pusu',
+    'Fırtınada kaybolan kayıkları sırtına alıp kıyıya bırakır. Sürüsündeki herkesin şarkısını ezbere bilir, unutanın kulağına fısıldar.',
+  ],
+  [
+    'burgubal',
+    'Burgubal',
+    'buz su',
+    [69, 89, 68, 80],
+    0.35,
+    { t: 'Tek Boynuzlu Balina', h: 'su' },
+    '1:kiragi 4:damla 8:buz_sacagi 14:buz_uykusu 17:kopuk 24:ayaz_nefesi 29:girdap 39:cig 45:tufan 50:tipi 56:dalga_kirbaci',
+    'Boynuzuyla buzlara delik açar, foklar oradan başını çıkarıp selam verir. Kimin burnu en uzun yarışında yıllardır birincidir.',
+  ],
+  [
+    'dolunaz',
+    'Dolunaz',
+    'isik su',
+    [103, 66, 82, 56],
+    0.4,
+    { t: 'Denizin Ayı', h: 'su' },
+    '1:pirilti 5:damla 8:isik_huzmesi 14:dilek 18:kopuk 25:renk_cumbusu 30:kaynak 39:gunes_halkasi 48:safak 56:girdap 60:tufan',
+    'Yan yatıp güneşlenirken denizciler onu suya düşmüş dolunay sanır. Acelesi hiç yoktur, zaten med ile cezir onu taşır.',
+  ],
+  [
+    'sisecik',
+    'Şişecik',
+    'su isik',
+    [75, 79, 76, 76],
+    0.55,
+    { t: 'Mektup Taşıyan', h: 'su' },
+    '1:damla 4:pirilti 9:kopuk 12:sis_perdesi 17:isik_huzmesi 23:girdap 30:renk_cumbusu 39:tufan 50:dalga_kirbaci 56:safak 62:gunes_halkasi',
+    'Denize atılmış bir şişede doğdu, içindeki mektubu okumadan sahibini arıyor. Mantar şapkasını çıkarıp herkese adını sorar.',
+  ],
+  [
+    'tekercik',
+    'Tekercik',
+    'tas',
+    [69, 57, 81, 43],
+    0.42,
+    { t: 'Yuvarlanan Kapı', h: 'derin', ev: [57, 'devrantas'] },
+    '1:tas_kafa 5:kaya_firlat 8:tas_kabuk 13:kivilcim 18:cakil_seli 23:kor_yurek 30:alev 39:peri_bacasi 49:sarsinti 56:ocak_carpmasi 61:yanardag',
+    'Kapı olmak için doğdu ama hep yanlış deliği kapatır. Yokuş aşağı inerken "Kapı geliyor!" diye bağırır.',
+  ],
+  [
+    'devrantas',
+    'Devrantaş',
+    'tas koz',
+    [95, 77, 109, 59],
+    0.28,
+    { t: 'Sekiz Katın Kilidi', h: 'derin' },
+    '1:tas_kafa 3:koz_pati 9:kaya_firlat 13:kis_uykusu 18:kivilcim 24:sarsinti 29:kor_yurek 39:peri_bacasi 49:cakil_seli 56:ocak_carpmasi 61:yanardag',
+    'Yeraltı şehrinin kapısını bin yıl boyunca içeriden tuttu. Artık kilitlemekten çok, yolunu bulana yol açmayı sever.',
+  ],
+  [
+    'kuyucuk',
+    'Kuyucuk',
+    'su golge',
+    [83, 53, 65, 48],
+    0.42,
+    { t: 'Kovadaki Bakış', h: 'derin', ev: [56, 'kuyudede'] },
+    '1:damla 5:golge_pence 8:kopuk 12:sis_perdesi 19:sis_oku 25:dalga_kirbaci 30:can_emme 37:tufan 50:girdap 55:kabus 62:tutulma',
+    'Kuyunun dibinden gökyüzünü bir para kadar görür, onu ay sanıp dilek tutar. Seslenirsen sana kendi sesinle cevap verir.',
+  ],
+  [
+    'kuyudede',
+    'Kuyudede',
+    'su golge',
+    [118, 75, 84, 61],
+    0.28,
+    { t: 'Dipsiz Sohbet', h: 'derin' },
+    '1:damla 5:golge_pence 8:kopuk 12:sis_perdesi 19:sis_oku 25:dalga_kirbaci 30:can_emme 37:tufan 50:girdap 55:kabus 62:tutulma',
+    'İçine atılan her sırrı saklar, hiçbirini satmaz. Susayan yolcuya önce su, sonra uzun bir hikâye ikram eder.',
+  ],
+  [
+    'mumyacik',
+    'Mumyacık',
+    'isik golge',
+    [61, 63, 61, 65],
+    0.42,
+    { t: 'Sargılı Mum', h: 'derin', ev: [56, 'mumyabey'] },
+    '1:pirilti 3:golge_pence 7:isik_huzmesi 12:dilek 17:sis_oku 25:renk_cumbusu 29:can_emme 39:gunes_halkasi 50:safak 55:kabus 60:tutulma',
+    'Karanlıktan korktuğu için kendini yakmış, sonra da üşümesin diye sarılmış. Hapşırınca bir an her yer kararır, hemen özür diler.',
+  ],
+  [
+    'mumyabey',
+    'Mumyabey',
+    'isik golge',
+    [78, 95, 74, 91],
+    0.28,
+    { t: 'Üç Alevli Rehber', h: 'derin' },
+    '1:pirilti 3:golge_pence 7:isik_huzmesi 12:nazar_degmesi 19:sis_oku 23:renk_cumbusu 30:sinsi_bakis 39:gunes_halkasi 45:tutulma 48:safak 54:kabus',
+    'Dehlizlerde kaybolanın önüne düşer, hiç konuşmadan yolu gösterir. Eridikçe kısalır ama anlattığı hikâyeler uzar.',
+  ],
+  [
+    'tespicik',
+    'Tespicik',
+    'tas isik',
+    [67, 59, 84, 42],
+    0.42,
+    { t: 'Tıkır Tıkır', h: 'derin', ev: [58, 'tespihan'] },
+    '1:tas_kafa 5:pirilti 9:kaya_firlat 14:kis_uykusu 17:isik_huzmesi 23:sarsinti 29:sifa_isigi 37:peri_bacasi 50:cakil_seli 54:safak 62:gunes_halkasi',
+    'Şaşırınca bir boncuk gibi yuvarlanır, durduğu yerde başı döner. Kardeşleriyle dizilince uzaktan tıkır tıkır sayı sayar gibi ses çıkarır.',
+  ],
+  [
+    'tespihan',
+    'Tespihan',
+    'tas isik',
+    [95, 80, 108, 58],
+    0.28,
+    { t: 'Sabır Kervanı', h: 'derin' },
+    '1:tas_kafa 5:pirilti 9:kaya_firlat 14:kis_uykusu 17:isik_huzmesi 23:sarsinti 29:sifa_isigi 37:peri_bacasi 50:cakil_seli 54:safak 62:gunes_halkasi',
+    'Derin yolların yolcu taşıyanıdır, sırtına oturan ağır ağır ama mutlaka varır. Acele edene bir boncuk verir, bitene kadar bekletir.',
+  ],
+  [
+    'yankil',
+    'Yankıl',
+    'yel golge',
+    [70, 87, 68, 82],
+    0.35,
+    { t: 'Üç Kere Söyleyen', h: 'derin' },
+    '1:kanat 4:golge_pence 7:hortum 13:meltem 19:sis_oku 25:yel_bicagi 31:sinsi_bakis 38:lodos 44:tutulma 50:tuy_firtinasi 54:pusu',
+    'Ne duysa üç kere söyler, sonuncusunu fısıldayarak. Yalnız kalınca kendine "Günaydın" der ve cevap gelince çok sevinir.',
+  ],
+  [
+    'danacan',
+    'Danacan',
+    'yaprak isik',
+    [87, 56, 63, 46],
+    0.42,
+    { t: 'Zilli Buzağı', h: 'yayla', ev: [58, 'yaylinek'] },
+    '1:yaprak_tokat 3:pirilti 8:findik_yagmuru 13:bahar 19:isik_huzmesi 24:cicek_firtinasi 29:sifa_isigi 37:orman_ofkesi 48:diken_yagmuru 56:safak 61:gunes_halkasi',
+    'Yaylada en taze çiçeği o bulur ama yemeye kıyamaz, saçına takar. Çanının sesini kendi kalp atışı sanır.',
+  ],
+  [
+    'yaylinek',
+    'Yaylinek',
+    'yaprak isik',
+    [121, 71, 84, 64],
+    0.28,
+    { t: 'Çiçekli Başbuğ', h: 'yayla' },
+    '1:yaprak_tokat 3:pirilti 8:findik_yagmuru 13:bahar 19:isik_huzmesi 24:cicek_firtinasi 29:sifa_isigi 37:orman_ofkesi 48:diken_yagmuru 56:safak 61:gunes_halkasi',
+    'Göç başlayınca sürünün önünde süslenip yürür, bulutlar ona yol açar. Sütünden içen bütün gün türkü söyler.',
+  ],
+  [
+    'tulumcan',
+    'Tulumcan',
+    'yel',
+    [64, 67, 59, 61],
+    0.42,
+    { t: 'Şişkin Oğlak', h: 'yayla', ev: [57, 'tulumbey'] },
+    '1:kanat 5:hortum 9:meltem 13:simsek_oku 19:tuy_firtinasi 25:simsek_zirhi 30:akim_dalgasi 37:lodos 49:yel_bicagi 56:cakim 60:gok_gurultusu',
+    'Derin bir nefes alınca balon gibi şişer, verince bütün yayla horona durur. Hıçkırık tutarsa vay komşuların hâline.',
+  ],
+  [
+    'tulumbey',
+    'Tulumbey',
+    'yel tas',
+    [90, 79, 110, 60],
+    0.28,
+    { t: 'Horon Başı', h: 'yayla' },
+    '1:kanat 5:tas_kafa 9:hortum 13:meltem 19:kaya_firlat 25:yel_bicagi 30:cakil_seli 38:lodos 50:tuy_firtinasi 54:sarsinti 61:peri_bacasi',
+    'Sisin en koyu olduğu gün çalar, sesi duyan patikayı bulur. Horonu yarım bırakanı asla affetmez, baştan başlatır.',
+  ],
+  [
+    'egreltik',
+    'Eğreltik',
+    'yaprak',
+    [62, 65, 64, 63],
+    0.42,
+    { t: 'Kıvrık Filiz', h: 'yayla', ev: [59, 'egreltan'] },
+    '1:yaprak_tokat 4:findik_yagmuru 9:sarmasik 14:kaya_firlat 18:cicek_firtinasi 25:toz_duman 29:cakil_seli 39:orman_ofkesi 50:diken_yagmuru 56:sarsinti 62:peri_bacasi',
+    'Başındaki filizler merak ettikçe açılır, utanınca yeniden kıvrılır. Ormanın en yaşlı bitkisinden doğmuş en küçük bebektir.',
+  ],
+  [
+    'egreltan',
+    'Eğreltan',
+    'yaprak tas',
+    [117, 76, 86, 62],
+    0.28,
+    { t: 'Yürüyen Koru', h: 'yayla' },
+    '1:yaprak_tokat 4:tas_kafa 9:findik_yagmuru 14:bahar 18:kaya_firlat 25:diken_yagmuru 29:toz_duman 39:orman_ofkesi 50:cicek_firtinasi 54:sarsinti 61:peri_bacasi',
+    'Sırtında kuşların mahallesi vardır, bu yüzden hapşırmamaya çok dikkat eder. Bir vadiyi üç adımda geçer, sonra dönüp çiçek ezdim mi diye bakar.',
+  ],
+  [
+    'serendev',
+    'Serendev',
+    'yaprak tas',
+    [84, 70, 100, 52],
+    0.35,
+    { t: 'Direkli Ambar', h: 'yayla' },
+    '1:yaprak_tokat 4:tas_kafa 9:findik_yagmuru 14:kok_kalkani 18:kaya_firlat 23:diken_yagmuru 30:toz_duman 38:orman_ofkesi 48:cicek_firtinasi 55:cakil_seli 61:peri_bacasi',
+    'Dört ayak üstünde yürüyen bir mısır ambarıdır, fareler merdivenini hâlâ arıyor. Karnı doluysa kapısını aralar, konuklara mısır dağıtır.',
+  ],
+  [
+    'muhlamik',
+    'Muhlamik',
+    'koz isik',
+    [106, 65, 78, 58],
+    0.45,
+    { t: 'Uzayan Dost', h: 'yayla' },
+    '1:koz_pati 4:pirilti 8:kivilcim 14:dem 18:isik_huzmesi 25:ocak_carpmasi 29:renk_cumbusu 37:yanardag 48:alev 56:safak 62:gunes_halkasi',
+    'Bakır tavasından çıkmaz, çünkü soğuk zeminden hiç hoşlanmaz. Sarıldığı kişiden ayrılması yarım saat sürer, çünkü uzar da uzar.',
+  ],
+  [
+    'semsik',
+    'Şemsik',
+    'su yaprak',
+    [77, 75, 77, 77],
+    0.4,
+    { t: 'Yağmur Bekçisi', h: 'yayla' },
+    '1:damla 4:yaprak_tokat 8:kopuk 12:sis_perdesi 18:findik_yagmuru 25:girdap 31:diken_yagmuru 39:tufan 50:dalga_kirbaci 55:cicek_firtinasi 61:orman_ofkesi',
+    'Yayla yağmurunda altına üç kişi alır, dördüncüye kendi yerini verir. Güneşli günde ne yapacağını bilemez, ters dönüp güneşlenir.',
+  ],
+  [
+    'masalik',
+    'Masalık',
+    'isik golge',
+    [65, 66, 63, 64],
+    0.42,
+    { t: 'Bir Varmış', h: 'kaf', ev: [62, 'kissahan'] },
+    '1:pirilti 4:golge_pence 8:isik_huzmesi 13:dilek 19:sis_oku 24:safak 29:sinsi_bakis 39:gunes_halkasi 48:renk_cumbusu 54:can_emme 62:tutulma',
+    'Sayfalarını kendisi okuyamaz, bu yüzden herkese sonunu sorar. Uyurken rüyaları kenarına resim olarak çıkar.',
+  ],
+  [
+    'kissahan',
+    'Kıssahan',
+    'isik golge',
+    [76, 103, 78, 89],
+    0.28,
+    { t: 'Bin Bir Sayfa', h: 'kaf' },
+    '1:pirilti 4:golge_pence 8:isik_huzmesi 14:nazar_degmesi 18:sis_oku 23:safak 31:ninni 37:gunes_halkasi 44:tutulma 49:renk_cumbusu 56:kabus',
+    'Kapağını açınca anlattığı yer etrafında belirir, dinleyen kendini masalın içinde bulur. En güzel yerinde durup "Gerisi yarına" demeye bayılır.',
+  ],
+  [
+    'kartaslik',
+    'Kartaslık',
+    'yel isik',
+    [59, 65, 55, 83],
+    0.42,
+    { t: 'Yarı Pati Yarı Pençe', h: 'kaf', ev: [64, 'kartaslan'] },
+    '1:kanat 3:pirilti 8:hortum 14:meltem 17:isik_huzmesi 24:yel_bicagi 30:sifa_isigi 38:lodos 50:tuy_firtinasi 56:safak 62:gunes_halkasi',
+    'Miyavlasa mı ötse mi karar veremez, ikisini birden yapınca hapşırık sanırlar. Ağaca tırmanmayı çok iyi bilir, inmeyi annesine bırakır.',
+  ],
+  [
+    'kartaslan',
+    'Kartaslan',
+    'yel isik',
+    [92, 104, 84, 69],
+    0.28,
+    { t: 'Doruk Nöbetçisi', h: 'kaf' },
+    '1:kanat 5:pirilti 7:hortum 12:yel_dansi 18:isik_huzmesi 25:tuy_firtinasi 29:dilek 38:lodos 46:gunes_halkasi 49:yel_bicagi 56:safak',
+    "Kaf Dağı'nın kapısını bekler, masal bilmeyeni içeri almaz. Dostunu sırtına alınca bulutların üstünden usul usul geçer.",
+  ],
+  [
+    'basamik',
+    'Basamık',
+    'tas yel',
+    [72, 61, 83, 45],
+    0.42,
+    { t: 'Yarım Merdiven', h: 'kaf', ev: [63, 'merdivan'] },
+    '1:tas_kafa 4:kanat 7:kaya_firlat 12:tas_kabuk 19:hortum 23:cakil_seli 30:yel_bicagi 37:peri_bacasi 49:sarsinti 55:tuy_firtinasi 61:lodos',
+    'Üstüne basılınca gıdıklanır, bu yüzden üçüncü basamakta herkes düşer. Büyüyünce göğe kadar uzamayı hayal eder.',
+  ],
+  [
+    'merdivan',
+    'Merdivan',
+    'tas yel',
+    [99, 77, 111, 61],
+    0.28,
+    { t: 'Göğe Çıkan', h: 'kaf' },
+    '1:tas_kafa 4:kanat 7:kaya_firlat 12:tas_kabuk 19:hortum 23:cakil_seli 30:yel_bicagi 37:peri_bacasi 49:sarsinti 55:tuy_firtinasi 61:lodos',
+    'Basamaklarını sayan her seferinde başka bir sayı bulur. Yarıda dönene kızmaz, sadece manzarayı anlatıp merakta bırakır.',
+  ],
+  [
+    'aynacik',
+    'Aynacık',
+    'buz isik',
+    [71, 88, 68, 79],
+    0.35,
+    { t: 'Güzel Söz Söyleyen', h: 'kaf' },
+    '1:kiragi 4:pirilti 9:buz_sacagi 12:buz_uykusu 19:isik_huzmesi 25:tipi 30:nazar_degmesi 37:cig 44:gunes_halkasi 50:ayaz_nefesi 54:renk_cumbusu',
+    'Karşısına geçene o gün yaptığı en iyi şeyi gösterir. Kendi yüzünü hiç görememiştir, nasıl biri olduğunu hep sana sorar.',
+  ],
+  [
+    'imbathan',
+    'İmbathan',
+    'yel isik',
+    [84, 101, 81, 122],
+    0.03,
+    { t: 'Meltemin Efendisi', h: 'ada', leg: 1 },
+    '1:kanat 4:pirilti 9:hortum 14:yel_dansi 17:isik_huzmesi 24:tuy_firtinasi 30:sifa_isigi 39:lodos 44:gunes_halkasi 48:yel_bicagi 55:renk_cumbusu',
+    'Her akşamüstü esen serinlik onun esnemesidir. Bin yıldır adanın tepesinde uyur, güzel bir türkü duyunca tek gözünü açar.',
+  ],
+  [
+    'yedibas',
+    'Yedibaş',
+    'tas koz',
+    [130, 86, 100, 73],
+    0.03,
+    { t: 'Yedi Ayrı Fikir', h: 'derin', leg: 1 },
+    '1:tas_kafa 5:koz_pati 7:kaya_firlat 13:tas_kabuk 19:kivilcim 24:cakil_seli 29:ocak_carpmasi 39:peri_bacasi 45:yanardag 50:sarsinti 54:alev',
+    'Yedi başı var, yedisi de aynı anda başka şeyden bahseder. Karar vermesi yüz yıl sürdüğü için kimseye kötülük etmeye vakti kalmamış.',
+  ],
+  [
+    'zumrutay',
+    'Zümrütay',
+    'isik tas',
+    [95, 98, 95, 100],
+    0.03,
+    { t: 'Boynuzunda Gece', h: 'kaf', leg: 1 },
+    '1:pirilti 4:tas_kafa 8:isik_huzmesi 13:dilek 17:kaya_firlat 24:safak 30:kis_uykusu 38:gunes_halkasi 44:peri_bacasi 48:renk_cumbusu 54:cakil_seli',
+    'Boynuzlarının arasında ayı taşır, yorulunca dağın ardına bırakır. Gece yolunu şaşıranlara bir yıldız ödünç verir, sabah geri ister.',
+  ],
+  [
+    'unutus',
+    'Unutuş',
+    'golge isik',
+    [87, 117, 84, 100],
+    0.03,
+    { t: "Ak Sis'in Reisi", h: 'kaf', leg: 1 },
+    '1:golge_pence 4:pirilti 9:sis_oku 13:sinsi_bakis 17:isik_huzmesi 23:kabus 30:nazar_degmesi 38:tutulma 45:gunes_halkasi 50:pusu 56:renk_cumbusu',
+    'Herkes onu unutunca o da kendi yüzünü unutmuş. Kötü değildir aslında, yalnızca adını söyleyecek birini bekler.',
+  ],
+  [
+    'vefakus',
+    'Vefakuş',
+    'isik yel',
+    [94, 96, 89, 93],
+    0.03,
+    { t: 'Hatırlayan', h: 'kaf', leg: 1 },
+    '1:pirilti 5:kanat 7:isik_huzmesi 12:dilek 19:hortum 24:safak 31:meltem 39:gunes_halkasi 50:renk_cumbusu 55:tuy_firtinasi 62:lodos',
+    'Adını söyleyen ilk dostu sensin, o yüzden seni bir daha hiç unutmaz. Boynundaki fener, birisi hatırlandıkça biraz daha parlar.',
   ],
 ];
