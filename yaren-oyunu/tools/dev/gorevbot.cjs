@@ -1,0 +1,186 @@
+// Görev yürüyücüsü: gerçek oyunda ışınlanmadan, ekrandaki okun ve yolun gösterdiği yere yürüyerek görev yapar.
+//   INIT=tools/dev/bot.js [KAYIT=kayıt.json] [KIP=ana|yan|kes] [BIT=bayrak] [GOREV=id,id] [YAZ=son.json] node tools/dev/ow.cjs önek tools/dev/gorevbot.cjs
+// KIP=ana: ana hikâyeyi BIT bayrağına dek; yan: GOREV'deki görevleri; kes: her adımda kaydet-yükle ve savaşta yenilme
+const fs = require('fs');
+const sayfa = () => {
+  const B = window.BOT,
+    D = window.__dev,
+    hyp = Math.hypot,
+    G = (window.GB = { uy: [], adimlar: [], yol: 0, kac: 0, yenil: 0 });
+  Object.assign(B, { IN: D.IN, MV: D.MOVES, max: c => D.stats(c).can, f: 20, bond: 0 });
+  G.uyar = m => {
+    G.uy.push(`${F.zone} (${F.p.x.toFixed(1)},${F.p.z.toFixed(1)}): ${m}`);
+  };
+  // savaş gerçek akışla oynanır, yalnız sonucu hızlandırılır
+  let bt = null;
+  Object.defineProperty(window, '__bt', {
+    configurable: true,
+    get: () => bt,
+    set: b => {
+      bt = b;
+      const q = b?.B;
+      if (!q?.S) return;
+      const [ben, o] = q.S,
+        kay = G.yenil ? ben : o,
+        kaz = G.yenil ? o : ben;
+      for (const c of kaz.team) c.hp = 9999;
+      if (G.yenil || !B.bond || S.got[q.foe.sp]) for (const c of kay.team) c.hp = Math.min(c.hp, 1);
+    },
+  });
+  const metin = () => `${F.adim?.s} | ${F.adim?.t}`;
+  G.metin = metin;
+  /** ekrandaki yolu izleyerek yürü. dur(): bitti mi */
+  G.yuru = async (dur, max = 90) => {
+    let x = F.p.x,
+      z = F.p.z,
+      t = 0,
+      kac = 0,
+      ks = 0;
+    const T = max * B.f;
+    for (let i = 0; i < T; i++) {
+      if (F.busy) {
+        B.IN.x = B.IN.y = 0;
+        if (!(await B.idle(300))) return 'takildi';
+        if (dur()) return 'tamam';
+        t = 0;
+        x = F.p.x;
+        z = F.p.z;
+      }
+      if (dur()) {
+        B.IN.x = B.IN.y = 0;
+        return 'tamam';
+      }
+      const y = G.hedef || F.yon;
+      if (!y) return 'hedef yok';
+      const n = (!G.hedef && F.ilk) || [y.x, y.z],
+        a = Math.atan2(n[0] - F.p.x, n[1] - F.p.z) + ks - F.cam.yaw;
+      B.IN.x = Math.sin(a);
+      B.IN.y = Math.cos(a);
+      await B.adv(1 / B.f);
+      const l = hyp(F.p.x - x, F.p.z - z);
+      if (l > 1.2) {
+        G.yol += l;
+        x = F.p.x;
+        z = F.p.z;
+        t = 0;
+        ks = 0;
+      } else if (++t > B.f * 3) {
+        // gerçek oyuncu da takılınca biraz yana kaçar; üçüncüde hata sayılır
+        t = 0;
+        ks = ++kac % 2 ? 1.1 : -1.1;
+        G.kac++;
+        if (kac > 6) {
+          B.IN.x = B.IN.y = 0;
+          G.uyar(`TAKILDI → ${metin()} yön ${y.tip} (${y.x},${y.z}) kalan ${F.kalanYol}`);
+          return 'takildi';
+        }
+      }
+    }
+    B.IN.x = B.IN.y = 0;
+    G.uyar(`SÜRE DOLDU → ${metin()}`);
+    return 'sure';
+  };
+  /** ekrandaki adımın yerine git; yakındaki eylemi yap */
+  G.adim = async () => {
+    F.grace = 0;
+    F.refresh();
+    const m0 = metin(),
+      z0 = F.zone,
+      y0 = F.yon;
+    if (!y0) return G.uyar(`YÖN YOK → ${m0}`), false;
+    if (y0.engel) return G.uyar(`KAPALI YOL → ${m0}`), false;
+    if (y0.e && F.locked(y0.e)) return G.uyar(`KİLİTLİ GEÇİDİ GÖSTERİYOR → ${y0.e.to}`), false;
+    const n0 = y0.n;
+    let ok = await B.adv(12, () => F.kalanYol != null || F.busy);
+    if (!ok) G.uyar(`YÜRÜNEBİLİR YOL YOK → ${m0} (${y0.x},${y0.z})`);
+    if (y0.tip !== 'yer') {
+      await G.yuru(() => F.zone !== z0 || metin() !== m0);
+      await B.idle(60);
+      if (F.zone !== z0 && F.yon && metin() === m0 && F.yon.n >= n0) G.uyar(`OK YAKLAŞTIRMIYOR ${z0} → ${F.zone} ${m0}`);
+      return true;
+    }
+    const son = () => F.zone !== z0 || metin() !== m0 || hyp(F.yon?.x - F.p.x, F.yon?.z - F.p.z) < 1.6 || (F.near && hyp(F.yon?.x - F.p.x, F.yon?.z - F.p.z) < 2.6);
+    await G.yuru(son);
+    if (F.zone === z0 && metin() === m0 && !F.busy) {
+      for (let k = 0; k < 8 && !F.near && !F.busy; k++) {
+        G.hedef = y0;
+        await B.adv(0.25, () => F.near || F.busy);
+        G.hedef = null;
+      }
+      if (F.near) {
+        G.son = F.near.n?.n || F.near.t;
+        F.action();
+        await B.adv(1, () => F.busy > 0);
+      }
+    }
+    await B.idle(300);
+    await B.adv(0.5);
+    return true;
+  };
+  /** koşul gerçekleşene dek ekrandaki görevi yap */
+  G.yap = async (dur, max = 60) => {
+    let son = '',
+      ayni = 0;
+    for (let k = 0; k < max; k++) {
+      if (dur()) return true;
+      const m = metin() + F.zone;
+      if (m === son) {
+        if (++ayni > 5) return G.uyar(`İLERLEMİYOR → ${metin()} son eylem: ${G.son}`), false;
+      } else {
+        son = m;
+        ayni = 0;
+        G.adimlar.push(`${F.zone} › ${F.adim?.t}`);
+        if ((F.hud.qb || F.hud.qo)?.t !== F.adim?.t) G.uyar(`KART ESKİ → ${F.hud.qo?.t}`);
+      }
+      B.heal();
+      if (!(await G.adim())) return false;
+    }
+    return G.uyar('ÇOK ADIM'), false;
+  };
+};
+module.exports = async (p, shot) => {
+  const E = process.env,
+    ac = async k => {
+      if (k)
+        await p.evaluate(k => {
+          localStorage.setItem('yaren.kayit', k);
+        }, k);
+      await p.reload();
+      await p.waitForFunction(() => window.STEP && document.querySelector('.tbtn'), null, { timeout: 30000 });
+      await p.press('.tbtn .btn');
+      await p.waitForTimeout(400);
+      if (!k) {
+        await p.evaluate(() => {
+          document.querySelector('.sheet input, input').value = 'Deniz';
+          [...document.querySelectorAll('.btn')].find(e => /Masala başla/.test(e.textContent))?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
+          [...document.querySelectorAll('.btn')].find(e => /Masala başla/.test(e.textContent))?.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
+        });
+        await p.waitForTimeout(700);
+      }
+      await p.evaluate(sayfa);
+      await p.evaluate(async () => {
+        await BOT.adv(60, () => window.F?.W && F.hud && !F.busy);
+        await BOT.idle(120);
+      });
+    };
+  const oku = () => p.evaluate(() => (F.save(), localStorage.getItem('yaren.kayit')));
+  let k0 = null;
+  if (E.KAYIT) {
+    k0 = fs.readFileSync(E.KAYIT, 'utf8');
+    const j = JSON.parse(k0);
+    if (!j.fl) k0 = Object.values(j)[0];
+  } else await p.evaluate(() => localStorage.clear());
+  await ac(k0);
+  if (E.ONCE) await p.evaluate(E.ONCE);
+  const t0 = Date.now();
+  if ((E.KIP || 'ana') === 'ana') {
+    const ok = await p.evaluate(bit => GB.yap(() => S.fl[bit]), E.BIT || 'f_ova');
+    console.log(E.BIT, ok ? 'GEÇTİ' : 'KALDI');
+  }
+  const r = await p.evaluate(() => ({ sv: GB.sv, uy: GB.uy, ad: GB.adimlar, yol: Math.round(GB.yol), kac: GB.kac, log: BOT.log.slice(-5), lv: S.team.map(c => c.lv), t: Math.round(S.time / 60) }));
+  console.log(r.ad.join('\n'));
+  console.log('uyarı:', r.uy.length ? '\n  ' + r.uy.join('\n  ') : 'yok', '| yol', r.yol, 'm | kaçış', r.kac, '| günlük', r.log.join(' / '), '| sv', r.lv.join(','), '|', ((Date.now() - t0) / 1000) | 0, 'sn');
+  if (p.errs.length) console.log('HATALAR', [...new Set(p.errs)].slice(0, 6));
+  if (E.YAZ) fs.writeFileSync(E.YAZ, await oku());
+  await shot('son');
+};

@@ -1,6 +1,6 @@
 // Yol bulma: yürünebilir ızgara üstünde hedeften geriye doğru en kısa yol alanı. Kare bütçesini aşmamak için dilim dilim hesaplanır.
 const R = 0.36, // yürüyenin yarıçapı (move: 0.32) ve küçük pay
-  DIK = 1.2, // çıkılabilen en dik eğim (move: 1.35)
+  DIK = 1.0, // çıkılabilen en dik eğim (move: 1.35)
   YON = [
     [1, 0, 1],
     [-1, 0, 1],
@@ -51,9 +51,10 @@ export class YolBul {
       const x = this.x(i),
         z = this.z(i);
       this.Y[i] = this.W.height(x, z);
-      this.B[i] = this.W.walkable(x, z, 1e9) ? 1 : 2;
+      const su = this.W.Z.water; // sığ su yürünür ama pahalıdır (3): kıyıya sıfır gidilmez
+      this.B[i] = this.W.walkable(x, z, 1e9) && !(su && this.Y[i] < su.y - 0.39) ? (su && this.Y[i] < su.y - 0.12 ? 3 : 1) : 2;
     }
-    return this.B[i] === 1 && !this.E[i];
+    return this.B[i] !== 2 && !this.E[i];
   }
   /** engelleri ızgaraya işler; gezen kişiler sayılmaz */
   engeller(gez) {
@@ -80,7 +81,8 @@ export class YolBul {
   /** a hücresinden b hücresine (bitişik) yürünebilir mi */
   gecer(a, b, d) {
     const u = this.Y[b] - this.Y[a];
-    if (u > d * DIK) return false;
+    const k = u > d * 0.9 && !this.W.Z.room && this.W.T.pd(this.x(b), this.z(b)) < 0 && this.W.T.pd(this.x(a), this.z(a)) < 0 ? 1.5 : 1; // yolun ortasında dik geçit
+    if (u > d * DIK * k) return false;
     if (u < 0.1 && u > -0.6) return true;
     // basamak ve köprü kenarı: arada dik bir sıçrama var mı
     const x = this.x(a),
@@ -91,7 +93,7 @@ export class YolBul {
     let y = this.Y[a];
     for (let i = 1; i <= n; i++) {
       const v = this.W.height(x + (p * i) / n, z + (q * i) / n);
-      if (v - y > (d / n) * 1.32) return false;
+      if (v - y > (d / n) * 1.25 * k) return false;
       y = v;
     }
     return true;
@@ -106,6 +108,7 @@ export class YolBul {
     this.hazir = false;
     this.bitti = false;
     this.hn = 0;
+    this.gez = gez;
     this.engeller(gez);
     this.D.fill(1e9);
     this.K.fill(0);
@@ -113,8 +116,8 @@ export class YolBul {
     this.hi.fill(0);
     this.hx = x;
     this.hz = z;
-    // hedefin çevresindeki boş hücreler başlangıçtır
-    for (let R1 = r; R1 < r + 6 && !this.hn; R1 += 0.7) {
+    // hedefin çevresindeki boş hücreler başlangıçtır; uzaktakiler pahalıdır (tezgâh ardındaki kişiye önünden varılır)
+    for (let R1 = r + 2.4; R1 < r + 7 && !this.hn; R1 += 1.2) {
       const u = Math.ceil(R1 / this.h),
         ci = this.ix(x),
         cj = this.ix(z);
@@ -123,7 +126,7 @@ export class YolBul {
           const c = j * this.n + i,
             d = Math.hypot(this.x(c) - x, this.z(c) - z);
           if (d <= R1 && this.yer(c)) {
-            this.D[c] = d;
+            this.D[c] = d + Math.max(0, d - r) * 6;
             this.L[c] = d;
             this.S[c] = c;
             this.it(c);
@@ -191,7 +194,7 @@ export class YolBul {
         if (q > 3 && (E[cj * n + i] || E[j * n + ci])) continue;
         const d = u * this.h,
           pd = W.Z.room ? 0 : W.T.pd(this.x(a), this.z(a)),
-          m = D[c] + d * (pd > 0.4 ? 1.35 : 1);
+          m = D[c] + d * (this.B[a] === 3 ? 4 : pd > 0.4 ? (this.Y[c] - this.Y[a] > d * 0.7 ? 4 : 1.35) : 1);
         if (m >= D[a] || !this.gecer(a, c, d)) continue;
         D[a] = m;
         L[a] = L[c] + d;
@@ -244,16 +247,61 @@ export class YolBul {
     }
     return this.duz(P);
   }
-  /** iki nokta arası düz yürünebilir mi */
+  /** iki nokta arası düz yürünebilir mi: engellere gerçek uzaklık, araziye gerçek eğim */
   acik(a, b) {
-    const L = Math.hypot(b[0] - a[0], b[1] - a[1]),
-      n = Math.max(1, Math.ceil(L / (this.h * 0.7)));
-    let c = this.hucre(a[0], a[1]);
+    const W = this.W,
+      dx = b[0] - a[0],
+      dz = b[1] - a[1],
+      L = Math.hypot(dx, dz) || 1e-6,
+      ux = dx / L,
+      uz = dz / L;
+    for (const c of W.cols) {
+      if (this.gez?.has(c)) continue;
+      const ex = c.x - a[0],
+        ez = c.z - a[1],
+        t = Math.max(0, Math.min(L, ex * ux + ez * uz)),
+        r = c.r + 0.34,
+        px = ex - ux * t,
+        pz = ez - uz * t;
+      if (px * px + pz * pz < r * r) return false;
+    }
+    for (const q of W.boxes) {
+      const ex = a[0] - q.x,
+        ez = a[1] - q.z,
+        w = q.w + 0.34,
+        d = q.d + 0.34;
+      // kutunun kendi eksenlerinde doğru parçası
+      const u = ex * q.c - ez * q.s,
+        v = ex * q.s + ez * q.c,
+        du = dx * q.c - dz * q.s,
+        dv = dx * q.s + dz * q.c;
+      let t0 = 0,
+        t1 = 1;
+      for (const [p, k, m] of [
+        [u, du, w],
+        [v, dv, d],
+      ]) {
+        if (Math.abs(k) < 1e-6) {
+          if (Math.abs(p) >= m) t0 = 2;
+          continue;
+        }
+        const A = (-m - p) / k,
+          B = (m - p) / k;
+        t0 = Math.max(t0, Math.min(A, B));
+        t1 = Math.min(t1, Math.max(A, B));
+      }
+      if (t0 < t1) return false;
+    }
+    const n = Math.ceil(L / 0.13),
+      su = W.Z.water ? Math.min(W.Z.water.y - 0.15, W.height(a[0], a[1]) - 0.02, W.height(b[0], b[1]) - 0.02) : -1e9;
+    let y = W.height(a[0], a[1]);
     for (let i = 1; i <= n; i++) {
-      const e = this.hucre(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n);
-      if (e === c) continue;
-      if (!this.yer(e) || Math.abs(this.Y[e] - this.Y[c]) > 0.55) return false;
-      c = e;
+      const x = a[0] + (dx * i) / n,
+        z = a[1] + (dz * i) / n;
+      const h = W.height(x, z);
+      if (!this.yer(this.hucre(x, z)) || h < su) return false;
+      if (h - y > (L / n) * 1.22 && (h - y > (L / n) * 1.75 || W.Z.room || W.T.pd(x, z) > 0)) return false;
+      y = h;
     }
     return true;
   }

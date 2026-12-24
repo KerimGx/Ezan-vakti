@@ -350,7 +350,9 @@ eklenti({
       alan.adim(F.busy ? 5 : 2.2, p.x, p.z);
       if (kare % 10 === 0) {
         F.kalanYol = alan.hazir ? alan.kalan(p.x, p.z) : null;
-        F.ilk = alan.hazir ? alan.yol(p.x, p.z, 7)?.pop() || null : null;
+        // okun baktığı yer: görüş hattı açık en uzak yol noktası (köşeyi kestirmez)
+        const Y = alan.hazir ? alan.yol(p.x, p.z, 9) : null;
+        F.ilk = Y ? (Y[2] && hyp(Y[1][0] - p.x, Y[1][1] - p.z) < 0.9 ? Y[2] : Y[1] || Y[0]) : null;
       }
     } else F.kalanYol = F.ilk = null;
     const d = y ? hyp(y.x - p.x, y.z - p.z) : 0,

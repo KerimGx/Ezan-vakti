@@ -60,6 +60,7 @@ export const Izci = {
   /** adımın bu bölgedeki karşılığı: { x, z, r, tip: 'yer' | 'kapi' | 'cikis', e, n, engel } */
   yonBul(o) {
     if (!o?.z || !ZONES[o.z]) return null;
+    if (o.z === this.zone && o.x == null) return null; // belli bir noktası yok
     if (o.z === this.zone) return { x: o.x, z: o.y, r: o.r ? Math.max(1.3, o.r * 0.6) : 1.3, tip: 'yer', n: 0 };
     let q = this.rota(this.zone, o.z);
     const engel = q?.kapali || null;
@@ -142,6 +143,7 @@ export const Izci = {
     const y = this.yon;
     if (!y || this.busy) {
       this.hud?.point(null);
+      if (!y) this.hud?.uzaklik(this.adim?.z === this.zone ? 'Bu diyarda' : '');
       return;
     }
     const d = hyp(y.x - this.p.x, y.z - this.p.z);
