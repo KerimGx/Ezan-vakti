@@ -595,7 +595,7 @@ export class Battle {
       };
     if (this.ult && c.boss && !this.rs && !S.ulted && c.hp / stats(c).can < 0.5) return { t: 'ult' };
     if (this.aiS > 1 && !this.wild) {
-      const i = degisSec(b, S, [me]);
+      const i = this.zor ? degisSec(b, S, [me]) : -1;
       if (i >= 0) return { t: 'swap', i };
       const id = ikramSec(b, S, this.canta);
       if (id) return { t: 'ikram', id };

@@ -1,7 +1,7 @@
 // Hikâyede yanında savaşan yol arkadaşları (A.cift): takımları oyuncuya uyar, savaşta iki üç söz söylerler
 import { avgLv, S } from '../game/state.js';
 import { evAt } from './yasam.js';
-import { arasSp, kisi } from './trainers.js';
+import { arasSp } from './trainers.js';
 /** q: zamanlama becerisi · T: [tür, seviye farkı] · soz: durum → sözlerden biri */
 export const ORTAK = {
   aras: {
@@ -48,8 +48,8 @@ export const ORTAK = {
     q: 0.6,
     T: () => [
       ['uckilim', -1],
-      ['atnil', -1],
-      ['leylim', 0],
+      ['yelkenik', -1],
+      ['singirik', 0],
     ],
     soz: {
       basla: ['Çanları duyuyor musun? Rüzgâr bizden yana!'],
@@ -68,7 +68,7 @@ export const ORTAK = {
     T: () => [
       ['testicik', -1],
       ['gergedik', -1],
-      ['kilimbaga', 0],
+      ['devrantas', 0],
     ],
     soz: {
       basla: ['Taş taşın üstüne, omuz omzun yanına!'],
@@ -87,7 +87,7 @@ export const ORTAK = {
     T: () => [
       ['davulcan', -1],
       ['kartopik', -1],
-      ['cakmakik', 0],
+      ['tulumbey', 0],
     ],
     soz: {
       basla: ['Ha uşak ha! Halkaya gir!'],
@@ -106,7 +106,7 @@ export const ortakKur = (id, o = {}) => {
     l = Math.max(5, Math.round(avgLv()) + (o.lv || 0));
   return {
     ad: K.n,
-    hr: kisi(K.m),
+    hr: K.m,
     q: K.q,
     soz: { ...K.soz, ...o.soz },
     T: K.T().map(([s, d]) => [evAt(s, l + d, 1, () => 0), Math.max(2, Math.min(78, l + d))]),

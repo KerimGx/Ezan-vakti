@@ -128,7 +128,7 @@ const B2 = {
   gecit: { lv: [62, 64], tr: ['ipci', 'dinleyen', 'adsiz'], wild: 4 },
   kaf: { lv: [64, 68], tr: ['masalci', 'aynaci', 'tekerlemeci', 'tasadam'], boss: ['gece2', 'unutus'], wild: 8 },
 };
-const HAVUZ = Object.values(SPECIES).filter(s => !s.leg && !s.ev && !['karabasan', 'unutus', 'vefakus'].includes(s.id));
+const HAVUZ = Object.values(SPECIES).filter(s => !s.leg && !s.ev && s.id !== 'karabasan');
 const pot = l => (l > 34 ? 'baklava' : l > 20 ? 'borek' : 'simit');
 export async function campaign(q, a, st, acc, zor = 1) {
   SET.zor = zor;
@@ -183,7 +183,7 @@ export async function campaign(q, a, st, acc, zor = 1) {
   const reis = k => {
     if (k === 'karabasan') return fight(k, [R.make('karabasan', 48, { boss: 3 })], { ai: 3, pot: 4, din: 1 });
     const q = REISLER[k];
-    return fight(k, [R.make(SPECIES[q.sp] ? q.sp : q.yedek, q.lv, { boss: q.boss })], { ai: q.ai, reis: k, pot: 4, din: 1 });
+    return fight(k, [R.make(q.sp, q.lv, { boss: q.boss })], { ai: q.ai, reis: k, pot: 4, din: 1 });
   };
   await hoca('aras0');
   for (const [B, ad] of [

@@ -128,8 +128,8 @@ export const REIS = {
   },
   // ---- İkinci Kitap ----
   beste: {
-    can: 2.05,
-    guc: 1.3,
+    can: 1.2,
+    guc: 0.88,
     n: 'Rüzgâr Çanları',
     ipucu: 'Çanları dinle: rüzgâr <b>senden yanayken</b> vur, ondan yanayken kolla.',
     b: { n: 'İmbat Fırtınası', el: 'yel', pow: 128, an: 'dalga', yaz: 'bütün çanları birden çaldırıyor!' },
@@ -138,8 +138,8 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Çanlar hep bir ağızdan çaldı!', self: { hiz: 1 } }],
   },
   halit: {
-    can: 1.75,
-    guc: 1.3,
+    can: 1.32,
+    guc: 1.03,
     n: 'Taş Kapı',
     ipucu: 'Kapı kapalıyken vuruşlar işlemez: güçlen, iyileş, ışık topla. <b>Kapı açılınca</b> bütün gücünle vur!',
     b: { n: 'Değirmen Taşı', el: 'tas', pow: 132, an: 'yer', yaz: 'kapıyı aralıyor, taş yuvarlanacak!' },
@@ -149,7 +149,7 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Koridorun sonunda bir kapı daha gümbürdedi!', self: { sav: 1 } }],
   },
   gokce: {
-    can: 1.75,
+    can: 1.1,
     guc: 1.1,
     n: 'Hızlanan Horon',
     ipucu: 'Horon her tur hızlanır, vuruşlar sertleşir. <b>Kusursuz</b> zamanlama tempoyu bozar.',
@@ -166,7 +166,7 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Aras güldü: "İşte şimdi başlıyoruz!"', self: { guc: 1 } }],
   },
   aras4: {
-    can: 2,
+    can: 2.2,
     guc: 1.3,
     n: 'Unutulan Arkadaş',
     ipucu: 'Aras seni unutmuş. Her <b>Kusursuz</b> vuruş ona bir anı geri verir; hatırladıkça eli yavaşlar.',
@@ -179,7 +179,7 @@ export const REIS = {
   },
   unutus: {
     can: 1,
-    guc: 0.72,
+    guc: 0.8,
     n: 'Unutuş',
     ipucu: 'Unutuş her evrede bir şeyi unutturur. İyi zamanlanan her vuruş ve korunma onu <b>geri getirir</b>.',
     b: { n: 'Her Şeyi Unut', el: 'golge', pow: 124, an: 'nefes', yaz: 'bembeyaz sisi içine çekiyor!' },
@@ -228,7 +228,7 @@ export const REIS = {
   },
 };
 /** Kaf Dağı'ndaki sınav: aynı gece, daha derin */
-REIS.gece2 = { ...REIS.gece, can: 1.5, guc: 1.3 };
+REIS.gece2 = { ...REIS.gece, can: 1.32, guc: 1.08 };
 /** hangi kitap sayfası: açıkça verilen, hocanın adı, türün adı ya da genel */
 export const reisAdi = (...L) => {
   for (const k of L) {

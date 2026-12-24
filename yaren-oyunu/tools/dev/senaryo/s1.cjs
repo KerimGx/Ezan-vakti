@@ -122,7 +122,7 @@ module.exports = async ({ ac, KAY, ok, bek, sure }) => {
   if (HANGI.includes('degisim')) {
     // hoca kötü eşleşmede yaren değiştiriyor: Yaren değiştiği an dondurulur
     for (let k = 0; k < 6; k++) {
-      await bas("A.duel('muhafiz2')");
+      await bas("A.duel('kandilci')");
       await a.evaluate(() => {
         const s = window.__bt.constructor.prototype;
         if (!s.__e) {

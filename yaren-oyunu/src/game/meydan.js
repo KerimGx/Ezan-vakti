@@ -239,7 +239,7 @@ export class Meydan {
         if (y.s === 'ai' && !y.bos && !y.rs && !this.wild && this.aiS > 1) {
           const b = this.akil(y),
             K = this.canli(1 - y.t).map(q => this.cur(q)),
-            i = degisSec(b, y, K, this.dolu(y));
+            i = this.zor ? degisSec(b, y, K, this.dolu(y)) : -1;
           if (i >= 0) {
             y.degis++;
             y.taze = 3;

@@ -120,8 +120,6 @@ export function cry(sp, p = 1, g = 1) {
     lv = s.b[0] + s.b[2];
   play('ses' + k, (BIG[sp] || Math.max(0.62, 1.55 - lv / 175)) * p * (0.95 + (h % 11) / 100), 0.85 * g);
 }
-/** bu adda bir ezgi var mı (ses listesi yüklenmediyse yok sayılır) */
-export const varMuzik = n => !!man?.mus?.[n];
 export async function music(n, o = {}) {
   if (o.once) {
     const g = cur;

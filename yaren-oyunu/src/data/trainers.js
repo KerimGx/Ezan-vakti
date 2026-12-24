@@ -632,67 +632,49 @@ for (const id of ['lale2', 'poyraz2', 'kaya2', 'yildiz2', 'ayaz2', 'aras3']) {
   };
 }
 // ---- 2.0: İkinci Kitap. Bütün takımlar tek tabloda; yeni türler gelince yalnız burası değişir ----
-/** yeni kişi modelleri gelene kadar benzerleri kullanılır; model eklenince satırı sil */
-export const YEDEK_KISI = {
-  beste: 'koylu1',
-  halit: 'usta',
-  gokce: 'yaprakana',
-  adali_k: 'koylu1',
-  adali_e: 'balikci',
-  derinli_k: 'sifaci',
-  derinli_e: 'madenci',
-  yaylaci_k: 'ciftci',
-  yaylaci_e: 'coban',
-};
-let varMi = () => false;
-/** oyun açılınca model listesi buradan bağlanır: gerçek model geldiyse yedeğe gerek kalmaz */
-export const modelSor = f => {
-  varMi = f;
-};
-export const kisi = m => (varMi(m) ? m : YEDEK_KISI[m] || m);
 /** hoca kimliği → [yarenler]. Son sütun: reis payı (can katı) */
 export const IKINCI = {
   // Açık Deniz
   yelkenci: [
-    ['vatozhan', 49],
+    ['yelkenik', 49],
     ['martireis', 49],
     ['palamir', 50],
   ],
   dalyanci: [
-    ['kilicbey', 49],
+    ['kilicbey', 48],
+    ['dolunaz', 48],
     ['kalkanaga', 49],
-    ['palamir', 50],
   ],
   kayikci: [
-    ['kopuksah', 50],
-    ['sekizbey', 51],
+    ['kopuksah', 49],
+    ['orkahan', 50],
   ],
   // İmbat Adası
   zeytinci: [
-    ['zeytinene', 51],
-    ['ugurhan', 51],
-    ['lulebey', 52],
+    ['zeytinene', 50],
+    ['ugurhan', 50],
+    ['enginarslan', 51],
   ],
   degirmenci: [
     ['degirdev', 52],
-    ['balsultan', 52],
+    ['singirik', 52],
     ['karayel', 52],
   ],
   bagci: [
-    ['bagbozan', 52],
-    ['tilkandil', 53],
+    ['bagbozan', 51],
+    ['zeybeyi', 52],
   ],
   ucurtmaci: [
     ['uckilim', 53],
-    ['posthan', 53],
+    ['singirik', 53],
     ['cikan', 53],
   ],
   beste: [
-    ['cikan', 53],
     ['uckilim', 53],
-    ['nilsuvar', 53],
+    ['yelkenik', 53],
+    ['pansihan', 54],
     ['firtinabey', 54],
-    ['leyleka', 55, 1.5],
+    ['canozan', 55, 1.5],
   ],
   // Güvercin Boğazı
   guvercinci: [
@@ -713,28 +695,28 @@ export const IKINCI = {
   kandilci: [
     ['avizar', 56],
     ['lambacin', 56],
-    ['mehtabi', 56],
+    ['mumyabey', 56],
   ],
   kuyucu: [
     ['kostebey', 56],
     ['tuzkale', 57],
-    ['semavur', 57],
+    ['kuyudede', 57],
   ],
   mahzenci: [
     ['karincabey', 57],
     ['ambarbey', 57],
-    ['merkebey', 57],
+    ['tespihan', 57],
   ],
   kilitci: [
-    ['gulyabani', 58],
-    ['akrebik', 58],
+    ['yankil', 58],
+    ['devrantas', 58],
   ],
   halit: [
-    ['tuzkale', 57],
     ['gergehan', 57],
-    ['kupdede', 57],
+    ['kuyudede', 57],
+    ['tespihan', 58],
     ['demirdoven', 58],
-    ['kilimbaga', 59, 1.45],
+    ['devrantas', 59, 1.45],
   ],
   // Sisli Dere
   cayci: [
@@ -758,26 +740,26 @@ export const IKINCI = {
     ['davulbaz', 60],
   ],
   varagelci: [
-    ['kartalhan', 60],
+    ['serendev', 60],
     ['firtinabey', 61],
     ['karskaz', 61],
   ],
   kovanci: [
-    ['ipekhan', 61],
-    ['balsultan', 61],
-    ['lalezar', 61],
+    ['ipekhan', 60],
+    ['yaylinek', 60],
+    ['lalezar', 60],
   ],
   horoncu: [
     ['horozan', 61],
-    ['yildiray', 62],
+    ['tulumbey', 62],
   ],
   aras4: 'aras',
   gokce: [
-    ['kartalhan', 61],
+    ['muhlamik', 61],
     ['davulbaz', 61],
-    ['kardede', 61],
-    ['yilkihan', 62],
-    ['yildiray', 63, 1.55],
+    ['egreltan', 62],
+    ['yildiray', 62],
+    ['tulumbey', 63, 1.55],
   ],
   aksis1: [
     ['ayulu', 60],
@@ -793,7 +775,7 @@ export const IKINCI = {
     ['demirdoven', 63],
   ],
   dinleyen: [
-    ['karayel', 63],
+    ['yankil', 63],
     ['mehtabi', 63],
   ],
   adsiz: [
@@ -803,14 +785,14 @@ export const IKINCI = {
   ],
   // Kaf Dağı
   masalci: [
-    ['hattatmur', 65],
-    ['uluevren', 65],
-    ['takimyildiz', 65],
+    ['hattatmur', 64],
+    ['uluevren', 64],
+    ['kissahan', 64],
   ],
   aynaci: [
-    ['nazarhan', 65],
     ['peltenur', 65],
     ['incisultan', 66],
+    ['aynacik', 66],
   ],
   tekerlemeci: [
     ['kirkpabuc', 66],
@@ -818,14 +800,14 @@ export const IKINCI = {
     ['tavusnaz', 66],
   ],
   tasadam: [
+    ['erciyan', 65],
     ['tasaslan', 66],
-    ['erciyan', 67],
-    ['boynuzbey', 67],
+    ['merdivan', 66],
   ],
   gece2: [
     ['mehtabi', 65],
     ['nazarhan', 66],
-    ['simcakal', 66],
+    ['kissahan', 66],
     ['karapars', 67, 1.5],
   ],
   aksis2: [
@@ -857,9 +839,7 @@ const kitap = (id, n, m, ai, k, o = {}) => {
   const L = IKINCI[id];
   TR[id] = {
     n,
-    get m() {
-      return kisi(m);
-    },
+    m,
     ai,
     team: L === 'aras' ? ARAS[id] : L.map(([s, l, b]) => (b ? [s, l, { boss: b }] : [s, l])),
     pay: Math.round((L === 'aras' ? 62 : L[0][1]) * 26 * k),
@@ -1028,9 +1008,9 @@ const SONRA = (id, a, L, k) => {
   const T = TR[id];
   yeni(id + '2', T.n, T.m, 3, uy(a, 76, 1, L), k, { t: T.t, boss: 1, win: T.win, canta: ['baklava'] });
 };
-SONRA('beste', 56, [['nilsuvar', -1], ['esinti', -1], ['firtinabey'], ['leyleka', 1, { boss: 1.6 }]], 3.2);
-SONRA('halit', 60, [['kupdede', -1], ['gergehan', -1], ['demirdoven'], ['kilimbaga', 1, { boss: 1.55 }]], 3.3);
-SONRA('gokce', 64, [['kardede', -1], ['davulbaz', -1], ['yilkihan'], ['yildiray', 1, { boss: 1.65 }]], 3.4);
+SONRA('beste', 56, [['nilsuvar', -1], ['esinti', -1], ['firtinabey'], ['canozan', 1, { boss: 1.6 }]], 3.2);
+SONRA('halit', 60, [['kupdede', -1], ['gergehan', -1], ['demirdoven'], ['devrantas', 1, { boss: 1.55 }]], 3.3);
+SONRA('gokce', 64, [['egreltan', -1], ['davulbaz', -1], ['yildiray'], ['tulumbey', 1, { boss: 1.65 }]], 3.4);
 /** Ak Sis'in reisi: arkasında hoca yoktur, savaşı A.reis('unutus') (ya da A.duel('unutus')) kurar */
 TR.unutus = {
   n: 'Unutuş',
@@ -1040,11 +1020,11 @@ TR.unutus = {
   rs: 'unutus',
   reis: 1,
   pay: 0,
-  team: [['karabasan', 70, { boss: 3.4 }]],
+  team: [['unutus', 70, { boss: 3.4 }]],
 };
-/** hocasız büyük reisler: sp yoksa yedek model kullanılır */
+/** hocasız büyük reisler (A.reis) */
 export const REISLER = {
-  unutus: { sp: 'unutus', yedek: 'karabasan', lv: 70, boss: 3.4, ai: 4, ad: 'Unutuş', mus: ['unutus', 'final'] },
+  unutus: { sp: 'unutus', lv: 70, boss: 3.4, ai: 4, mus: 'unutus' },
 };
 /** ustaların son yareni "gözde"dir: biraz daha dayanıklı (reis sayılmaz). Masal'da yoktur */
 const GOZDE = [0, 1.3, 1.45],
@@ -1061,7 +1041,7 @@ export const teamOf = (t, st, make) => {
       t.ai > 1 &&
       L.length > 1 &&
       SET.zor !== 0 &&
-      GOZDE[SET.zor ?? 1] + (L.length < 3 ? 0.75 : 0) + 0.45 * Math.max(0, Math.min(1, (L[L.length - 1].lv - 20) / 30)),
+      GOZDE[SET.zor ?? 1] + (L.length < 3 ? 0.4 : 0) + 0.3 * Math.max(0, Math.min(1, (L[L.length - 1].lv - 20) / 30)),
     c = L[L.length - 1];
   if (g && !c.boss) {
     c.boss = g;

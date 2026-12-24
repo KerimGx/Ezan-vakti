@@ -2,12 +2,12 @@
 import * as THREE from 'three';
 import { E, G, toScreen, tween, wait } from '../core.js';
 import { ZONES } from '../world/zones.js';
-import { Actor, hasModel } from '../gfx/models.js';
+import { Actor } from '../gfx/models.js';
 import { glowSprite } from '../gfx/fx.js';
 import { S, SET, addYaren, avgLv, fl, give, healAll, set } from './state.js';
 import { MAX_LV, make, nameOf, stats } from './rules.js';
 import { SPECIES } from '../data/species.js';
-import { REISLER, TR, reisPay, arasSp, modelSor, starters, teamOf } from '../data/trainers.js';
+import { REISLER, TR, reisPay, arasSp, starters, teamOf } from '../data/trainers.js';
 import { P, STORY } from '../data/story.js';
 import { btn, elTag, h, icon, pic, root } from '../ui/dom.js';
 import { ask, cine, closeDialog, fade, itemToast, modal, say, toast } from '../ui/hud.js';
@@ -15,14 +15,13 @@ import { ring } from '../ui/ring.js';
 import { runBattle } from './battle.js';
 import { MeydanSahne } from './meydansahne.js';
 import { ciftKur } from './cift.js';
-import { cry, music, sfx, varMuzik } from '../audio.js';
+import { cry, music, sfx } from '../audio.js';
 import { openMenu, openShop, openStone, openTakas } from '../ui/menu.js';
 import { OLTA, balikN, oltaAt } from './olta.js';
 import { VK, abdestBoz, bekleSaat, kildi } from './vakit.js';
 import { savas } from './yaban.js';
 import { olay } from './eklenti.js';
 import { F } from './field.js';
-modelSor(hasModel);
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
   r = Math.random,
   hyp = Math.hypot;
@@ -186,18 +185,8 @@ export const A = (F.A = {
   },
   /** hocasız büyük reis (REISLER tablosu): 'unutus'. A.wild gibi true/false döner */
   async reis(k, o = {}) {
-    const q = REISLER[k],
-      m = [].concat(q.mus);
-    return A.wild(SPECIES[q.sp] ? q.sp : q.yedek, q.lv, {
-      boss: q.boss,
-      ai: q.ai,
-      ad: q.ad,
-      reis: k,
-      nobond: 1,
-      noflee: 1,
-      mus: m.find(varMuzik) || m[m.length - 1],
-      ...o,
-    });
+    const q = REISLER[k];
+    return A.wild(q.sp, q.lv, { boss: q.boss, ai: q.ai, reis: k, nobond: 1, noflee: 1, mus: q.mus, ...o });
   },
   /**
    * Yol arkadaşıyla ikili savaş. t: hoca kimliği ya da {foes: [[tür, sv, {boss}], ...], boss, ai, reis, mus, n}
@@ -248,7 +237,7 @@ export const A = (F.A = {
     cine(false);
     closeDialog();
     if (o.boss && !o.reis) o = { ...o, reis: sp };
-    const c = make(sp, lv, { mist: o.mist, boss: o.boss ? o.boss * reisPay(o.reis) : 0, shiny: o.shiny, nick: o.ad });
+    const c = make(sp, lv, { mist: o.mist, boss: o.boss ? o.boss * reisPay(o.reis) : 0, shiny: o.shiny });
     const x = await savas({
       arena: F.W.Z.arena,
       foes: [c],
@@ -683,7 +672,7 @@ export const A = (F.A = {
     healAll();
     let n = 0;
     const pool = Object.values(SPECIES)
-      .filter(s => !s.leg && !s.ev && !['karabasan', 'unutus', 'vefakus'].includes(s.id))
+      .filter(s => !s.leg && !s.ev && s.id !== 'karabasan')
       .map(s => s.id);
     for (;;) {
       const lv0 = Math.round(Math.max(44, Math.min(75, avgLv() - 5)) + n * 0.5),
