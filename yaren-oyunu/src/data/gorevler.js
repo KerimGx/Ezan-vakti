@@ -5,7 +5,6 @@ import { KAYIPLAR, KAYIP, EFSANE, KITAP, kayipAdim } from './story2.js';
 import { GOREV, OZET, eski, gorevEkle, gBul } from './gorev.js';
 import { VAHSI, BALIK } from './yasam.js';
 import { SPECIES } from './species.js';
-import { KYER } from '../world/kultur.js';
 import { KIDS } from '../game/camihayat.js';
 import { SEHIR, Kl, kulN } from '../game/kultur.js';
 import { camiId } from '../world/camiler.js';
@@ -491,8 +490,9 @@ function kulYer() {
     L = [];
   for (const z of SEHIR) {
     if (z === 'kale' && !fl('f_kale')) continue;
-    if (!K.o[z]) L.push({ z, x: KYER[z].oyun[0], y: KYER[z].oyun[1] });
-    else if (!K.z[z]) L.push({ z, x: KYER[z].usta[0], y: KYER[z].usta[1], usta: 1 });
+    const n = k => STORY[z]?.npc.find(n => n.who === k + z) || {};
+    if (!K.o[z]) L.push({ z, x: n('eb_').x, y: n('eb_').z });
+    else if (!K.z[z]) L.push({ z, x: n('us_').x, y: n('us_').z, usta: 1 });
   }
   return yakin(L);
 }

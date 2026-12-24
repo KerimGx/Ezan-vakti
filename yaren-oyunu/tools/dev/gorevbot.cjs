@@ -205,6 +205,48 @@ module.exports = async (p, shot) => {
     const ok = await p.evaluate(bit => GB.yap(() => S.fl[bit]), E.BIT || 'f_ova');
     console.log(E.BIT, ok ? 'GEÇTİ' : 'KALDI');
   }
+  if (E.KIP === 'kes') {
+    // her yeni adımda: kaydet, oyunu kapatıp aç, aynı adım mı; sonra savaşı kaybet, denetim geri geliyor mu; bölgeden çık-gir
+    const UY = [];
+    let son = '',
+      ayni = 0,
+      say = 0,
+      bitti = 0;
+    for (let i = 0; i < 160 && !bitti; i++) {
+      const d = () => p.evaluate(bit => ({ m: GB.metin(), z: F.zone, b: F.busy, x: !!S.fl[bit], env: JSON.stringify([S.money, S.inv, S.team.length + S.box.length]) }), E.BIT);
+      const a = await d();
+      bitti = a.x;
+      if (bitti) break;
+      const key = a.m + a.z;
+      if (key !== son) {
+        son = key;
+        ayni = 0;
+        say++;
+        const k = await oku();
+        UY.push(...(await p.evaluate(() => GB.uy)));
+        await ac(k);
+        const b = await d();
+        if (b.m !== a.m || b.z !== a.z) UY.push(`YÜKLEYİNCE DEĞİŞTİ: ${a.z} ${a.m} → ${b.z} ${b.m}`);
+        if (b.env !== a.env) UY.push(`YÜKLEYİNCE ENVANTER DEĞİŞTİ: ${a.m} ${a.env} → ${b.env}`);
+        await p.evaluate(async () => {
+          GB.yenil = 1;
+          await GB.adim();
+          GB.yenil = 0;
+        });
+        const c = await d();
+        if (c.b) UY.push(`YENİLGİDEN SONRA DENETİM DÖNMEDİ: ${a.m}`);
+      } else if (++ayni > 8) {
+        UY.push('İLERLEMİYOR ' + a.m);
+        break;
+      }
+      await p.evaluate(async () => {
+        BOT.heal();
+        await GB.adim();
+      });
+    }
+    UY.push(...(await p.evaluate(() => GB.uy)));
+    console.log(E.BIT, bitti && !UY.length ? 'GEÇTİ' : 'KALDI', say, 'adım kesildi', UY.length ? '\n  ' + UY.join('\n  ') : '');
+  }
   if (E.KIP === 'yan')
     for (const g of E.GOREV.split(',')) {
       const [id, ver, bit] = g.split(':');

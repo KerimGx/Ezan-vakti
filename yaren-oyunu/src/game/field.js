@@ -481,7 +481,7 @@ export const F = {
             k = n.mk.length > 1 ? 4.6 : 2.1;
           if (Math.abs(q) < 10 * R && s.y > y - k * R && s.y < y + 2.2 * R) s.y = y - k * R;
         }
-      e.style.display = s.v ? '' : 'none';
+      e.style.display = s.v && !(s.y < 8.4 * R && s.x < 33 * R) ? '' : 'none'; // görev kartının altında kalmasın
       e.style.left = s.x + 'px';
       e.style.top = s.y + 'px';
     }
