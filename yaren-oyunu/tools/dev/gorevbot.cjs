@@ -32,6 +32,7 @@ const sayfa = () => {
   G.cev = {};
   B.opt = t => {
     G.soru = t;
+    if (/^\d+\. geceye geç/.test(t)) return S.tower >= 5 ? 1 : 0;
     return G.cev[t] || 0;
   };
   const adimla = window.STEP;
@@ -50,7 +51,7 @@ const sayfa = () => {
     }
     for (const k of ['__izle', '__abdest', '__kible', '__tespih']) if (window[k] && G.el?.[k]) G.el[k](window[k]);
   };
-  const metin = () => `${F.adim?.s} | ${F.adim?.t}`;
+  const metin = () => `${F.adim?.s} | ${F.adim?.t}${F.adim?.k ? ' ' + F.adim.k.join('/') : ''}`;
   G.metin = metin;
   window.SET.oto = 1; // namaz ve umre kendiliğinden kılınsın
   /** ekrandaki yolu izleyerek yürü. dur(): bitti mi */
@@ -153,7 +154,7 @@ const sayfa = () => {
       if (dur()) return true;
       const m = metin() + F.zone;
       if (m === son) {
-        if (++ayni > (G.son === 'Olta At' || F.near?.q ? 14 : 5)) return G.uyar(`İLERLEMİYOR → ${metin()} son eylem: ${G.son}`), false;
+        if (++ayni > (G.son === 'Olta At' || F.near?.q ? 60 : 5)) return G.uyar(`İLERLEMİYOR → ${metin()} son eylem: ${G.son}`), false;
       } else {
         son = m;
         ayni = 0;
