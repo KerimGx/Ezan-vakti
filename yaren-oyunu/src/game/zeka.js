@@ -77,6 +77,7 @@ export function hamleSec(b, S, H) {
   const akil = ai >= 2,
     gelen = akil ? b.gelir() : 0,
     tehlike = akil && gelen >= c.hp,
+    omur = gelen ? c.hp / gelen - 0.6 : 2,
     oyn = OYNAK[ai] ?? 0.25;
   let top = 0,
     oldur = false;
@@ -131,6 +132,7 @@ export function hamleSec(b, S, H) {
         if (m.en) s += rahat && S.en < 3 ? 0.5 : 0;
         if (m.st) s += d.st || oldur ? 0 : 0.85 * m.st[1] * (dh > 0.45 ? 1 : 0.4);
         if (m.foe) s += oldur || S.f2 ? 0.03 : 0.46 * (dh > 0.5 ? 1 : 0.5);
+        s *= 0.7 * Math.min(1, omur);
       }
       s *= 1 + (r() - 0.5) * oyn;
       if (s > bs) {

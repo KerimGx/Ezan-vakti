@@ -1,7 +1,7 @@
 // Çok kişilik savaş kuralları: arkadaş düellosu (1'e 1) ve ikili savaş (2'ye 2). Görüntüden ve ağdan bağımsızdır.
 // İki cihazda aynı tohum ve aynı girdilerle adım adım aynı yürür: sonucu etkileyen her rastgelelik this.r() ile çekilir.
 // io: sec(b,y) seçim · vurus(b,y,m) · kalkan(b,y,m) · sonraki(b,y) · bag(b,y,yag) · ev(tür, veri, b)
-import { stats, stage, applyItem, bondChance, nameOf, MAX_EN, KOL, AHENK, ahenk, ahenkIsle, ekGuc } from './rules.js';
+import { stats, stage, applyItem, bondChance, nameOf, MAX_EN, KOL, AHENK, ahenk, ahenkIsle, ekGuc, kademe } from './rules.js';
 import { Reis, genis, unuttu } from './reis.js';
 import { aiSev, degisSec, hamleSec, ikramSec, siradaki } from './zeka.js';
 import { SPECIES } from '../data/species.js';
@@ -146,7 +146,7 @@ export class Meydan {
         (!sil && SPECIES[a.sp].el.includes(m.el) ? 1.2 : 1) *
         k *
         (a.st === 'urkek' ? 0.72 : 1) *
-        (y.s === 'ai' ? this.easy : 1) *
+        (y.s === 'ai' ? this.easy * kademe(a.lv, this.zor) : 1) *
         (1 + this.yor * 0.12) *
         ekGuc(m, d) *
         (y.s !== 'ai' || this.zor > 1 ? 1 + AHENK * ahenk(y, m) : 1) *

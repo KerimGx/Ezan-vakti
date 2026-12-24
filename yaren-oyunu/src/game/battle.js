@@ -4,7 +4,7 @@ import { G, wait, tween, damp, E, toScreen } from '../core.js';
 import { World } from '../world/world.js';
 import { Actor } from '../gfx/models.js';
 import { Particles } from '../gfx/particles.js';
-import { Battle, zorluk, stats, nameOf, need, bondChance, canUse, MAX_EN, canEvolve, evolve } from './rules.js';
+import { Battle, UZUN, zorluk, stats, nameOf, need, bondChance, canUse, MAX_EN, canEvolve, evolve } from './rules.js';
 import { MOVES } from '../data/moves.js';
 import { SPECIES, suda } from '../data/species.js';
 import { savasHavuz } from '../world/props2.js';
@@ -133,7 +133,7 @@ export class BattleScene {
     G.cam.fov = 30;
     G.cam.updateProjectionMatrix();
     this.foeBase = this.foes[0];
-    const boss = this.foes.some(c => c.boss);
+    const boss = this.foes.some(c => c.boss && !c.basi);
     music(this.mus || (this.trainer?.boss || boss ? 'boss' : 'savas'));
     const io = {
       ev: (t, d) => this['e_' + t]?.(d),
@@ -252,7 +252,7 @@ export class BattleScene {
       B = this.B.S[s];
     if (o.c !== c) {
       o.c = c;
-      o.nm.textContent = (c.basi ? 'Sürü Başı ' : c.mist ? 'Sisli ' : '') + nameOf(c) + (c.sh ? ' ✦' : '');
+      o.nm.textContent = (c.basi === 1 ? 'Sürü Başı ' : c.mist ? 'Sisli ' : '') + nameOf(c) + (c.sh ? ' ✦' : '');
       o.els.replaceChildren(...SPECIES[c.sp].el.map(e => elIcon(e, 'sm')));
       quick = true;
       if (s) o.hp.replaceChildren(...(this.trainer ? this.foes.map(() => h('i')) : []));
@@ -543,7 +543,7 @@ export class BattleScene {
       cry(f.sp);
       show(this.C[1].el, true);
       this.card(1, true);
-      this.say(`${f.basi ? 'Sürü başı' : f.mist ? 'Sisli' : 'Yabani'} <b>${SPECIES[f.sp].n}</b> belirdi!${f.sh ? ' <b>Işıltılı!</b>' : ''}`, 1.7);
+      this.say(`${f.basi === 1 ? 'Sürü başı' : f.mist ? 'Sisli' : 'Yabani'} <b>${SPECIES[f.sp].n}</b> belirdi!${f.sh ? ' <b>Işıltılı!</b>' : ''}`, 1.7);
       if (f.sh) sfx('isilti');
       if (this.foes.length === 1 && f.boss) G.shake = 0.3;
       await wait(1.15);
@@ -731,6 +731,7 @@ export class BattleScene {
     await wait(0.5);
   }
   async e_round() {
+    if (this.B.round === UZUN) this.say('Savaş uzadı! Artık vuruşlar ağırlaşıyor, şifa azalıyor.', 3.5);
     this.card(0);
     this.card(1);
     if (this.B.rs) this.rsYaz(1);
@@ -800,7 +801,13 @@ export class BattleScene {
   }
   async e_enter({ s, forced }) {
     this.shot('idle');
-    if (!this.wild || s === 0) this.say(s ? `${this.trainer.n}: Sıra sende <b>${nameOf(this.B.cur(1))}</b>!` : `Hadi <b>${nameOf(this.B.cur(0))}</b>!`, 1.2);
+    if (!this.wild || s === 0)
+      this.say(
+        s
+          ? `${this.trainer.n}: ${this.ct(1).basi ? 'Hadi gözdem, göster kendini' : 'Sıra sende'} <b>${nameOf(this.B.cur(1))}</b>!`
+          : `Hadi <b>${nameOf(this.B.cur(0))}</b>!`,
+        1.2,
+      );
     await this.enter(s, true);
   }
   async e_item({ id, c, r }) {
@@ -919,7 +926,7 @@ export class BattleScene {
       await this.newCard(c, w);
       return;
     }
-    await this.odul(Math.round((this.trainer ? this.trainer.pay || 100 : 6 + this.foes[0].lv * 2.2) * zorluk(SET.zor).odul * (this.foes[0].basi ? 3 : 1)));
+    await this.odul(Math.round((this.trainer ? this.trainer.pay || 100 : 6 + this.foes[0].lv * 2.2) * zorluk(SET.zor).odul * (this.foes[0].basi === 1 ? 3 : 1)));
   }
   /** kazanç penceresi, yeni hareketler ve büyüme */
   async odul(pay, baslik = 'Kazandın!', ek = null) {

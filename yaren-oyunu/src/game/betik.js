@@ -4,8 +4,8 @@ import { E, G, toScreen, tween, wait } from '../core.js';
 import { ZONES } from '../world/zones.js';
 import { Actor, hasModel } from '../gfx/models.js';
 import { glowSprite } from '../gfx/fx.js';
-import { S, addYaren, avgLv, fl, give, healAll, set } from './state.js';
-import { make, nameOf, stats } from './rules.js';
+import { S, SET, addYaren, avgLv, fl, give, healAll, set } from './state.js';
+import { MAX_LV, make, nameOf, stats } from './rules.js';
 import { SPECIES } from '../data/species.js';
 import { REISLER, TR, arasSp, modelSor, starters, teamOf } from '../data/trainers.js';
 import { P, STORY } from '../data/story.js';
@@ -673,20 +673,32 @@ export const A = (F.A = {
     F.save();
   },
   async tower() {
-    await A.say(P.gece, 'Bin Bir Gece sınavına hoş geldin. Her gecede üç yaren, arada dinlenmek yok. En iyi derecen: ' + (S.tower || 0) + '.');
+    await A.say(
+      P.gece,
+      'Bin Bir Gece sınavına hoş geldin. Her gecede üç yaren, arada dinlenmek yok. Beş gecede bir gecenin reisi çıkar, sonra gecenin huyu değişir. En iyi derecen: ' +
+        (S.tower || 0) +
+        '.',
+    );
     if ((await A.ask(['Başlayalım', 'Vazgeç'])) !== 0) return;
     healAll();
     let n = 0;
     const pool = Object.values(SPECIES)
-      .filter(s => !s.leg && !s.ev)
+      .filter(s => !s.leg && !s.ev && !['karabasan', 'unutus', 'vefakus'].includes(s.id))
       .map(s => s.id);
     for (;;) {
-      const lv = Math.round(Math.max(46, Math.min(60, avgLv() - 3)) + n * 0.8),
-        foes = [0, 1, 2].map(() => make(pool[(r() * pool.length) | 0], Math.min(60, lv)));
+      const lv0 = Math.round(Math.max(44, Math.min(75, avgLv() - 5)) + n * 0.5),
+        lv = Math.min(MAX_LV, lv0),
+        reis = n % 5 === 4,
+        foes = [0, 1, 2].map(i => make(pool[(r() * pool.length) | 0], lv, reis && i === 2 ? { boss: 1.5 } : {})),
+        saha = n < 5 ? null : GECE[(((n / 5) | 0) - 1) % GECE.length];
       const x = await runBattle({
         arena: ['cayir', 'kiyi', 'kanyon', 'magara', 'kar', 'sis'][n % 6],
-        trainer: { n: `${n + 1}. Gece`, m: 'golge', ai: 3, pay: 300 + n * 60 },
+        trainer: { n: `${n + 1}. Gece`, m: 'golge', ai: 3, pay: 300 + n * 60, t: reis ? 'Gecenin reisi bekliyor' : saha?.n },
         foes,
+        saha,
+        reis: reis ? GREIS[((n / 5) | 0) % GREIS.length] : null,
+        canta: n > 9 ? ['baklava'] : [],
+        ease: (SET.zor ? 0.52 : 0.8) * (1 + Math.max(0, lv0 - MAX_LV) * 0.03), // üst üste savaş: her gece yumuşak, yorgunluk birikir
         ...F.bopt(),
         back: () => {
           F.W.apply();
@@ -704,9 +716,11 @@ export const A = (F.A = {
       if (n % 5 === 0) {
         A.give('ceviz', 2);
         A.give('mesir', 1);
+        healAll();
+        await A.say(P.gece, 'Reisin gecesi bitti. Birer bardak çay için, yarenlerin soluklansın.');
       }
       S.team.forEach(c => {
-        if (c.hp > 0) c.hp = Math.min(stats(c).can, (c.hp + stats(c).can * 0.3) | 0);
+        if (c.hp > 0) c.hp = Math.min(stats(c).can, (c.hp + stats(c).can * 0.5) | 0);
       });
       F.save();
       if ((await A.ask([`${n + 1}. geceye geç`, 'Burada bitir'])) !== 0) break;
@@ -723,6 +737,17 @@ export const A = (F.A = {
     }
   },
 });
+/** Bin Bir Gece'nin kuralları: ilk beş gece sade, sonra her beş gecede bir değişir (rules.js saha) */
+const GECE = [
+    { n: 'Rüzgârlı gece', d: 'yel vuruşları güçlenir.', el: 'yel', k: 1.3 },
+    { n: 'Yıldızlı gece', d: 'Işık iki kat hızlı dolar.', el: 'isik', k: 1, isik: 1 },
+    { n: 'Ayazlı gece', d: 'buz vuruşları güçlenir.', el: 'buz', k: 1.3 },
+    { n: 'Ters gece', d: 'yavaş olan önce davranır.', el: 'golge', k: 1, ters: 1 },
+    { n: 'Kalkanlı gece', d: 'herkes savaşa kalkanla başlar.', el: 'tas', k: 1, kalkan: 0.2 },
+    { n: 'Kuru gece', d: 'şifa yarıya iner.', el: 'koz', k: 1.15, sifa: 0.5 },
+    { n: 'Dolunay', d: 'bütün vuruşlar güçlenir.', el: 'isik', k: 1, hepsi: 1.2 },
+  ],
+  GREIS = ['genel', 'yaprak', 'kaya', 'elvan', 'yildiz', 'ayaz', 'beste', 'gokce'];
 const KAYIP = ['f_liman', 'f_orman', 'f_bozkir'];
 const ease = k => 1 - 0.08 * Math.min(4, S.yen?.[k] || 0),
   lost = k => {

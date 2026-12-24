@@ -12,7 +12,7 @@ import { Actor, modelInfo } from '../gfx/models.js';
 import { ZONES, outer } from '../world/zones.js';
 import { SPECIES } from '../data/species.js';
 import { evAt } from '../data/yasam.js';
-import { make, stats, heal } from './rules.js';
+import { MAX_LV, heal, make, stats, zorluk } from './rules.js';
 import { sec, seviye } from './canli.js';
 import { h, icon, pic, tap, btn, root, itIcon } from '../ui/dom.js';
 import { fade, ask, toast, closeDialog, cine } from '../ui/hud.js';
@@ -506,7 +506,7 @@ export const Ark = {
       const a0 = E.ad;
       E.ad = adTemiz(m.ad);
       E.hr = hrTemiz(m.hr);
-      E.lv = cl(m.lv | 0, 0, 60);
+      E.lv = cl(m.lv | 0, 0, MAX_LV);
       E.n = cl(m.n | 0, 0, 5);
       E.fo = Array.isArray(m.fo) && SPECIES[m.fo[0]] ? [m.fo[0], m.fo[1] ? 1 : 0] : null;
       if (a0 !== E.ad && this.gor) this.kaldir();
@@ -721,6 +721,9 @@ export const Ark = {
       ai: c.ai | 0,
       ult: c.ul ? 1 : 0,
       ease: +c.ez || 1,
+      zor: cl(c.zr ?? 1, 0, 2) | 0,
+      reis: typeof c.rs === 'string' ? c.rs.slice(0, 20) : null,
+      canta: (Array.isArray(c.ck) ? c.ck : []).filter(i => ITEMS[i]).slice(0, 3),
       nobond: c.nb ? 1 : 0,
       iri: c.nt?.i === 2 ? 1 : 0,
       bagKim: c.bk ?? null,
@@ -764,7 +767,7 @@ export const Ark = {
     const a = avgLv(),
       t = S.team.map(c => c.lv),
       f = Math.max(...foes.map(c => c.lv));
-    return { lo: Math.max(1, Math.round(a) - 2), hi: Math.min(60, Math.max(...t, f) + 1) };
+    return { lo: Math.max(1, Math.round(a) - 2), hi: Math.min(MAX_LV, Math.max(...t, f) + 1) };
   },
   // ---------- ikili savaş ----------
   /** tek kişilik savaş başlarken çağrılır; arkadaş katılmazsa null döner ve savaş her zamanki gibi oynanır */
@@ -819,7 +822,7 @@ export const Ark = {
         foes[0] = { ...x, boss: +((x.boss || 1) * 1.75).toFixed(2) };
         heal(foes[0]);
       }
-      const ez = +(([0.72, 1, 1.25][SET.zor] || 1) * (o.ease || 1)).toFixed(3),
+      const ez = +(zorluk(SET.zor).gelen * (o.ease || 1)).toFixed(3),
         pay = o.trainer ? Math.round(o.trainer.pay || 100) : Math.round(6 + f0.lv * 2.2);
       const c = {
         t: 'c=',
@@ -832,6 +835,9 @@ export const Ark = {
         ai: o.trainer?.ai ?? (o.ai || 0),
         ul: o.ult || o.trainer?.boss ? 1 : 0,
         ez,
+        zr: SET.zor,
+        rs: o.reis || null,
+        ck: o.canta || o.trainer?.canta,
         nb: o.nobond ? 1 : 0,
         bk: sade ? null : 0,
         nf: o.wild && !o.noflee ? 0 : 1,
@@ -937,7 +943,7 @@ export const Ark = {
       al = Object.values(SPECIES)
         .filter(s => !s.leg && !s.su)
         .map(s => s.id),
-      lv = cl(L + N.k + i * 2, 3, 60),
+      lv = cl(L + N.k + i * 2, 3, MAX_LV),
       bir = o => {
         const L2 = lv > 26 ? pool : al;
         let sp;
@@ -979,7 +985,7 @@ export const Ark = {
         return;
       }
       const L = Math.round(avgLv()),
-        lb = this.denge([{ lv: cl(L + NOBET[z].k, 3, 60) }]);
+        lb = this.denge([{ lv: cl(L + NOBET[z].k, 3, MAX_LV) }]);
       let A = S.team.map(x => paketle(x, 1)),
         B = m.T,
         onceki = [],
@@ -1001,7 +1007,9 @@ export const Ark = {
             w: 1,
             ai: NOBET[z].ai,
             ul: i === 2 && z > 0 ? 1 : 0,
-            ez: +([0.8, 1, 1.2][SET.zor] || 1),
+            ez: zorluk(SET.zor).gelen,
+            zr: SET.zor,
+            rs: 'nobet',
             nb: 1,
             nf: 1,
             mu: i === 2 ? 'boss' : null,

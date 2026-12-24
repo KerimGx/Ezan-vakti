@@ -19,11 +19,11 @@ export function seviye(F, lv) {
   let n;
   if (lv) n = lv[0] + ((r() * (lv[1] - lv[0] + 1)) | 0);
   else {
-    const [a, b] = Z.lvA || [2, 50];
+    const [a, b] = Z.lvA || [2, 66];
     n = cl(Math.round(avgLv() - 2.5 + r() * 3), a, b);
   }
   if (fl('son')) n = Math.max(n, Math.round(avgLv() - 8 + r() * 4));
-  return cl(n, 2, 58);
+  return cl(n, 2, 76);
 }
 export const sec = t => {
   let u = r() * t.reduce((a, q) => a + q[1], 0);

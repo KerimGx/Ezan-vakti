@@ -108,7 +108,7 @@ export class MeydanSahne extends BattleScene {
     this.shot('idle');
     G.cam.fov = Math.max(30, Math.min(38, 2 * Math.atan(0.563 / G.cam.aspect) * 57.3));
     G.cam.updateProjectionMatrix();
-    music(this.mus || (!ik || this.trainer?.boss || this.foes.some(c => c.boss) ? 'boss' : 'savas'));
+    music(this.mus || (!ik || this.trainer?.boss || this.foes.some(c => c.boss && !c.basi) ? 'boss' : 'savas'));
     const io = this.kopru.io(this);
     this.B = new Meydan({
       tur: this.tur,
@@ -214,7 +214,7 @@ export class MeydanSahne extends BattleScene {
       k = Math.max(0, c.hp / M.can);
     if (o.c !== c) {
       o.c = c;
-      o.nm.textContent = (c.basi ? 'Sürü Başı ' : c.mist ? 'Sisli ' : '') + nameOf(c) + (c.sh ? ' ✦' : '');
+      o.nm.textContent = (c.basi === 1 ? 'Sürü Başı ' : c.mist ? 'Sisli ' : '') + nameOf(c) + (c.sh ? ' ✦' : '');
       o.els.replaceChildren(...SPECIES[c.sp].el.map(e => elIcon(e, 'sm')));
       quick = true;
       if (this.rk(n)) o.hp.replaceChildren(...(this.wild || n === this.rakN[1] || y.team.length < 2 ? [] : y.team.map(() => h('i'))));
@@ -653,7 +653,7 @@ export class MeydanSahne extends BattleScene {
       this.say(
         L.length > 1
           ? `Yabani <b>${SPECIES[L[0].sp].n}</b> ve <b>${SPECIES[L[1].sp].n}</b> belirdi!`
-          : `${L[0].basi ? 'Sürü başı' : L[0].mist ? 'Sisli' : 'Yabani'} <b>${SPECIES[L[0].sp].n}</b> belirdi!`,
+          : `${L[0].basi === 1 ? 'Sürü başı' : L[0].mist ? 'Sisli' : 'Yabani'} <b>${SPECIES[L[0].sp].n}</b> belirdi!`,
         1.8,
       );
       await wait(1.1);

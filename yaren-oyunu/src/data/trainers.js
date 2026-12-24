@@ -1,5 +1,6 @@
-import { avgLv } from '../game/state.js';
+import { SET, avgLv } from '../game/state.js';
 import { evAt } from './yasam.js';
+import { REIS, reisAdi } from './reisler.js';
 // Düellocular. team: [tür, seviye, seçenek]. ai: 1 acemi, 2 usta, 3 bekçi
 export const starters = ['kozkuzu', 'suvan', 'findicik'];
 const LINE = { kozkuzu: ['kozkuzu', 'korkoc', 'volkoc'], suvan: ['suvan', 'dalvan', 'sahvan'], findicik: ['findicik', 'findayi', 'ulufindik'] };
@@ -161,8 +162,8 @@ export const TR = {
     m: 'nine',
     ai: 2,
     team: [
-      ['kilimbaga', 20],
-      ['gelinsah', 20],
+      ['kilimbaga', 18],
+      ['gelinsah', 18],
     ],
     pay: 300,
     pre: 'Her düğüm bir sabır ister yavrum. Seninkini görelim.',
@@ -210,6 +211,7 @@ export const TR = {
     post: 'Ustanın kapısındaki zinciri çözdük, git hadi.',
   },
   kaya: {
+    canta: ['borek'],
     n: 'Usta Kaya',
     t: 'Vadi Bekçisi',
     m: 'bekci3',
@@ -277,6 +279,7 @@ export const TR = {
     win: 'Artık yenilmek canımı sıkmıyor. Seninle yürümek güzel.',
   },
   yildiz: {
+    canta: ['baklava'],
     n: 'Yıldız',
     t: 'Mağara Bekçisi',
     m: 'bekci4',
@@ -333,6 +336,7 @@ export const TR = {
     post: 'Gece Hanım eskiden böyle değildi.',
   },
   ayaz: {
+    canta: ['baklava'],
     n: 'Ayaz',
     t: 'Doruk Bekçisi',
     m: 'bekci5',
@@ -390,6 +394,7 @@ export const TR = {
     post: 'Hanımıma nazik davran, olur mu?',
   },
   gece: {
+    canta: ['baklava', 'baklava'],
     n: 'Gece Hanım',
     t: "Sis Loncası'nın Başı",
     m: 'gece',
@@ -654,8 +659,8 @@ export const IKINCI = {
     ['palamir', 50],
   ],
   dalyanci: [
-    ['kilicbey', 50],
-    ['kalkanaga', 50],
+    ['kilicbey', 49],
+    ['kalkanaga', 49],
     ['palamir', 50],
   ],
   kayikci: [
@@ -683,6 +688,7 @@ export const IKINCI = {
     ['cikan', 53],
   ],
   beste: [
+    ['cikan', 53],
     ['uckilim', 53],
     ['nilsuvar', 53],
     ['firtinabey', 54],
@@ -724,6 +730,7 @@ export const IKINCI = {
     ['akrebik', 58],
   ],
   halit: [
+    ['tuzkale', 57],
     ['gergehan', 57],
     ['kupdede', 57],
     ['demirdoven', 58],
@@ -766,6 +773,7 @@ export const IKINCI = {
   ],
   aras4: 'aras',
   gokce: [
+    ['kartalhan', 61],
     ['davulbaz', 61],
     ['kardede', 61],
     ['yilkihan', 62],
@@ -775,9 +783,8 @@ export const IKINCI = {
     ['ayulu', 60],
     ['karayaras', 60],
     ['mehtabi', 61],
-    ['hayalbaz', 61],
-    ['simcakal', 62],
-    ['karapars', 62],
+    ['simcakal', 61],
+    ['karapars', 61],
   ],
   // Zümrüt Geçit
   ipci: [
@@ -1039,4 +1046,33 @@ TR.unutus = {
 export const REISLER = {
   unutus: { sp: 'unutus', yedek: 'karabasan', lv: 70, boss: 3.4, ai: 4, ad: 'Unutuş', mus: ['unutus', 'final'] },
 };
-export const teamOf = (t, st, make) => (typeof t.team === 'function' ? t.team(st) : t.team).map(([s, l, o]) => make(s, l, o));
+/** ustaların son yareni "gözde"dir: biraz daha dayanıklı (reis sayılmaz). Masal'da yoktur */
+const GOZDE = [0, 1.3, 1.45],
+  /** bekçilerin reisi: Masal'da yazıldığı kadar, öbürlerinde reis kitabındaki can kadar daha dayanıklı */
+  REISCAN = [0, 1, 1.35];
+export const teamOf = (t, st, make) => {
+  const L = (typeof t.team === 'function' ? t.team(st) : t.team).map(([s, l, o]) => make(s, l, o)),
+    g =
+      !t.boss &&
+      !t.reis &&
+      !t.cift &&
+      t.ai > 1 &&
+      L.length > 1 &&
+      SET.zor !== 0 &&
+      GOZDE[SET.zor ?? 1] + (L.length < 3 ? 0.75 : 0) + 0.45 * Math.max(0, Math.min(1, (L[L.length - 1].lv - 20) / 30)),
+    c = L[L.length - 1];
+  if (g && !c.boss) {
+    c.boss = g;
+    c.basi = 2;
+    c.hp = Math.round(c.hp * g);
+  }
+  if (t.boss)
+    for (const c of L)
+      if (c.boss) {
+        const k = 1 + REISCAN[SET.zor ?? 1] * ((REIS[reisAdi(t.rs || t.id)].can || 1.3) - 1);
+        c.boss *= k;
+        c.hp = Math.round(c.hp * k);
+      }
+  return L;
+};
+for (const k in TR) TR[k].id = k;

@@ -11,10 +11,12 @@ export const MAX_LV = 80,
   KOL = 0.5;
 /** zorluk: 0 Masal, 1 Yolcu, 2 Usta. gelen: rakibin hasar çarpanı, odul: akçe ve tecrübe çarpanı */
 export const ZOR = [
-  { n: 'Masal', gelen: 0.72, odul: 1 },
-  { n: 'Yolcu', gelen: 1, odul: 1 },
-  { n: 'Usta', gelen: 1.12, odul: 1.25 },
+  { n: 'Masal', gelen: 0.72, odul: 1, d: 'Rahat bir yolculuk. Rakipler yumuşak vurur, yaren değiştirmez.' },
+  { n: 'Yolcu', gelen: 1.1, odul: 1, d: 'Dengeli. Ustalar düşünür, reisler kendi oyununu oynar.' },
+  { n: 'Usta', gelen: 1.25, odul: 1.25, d: 'Zorlu. Her hoca akıllı oynar; akçe ve tecrübe dörtte bir fazladır.' },
 ];
+/** yol uzadıkça rakipler de ustalaşır: takım beş kişi olunca (sv 16-32) vuruşları kademe kademe ağırlaşır. Masal'da yoktur */
+export const kademe = (lv, zor) => (zor ? 1 + 0.35 * Math.max(0, Math.min(1, (lv - 16) / 16)) : 1);
 export const zorluk = z => ZOR[z] || ZOR[1];
 let uid = 1;
 export const setUid = n => {
@@ -108,7 +110,10 @@ export function evolve(c, to) {
 export const xpFor = (foe, c, trainer) => {
   const s = SPECIES[foe.sp],
     tot = (s.b[0] + s.b[1] + s.b[2] + s.b[3]) / 4;
-  return (need(foe.lv) / 2.9) * Math.max(0.3, Math.min(2.2, (foe.lv / c.lv) ** 1.8)) * (trainer ? 1.35 : 1) * (0.85 + tot / 330);
+  // 48'den sonra yol uzar; rakibini geçen yaren yavaşlar, geride kalan çabuk yetişir
+  const uzun = 1 + 0.7 * Math.max(0, Math.min(1, (foe.lv - 46) / 8)),
+    fazla = Math.max(0.2, 1 - 0.13 * Math.max(0, c.lv - foe.lv - 1));
+  return (need(foe.lv) / (2.9 * uzun)) * Math.max(0.3, Math.min(2.2, (foe.lv / c.lv) ** 1.8)) * fazla * (trainer ? 1.35 : 1) * (0.85 + tot / 330);
 };
 export function bondChance(foe, oil, q, extra = 0) {
   const h = foe.hp / stats(foe).can,
@@ -117,7 +122,8 @@ export function bondChance(foe, oil, q, extra = 0) {
 }
 
 /** Ahenk: art arda farklı elementle vurdukça küçük ek (en çok üç basamak) */
-export const AHENK = 0.08;
+export const UZUN = 20;
+export const AHENK = 0.06;
 export const ahenk = (S, m) => (S.zin?.el && S.zin.el !== m.el ? Math.min(3, S.zin.n + 1) : 0);
 export const ahenkIsle = (S, m) => {
   S.zin = { el: m.el, n: ahenk(S, m) };
@@ -193,6 +199,10 @@ export class Battle {
     const c = this.cur(s);
     return stats(c).hiz * stage(this.S[s].sg.hiz) * (c.st === 'donuk' ? 0.5 : 1);
   }
+  /** uzayan savaşta yorgunluk: 20. turdan sonra vuruşlar ağırlaşır, şifa azalır (savaş kilitlenmez) */
+  get yor() {
+    return Math.max(0, this.round - UZUN);
+  }
   /** beklenen hasar (zamanlama hariç) */
   dmg(s, m, o = {}) {
     const a = this.cur(s),
@@ -211,11 +221,12 @@ export class Battle {
         (!sil && SPECIES[a.sp].el.includes(m.el) ? 1.2 : 1) *
         k *
         (a.st === 'urkek' ? 0.72 : 1) *
-        (s === 1 ? this.easy : 1) *
+        (s === 1 ? this.easy * kademe(a.lv, this.zor) : 1) *
         ekGuc(m, d) *
         (s === 0 || this.zor > 1 ? 1 + AHENK * ahenk(S, m) : 1) *
         (sh ? (sh.el === m.el ? sh.k : 1) * (sh.hepsi || 1) : 1) *
         (this.rs ? (s === 0 ? this.rs.al(m) : this.rs.ver(m, this.S[0], d)) : 1) *
+        (1 + this.yor * 0.08) *
         (o.t || 1),
     };
   }
@@ -468,7 +479,7 @@ export class Battle {
     } else await this.ev('support', { s, m });
     if (m.heal) {
       const M = stats(c).can,
-        h = Math.min(M - c.hp, Math.round(((M * m.heal) / (c.boss || 1)) * (this.saha?.sifa ?? 1)));
+        h = Math.min(M - c.hp, Math.round(((M * m.heal) / (c.boss || 1)) * (this.saha?.sifa ?? 1) * Math.max(0.2, 1 - this.yor * 0.08)));
       c.hp += h;
       await this.ev('heal', { s, n: h });
     }
@@ -536,7 +547,13 @@ export class Battle {
       await this.ev('faint', { s: 1 });
       const gain = [];
       for (const c of this.S[0].team) {
-        const n = Math.round(xpFor(f, c, !this.wild) * (this.xpk || 1) * zorluk(this.zor).odul * (f.basi ? 1.5 : 1) * (c.hp <= 0 ? 0.5 : this.part.has(c.id) ? 1 : 0.65));
+        const n = Math.round(
+          xpFor(f, c, !this.wild) *
+            (this.xpk || 1) *
+            zorluk(this.zor).odul *
+            (f.basi === 1 ? 1.5 : f.basi ? 1.15 : 1) *
+            (c.hp <= 0 ? 0.5 : this.part.has(c.id) ? 1 : 0.65),
+        );
         const from = { lv: c.lv, xp: c.xp };
         gain.push({ c, n, from, ups: addXp(c, n) });
       }
