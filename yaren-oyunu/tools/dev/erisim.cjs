@@ -51,6 +51,8 @@ module.exports = async p => {
         hed = [...bas];
       for (const n of F.npcs) hed.push({ ad: 'kişi ' + n.n, x: n.x, z: n.z, r: 1.6 });
       for (const o of F.story.obj || []) hed.push({ ad: `nesne ${o.t || o.id || o.m} (${o.x},${o.z})`, x: o.x, z: o.z, r: Math.max(1.5, (o.r || 1.4) + 0.2) });
+      for (const [x, z] of F.pl?.bead || []) hed.push({ ad: `boncuk (${x},${z})`, x, z, r: 1.1 });
+      for (const [x, z] of F.pl?.chest || []) hed.push({ ad: `sandık (${x},${z})`, x, z, r: 1.7 });
       if (Z.shrine) hed.push({ ad: 'Fener Taşı', x: Z.shrine.x, z: Z.shrine.z, r: 2.2 });
       for (const q of __dev.GOREV)
         try {

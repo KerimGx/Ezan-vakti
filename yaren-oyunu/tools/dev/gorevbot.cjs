@@ -41,6 +41,9 @@ const sayfa = () => {
     if (o?.hal === 'vur') o.dokun();
     else if (o?.hal === 'cek') o.tut(o.ge < 0.55 && !o.as ? 1 : 0);
     if (window.__kart) window.__kart(1);
+    const ab = window.__abdest && !G.abd && [...document.querySelectorAll('.abw .btn')].find(e => /Göster/.test(e.textContent));
+    if (ab) B.click(ab);
+    G.abd = !!window.__abdest;
     if (G.soru && /Yok, öyle değil/.test(document.querySelector('.dlg')?.textContent || '')) {
       G.cev[G.soru] = (G.cev[G.soru] || 0) + 1;
       G.soru = null;
@@ -49,6 +52,7 @@ const sayfa = () => {
   };
   const metin = () => `${F.adim?.s} | ${F.adim?.t}`;
   G.metin = metin;
+  window.SET.oto = 1; // namaz ve umre kendiliğinden kılınsın
   /** ekrandaki yolu izleyerek yürü. dur(): bitti mi */
   G.yuru = async (dur, max = 90) => {
     let x = F.p.x,

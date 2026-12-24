@@ -37,6 +37,8 @@ export const Izci = {
   },
   /** şu an gösterilen adım: geçici hedef, umre, izlenen görev ya da ana hikâye. tur: 'yol' | 'ana' | 'yan' */
   etkin() {
+    const g = this.hedef;
+    if (g && (g.bit?.() || S.time > g.son)) this.hedef = null;
     if (this.hedef) return { ...this.hedef, tur: 'yol' };
     const u = umreAdim();
     if (u) return { ...u, tur: 'ana' };
@@ -53,8 +55,9 @@ export const Izci = {
     this.hedef = null;
     this.refresh();
   },
+  /** geçici hedef: varınca (ya da bit() tutunca), en geç dört dakikada kendiliğinden kalkar */
   hedefKoy(o) {
-    this.hedef = { s: 'Yol', ...o };
+    this.hedef = { s: 'Yol', son: S.time + 240, ...o };
     this.refresh();
   },
   /** adımın bu bölgedeki karşılığı: { x, z, r, tip: 'yer' | 'kapi' | 'cikis', e, n, engel } */
@@ -147,7 +150,7 @@ export const Izci = {
       return;
     }
     const d = hyp(y.x - this.p.x, y.z - this.p.z);
-    if (this.hedef && y.tip === 'yer' && d < 3) {
+    if (this.hedef && !this.hedef.bit && y.tip === 'yer' && d < 3) {
       this.hedef = null;
       this.refresh();
       return;

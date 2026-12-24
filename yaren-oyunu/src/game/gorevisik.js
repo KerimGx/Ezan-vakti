@@ -5,8 +5,8 @@ import { S, fl, set } from './state.js';
 import { eklenti, olay } from './eklenti.js';
 import { YolBul } from './yolbul.js';
 import { F } from './field.js';
-import { GOREV, gBitti } from '../data/gorev.js';
-import { gorevTamamla } from '../data/gorevler.js';
+import { GOREV, eski, gBitti } from '../data/gorev.js';
+import '../data/gorevler.js';
 import { btn, h, html, icon, root } from '../ui/dom.js';
 import { odulRozet } from '../ui/gorev.js';
 import { toast } from '../ui/hud.js';
@@ -224,7 +224,7 @@ function tersYon(dt) {
 }
 // ---------- görev tamamlandı ----------
 function bitenBak() {
-  gorevTamamla();
+  eski.tamamla();
   const L = GOREV.filter(gBitti);
   if (!biten) {
     biten = new Set(L.map(q => q.id));
