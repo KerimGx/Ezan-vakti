@@ -145,6 +145,8 @@ export const F = {
         menu: t => this.menu(t),
         action: () => this.action(),
         dost: () => G.ark?.panel(),
+        gorev: () => this.menu('gorev'),
+        iz: () => this.izGoster(),
         busy: () => this.busy > 0,
         vakit: () => {
           if (!this.busy) this.run(() => this.namazPanel());
@@ -574,8 +576,10 @@ export const F = {
     if (d.pre) await d.pre(this.A);
     else if (t.pre) await say(who, t.pre);
     if (await this.A.duel(d.tr)) {
+      const odul = d.odul && this.A.odul(d.odul);
       if (d.post) await d.post(this.A);
       else if (t.win) await say(who, t.win);
+      odul?.();
       if (d.block) {
         const a = n.a,
           x0 = n.x;
