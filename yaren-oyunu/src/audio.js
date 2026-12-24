@@ -94,6 +94,8 @@ export function sfx(n, o = {}) {
   const i = k > 1 ? 1 + ((Math.random() * k) | 0) : '';
   play(n + i, (o.r || 1) * (n === 'adim' || n === 'adim_kar' || n === 'konus' ? 0.92 + Math.random() * 0.16 : 1), o.g || 1);
 }
+/** ses paketinde varsa n, yoksa yedek çalar */
+export const sfxYa = (n, yedek) => sfx(man?.fx?.[n] || man?.v?.[n] ? n : yedek);
 const BIG = {
   karabasan: 0.55,
   sahmeran: 0.8,

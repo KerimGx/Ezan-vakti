@@ -1,0 +1,273 @@
+// Yol bulma: yürünebilir ızgara üstünde hedeften geriye doğru en kısa yol alanı. Kare bütçesini aşmamak için dilim dilim hesaplanır.
+const R = 0.36, // yürüyenin yarıçapı (move: 0.32) ve küçük pay
+  DIK = 1.2, // çıkılabilen en dik eğim (move: 1.35)
+  YON = [
+    [1, 0, 1],
+    [-1, 0, 1],
+    [0, 1, 1],
+    [0, -1, 1],
+    [1, 1, Math.SQRT2],
+    [1, -1, Math.SQRT2],
+    [-1, 1, Math.SQRT2],
+    [-1, -1, Math.SQRT2],
+  ];
+export class YolBul {
+  constructor(W) {
+    const q = W.Z.room;
+    this.W = W;
+    this.h = q ? 0.4 : 0.6;
+    const o = (this.o = q ? Math.max(q.w, q.d, (q.R || 0) * 2) / 2 + 2.4 : W.T.off - 2),
+      n = (this.n = Math.floor((o * 2) / this.h) + 1),
+      N = n * n;
+    this.Y = new Float32Array(N); // yükseklik
+    this.B = new Uint8Array(N); // 0 bakılmadı, 1 yürünür, 2 su ya da sınır dışı
+    this.E = new Uint8Array(N); // engel
+    this.D = new Float32Array(N); // hedefe maliyet
+    this.L = new Float32Array(N); // hedefe metre
+    this.S = new Int32Array(N); // sıradaki hücre
+    this.K = new Uint8Array(N); // kesinleşti
+    this.hp = new Int32Array(N); // yığın
+    this.hi = new Int32Array(N); // yığındaki yeri + 1
+    this.hn = 0;
+    this.key = '';
+    this.imza = '';
+    this.hazir = false;
+  }
+  ix(v) {
+    return Math.max(0, Math.min(this.n - 1, Math.round((v + this.o) / this.h)));
+  }
+  x(i) {
+    return (i % this.n) * this.h - this.o;
+  }
+  z(i) {
+    return ((i / this.n) | 0) * this.h - this.o;
+  }
+  hucre(x, z) {
+    return this.ix(z) * this.n + this.ix(x);
+  }
+  /** arazi: ilk bakışta hesaplanır, bölge boyunca saklanır */
+  yer(i) {
+    if (!this.B[i]) {
+      const x = this.x(i),
+        z = this.z(i);
+      this.Y[i] = this.W.height(x, z);
+      this.B[i] = this.W.walkable(x, z, 1e9) ? 1 : 2;
+    }
+    return this.B[i] === 1 && !this.E[i];
+  }
+  /** engelleri ızgaraya işler; gezen kişiler sayılmaz */
+  engeller(gez) {
+    const { E, W, h, n, o } = this;
+    E.fill(0);
+    const isle = (x, z, u, f) => {
+      const a = Math.max(0, Math.ceil((x - u + o) / h)),
+        b = Math.min(n - 1, Math.floor((x + u + o) / h)),
+        c = Math.max(0, Math.ceil((z - u + o) / h)),
+        d = Math.min(n - 1, Math.floor((z + u + o) / h));
+      for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) if (f(i * h - o - x, j * h - o - z)) E[j * n + i] = 1;
+    };
+    for (const c of W.cols) {
+      if (gez?.has(c)) continue;
+      const r = c.r + R;
+      isle(c.x, c.z, r, (x, z) => x * x + z * z < r * r);
+    }
+    for (const b of W.boxes) {
+      const w = b.w + R,
+        d = b.d + R;
+      isle(b.x, b.z, Math.hypot(w, d), (x, z) => Math.abs(x * b.c - z * b.s) < w && Math.abs(x * b.s + z * b.c) < d);
+    }
+  }
+  /** a hücresinden b hücresine (bitişik) yürünebilir mi */
+  gecer(a, b, d) {
+    const u = this.Y[b] - this.Y[a];
+    if (u > d * DIK) return false;
+    if (u < 0.1 && u > -0.6) return true;
+    // basamak ve köprü kenarı: arada dik bir sıçrama var mı
+    const x = this.x(a),
+      z = this.z(a),
+      p = this.x(b) - x,
+      q = this.z(b) - z,
+      n = 5;
+    let y = this.Y[a];
+    for (let i = 1; i <= n; i++) {
+      const v = this.W.height(x + (p * i) / n, z + (q * i) / n);
+      if (v - y > (d / n) * 1.32) return false;
+      y = v;
+    }
+    return true;
+  }
+  /** yeni hedef: aynıysa bir şey yapmaz. r: hedefe ne kadar yaklaşmak yeter */
+  iste(x, z, r, gez) {
+    const im = this.W.cols.length + ':' + this.W.boxes.length,
+      k = x.toFixed(1) + ',' + z.toFixed(1);
+    if (this.key === k && this.imza === im) return;
+    this.key = k;
+    this.imza = im;
+    this.hazir = false;
+    this.bitti = false;
+    this.hn = 0;
+    this.engeller(gez);
+    this.D.fill(1e9);
+    this.K.fill(0);
+    this.S.fill(-1);
+    this.hi.fill(0);
+    this.hx = x;
+    this.hz = z;
+    // hedefin çevresindeki boş hücreler başlangıçtır
+    for (let R1 = r; R1 < r + 6 && !this.hn; R1 += 0.7) {
+      const u = Math.ceil(R1 / this.h),
+        ci = this.ix(x),
+        cj = this.ix(z);
+      for (let j = Math.max(0, cj - u); j <= Math.min(this.n - 1, cj + u); j++)
+        for (let i = Math.max(0, ci - u); i <= Math.min(this.n - 1, ci + u); i++) {
+          const c = j * this.n + i,
+            d = Math.hypot(this.x(c) - x, this.z(c) - z);
+          if (d <= R1 && this.yer(c)) {
+            this.D[c] = d;
+            this.L[c] = d;
+            this.S[c] = c;
+            this.it(c);
+          }
+        }
+    }
+    if (!this.hn) this.bitti = true;
+  }
+  it(c) {
+    let i = this.hi[c] ? this.hi[c] - 1 : this.hn++;
+    const { hp, hi, D } = this,
+      d = D[c];
+    while (i > 0) {
+      const p = (i - 1) >> 1;
+      if (D[hp[p]] <= d) break;
+      hp[i] = hp[p];
+      hi[hp[i]] = i + 1;
+      i = p;
+    }
+    hp[i] = c;
+    hi[c] = i + 1;
+  }
+  cek() {
+    const { hp, hi, D } = this,
+      c = hp[0],
+      s = hp[--this.hn],
+      n = this.hn;
+    hi[c] = 0;
+    if (n) {
+      let i = 0;
+      const d = D[s];
+      for (;;) {
+        let k = 2 * i + 1;
+        if (k >= n) break;
+        if (k + 1 < n && D[hp[k + 1]] < D[hp[k]]) k++;
+        if (D[hp[k]] >= d) break;
+        hp[i] = hp[k];
+        hi[hp[i]] = i + 1;
+        i = k;
+      }
+      hp[i] = s;
+      hi[s] = i + 1;
+    }
+    return c;
+  }
+  /** en çok ms kadar çalışır; oyuncunun hücresine ulaşılınca hazir olur, kalanı sonraki karelerde sürer */
+  adim(ms, px, pz) {
+    if (this.bitti || !this.key) return;
+    const t0 = performance.now(),
+      { n, D, L, S, K, E, W } = this;
+    let say = 0;
+    while (this.hn) {
+      if ((++say & 63) === 0 && performance.now() - t0 > ms) break;
+      const c = this.cek();
+      K[c] = 1;
+      const ci = c % n,
+        cj = (c / n) | 0;
+      for (let q = 0; q < 8; q++) {
+        const [dx, dz, u] = YON[q],
+          i = ci + dx,
+          j = cj + dz;
+        if (i < 0 || j < 0 || i >= n || j >= n) continue;
+        const a = j * n + i;
+        if (K[a] || !this.yer(a)) continue;
+        if (q > 3 && (E[cj * n + i] || E[j * n + ci])) continue;
+        const d = u * this.h,
+          pd = W.Z.room ? 0 : W.T.pd(this.x(a), this.z(a)),
+          m = D[c] + d * (pd > 0.4 ? 1.35 : 1);
+        if (m >= D[a] || !this.gecer(a, c, d)) continue;
+        D[a] = m;
+        L[a] = L[c] + d;
+        S[a] = c;
+        this.it(a);
+      }
+    }
+    if (!this.hn) this.bitti = true;
+    if (this.bitti || this.yakinH(px, pz) >= 0) this.hazir = true;
+  }
+  /** noktaya en yakın, yolu bilinen hücre (yoksa -1) */
+  yakinH(x, z) {
+    const ci = this.ix(x),
+      cj = this.ix(z),
+      { n, K, D } = this;
+    let b = -1,
+      bd = 1e9;
+    for (let u = 0; u <= 3; u++) {
+      for (let j = Math.max(0, cj - u); j <= Math.min(n - 1, cj + u); j++)
+        for (let i = Math.max(0, ci - u); i <= Math.min(n - 1, ci + u); i++) {
+          const c = j * n + i;
+          if (!K[c]) continue;
+          const d = D[c] + Math.hypot(this.x(c) - x, this.z(c) - z) * 1.6;
+          if (d < bd) {
+            bd = d;
+            b = c;
+          }
+        }
+      if (b >= 0) return b;
+    }
+    return -1;
+  }
+  /** noktadan hedefe kalan yürüme yolu (metre); bilinmiyorsa null */
+  kalan(x, z) {
+    const c = this.key ? this.yakinH(x, z) : -1;
+    return c < 0 ? null : this.L[c];
+  }
+  /** noktadan hedefe yol: [[x, z], …] (en çok uz metre). Ulaşılamıyorsa null */
+  yol(x, z, uz = 1e9) {
+    let c = this.yakinH(x, z);
+    if (c < 0) return null;
+    const P = [];
+    let g = 0;
+    for (let k = 0; k < 4000; k++) {
+      P.push([this.x(c), this.z(c)]);
+      const s = this.S[c];
+      if (s === c || s < 0 || g > uz) break;
+      g += Math.hypot(this.x(s) - this.x(c), this.z(s) - this.z(c));
+      c = s;
+    }
+    return this.duz(P);
+  }
+  /** iki nokta arası düz yürünebilir mi */
+  acik(a, b) {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]),
+      n = Math.max(1, Math.ceil(L / (this.h * 0.7)));
+    let c = this.hucre(a[0], a[1]);
+    for (let i = 1; i <= n; i++) {
+      const e = this.hucre(a[0] + ((b[0] - a[0]) * i) / n, a[1] + ((b[1] - a[1]) * i) / n);
+      if (e === c) continue;
+      if (!this.yer(e) || Math.abs(this.Y[e] - this.Y[c]) > 0.55) return false;
+      c = e;
+    }
+    return true;
+  }
+  /** basamaklı ızgara yolunu düzleştirir */
+  duz(P) {
+    if (P.length < 3) return P;
+    const Q = [P[0]];
+    let i = 0;
+    while (i < P.length - 1) {
+      let j = Math.min(P.length - 1, i + 14);
+      while (j > i + 1 && !this.acik(P[i], P[j])) j--;
+      Q.push(P[j]);
+      i = j;
+    }
+    return Q;
+  }
+}

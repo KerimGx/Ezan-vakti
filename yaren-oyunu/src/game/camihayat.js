@@ -49,7 +49,8 @@ const SAYFA = [
   ['Cemaatle kılınan namaz, tek başına kılınan namazdan yirmi yedi derece daha üstündür.', 'Hadis, Tirmizî'],
   ['Yol üstünde insanlara zarar veren bir dal vardı. Bir adam o dalı yoldan uzaklaştırdı ve bundan dolayı cennete girdi.', 'Hadis, İbn Mâce'],
 ];
-const KIDS = Object.keys(IMAM),
+export const KIDS = Object.keys(IMAM);
+const
   gezilen = () => KIDS.filter(k => fl('v_' + camiId(k))).length;
 for (const k of KIDS) P['im_' + k] = { n: IMAM[k][0], m: IMAM[k][1], pt: k.length % 2 ? 0.78 : 0.84 };
 SIDE.push(
@@ -213,14 +214,19 @@ async function imamla(F, A, k) {
   } else if (!fl('imam_' + k)) {
     set('imam_' + k);
     await A.say(I, `Hoş geldin {ad}. Ben ${I.n}. ${soz}`);
-    if (gezilen() >= 10 && !fl('q_cami')) {
-      set('q_cami');
-      await A.say(I, 'Demek on şehrin onuna da uğradın! Ayağına toz değmiş, kalbine nur.');
-      A.money(1500);
-      A.give('gok_yag', 3);
-      A.give('ceviz', 2);
-      save();
-    }
+  }
+  // hangi imamla konuşulursa konuşulsun: on caminin onu da görüldüyse
+  if (gezilen() >= KIDS.length && !fl('q_cami')) {
+    set('q_cami');
+    const g = A.odul(
+      [
+        ['gok_yag', 3],
+        ['ceviz', 2],
+      ],
+      1500,
+    );
+    await A.say(I, 'Demek on şehrin onuna da uğradın! Ayağına toz değmiş, kalbine nur.');
+    g();
   }
   for (;;) {
     const v = simdiki(),
