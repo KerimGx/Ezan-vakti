@@ -762,11 +762,11 @@ export const IKINCI = {
     ['tulumbey', 63, 1.55],
   ],
   aksis1: [
-    ['ayulu', 60],
-    ['karayaras', 60],
-    ['mehtabi', 61],
-    ['simcakal', 61],
-    ['karapars', 61],
+    ['ayulu', 59],
+    ['karayaras', 59],
+    ['mehtabi', 60],
+    ['simcakal', 60],
+    ['karapars', 60],
   ],
   // Zümrüt Geçit
   ipci: [
