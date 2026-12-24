@@ -8,6 +8,7 @@ import { yollar, YOL_IDS } from './yollar.js';
 import { camiler } from './camiler.js';
 import { MEKKE } from './mekke.js';
 import { kultur } from './kultur.js';
+import { YENI3, YENI3_AR } from './zones3.js';
 const S = Math.sin,
   C = Math.cos,
   PI = Math.PI,
@@ -728,6 +729,18 @@ export const ZONES = {
       },
       {
         pts: [
+          [12, -4],
+          [24, -4],
+          [36, -5.4],
+          [48, -5.4],
+          [66, -6],
+        ],
+        w: 1.7,
+        soft: 5,
+        max: 4.4,
+      },
+      {
+        pts: [
           [-4, 2],
           [-10, -12],
           [-18, -24],
@@ -770,8 +783,18 @@ export const ZONES = {
       { x: 0, z: 58, r: 3, to: 'bozkir', at: 'n', name: 'Tuz Gölü Bozkırı', need: 'f_vadi' },
       { x: -58, z: 6, r: 3, to: 'ova', at: 'e', name: 'Gelincik Ovası' },
       { x: 0, z: -51, r: 2.6, to: 'magara', at: 's', name: 'Kristal Mağara', need: 'f_vadi' },
+      {
+        x: 58,
+        z: -6,
+        r: 3,
+        to: 'derin',
+        at: 'w',
+        name: 'Derin Şehir',
+        need: 'f_ada',
+        msg: "Ak Sis kanyonun ağzını doldurmuş, güvercinler bile yolunu bulamıyor. Önce İmbat Adası'nın feneri yanmalı.",
+      },
     ],
-    entry: { w: { x: -53, z: 6.5, ry: PI / 2 }, n: { x: 0, z: -45, ry: 0 }, s: { x: 0, z: 52, ry: PI } },
+    entry: { e: { x: 52, z: -6, ry: -PI / 2 }, w: { x: -53, z: 6.5, ry: PI / 2 }, n: { x: 0, z: -45, ry: 0 }, s: { x: 0, z: 52, ry: PI } },
     wild: [
       {
         x: -28,
@@ -910,6 +933,7 @@ export const ZONES = {
       { x: -5, z: 31, r: 3, h: 0.9 },
       { x: 24, z: 8, r: 4, h: 0.9 },
       { x: -24, z: 8, r: 4, h: 0.9 },
+      { x: -25.6, z: 14, r: 2, h: 1, fall: 2.4 },
       { x: 18, z: -22, r: 4, h: 0.9 },
       { x: -18, z: -22, r: 4, h: 0.9 },
     ],
@@ -955,8 +979,9 @@ export const ZONES = {
     exits: [
       { x: 0, z: 44, r: 2.6, to: 'vadi', at: 'n', name: 'Peri Vadisi' },
       { x: 0, z: -43, r: 2.6, to: 'doruk', at: 's', name: 'Ak Doruk', need: 'f_magara' },
+      { x: -26.6, z: 14.8, r: 1.1, to: 'gz_ayna', at: 'a', name: 'Ayna Mağarası', gizli: 1 },
     ],
-    entry: { s: { x: 0, z: 38, ry: PI }, n: { x: 0, z: -37, ry: 0 } },
+    entry: { gz: { x: -22.4, z: 11.8, ry: 2.07 }, s: { x: 0, z: 38, ry: PI }, n: { x: 0, z: -37, ry: 0 } },
     wild: [
       {
         x: -20,
@@ -1272,8 +1297,11 @@ export const ZONES = {
         w: 1.4,
       },
     ],
-    exits: [{ x: 0, z: 52, r: 3, to: 'doruk', at: 'n', name: 'Ak Doruk' }],
-    entry: { s: { x: 0, z: 46, ry: PI } },
+    exits: [
+      { x: 0, z: 52, r: 3, to: 'doruk', at: 'n', name: 'Ak Doruk' },
+      { x: -30.5, z: 22.4, r: 1.1, to: 'gz_sarnic', at: 'a', name: 'Batık Sarnıç', gizli: 1 },
+    ],
+    entry: { gz: { x: -26.4, z: 22.2, ry: PI / 2 }, s: { x: 0, z: 46, ry: PI } },
     wild: [
       {
         x: -22,
@@ -1406,8 +1434,8 @@ export const ARENAS = {
   },
 };
 // ---- yeni diyarlar, canlılar ve iç mekânlar ----
-Object.assign(ZONES, YENI, MEKKE);
-Object.assign(ARENAS, YENI_AR);
+Object.assign(ZONES, YENI, MEKKE, YENI3);
+Object.assign(ARENAS, YENI_AR, YENI3_AR);
 yollar(ZONES);
 kultur(ZONES);
 camiler(ZONES);

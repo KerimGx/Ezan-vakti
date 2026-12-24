@@ -105,4 +105,64 @@ export const LOOT = {
     ['altin_yag', 3],
     ['ayran', 3],
   ],
+  ada: [
+    ['altin_yag', 3],
+    ['kabuk', 8],
+    ['baklava', 2],
+    ['ceviz', 2],
+    ['gok_yag', 2],
+  ],
+  derin: [
+    ['gok_yag', 2],
+    ['ceviz', 2],
+    ['mesir', 1],
+    ['borek', 4],
+    ['gok_yag', 3],
+  ],
+  yayla: [
+    ['cay', 5],
+    ['gok_yag', 2],
+    ['mesir', 1],
+    ['ayran', 6],
+    ['ceviz', 3],
+  ],
+  kaf: [
+    ['gok_yag', 4],
+    ['mesir', 2],
+    ['ceviz', 3],
+    ['baklava', 4],
+    ['mesir', 2],
+  ],
+  yol_ada: [
+    ['kabuk', 10],
+    ['altin_yag', 3],
+    ['ceviz', 1],
+  ],
+  yol_derin: [
+    ['ayran', 4],
+    ['gok_yag', 1],
+    ['altin_yag', 3],
+  ],
+  yol_yayla: [
+    ['cay', 4],
+    ['gok_yag', 2],
+    ['ceviz', 1],
+  ],
+  yol_kaf: [
+    ['gok_yag', 3],
+    ['mesir', 1],
+    ['ceviz', 2],
+  ],
+  gz_sarnic: [
+    ['gok_yag', 3],
+    ['mesir', 1],
+  ],
+  gz_kovuk: [
+    ['ceviz', 2],
+    ['altin_yag', 5],
+  ],
+  gz_ayna: [
+    ['mesir', 1],
+    ['gok_yag', 3],
+  ],
 };
