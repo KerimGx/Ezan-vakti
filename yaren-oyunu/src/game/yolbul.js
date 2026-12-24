@@ -22,6 +22,7 @@ export class YolBul {
     this.Y = new Float32Array(N); // yükseklik
     this.B = new Uint8Array(N); // 0 bakılmadı, 1 yürünür, 2 su ya da sınır dışı
     this.E = new Uint8Array(N); // engel
+    this.C = new Uint8Array(N); // hedef olmayan kapı ve geçitlerin önü: uzak durulur
     this.D = new Float32Array(N); // hedefe maliyet
     this.L = new Float32Array(N); // hedefe metre
     this.S = new Int32Array(N); // sıradaki hücre
@@ -78,6 +79,21 @@ export class YolBul {
       isle(b.x, b.z, Math.hypot(w, d), (x, z) => Math.abs(x * b.c - z * b.s) < w && Math.abs(x * b.s + z * b.c) < d);
     }
   }
+  /** hedef olmayan kapıların ve çıkışların önünden geçilmez (yanlışlıkla içeri girilmesin) */
+  kapilar(x, z) {
+    const { C, h, n, o } = this,
+      Z = this.W.Z;
+    C.fill(0);
+    for (const k of [...(Z.doors || []), ...(Z.exits || [])]) {
+      const kx = k.x + (k.nx || 0) * 0.4,
+        kz = k.z + (k.nz || 0) * 0.4,
+        r = k.nx != null ? 2 : (k.r || 1) + 0.5;
+      if (Math.hypot(kx - x, kz - z) < r + 1.6) continue;
+      for (let j = Math.max(0, Math.ceil((kz - r + o) / h)); j <= Math.min(n - 1, (kz + r + o) / h); j++)
+        for (let i = Math.max(0, Math.ceil((kx - r + o) / h)); i <= Math.min(n - 1, (kx + r + o) / h); i++)
+          if (Math.hypot(i * h - o - kx, j * h - o - kz) < r) C[j * n + i] = 1;
+    }
+  }
   /** a hücresinden b hücresine (bitişik) yürünebilir mi */
   gecer(a, b, d) {
     const u = this.Y[b] - this.Y[a];
@@ -110,6 +126,7 @@ export class YolBul {
     this.hn = 0;
     this.gez = gez;
     this.engeller(gez);
+    this.kapilar(x, z);
     this.D.fill(1e9);
     this.K.fill(0);
     this.S.fill(-1);
@@ -194,7 +211,7 @@ export class YolBul {
         if (q > 3 && (E[cj * n + i] || E[j * n + ci])) continue;
         const d = u * this.h,
           pd = W.Z.room ? 0 : W.T.pd(this.x(a), this.z(a)),
-          m = D[c] + d * (this.B[a] === 3 ? 4 : pd > 0.4 ? (this.Y[c] - this.Y[a] > d * 0.7 ? 4 : 1.35) : 1);
+          m = D[c] + d * (this.C[a] ? 6 : this.B[a] === 3 ? 4 : pd > 0.4 ? (this.Y[c] - this.Y[a] > d * 0.7 ? 4 : 1.35) : 1);
         if (m >= D[a] || !this.gecer(a, c, d)) continue;
         D[a] = m;
         L[a] = L[c] + d;
@@ -293,13 +310,15 @@ export class YolBul {
       if (t0 < t1) return false;
     }
     const n = Math.ceil(L / 0.13),
+      k0 = this.C[this.hucre(a[0], a[1])] || this.C[this.hucre(b[0], b[1])], // zaten kapı önündeyse serbest
       su = W.Z.water ? Math.min(W.Z.water.y - 0.15, W.height(a[0], a[1]) - 0.02, W.height(b[0], b[1]) - 0.02) : -1e9;
     let y = W.height(a[0], a[1]);
     for (let i = 1; i <= n; i++) {
       const x = a[0] + (dx * i) / n,
         z = a[1] + (dz * i) / n;
       const h = W.height(x, z);
-      if (!this.yer(this.hucre(x, z)) || h < su) return false;
+      const e = this.hucre(x, z);
+      if (!this.yer(e) || h < su || (this.C[e] && !k0)) return false;
       if (h - y > (L / n) * 1.22 && (h - y > (L / n) * 1.75 || W.Z.room || W.T.pd(x, z) > 0)) return false;
       y = h;
     }

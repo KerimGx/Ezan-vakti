@@ -27,6 +27,26 @@ const sayfa = () => {
       if (G.yenil || !B.bond || S.got[q.foe.sp]) for (const c of kay.team) c.hp = Math.min(c.hp, 1);
     },
   });
+  // olta: vurunca çek, misinayı kopmadan sar; kart çıkınca yareni al
+  // bilmece: yanlış çıkan seçeneği unutmaz, sonrakini dener
+  G.cev = {};
+  B.opt = t => {
+    G.soru = t;
+    return G.cev[t] || 0;
+  };
+  const adimla = window.STEP;
+  window.STEP = (...a) => {
+    adimla(...a);
+    const o = window.__olta;
+    if (o?.hal === 'vur') o.dokun();
+    else if (o?.hal === 'cek') o.tut(o.ge < 0.55 && !o.as ? 1 : 0);
+    if (window.__kart) window.__kart(1);
+    if (G.soru && /Yok, öyle değil/.test(document.querySelector('.dlg')?.textContent || '')) {
+      G.cev[G.soru] = (G.cev[G.soru] || 0) + 1;
+      G.soru = null;
+    }
+    for (const k of ['__izle', '__abdest', '__kible', '__tespih']) if (window[k] && G.el?.[k]) G.el[k](window[k]);
+  };
   const metin = () => `${F.adim?.s} | ${F.adim?.t}`;
   G.metin = metin;
   /** ekrandaki yolu izleyerek yürü. dur(): bitti mi */
@@ -99,7 +119,11 @@ const sayfa = () => {
       if (F.zone !== z0 && F.yon && metin() === m0 && F.yon.n >= n0) G.uyar(`OK YAKLAŞTIRMIYOR ${z0} → ${F.zone} ${m0}`);
       return true;
     }
-    const son = () => F.zone !== z0 || metin() !== m0 || hyp(F.yon?.x - F.p.x, F.yon?.z - F.p.z) < 1.6 || (F.near && hyp(F.yon?.x - F.p.x, F.yon?.z - F.p.z) < 2.6);
+    const kim = F.npcs.find(n => hyp(n.x - y0.x, n.z - y0.z) < 1.2),
+      son = () => {
+        const d = hyp(F.yon?.x - F.p.x, F.yon?.z - F.p.z);
+        return F.zone !== z0 || metin() !== m0 || d < 1.4 || (F.near && d < 2.6 && (kim ? F.near.n === kim : F.near.o ? hyp(F.near.o.x - y0.x, F.near.o.z - y0.z) < 1.4 : !F.near.n));
+      };
     await G.yuru(son);
     if (F.zone === z0 && metin() === m0 && !F.busy) {
       for (let k = 0; k < 8 && !F.near && !F.busy; k++) {
@@ -118,14 +142,14 @@ const sayfa = () => {
     return true;
   };
   /** koşul gerçekleşene dek ekrandaki görevi yap */
-  G.yap = async (dur, max = 60) => {
+  G.yap = async (dur, max = 160) => {
     let son = '',
       ayni = 0;
     for (let k = 0; k < max; k++) {
       if (dur()) return true;
       const m = metin() + F.zone;
       if (m === son) {
-        if (++ayni > 5) return G.uyar(`İLERLEMİYOR → ${metin()} son eylem: ${G.son}`), false;
+        if (++ayni > (G.son === 'Olta At' || F.near?.q ? 14 : 5)) return G.uyar(`İLERLEMİYOR → ${metin()} son eylem: ${G.son}`), false;
       } else {
         son = m;
         ayni = 0;
@@ -177,7 +201,32 @@ module.exports = async (p, shot) => {
     const ok = await p.evaluate(bit => GB.yap(() => S.fl[bit]), E.BIT || 'f_ova');
     console.log(E.BIT, ok ? 'GEÇTİ' : 'KALDI');
   }
-  const r = await p.evaluate(() => ({ sv: GB.sv, uy: GB.uy, ad: GB.adimlar, yol: Math.round(GB.yol), kac: GB.kac, log: BOT.log.slice(-5), lv: S.team.map(c => c.lv), t: Math.round(S.time / 60) }));
+  if (E.KIP === 'yan')
+    for (const g of E.GOREV.split(',')) {
+      const [id, ver, bit] = g.split(':');
+      const ok = await p.evaluate(
+        async ([id, ver, bit]) => {
+          const q = __dev.GOREV.find(q => q.id === id),
+            b = () => (bit ? !!S.fl[bit] : q.bitti ? q.bitti() : !!S.fl[id]);
+          if (ver) {
+            F.run(() => F.A.hediyeYaren(ver, 20));
+            await BOT.adv(1);
+            await BOT.idle(60);
+          }
+          const n = GB.uy.length;
+          F.izle(id);
+          GB.adimlar.push(`== ${q.n}`);
+          if (F.adim.tur !== 'yan' && !b()) GB.uyar('İZLENMİYOR ' + id);
+          const ok = await GB.yap(b);
+          await BOT.adv(6);
+          await BOT.idle(60);
+          return ok && GB.uy.length === n;
+        },
+        [id, ver, bit],
+      );
+      console.log(id, ok ? 'GEÇTİ' : 'KALDI');
+    }
+  const r = await p.evaluate(() => ({  uy: GB.uy, ad: GB.adimlar, yol: Math.round(GB.yol), kac: GB.kac, log: BOT.log.slice(-5), lv: S.team.map(c => c.lv), t: Math.round(S.time / 60) }));
   console.log(r.ad.join('\n'));
   console.log('uyarı:', r.uy.length ? '\n  ' + r.uy.join('\n  ') : 'yok', '| yol', r.yol, 'm | kaçış', r.kac, '| günlük', r.log.join(' / '), '| sv', r.lv.join(','), '|', ((Date.now() - t0) / 1000) | 0, 'sn');
   if (p.errs.length) console.log('HATALAR', [...new Set(p.errs)].slice(0, 6));

@@ -346,7 +346,9 @@ export const F = {
     const px = this.p.x + Math.sin(this.ry) * 0.5,
       pz = this.p.z + Math.cos(this.ry) * 0.5;
     for (const n of this.npcs) {
-      const d = hyp(n.x - px, n.z - pz);
+      // yan yana duran iki kişiden görevin kişisi öne geçer
+      const y = this.yon,
+        d = hyp(n.x - px, n.z - pz) - (y?.tip === 'yer' && hyp(y.x - n.x, y.z - n.z) < 1.2 ? 0.9 : 0);
       if (d < 1.9 && d < bd) {
         bd = d;
         b = { t: 'Konuş', ic: n.d.shop ? 'akce' : 'konus', n };
