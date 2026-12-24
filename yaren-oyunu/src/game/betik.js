@@ -2,24 +2,27 @@
 import * as THREE from 'three';
 import { E, G, toScreen, tween, wait } from '../core.js';
 import { ZONES } from '../world/zones.js';
-import { Actor } from '../gfx/models.js';
+import { Actor, hasModel } from '../gfx/models.js';
 import { glowSprite } from '../gfx/fx.js';
 import { S, addYaren, avgLv, fl, give, healAll, set } from './state.js';
 import { make, nameOf, stats } from './rules.js';
 import { SPECIES } from '../data/species.js';
-import { TR, arasSp, starters, teamOf } from '../data/trainers.js';
+import { REISLER, TR, arasSp, modelSor, starters, teamOf } from '../data/trainers.js';
 import { P, STORY } from '../data/story.js';
 import { btn, elTag, h, icon, pic, root } from '../ui/dom.js';
 import { ask, cine, closeDialog, fade, itemToast, modal, say, toast } from '../ui/hud.js';
 import { ring } from '../ui/ring.js';
 import { runBattle } from './battle.js';
-import { cry, music, sfx } from '../audio.js';
+import { MeydanSahne } from './meydansahne.js';
+import { ciftKur } from './cift.js';
+import { cry, music, sfx, varMuzik } from '../audio.js';
 import { openMenu, openShop, openStone, openTakas } from '../ui/menu.js';
 import { OLTA, balikN, oltaAt } from './olta.js';
 import { VK, abdestBoz, bekleSaat, kildi } from './vakit.js';
 import { savas } from './yaban.js';
 import { olay } from './eklenti.js';
 import { F } from './field.js';
+modelSor(hasModel);
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
   r = Math.random,
   hyp = Math.hypot;
@@ -148,11 +151,19 @@ export const A = (F.A = {
     cine(false);
     closeDialog();
     const t = TR[k];
+    if (t.reis) {
+      if (!(await A.reis(t.rs || k))) return false;
+      set('t_' + k);
+      F.save();
+      return true;
+    }
+    if (t.cift) return A.cift(k);
     const x = await savas({
       arena: F.W.Z.arena,
       trainer: t,
       foes: teamOf(t, S.st, make),
       boss: t.boss,
+      reis: t.boss ? t.rs || k : null,
       ease: ease(k),
       tut: k === 'aras0' ? tut : null,
       ...F.bopt(),
@@ -173,10 +184,71 @@ export const A = (F.A = {
     F.save();
     return true;
   },
+  /** hocasız büyük reis (REISLER tablosu): 'unutus'. A.wild gibi true/false döner */
+  async reis(k, o = {}) {
+    const q = REISLER[k],
+      m = [].concat(q.mus);
+    return A.wild(SPECIES[q.sp] ? q.sp : q.yedek, q.lv, {
+      boss: q.boss,
+      ai: q.ai,
+      ad: q.ad,
+      reis: k,
+      nobond: 1,
+      noflee: 1,
+      mus: m.find(varMuzik) || m[m.length - 1],
+      ...o,
+    });
+  },
+  /**
+   * Yol arkadaşıyla ikili savaş. t: hoca kimliği ya da {foes: [[tür, sv, {boss}], ...], boss, ai, reis, mus, n}
+   * o: {ortak: 'aras'|'gece'|'beste'|'halit'|'gokce', lv: ortağın seviye farkı, soz: ek sözler}. A.duel gibi true/false döner.
+   */
+  async cift(t, o = {}) {
+    cine(false);
+    closeDialog();
+    const k = typeof t === 'string' ? t : null,
+      T = k ? TR[k] : null,
+      yen = k || 'cift_' + (t.reis || t.foes[0][0]),
+      foes = k ? teamOf(T, S.st, make) : t.foes.map(f => (Array.isArray(f) ? make(...f) : f));
+    const x = await runBattle(
+      ciftKur(
+        {
+          trainer: T,
+          foes,
+          ai: T?.ai ?? t.ai,
+          reis: k ? (T.boss ? T.rs || k : null) : t.reis,
+          canta: k ? null : t.canta,
+          pay: k ? undefined : t.pay,
+          mus: t.mus,
+          ease: ease(yen),
+          ...F.bopt(),
+          back: () => {
+            F.W.apply();
+            F.muzik();
+            F.setFollow();
+          },
+        },
+        { arena: F.W.Z.arena, ...o },
+      ),
+      MeydanSahne,
+    );
+    olay('savas', { res: x.res, foes, tr: T, wild: !T, caught: x.caught, ortak: o.ortak || 'aras' });
+    if (x.res !== 'win') {
+      lost(yen);
+      await F.defeat();
+      return false;
+    }
+    if (k) set('t_' + k);
+    F.camFix && F.camUp(0, true);
+    await fade(0);
+    F.save();
+    return true;
+  },
   async wild(sp, lv, o = {}) {
     cine(false);
     closeDialog();
-    const c = make(sp, lv, { mist: o.mist, boss: o.boss, shiny: o.shiny });
+    const c = make(sp, lv, { mist: o.mist, boss: o.boss, shiny: o.shiny, nick: o.ad });
+    if (o.boss && !o.reis) o = { ...o, reis: sp };
     const x = await savas({
       arena: F.W.Z.arena,
       foes: [c],

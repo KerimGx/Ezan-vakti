@@ -50,6 +50,10 @@ export class MeydanSahne extends BattleScene {
   ad(n) {
     return this.Y0[n].ad || this.trainer?.n || '';
   }
+  /** yuvanın portresi: oyuncularda kılığın ilk beş harfi, yol arkadaşında kendi resmi */
+  pr(n) {
+    return this.Y0[n].pr || this.Y0[n].hr.slice(0, 5);
+  }
   home(n) {
     if (this.tur === 'duello') return D1[this.rk(n) ? 1 : 0];
     return n === this.ben ? YER.ben : n === this.esN ? YER.es : this.Y0[n].cift ? YER.tek : n === this.rakN[0] ? YER.r0 : YER.r1;
@@ -115,6 +119,9 @@ export class MeydanSahne extends BattleScene {
       ai: this.ai || 0,
       easy: this.ease || 1,
       ult: this.ult,
+      zor: this.zor ?? 1,
+      reis: this.reis || null,
+      canta: this.canta || this.trainer?.canta || [],
       nobond: this.nobond,
       bagKim: this.bagKim,
       kac: !this.noflee,
@@ -145,7 +152,7 @@ export class MeydanSahne extends BattleScene {
   vsArk() {
     sfx('vs');
     const r = this.Y0[this.rakN[0]],
-      v = h('div', 'vs', h('div', '', pic(S.hero), h('h1', '', S.name)), h('div', '', pic(r.hr.slice(0, 5)), h('h1', '', r.ad)));
+      v = h('div', 'vs', h('div', '', pic(S.hero), h('h1', '', S.name)), h('div', '', pic(this.pr(this.rakN[0])), h('h1', '', r.ad)));
     v.style.animationDuration = 1.9 / G.speed + 's';
     root().append(v);
     setTimeout(() => v.remove(), 1900 / G.speed);
@@ -178,7 +185,7 @@ export class MeydanSahne extends BattleScene {
     this.k = {
       sw: key('', 'degis', 'Değiş', () => this.menu('swap')),
       it: ik ? key('', 'canta', 'Çanta', () => this.bagAc('item')) : null,
-      kl: ik ? key('', 'kalkan', 'Kolla', () => this.pickA?.({ t: 'kolla' })) : null,
+      kl: key('', 'kalkan', 'Kolla', () => this.pickA?.({ t: 'kolla' })),
       bd: this.wild && !this.nobond ? key('bond', 'fener', 'Bağ Kur', () => this.bagAc('bond')) : null,
       fl: !ik ? key('', 'kac', 'Pes Et', () => this.pesEt()) : this.wild && !this.noflee ? key('', 'kac', 'Kaç', () => this.pickA?.({ t: 'kac' })) : null,
     };
@@ -207,7 +214,7 @@ export class MeydanSahne extends BattleScene {
       k = Math.max(0, c.hp / M.can);
     if (o.c !== c) {
       o.c = c;
-      o.nm.textContent = (c.mist ? 'Sisli ' : '') + nameOf(c) + (c.sh ? ' ✦' : '');
+      o.nm.textContent = (c.basi ? 'Sürü Başı ' : c.mist ? 'Sisli ' : '') + nameOf(c) + (c.sh ? ' ✦' : '');
       o.els.replaceChildren(...SPECIES[c.sp].el.map(e => elIcon(e, 'sm')));
       quick = true;
       if (this.rk(n)) o.hp.replaceChildren(...(this.wild || n === this.rakN[1] || y.team.length < 2 ? [] : y.team.map(() => h('i'))));
@@ -234,6 +241,11 @@ export class MeydanSahne extends BattleScene {
       x.style.setProperty('--c', '#2f86c0');
       t.push(x);
     }
+    if (y.unut && y.unut.t !== 'hamle') {
+      const x = h('span', 'tag', y.unut.t === 'uyum' ? 'Uyum silindi' : 'Element silindi');
+      x.style.setProperty('--c', '#8d9ab8');
+      t.push(x);
+    }
     if (c.st) {
       const x = h('span', 'tag', STATUS[c.st].n);
       x.style.setProperty('--c', STATUS[c.st].c);
@@ -258,6 +270,21 @@ export class MeydanSahne extends BattleScene {
   bekle(t) {
     this.bk.classList.toggle('hide', !t);
     if (t) this.bk.replaceChildren(...[t].flat());
+  }
+  /** yol arkadaşının sözü: başının üstünde kısa bir balon */
+  konus(n, t) {
+    this.blE?.remove();
+    const e = (this.blE = h('div', 'sbl', t));
+    this.blN = n;
+    this.el.append(e);
+    const k = this.scr(n, 1.25);
+    e.style.left = k.x + 'px';
+    e.style.top = k.y + 'px';
+    if (this.es && n === this.esN) this.es.anim.talking = 1.2;
+    setTimeout(() => {
+      e.remove();
+      if (this.blE === e) this.blE = null;
+    }, 2600 / G.speed);
   }
   /** motor bozuk eşleşmeyi düzelttiğinde sahneyi yeniden kur */
   tazele() {
@@ -305,9 +332,13 @@ export class MeydanSahne extends BattleScene {
     const L = c.mv.map(id => {
       const m = MOVES[id],
         K = m.pow ? F.map(f => eff(m.el, SPECIES[b.cur(f).sp].el)) : [1];
-      return this.mvBtn(id, en, K.some(k => k > 1) ? 1.6 : K.every(k => k < 1) ? 0.6 : 1, () => this.hareket(id));
+      return this.mvEk(
+        this.mvBtn(id, en, K.some(k => k > 1) ? 1.6 : K.every(k => k < 1) ? 0.6 : 1, () => this.hareket(id)),
+        id,
+        y,
+      );
     });
-    const u = y.uy >= 100 ? tap(h('button', 'mv ult', icon('yildiz'), 'Yaren Nefesi'), () => this.hareket('ult')) : null,
+    const u = b.nefes(y) ? tap(h('button', 'mv ult', icon('yildiz'), 'Yaren Nefesi'), () => this.hareket('ult')) : null,
       d = b.dost >= 100 && esV ? tap(h('button', 'mv ult dn3', icon('can'), 'Dostluk Nefesi'), () => this.pickA?.({ t: 'dost' })) : null;
     this.cm.replaceChildren(...[d, d && u ? null : u, ...L].filter(Boolean));
     if (d && u) {
@@ -316,7 +347,6 @@ export class MeydanSahne extends BattleScene {
       d.after(u);
     }
     this.k.sw.classList.toggle('off', !y.team.some(x => x !== c && x.hp > 0));
-    this.k.kl && show(this.k.kl, !!esV);
     if (this.k.bd) {
       show(this.k.bd, b.bagOlur() && (b.bagKim == null || b.bagKim === y.n));
       this.k.bd.classList.toggle('off', !['yag', 'altin_yag', 'gok_yag'].some(i => S.inv[i] > 0));
@@ -372,7 +402,7 @@ export class MeydanSahne extends BattleScene {
     const b = this.B,
       y = this.y(this.ben),
       m = id === 'ult' ? { pow: 165, el: SPECIES[b.cur(y).sp].el[0], n: 'Yaren Nefesi' } : MOVES[id];
-    if (id !== 'ult' && m.cost > y.en) return;
+    if (id !== 'ult' && !b.olur(y, id)) return;
     const es = b.es(y),
       L = dostca(m) ? [y, es].filter(q => q && !q.bos) : b.canli(1 - y.t);
     const n = L.length < 2 || (m.an === 'dalga' && !dostca(m)) ? L[0]?.n : await this.hedefSec(L, m);
@@ -442,6 +472,11 @@ export class MeydanSahne extends BattleScene {
   }
   update(dt) {
     super.update(dt);
+    if (this.blE) {
+      const p = this.scr(this.blN, 1.25);
+      this.blE.style.left = p.x + 'px';
+      this.blE.style.top = p.y + 'px';
+    }
     this.hdfYer();
     if (this.im && this.esA) {
       const p = this.scr(this.esA.h, 1.25);
@@ -474,7 +509,7 @@ export class MeydanSahne extends BattleScene {
       this.im?.remove();
       this.esA = a;
       for (const e of this.hd?.N || []) if (e.n === a.h && !e.querySelector('.om')) e.append(h('span', 'om', 'Omuz omuza!'));
-      this.im = h('div', 'esi', pic(this.Y0[n].hr.slice(0, 5), 'disc'));
+      this.im = h('div', 'esi', pic(this.pr(n), 'disc'));
       this.el.append(this.im);
     }
   }
@@ -618,7 +653,7 @@ export class MeydanSahne extends BattleScene {
       this.say(
         L.length > 1
           ? `Yabani <b>${SPECIES[L[0].sp].n}</b> ve <b>${SPECIES[L[1].sp].n}</b> belirdi!`
-          : `${L[0].mist ? 'Sisli' : 'Yabani'} <b>${SPECIES[L[0].sp].n}</b> belirdi!`,
+          : `${L[0].basi ? 'Sürü başı' : L[0].mist ? 'Sisli' : 'Yabani'} <b>${SPECIES[L[0].sp].n}</b> belirdi!`,
         1.8,
       );
       await wait(1.1);
@@ -680,7 +715,8 @@ export class MeydanSahne extends BattleScene {
       grade(p.x, p.y - 20, g);
     }
   }
-  async e_vurdu({ y, m, g, V }) {
+  async e_vurdu({ y, m, g, V, b }) {
+    if (b) this.nefesTut(y.n, 0);
     if (y.s !== 'ai' && y.n !== this.ben) this.not(V[0].h.n, g);
     this.shot(V.length > 1 || m.an === 'nefes' ? 'idle' : 'yan', V[0].h.n);
     await strike(this.golge(y.n, V[0].h.n), 0, m);
@@ -692,7 +728,10 @@ export class MeydanSahne extends BattleScene {
             this.num(v.h.n, 'Omuz omuza!', 'heal');
             sfx('art');
           }
-          return this.carpti(v.h.n, { m, n: v.n, ab: v.ab, k: v.k, cr: v.cr, g: v.h.s === 'ai' ? 1 : v.g });
+          if (y.s !== 'ai') this.ahenkGor(v.h.n, v.ah);
+          return this.carpti(v.h.n, { m, n: v.n, ab: v.ab, k: v.k, cr: v.cr, g: v.h.s === 'ai' ? 1 : v.sav && v.g < 2 ? 2 : v.g }).then(() => {
+            if (b && v.sav) this.num(v.h.n, 'Karşıladı!', 'heal');
+          });
         }),
       ),
     );
@@ -802,11 +841,10 @@ export class MeydanSahne extends BattleScene {
   }
   async e_kolla({ y }) {
     this.card(y.n);
-    this.say(`<b>${nameOf(this.B.cur(y))}</b> arkadaşını kolluyor!`, 1.2);
-    sfx('kalkan');
-    this.A[y.n].anim.play('guard');
-    this.dome(y.n, '#a8e4ff');
-    await wait(0.55);
+    const es = this.B.es(y);
+    this.say(`<b>${nameOf(this.B.cur(y))}</b> ${es && !es.bos ? 'arkadaşını' : 'kendini'} kolluyor!`, 1.2);
+    await this.kollaGor(y.n);
+    await wait(0.15);
   }
   async e_siper({ y, h }) {
     this.say(`<b>${nameOf(this.B.cur(y))}</b> araya girdi!`, 1.2);
@@ -894,6 +932,10 @@ export class MeydanSahne extends BattleScene {
   e_tur() {
     if (this.B.tur_ === 14) this.say('Meydan ısındı! Artık vuruşlar güçleniyor, iyileşme azalıyor.', 4);
     this.hepsi();
+    for (const n of this.rakN) {
+      this.nytYaz(n, null);
+      if (this.y(n).rs) this.rsYaz(n);
+    }
     this.kopru.turSonu?.(this.B);
   }
   // --- sonrası ---
@@ -992,6 +1034,6 @@ export class MeydanSahne extends BattleScene {
     }
   }
   ekSatir() {
-    return h('div', 'ekp', pic(S.hero, 'disc'), h('span', '', `${S.name} ve ${this.ad(this.esN)}`), pic(this.Y0[this.esN].hr.slice(0, 5), 'disc'));
+    return h('div', 'ekp', pic(S.hero, 'disc'), h('span', '', `${S.name} ve ${this.ad(this.esN)}`), pic(this.pr(this.esN), 'disc'));
   }
 }
