@@ -286,6 +286,75 @@ def y_orman():  # Karagöz perdesi: def, zil, neşeli nefesli
 def y_bozkir():  # semâ: ney ve kudüm
     m = Mix(6, 8, .58, 'huseyni', 146.83, .55, 4.2); A = '5:4 6:2 5:2 / 8:6 7:2 / 6:2 5:2 4:4 / 5:8 / 4:2 3:2 2:2 3:2 / 1:8'
     m.mel(A, 'ney', 0, .52, .1, 1, orn=.3); m.mel(KOK([1, 1, 4 - 7, 1, 7 - 7, 1], 8), 'ney', 0, .14, -.25, 0); m.mel(KOK([1, 1, 4 - 7, 1, 7 - 7, 1], 8), 'yayli', 0, .2, 0, 0); m.mel('r:6 5:1 4:1 / r:8 / r:6 3:1 2:1 / r:8 / r:16', 'tel', 0, .3, -.3, 1); m.dr('B...B.k.', 0, 6, .4, 0, .5); return m.out(.074, tiz=.42)
+# ---- İkinci Kitap: uzak diyarların ezgileri (tümü özgün beste) ----
+SC['lidya'] = [0, 200, 400, 600, 700, 900, 1100]
+@functools.lru_cache(512)
+def _tulum(f, d, dem):
+    """tulum: sürekli hava, iki kamış bir arada (azıcık akortsuz), titretmesiz; dem = uzun tutulan ses"""
+    t = T(d + (.5 if dem else .05)); y = np.zeros(len(t))
+    for q, det in enumerate((1, 1.0035)):
+        ph = PI2 * f * det * t + q * 1.7
+        for k in range(1, 18):
+            w = k * f
+            if w > 6500: break
+            y += (.3 + np.exp(-((w - 980) / 520) ** 2) + .35 * np.exp(-((w - 2300) / 650) ** 2)) / k ** .8 * np.sin(k * ph + k * .6)
+    return np.tanh(y * .5) * (1 + .04 * np.sin(PI2 * 3.1 * t)) * (env(len(t), .35, .5) if dem else env(len(t), .014, .05)) * .4
+def tulum(f, d, v=1): return _tulum(round(f, 2), round(d, 3), 0) * v
+def dem(f, d, v=1): return _tulum(round(f, 2), round(d, 3), 1) * v
+INS['tulum'] = tulum; INS['dem'] = dem
+@parca
+def ada():  # İmbat Adası: ağır, güneşli zeybek 9/8
+    m = Mix(24, 9, .36, 'dorian', 196., .36, 2.6); KA = '5:3 4:1 3:2 2:1 1:2 / 4:4 3:2 4:1 2:2 / 3:3 2:1 1:2 0:1 2:2 / 1:6 r:3'; A = '5:3 4:1 3:2 4:1 5:2 / 8:4 7:2 6:1 5:2 / 4:3 5:1 6:2 5:1 4:2 / 5:6 r:3 / ' + KA
+    B = '8:4 9:2 8:1 7:2 / 8:6 r:3 / 7:3 6:1 5:2 6:1 7:2 / 6:6 5:3 / 6:3 5:1 4:2 5:1 6:2 / 5:4 4:2 3:3 / 4:3 3:1 2:2 3:1 2:2 / 1:6 r:3'; a = [1, -3, 0, 1, 1, 0, -4, 1]; b = [1, -3, 0, -3, -3, 1, 0, 1]; pr = a + b + a
+    m.mel(A, 'tel', 0, .72, -.1, 0, orn=.25); m.mel(B, 'nefes', 8, .52, .12, 0); m.mel(B, 'tel', 8, .2, -.3, -1); m.mel(A, 'klar', 16, .2, .15, 0, orn=.3); m.mel(A, 'tel', 16, .42, -.12, 0)
+    m.cho(pr, 'arp', 0, .26, 0, .9, [(0, 0, .7, 2.4), (2, 1, .4, 2), (4, 2, .5, 2.2), (6, 3, .42, 1.4), (7, 1, .4, 2.2)]); yatak(m, pr, 0, .36); m.dr('B..k..k..', 8, 16, .16, 0, .6); return m.out(.08, tiz=.5)
+@parca
+def acikdeniz():  # yelken açık, ufuk geniş
+    m = Mix(40, 6, .3, 'major', 261.63, .42, 3.); A = '5:3 3:3 / 5:4 6:2 / 8:6 / 7:3 6:3 / 5:3 3:3 / 4:4 3:2 / 2:6 / r:6'; A_ = '5:3 3:3 / 5:4 6:2 / 8:6 / 9:3 10:3 / 8:4 6:2 / 5:3 2:3 / 1:6 / r:6'; B = '10:4 9:2 / 8:6 / 9:4 8:2 / 6:6 / 8:4 6:2 / 5:6 / 6:3 5:3 / 2:6'; B_ = '10:4 9:2 / 8:6 / 9:4 11:2 / 10:6 / 8:3 6:3 / 5:3 3:3 / 2:4 0:2 / 1:6'
+    a = [1, 1, -1, [-2, -3], 1, -3, -2, -2]; a_ = [1, 1, -1, [-2, 1], -3, -2, 1, 1]; pr = a + a_ + [-1, -1, -2, -3, -3, 1, -5, -2] + [-1, -1, -2, 1, -3, 1, -2, 1] + a_
+    m.mel(BR([A, A_]), 'tel', 0, .66, -.1, 0); m.mel(A_, 'nefes', 8, .26, .2, 0); m.mel(BR([B, B_]), 'nefes', 16, .54, .1, 0); m.mel(B_, 'koro', 24, .16, 0, 0); m.mel(A_, 'piyano', 32, .56, -.05, 0); m.mel(A_, 'can', 32, .08, .35, 1)
+    m.cho(pr, 'piyano', 0, .3, -1, 1, KAYIK); yatak(m, pr, 0, .42); return m.out(.078, tiz=.6)
+@parca
+def derin():  # Derin Şehir: damla, taş ve uzun yankı
+    m = Mix(20, 8, .5, 'kurdi', 146.83, .62, 4.4); A = '1:6 2:2 / 3:4 2:4 / 1:3 2:1 4:2 3:2 / 2:6 r:2 / 5:6 4:2 / 3:4 4:4 / 2:3 3:1 2:2 0:2 / 1:6 r:2'; a = [1, -4, -1, 0, -4, [-1, -3], 0, 1]; b = [-1, 0, -4, 1]; pr = a + b + a
+    m.mel(A, 'nefes', 0, .56, .12, 1); m.mel('8:4 6:4 / 7:4 9:4 / 7:3 6:1 5:4 / 5:8', 'koro', 8, .34, 0, 0); m.mel('r:4 6:4 / r:4 4:4 / r:4 7:4 / r:4 8:4', 'can', 8, .16, .3, 1); m.mel(A, 'piyano', 12, .58, -.08, 1); m.mel(A, 'nefes', 12, .2, .25, 1)
+    for i, (d, b_) in enumerate([(5, 1.5), (8, 3.75), (4, 5.5), (7, 9.25), (5, 11.5), (8, 13.75), (3, 16.5), (5, 18.25)]): [m.put(marimba(m.f(d, 1), .3), (b_ * 8 + q * 1.5) * m.st, .3 * .5 ** q, (-.5, .5)[(i + q) % 2], 1.2) for q in range(3)]
+    m.cho(pr, 'arp', 0, .24, 0, 1, [(0, 0, .6, 3), (3, 2, .4, 3), (5, 4, .34, 3)]); yatak(m, pr, 0, .48); return m.out(.072, tiz=.45)
+@parca
+def yayla():  # Bulut Yaylası: demli tulum ve kemençe, ağır 7/8
+    m = Mix(32, 7, .31, 'dorian', 220., .4, 2.8); A = '5:2 6:2 5:3 / 5:2 4:2 3:3 / 4:2 5:2 4:3 / 4:2 3:2 2:3 / 3:2 4:2 3:3 / 3:2 2:2 1:3 / 2:2 3:1 2:1 0:3 / 1:7'; B = '8:4 7:3 / 8:2 7:2 5:3 / 6:2 5:2 6:3 / 6:2 5:2 4:3 / 5:2 4:2 5:3 / 5:2 4:2 3:3 / 4:2 3:1 2:1 0:3 / 1:7'
+    a = [1, 1, -3, 0, -4, 1, 0, 1]; b = [1, -4, -3, -3, 1, -4, 0, 1]; pr = a + a + b + a
+    m.mel(A, 'kemence', 0, .3, .12, 0, har=-3); m.mel(A, 'tulum', 8, .3, -.12, 0); m.mel(A, 'tel', 8, .3, .25, 0); m.mel(B, 'nefes', 16, .52, .1, 0); m.mel(B, 'kemence', 16, .16, -.2, 0); m.mel(A, 'tel', 24, .6, -.1, 0); m.mel(A, 'tulum', 24, .13, .25, 0)
+    m.mel(BR(['1:7'] * 32), 'dem', 0, .2, -.2, -1); m.mel(BR(['5:7'] * 32), 'dem', 0, .1, .25, -1); m.cho(pr, 'tel', 0, .28, 0, .9, [(0, 0, .7, 2), (2, 2, .42, 2), (4, 1, .5, 2), (5, 3, .36, 1.8)], .5, 0); m.cho(pr, 'yayli', 0, .3, -1, 1, None, .4, 0); m.mel(KOK(pr, 7), 'bas', 0, .28, 0, -2, .15); m.dr('B...k..', 8, 8, .12, 0, .6); return m.out(.078, tiz=.5)
+@parca
+def kaf():  # Kaf Dağı: çıngıraklı masal valsi
+    m = Mix(36, 6, .33, 'lidya', 261.63, .5, 3.6); A = '5:4 4:2 / 5:4 8:2 / 7:4 5:2 / 6:6 / 5:4 3:2 / 4:4 2:2 / 3:4 5:2 / 2:6'; A_ = '5:4 4:2 / 5:4 8:2 / 7:4 9:2 / 10:6 / 9:4 8:2 / 7:4 5:2 / 4:3 3:1 2:2 / 1:6'; B = '8:6 / 10:4 9:2 / 7:6 / 9:4 8:2 / 6:6 / 8:4 7:2 / 5:4 6:2 / 4:6'
+    a_ = [1, 1, -2, -1, -5, -4, -2, 1]; pr = [1, -5, 1, -5] + [1, 1, -4, -5, 1, -5, -1, -2] + a_ + [-1, -1, -2, -2, -5, -1, 1, -5] + a_
+    m.mel(BR([A, A_]), 'can', 4, .26, -.12, 0); m.mel(BR([A, A_]), 'arp', 4, .3, .15, 0); m.mel(B, 'nefes', 20, .5, .12, 0); m.mel(A_, 'nefes', 28, .34, .2, 0); m.mel(A_, 'can', 28, .2, -.15, 0); m.mel('5:6 / 4:6 / 5:6 / 6:6', 'can', 0, .14, .3, 1)
+    m.cho(pr, 'arp', 0, .32, 0, 1, [(0, 0, .6, 3), (1, 2, .3, 2.6), (2, 3, .4, 2.6), (3, 4, .34, 2.4), (4, 3, .34, 2.2), (5, 2, .28, 2)]); m.cho(a_ + [-1, -1, -2, -2, -5, -1, 1, -5] + a_, 'koro', 12, .13, 0); yatak(m, pr, 0, .4); return m.out(.074, tiz=.7)
+@parca
+def ani():  # anılar: baş ezginin müzik kutusunda, majör gülümseyen hâli
+    m = Mix(16, 8, 60 / 58 / 2, 'major', 233.08, .46, 3.2); pr = [1, 1, -1, -2, 1, -4, -3, 1, -1, 1, -5, 1, -3, -3, -2, 1]
+    m.mel(BR([A1, A2]), 'can', 0, .32, -.1, 1); m.mel(BR([A1, A2]), 'piyano', 0, .22, .1, 1); m.mel(BR([B1, B2]), 'nefes', 8, .46, .12, 0); m.mel(BR([B1, B2]), 'can', 8, .1, -.25, 1); m.cho(pr, 'piyano', 0, .32, 0, 1, YUM); yatak(m, pr, 0, .42); return m.out(.066, tiz=.4)
+@parca
+def sinav():  # fener sınavı: gergin ama güzel
+    m = Mix(16, 8, 60 / 80 / 2, 'minor', 246.94, .34, 2.4); A = '1:3 2:1 3:2 5:2 / 4:3 3:1 2:4 / 3:3 4:1 5:2 6:2 / 5:6 r:2 / 8:3 7:1 6:2 5:2 / 6:2 5:2 4:2 3:2 / 2:3 3:1 4:2 2:2 / 1:6 r:2'; B = '5:4 6:2 5:2 / 4:6 r:2 / 4:4 5:2 4:2 / 3:6 r:2 / 3:4 4:2 3:2 / 2:4 4:4 / 3:2 2:2 0:4 / 1:6 r:2'
+    pr = [1, 0, -4, 1, -1, -3, 0, 1] + [-4, -3, 0, -4, -1, 0, -2, 1]; m.mel(A, 'nefes', 0, .5, .1, 0); m.mel(B, 'kemence', 8, .22, .12, 0); m.mel(B, 'piyano', 8, .4, -.1, 0); m.cho(pr, 'tel', 0, .38, 0, .8, SU); yatak(m, pr, 0, .5); m.dr('B...k.k.', 0, 16, .26, 0, .6); m.dr('..s...s.', 8, 8, .2, .4); return m.out(.085, tiz=.6)
+@parca
+def yaris():  # yarış ve oyunlar: kıvrak ama yormayan
+    m = Mix(24, 8, 60 / 122 / 2, 'major', 293.66, .26, 1.8); A = '1:2 3:2 5:2 3:2 / 6:3 5:1 5:4 / 4:2 6:2 8:2 6:2 / 5:6 r:2 / 8:2 7:2 6:2 5:2 / 6:2 4:2 2:4 / 3:2 5:2 4:2 2:2 / 1:4 5:2 8:2'; B = '10:3 9:1 8:4 / 9:3 8:1 7:4 / 8:3 7:1 6:4 / 5:6 r:2 / 6:2 6:2 8:2 6:2 / 5:2 5:2 3:4 / 4:2 3:2 2:2 5:2 / 1:6 r:2'
+    a = [1, 1, -3, 1, -1, -5, -2, 1]; pr = a + [-1, -2, -3, 1, -3, 1, -2, 1] + a; m.mel(A, 'kanun', 0, .5, -.12, 0); m.mel(B, 'klar', 8, .3, .12, 0); m.mel(B, 'kanun', 8, .2, -.25, 0); m.mel(A, 'kanun', 16, .42, -.12, 0); m.mel(A, 'nefes', 16, .34, .2, 0); m.cho(pr, 'tel', 0, .36, 0, .6, SU); m.cho(pr, 'yayli', 0, .28, -1)
+    m.mel(' / '.join(f'{c}:3 {c}:1 {c + 4}:2 {c}:2' for c in pr), 'bas', 0, .42, 0, -2, .08); m.dr('D.c.T.c.', 0, 24, .3, 0, .4); m.dr('s.s.s.s.', 8, 16, .2, .4); return m.out(.088, tiz=.7)
+@parca
+def kitap2():  # Ak Sis: beyaz bir sessizliğin içinde baş ezginin yankısı
+    m = Mix(20, 8, 60 / 60 / 2, 'minor', 220., .6, 4.4); g = [1, -1, -4, 0]; pr = g + CA + CA2 + CB + CB2
+    m.mel(BR([A1, A2]), 'koro', 4, .4, 0, 0); m.mel(BR([A1, A2]), 'can', 4, .12, .3, 1); m.mel(BR([B1, B2]), 'nefes', 12, .5, .12, 0); m.mel(BR([B1, B2]), 'koro', 12, .16, -.1, 0); m.mel('8:3 7:5 / r:2 5:6 / 7:3 5:5 / r:2 4:2 2:4', 'can', 0, .2, -.2, 1)
+    m.cho(pr, 'piyano', 0, .3, 0, 1, SU); yatak(m, pr, 0, .5); m.cho(pr, 'yayli', 0, .1, 1, 1.4); return m.out(.074, tiz=.6)
+@parca
+def unutus():  # son reis: kırgın bir yürek; gergin, ama en çok hüzünlü
+    m = Mix(24, 8, 60 / 94 / 2, 'minor', 261.63, .36, 2.8); A = '5:6 3:2 / 4:6 2:2 / 3:4 4:2 3:2 / 2:6 r:2 / 8:6 7:2 / 7:4 6:2 5:2 / 4:3 3:1 2:2 0:2 / 1:6 r:2'; B = '10:4 9:2 8:2 / 9:6 r:2 / 8:4 7:2 6:2 / 7:6 r:2 / 6:4 5:2 4:2 / 5:4 3:4 / 4:2 3:2 2:4 / 1:8'
+    a = [1, 0, -1, -2, -1, -4, 0, 1]; pr = a + [1, 0, -1, -4, -3, 1, 0, 1] + a; m.mel(A, 'kemence', 0, .32, .1, 0); m.mel(B, 'koro', 8, .5, 0, 0); m.mel(B, 'nefes', 8, .28, .2, 0); m.mel(A, 'nefes', 16, .5, .12, 0); m.mel(A, 'kemence', 16, .2, -.15, 0); m.mel(A, 'can', 16, .1, .3, 1); m.cho(pr, 'piyano', 0, .42, 0, .8, SU); m.cho(pr, 'yayli', 0, .52, -1)
+    m.mel(' / '.join(f'{c}:3 {c}:1 {c}:2 {c + 4}:2' for c in pr), 'bas', 0, .5, 0, -2, .1); m.dr('V.....k.', 0, 24, .28, 0, .7); m.dr('D..k..T.', 8, 16, .24, 0, .5); m.dr('s.s.s.s.', 16, 8, .18, .4); return m.out(.1, tiz=.8)
 def once(bars, st, sc, root, f, wet=.35, room=2.2, rms=.12): m = Mix(bars, 8, st, sc, root, wet, room); f(m); return m.out(rms)
 @parca
 def toren(): return once(6, .28, 'major', 220., lambda m: (m.cho([1, 4, 6, 5, 1], 'yayli', 0, .5, -1), m.cho([1, 4, 6, 5, 1], 'kanun', 0, .4, 0, 1, [(k * .5, [0, 1, 2, 3, 4, 5, 4, 3, 2, 3, 4, 5, 4, 3, 2, 1][k], .7) for k in range(16)]), m.mel('1:2 3:2 5:4 / 6:2 5:2 8:4 / 10:3 9:1 8:4 / 7:4 9:4 / 8:8', 'ney', 0, .8, .1, 0), m.mel('r:16 / 10:3 9:1 8:4 / 7:4 9:4 / 8:8', 'koro', 0, .5, 0, 0), m.dr('....V...', 1, 1, .5), m.dr('S.......', 2, 1, .6), m.dr('V.......', 2, 1, .8), m.dr('S...V...', 4, 1, .7)))
@@ -299,6 +368,7 @@ def bag_jingle(): return once(4, .19, 'major', 293.66, lambda m: (m.mel('1:1 3:1
 def vakit(): return once(3, .3, 'major', 293.66, lambda m: (m.cho([1, 4 - 7, 1], 'yayli', 0, .42, -1), m.cho([1, 4 - 7, 1], 'arp', 0, .34, 0, 1, [(k, [0, 1, 2, 3, 4, 3, 2, 1][k], .7) for k in range(8)]), m.mel('1:2 5:2 8:4 / 6:4 8:4 / 5:8', 'can', 0, .3, 0, 0)), rms=.07)
 @parca
 def bereket(): return once(5, .3, 'major', 261.63, lambda m: (m.cho([1, 6 - 7, 4 - 7, 5 - 7, 1], 'yayli', 0, .5, -1), m.cho([1, 6 - 7, 4 - 7, 5 - 7, 1], 'kanun', 0, .36, 0, 1, [(k * .5, [0, 1, 2, 3, 4, 5, 4, 3, 2, 3, 4, 5, 4, 3, 2, 1][k], .7) for k in range(16)]), m.mel('3:2 5:2 8:4 / 10:3 9:1 8:4 / 6:2 8:2 10:4 / 9:4 7:4 / 8:8', 'can', 0, .34, 0, 0), m.mel('r:16 / 6:2 8:2 10:4 / 9:4 7:4 / 8:8', 'koro', 0, .4, 0, 0)), rms=.1)
+YENI = {'ada', 'acikdeniz', 'derin', 'yayla', 'kaf', 'ani', 'sinav', 'yaris', 'kitap2', 'unutus'}  # biraz daha sıkı paketlenir
 ONCE = {'vakit', 'bereket', 'toren', 'zafer', 'evrim', 'bag_jingle'}
 # ---------- efektler ----------
 def ch(f0, f1, d, w='sin', c=1):
@@ -326,6 +396,15 @@ def efektler():
     X['kapi'] = mixs((E(ch(210, 330, .34, 'saw') * (1 + .8 * np.sin(PI2 * 31 * T(.34))), .05, 3), 0, .07), (nz(.05, 700, 3200, k=70), 0, .5), (dum(1, 150, .14), .3, .55), (nz(.06, 300, 2200, k=60), .3, .7), (nts('can', [N(12), N(16)], .09, .3), .16, .22)); X['sicra'] = mixs((swp(.42, 900, 3000, .6, 6) * env(int(.42 * SR), .01, .3), 0, 1.), *[(E(ch(380 + q * 90, 900 + q * 140, .09), k=26), .04 + q * .055, .34) for q in range(6)]); X['mantar'] = mixs((E(ch(260, 620, .11), k=20), 0, .7), (E(ch(520, 980, .07), k=30), .07, .35)); X['dalis'] = mixs((E(ch(640, 170, .26), k=11), 0, .8), (swp(.3, 1500, 500, .6, 4) * env(int(.3 * SR), .01, .2), .02, .8)); X['makara'] = mixs(*[(nz(.02, 1800, 7000, .001, 160, q), q * .034, .6) for q in range(5)])
     X['adim'] = nz(.09, 250, 1500, .006, 42) * .55; X['adim_kar'] = nz(.13, 700, 4200, .02, 26) * .5; X['adim_tahta'] = mixs((dum(1, 170, .1), 0, .4), (nz(.05, 600, 2500, k=60), 0, .4)); X['konus'] = mixs((E(ch(430, 520, .055, 'saw'), .008, 16), 0, .13)); X['sandik'] = mixs((nz(.3, 200, 900, .05, 8), 0, .8), (nts('kanun', [N(0), N(4), N(7), N(11), N(12)], .07, .4), .25, .6)); X['hazine'] = nts('kanun', [N(5), N(9), N(12), N(17)], .08, .4, .6); X['esya'] = nts('can', [N(12), N(17)], .07, .2, .35); X['para'] = mixs((can(N(27), .1), 0, .25), (can(N(31), .1), .06, .25)); X['boncuk'] = nts('can', [N(16), N(23), N(28)], .06, .2, .35); X['gorev'] = mixs((nts('kanun', [N(0), N(7), N(12), N(16)], .09, .5), 0, .6), (nts('ney', [N(12)], 0, .5), .27, .3)); X['yel'] = swp(1.6, 300, 1400, .5, 8) * env(int(1.6 * SR), .5, .7); X['dinlen'] = nts('can', [N(12), N(7), N(4), N(0)], .22, .5, .35)
     X['su'] = mixs((swp(.8, 1500, 2600, .6, 11) * env(int(.8 * SR), .06, .35), 0, .6), *[(E(ch(520 + (q * 173) % 700, 900 + (q * 211) % 900, .08), k=28), .03 + q * .07, .3) for q in range(10)]); X['hali'] = mixs((nz(.42, 220, 1500, .14, 7, 21), 0, .8), (dum(.5, 90, .2), .16, .3)); X['kumas'] = nz(.34, 900, 4200, .12, 9, 22) * .6; X['makas'] = mixs((nz(.05, 3800, 11000, .01, 60, 31), 0, .7), (nz(.07, 2600, 9000, .006, 50, 32), .09, 1.), (nts('can', [N(31)], 0, .04), .1, .1)); X['dem'] = mixs((nts('can', [N(3), N(10)], .12, .9), 0, .26), (nts('koro', [N(-9)], 0, .9), 0, .22))
+    # İkinci Kitap: binek, toplama, yemek, yetenekler, yarış, görev, anı
+    tok = lambda f, d=.12: mixs((E(np.sin(PI2 * f * T(d)), .001, 42), 0, 1), (E(np.sin(PI2 * f * 2.4 * T(d)), .001, 70), 0, .4), (nz(.04, 600, 3000, .001, 90), 0, .5)); tas_ = lambda q, d=.12: nz(d, 250, 2200, .002, 28, q)
+    X['nal'] = mixs((tok(430), 0, .8), (tok(360), .085, .55)); X['kurek'] = mixs((swp(.5, 500, 1700, .5, 41) * env(int(.5 * SR), .1, .28), .06, .9), (E(ch(190, 260, .2, 'saw'), .03, 9), 0, .08), *[(E(ch(560 + q * 120, 980 + q * 140, .08), k=30), .22 + q * .06, .24) for q in range(4)])
+    X['binis'] = mixs((nz(.24, 500, 3200, .05, 13, 42), 0, .7), (dum(.6, 120, .2), .14, .6), (nts('kanun', [N(0), N(4), N(7), N(12)], .06, .3), .16, .5)); X['topla'] = mixs((nz(.12, 2200, 9000, .01, 30, 43), 0, .7), (nts('marimba', [N(7), N(12), N(16)], .055, .1), .05, .6))
+    X['pisir'] = mixs(*[(E(ch(240 + (q * 97) % 200, 420 + (q * 131) % 260, .1), .01, 26), .04 + q * .085 + (q % 3) * .02, .5) for q in range(9)], (nz(.9, 1800, 7000, .2, 3, 44), 0, .25), (nts('can', [N(12), N(19)], .08, .3), .82, .3)); X['kir'] = mixs((davul(1), 0, .9), (nz(.3, 300, 5000, .001, 14, 45), 0, 1.3), *[(tas_(50 + q), .1 + q * .075, .9 - q * .1) for q in range(7)])
+    X['alev'] = mixs((swp(.75, 350, 2300, .6, 46) * env(int(.75 * SR), .07, .45), 0, 1.), *[(nz(.03, 1500, 7000, .001, 110, 60 + q), .12 + q * .073, .5) for q in range(7)]); X['ruzgar_es'] = swp(1.2, 420, 1900, .4, 47) * env(int(1.2 * SR), .4, .6); X['cark'] = mixs((nz(1.5, 60, 420, .15, 1.2, 48) * (1 + .7 * np.sin(PI2 * 9 * T(1.5))), 0, 1.6), *[(tas_(70 + q, .1), q * .22, .8) for q in range(6)], (davul(1), 1.4, .9), (nz(.3, 200, 1500, .002, 12, 49), 1.4, 1.))
+    X['geri3'] = mixs((marimba(N(0), .1), 0, .8), (tek(1), 0, .4)); X['basla'] = mixs((nts('kanun', [N(12)], 0, .7), 0, .6), (marimba(N(12), .1), 0, .7), (nts('can', [N(12), N(19)], .05, .5), 0, .3), (davul(.8), 0, .6)); X['bitis'] = mixs((nts('kanun', [N(0), N(4), N(7)], .1, .3), 0, .55), (nts('kanun', [N(12)], 0, .9), .3, .6), (nts('can', [N(16), N(19), N(24)], .06, .5), .34, .3), (davul(.8), .3, .6))
+    X['gorev_adim'] = nts('can', [N(7), N(9), N(12)], .075, .2, .36); X['gorev_bitti'] = mixs((nts('kanun', [N(3), N(7), N(10), N(15)], .09, .5), 0, .5), (nts('can', [N(15), N(19), N(22), N(27)], .07, .6), .34, .3), (nts('koro', [N(3), N(10)], 0, .8), .3, .16)); X['iz'] = mixs((nz(.16, 900, 5000, .03, 22, 51), 0, .5), (nz(.16, 900, 5000, .03, 22, 52), .19, .4), (nts('can', [N(19), N(14)], .16, .3), .08, .2))
+    X['ani_ac'] = mixs((swp(1.3, 900, 3600, .5, 53) * env(int(1.3 * SR), .6, .5), 0, .35), (nts('can', [N(k) for k in (12, 16, 19, 23, 24, 28)], .13, .7), .1, .26), (nts('koro', [N(0), N(7)], 0, 1), .2, .2))
     for i, k in enumerate((0, 4, 7, 12)): X[f'nota{i}'] = mixs((can(N(k), 1.6), 0, .7), (nts('koro', [N(k)], 0, 1), 0, .3))
     # yaren sesleri: biçimleyicili kısa mırıltılar
     for q, (pts, fm) in enumerate([([(0, 330), (.08, 560), (.3, 420)], (700, 1500)), ([(0, 520), (.1, 380), (.2, 620), (.34, 500)], (900, 2100)), ([(0, 260), (.15, 300), (.42, 180)], (550, 1100)), ([(0, 700), (.07, 980), (.14, 760), (.26, 1100)], (1400, 2800)), ([(0, 240), (.1, 420), (.24, 300), (.36, 460), (.5, 260)], (650, 1700)), ([(0, 420), (.22, 640), (.4, 340)], (800, 1300))]):
@@ -334,7 +413,7 @@ def efektler():
         X[f'ses{q + 1}'] = (y * .5 + band(noise(len(t), q), 800, 5000) * .06) * env(len(t), .02, .09) * .8
     pos, o = {}, []; at = 0
     for k, y in X.items():
-        pk = np.abs(y).max(); y = np.concatenate([y, np.zeros(int(.02 * SR))]); lim = {'adim': .22, 'adim_kar': .25, 'adim_tahta': .28, 'konus': .16, 'tik': .4, 'xp': .2, 'sira': .3, 'hali': .26, 'kumas': .2, 'makas': .3, 'dem': .3, 'su': .5}.get(k, .75); y = np.tanh(y / pk * 1.1) / .8 * lim; e = int(.09 * SR); wt = np.zeros(e); pos[k] = [round(at / SR, 4), round(len(y) / SR, 4)]; o += [y, wt]; at += len(y) + e
+        pk = np.abs(y).max(); du = np.nonzero(np.abs(y) > pk * .004)[0][-1] + 1; y = y[:du] * env(du, .0001, .06); y = np.concatenate([y, np.zeros(int(.02 * SR))]); lim = {'adim': .22, 'adim_kar': .25, 'adim_tahta': .28, 'konus': .16, 'tik': .4, 'xp': .2, 'sira': .3, 'hali': .26, 'kumas': .2, 'makas': .3, 'dem': .3, 'su': .5, 'nal': .2, 'kurek': .4, 'topla': .42, 'geri3': .5, 'iz': .35, 'ruzgar_es': .5, 'pisir': .45, 'gorev_adim': .5, 'ani_ac': .5, 'binis': .55}.get(k, .75); y = np.tanh(y / pk * 1.1) / .8 * lim; e = int(.09 * SR); wt = np.zeros(e); pos[k] = [round(at / SR, 4), round(len(y) / SR, 4)]; o += [y, wt]; at += len(y) + e
     y = np.concatenate(o); return np.stack([y, y]), pos
 def ortam(k):
     n = 14 * SR; R = np.random.default_rng(5); t = np.arange(n) / SR; f = np.fft.rfftfreq(n, 1 / SR) + 1
@@ -368,7 +447,7 @@ def yaz(k, y, q='2'):
 def is_(k):
     if k == 'efekt': y, pos = efektler(); yaz(k, y, '4'); return k, pos
     if k in ('kus', 'ruzgar', 'dalga_ses', 'damla', 'tipi', 'ocak', 'cami', 'gece_ses'): return k, yaz(k, ortam(k), '1')
-    y = P[k](); return k, yaz(k, y)
+    y = P[k](); return k, yaz(k, y, '1.4' if k in YENI else '2')
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True); J = os.path.join(OUT, 'ses.json'); man = json.load(open(J)) if os.path.exists(J) else {}; man.setdefault('mus', {}); man.setdefault('fx', {}); man.setdefault('amb', {}); man['cry'] = 6; todo = sys.argv[1:] or list(P) + ['efekt', 'kus', 'ruzgar', 'dalga_ses', 'damla', 'tipi', 'ocak', 'cami', 'gece_ses']
     with Pool(4) as pool:
