@@ -106,6 +106,11 @@ const BIG = {
   nemrutan: 0.5,
   vangol: 0.55,
   evrencik: 1.5,
+  yedibas: 0.52,
+  imbathan: 0.72,
+  zumrutay: 0.95,
+  unutus: 0.66,
+  vefakus: 1.3,
 };
 export function cry(sp, p = 1, g = 1) {
   const s = SPECIES[sp];
@@ -247,6 +252,18 @@ export async function amb(z) {
       liman: 'dalga_ses',
       orman: 'kus',
       bozkir: 'ruzgar',
+      ada: 'dalga_ses',
+      yol_ada: 'dalga_ses',
+      acikdeniz: 'dalga_ses',
+      derin: 'damla',
+      yol_derin: 'ruzgar',
+      yayla: 'ruzgar',
+      yol_yayla: 'kus',
+      kaf: 'ruzgar',
+      yol_kaf: 'ruzgar',
+      gz_sarnic: 'damla',
+      gz_kovuk: 'damla',
+      gz_ayna: 'damla',
       ic: 'ocak',
     }[z] || z;
   if (amb0?.k === k) return;
