@@ -509,57 +509,57 @@ const yeni = (id, n, m, ai, team, k, o) => {
     Object.defineProperty(TR[id], 'pay', odul(k));
   },
   kirmizi = { boss: 1.4 };
-yeni('mico', 'Miço Barış', 'mico', 1, uy(5, 50, -2, [['martinaz'], ['yengiz', 1]]), 1, {
+yeni('mico', 'Miço Barış', 'mico', 1, uy(5, 66, -2, [['martinaz'], ['yengiz', 1]]), 1, {
   pre: 'Kaptan "gelene bir hoş geldin düellosu yap" dedi. Emir emirdir!',
   win: 'Alabora oldum!',
   post: 'Kaptana seni anlatacağım. Biraz da abartacağım.',
 });
-yeni('suna', 'Martıcı Suna', 'cocuk2', 1, uy(5, 50, -2, [['martinaz'], ['kumrak'], ['gakgak', 1]]), 1, {
+yeni('suna', 'Martıcı Suna', 'cocuk2', 1, uy(5, 66, -2, [['martinaz'], ['kumrak'], ['gakgak', 1]]), 1, {
   pre: 'Martılarım simit atana kanat çırpar! Sende simit var mı? Yoksa düello!',
   win: 'Uçup gittiler... Yok yok, dönüyorlar!',
   post: 'Martıya simit atarken gözünün içine bak. O da sana bakar.',
 });
-yeni('dalgic', 'Süngerci Kemal', 'balikci', 2, uy(6, 50, -1, [['fofik'], ['pelte'], ['karetta', 1]]), 1.2, {
+yeni('dalgic', 'Süngerci Kemal', 'balikci', 2, uy(6, 66, -1, [['fofik'], ['pelte'], ['karetta', 1]]), 1.2, {
   pre: 'Otuz kulaç daldım, bir nefes çıktım. Sen kaç kulaçlıksın?',
   win: 'Nefesim tükendi, sen hâlâ gülüyorsun!',
   post: 'Suyun altı sessizdir. İnsan orada kendini duyar.',
 });
-yeni('tavlaci', 'Tavlacı Nuri', 'koylu2', 2, uy(6, 50, -1, [['tefik'], ['tiktik'], ['cezvecik', 1]]), 1.1, {
+yeni('tavlaci', 'Tavlacı Nuri', 'koylu2', 2, uy(6, 66, -1, [['tefik'], ['tiktik'], ['cezvecik', 1]]), 1.1, {
   pre: 'Şeş beş! Zar sende, sıra bende. Bir el düello, çaylar yenilenden!',
   win: 'Mars oldum! Çaylar benden!',
   post: 'Tavlada da hayatta da zar gelir gider. Sen oyununa bak.',
 });
-yeni('gezgin', 'Gezgin Umut', 'dagci', 2, uy(6, 50, -1, [['taycik'], ['badik'], ['kangalcik', 1]]), 1.1, {
+yeni('gezgin', 'Gezgin Umut', 'dagci', 2, uy(6, 66, -1, [['taycik'], ['badik'], ['kangalcik', 1]]), 1.1, {
   pre: 'On diyar gezdim, on birincisi senin yarenlerinin kalbi olsun. Düello?',
   win: 'Güzel yolmuş, taşı bile gül gibi.',
   post: 'Haritada olmayan yerler en güzel yerlerdir.',
 });
-yeni('piri', 'Piraye Kaptan', 'reis', 2, uy(8, 50, 0, [['palamik', -1], ['kalkancik', -1], ['yunucan'], ['kemirik', 1, { boss: 1.35 }]]), 3, {
+yeni('piri', 'Piraye Kaptan', 'reis', 2, uy(8, 66, 0, [['palamik', -1], ['kalkancik', -1], ['yunucan'], ['kemirik', 1, { boss: 1.35 }]]), 3, {
   t: 'Yakamoz Bekçisi',
   boss: 1,
   win: 'Yelkenimi indirdim, helal olsun!',
 });
-yeni('piri2', 'Piraye Kaptan', 'reis', 3, uy(44, 57, 1, [['yunucan', -1], ['vatozcuk', -1], ['kilcik'], ['balinay', 1, kirmizi]]), 3, {
+yeni('piri2', 'Piraye Kaptan', 'reis', 3, uy(44, 74, 1, [['yunucan', -1], ['vatozcuk', -1], ['kilcik'], ['balinay', 1, kirmizi]]), 3, {
   t: 'Yakamoz Bekçisi',
   boss: 1,
   win: 'Denizin sesi sende artık!',
 });
-yeni('tuna', 'Sapancı Tuna', 'cocuk1', 1, uy(8, 52, -2, [['sincir'], ['cekirgen'], ['domdom', 1]]), 1, {
+yeni('tuna', 'Sapancı Tuna', 'cocuk1', 1, uy(8, 66, -2, [['sincir'], ['cekirgen'], ['domdom', 1]]), 1, {
   pre: 'Sapanımla palamut fırlatırım! Kuşlara değil, kovaya. Şimdi sana!',
   win: 'Iskaladım, hem de üç kere!',
   post: 'Sincirler palamutlarımı topluyor, ben de onlara bırakıyorum.',
 });
-yeni('reyhan', 'Otçu Reyhan', 'sifaci', 2, uy(9, 52, -1, [['lalecik'], ['kokarcicek'], ['bukalim', 1]]), 1.2, {
+yeni('reyhan', 'Otçu Reyhan', 'sifaci', 2, uy(9, 66, -1, [['lalecik'], ['kokarcicek'], ['bukalim', 1]]), 1.2, {
   pre: 'Bu ot uyku getirir, şu ot neşe. Yarenlerim ise ikisini birden!',
   win: 'Çayımı içip düşüneyim ben bunu.',
   post: 'Ormanda bir şey kopardıysan yerine bir teşekkür bırak.',
 });
-yeni('avare', 'Sis Kaçağı', 'golge', 2, uy(10, 52, -1, [['puhucuk'], ['yarasis'], ['sirtik', 1]]), 1.2, {
+yeni('avare', 'Sis Kaçağı', 'golge', 2, uy(10, 66, -1, [['puhucuk'], ['yarasis'], ['sirtik', 1]]), 1.2, {
   pre: "Beni Lonca'ya geri mi götüreceksin? Gitmem! Ağaçlar bana kızmıyor!",
   win: 'Demek yalnızca geçiyordun... Özür dilerim.',
   post: 'Burada geceleri mantarlar parlıyor. Karanlık da güzel olabiliyormuş.',
 });
-yeni('mantarci', 'Mantarcı Nine', 'nine', 2, uy(10, 52, 0, [['mantarik'], ['kabakandil'], ['oruk', 1]]), 1.3, {
+yeni('mantarci', 'Mantarcı Nine', 'nine', 2, uy(10, 66, 0, [['mantarik'], ['kabakandil'], ['oruk', 1]]), 1.3, {
   pre: 'Mantar evime kapıyı çalmadan mı girdin? Eh, o zaman bir düello borçlusun!',
   win: 'Hi hi hi! Dizlerim gıcırdadı ama değdi!',
   post: 'Her mantar yenmez, her söz söylenmez yavrum. Ama otur, çorba var.',
@@ -569,7 +569,7 @@ yeni(
   'Aras',
   'rakip',
   2,
-  uy(10, 52, 0, st => [
+  uy(10, 66, 0, st => [
     ['kurtay', -1],
     ['cikcik', -1],
     [arasSp(st, 0), 1],
@@ -577,46 +577,55 @@ yeni(
   1.6,
   { win: 'Ormanın bütün ağaçları gördü. Rezil oldum. Ama iyi düelloydu!' },
 );
-yeni('yaprak', 'Yaprak Ana', 'yaprakana', 2, uy(12, 52, 0, [['alacan', -1], ['porsun', -1], ['lalecik'], ['tilkuyruk', 1, { boss: 1.4 }]]), 3.2, {
+yeni('yaprak', 'Yaprak Ana', 'yaprakana', 2, uy(12, 66, 0, [['alacan', -1], ['porsun', -1], ['lalecik'], ['tilkuyruk', 1, { boss: 1.4 }]]), 3.2, {
   t: 'Fısıltı Bekçisi',
   boss: 1,
   win: 'Rüzgâr gibi geldin, bahar gibi geçtin.',
 });
-yeni('yaprak2', 'Yaprak Ana', 'yaprakana', 3, uy(45, 57, 1, [['puhucuk', -1], ['gergedik', -1], ['oruk'], ['kaplanur', 1, kirmizi]]), 3, {
+yeni('yaprak2', 'Yaprak Ana', 'yaprakana', 3, uy(45, 74, 1, [['puhucuk', -1], ['gergedik', -1], ['oruk'], ['kaplanur', 1, kirmizi]]), 3, {
   t: 'Fısıltı Bekçisi',
   boss: 1,
   win: 'Ağaçlar alkışlıyor, duyuyor musun?',
 });
-yeni('pehlivan', 'Koca Pehlivan', 'pehlivan', 2, uy(18, 54, 0, [['mandacik'], ['gergedik'], ['devecan', 1]]), 1.8, {
+yeni('pehlivan', 'Koca Pehlivan', 'pehlivan', 2, uy(18, 66, 0, [['mandacik'], ['gergedik'], ['devecan', 1]]), 1.8, {
   pre: 'Çan bende, evet. Ama bozkırda emanet er meydanında el değiştirir. Hayda bre!',
   win: 'Maşallah!',
   post: 'Er meydanında yenen de yenilen de kazanır.',
 });
-yeni('coban', 'Kaval Çalan Yusuf', 'cocuk1', 2, uy(18, 54, -2, [['tiftik'], ['kangalcik'], ['kartalik', 1]]), 1.1, {
+yeni('coban', 'Kaval Çalan Yusuf', 'cocuk1', 2, uy(18, 66, -2, [['tiftik'], ['kangalcik'], ['kartalik', 1]]), 1.1, {
   pre: 'Kavalımı duyunca koyunlar durur, kurtlar oynar. Seninkiler ne yapar?',
   win: 'Nefesim kesildi, kaval sustu!',
   post: 'Bu ezgiyi rüzgârdan öğrendim. O da tuzdan öğrenmiş.',
 });
-yeni('ciritci', 'Ciritçi Kemal', 'koylu2', 2, uy(18, 54, -1, [['taycik'], ['cakmakik'], ['taycik', 1]]), 1.3, {
+yeni('ciritci', 'Ciritçi Kemal', 'koylu2', 2, uy(18, 66, -1, [['taycik'], ['cakmakik'], ['taycik', 1]]), 1.3, {
   pre: 'At rüzgâr, cirit yıldırım! Kaçabilirsen kaç!',
   win: 'Attan düşmedim ama dilim tutuldu!',
   post: 'İyi binici atına bağırmaz, kulağına fısıldar.',
 });
-yeni('kervanci', 'Deveci Halil', 'ciftci', 2, uy(18, 54, -1, [['devecan'], ['sandukkan'], ['carikcik', 1]]), 1.4, {
+yeni('kervanci', 'Deveci Halil', 'ciftci', 2, uy(18, 66, -1, [['devecan'], ['sandukkan'], ['carikcik', 1]]), 1.4, {
   pre: 'Kırk gün kırk gece yol geldim, bir düello yapmadan yatmam!',
   win: 'Hah, şimdi rahat uyurum.',
   post: 'Devenin ağır yürümesi bilgeliktendir. Yolun kaçmadığını bilir.',
 });
-yeni('elvan', 'Yörük Elvan', 'yoruk', 3, uy(20, 54, 0, [['cinicik', -1], ['kartalik', -1], ['taycik'], ['aslancik', 1, { boss: 1.45 }]]), 3.6, {
+yeni('elvan', 'Yörük Elvan', 'yoruk', 3, uy(20, 66, 0, [['cinicik', -1], ['kartalik', -1], ['taycik'], ['aslancik', 1, { boss: 1.45 }]]), 3.6, {
   t: 'Gökayna Bekçisi',
   boss: 1,
   win: 'Bozkır seni unutmaz artık.',
 });
-yeni('elvan2', 'Yörük Elvan', 'yoruk', 3, uy(46, 58, 1, [['kelaynik', -1], ['devecan', -1], ['karakulik'], ['aslancik', 1, kirmizi]]), 3.2, {
+yeni('elvan2', 'Yörük Elvan', 'yoruk', 3, uy(46, 74, 1, [['kelaynik', -1], ['devecan', -1], ['karakulik'], ['aslancik', 1, kirmizi]]), 3.2, {
   t: 'Gökayna Bekçisi',
   boss: 1,
   win: 'Atım bile sana selam durdu!',
 });
+/** Birinci Kitap bekçilerinin sonraki düelloları: yazılı seviyeler alt sınırdır, takım oyuncuyla birlikte büyür */
+for (const id of ['lale2', 'poyraz2', 'kaya2', 'yildiz2', 'ayaz2', 'aras3']) {
+  const T0 = TR[id].team;
+  TR[id].team = st => {
+    const L = typeof T0 === 'function' ? T0(st) : T0,
+      ek = Math.max(0, Math.min(74, Math.round(avgLv() + 1)) - Math.max(...L.map(x => x[1])));
+    return L.map(([s, l, o]) => [s, l + ek, o]);
+  };
+}
 // ---- 2.0: İkinci Kitap. Bütün takımlar tek tabloda; yeni türler gelince yalnız burası değişir ----
 /** yeni kişi modelleri gelene kadar benzerleri kullanılır; model eklenince satırı sil */
 export const YEDEK_KISI = {
@@ -630,7 +639,12 @@ export const YEDEK_KISI = {
   yaylaci_k: 'ciftci',
   yaylaci_e: 'coban',
 };
-const kisi = m => YEDEK_KISI[m] || m;
+let varMi = () => false;
+/** oyun açılınca model listesi buradan bağlanır: gerçek model geldiyse yedeğe gerek kalmaz */
+export const modelSor = f => {
+  varMi = f;
+};
+export const kisi = m => (varMi(m) ? m : YEDEK_KISI[m] || m);
 /** hoca kimliği → [yarenler]. Son sütun: reis payı (can katı) */
 export const IKINCI = {
   // Açık Deniz
@@ -657,7 +671,7 @@ export const IKINCI = {
   degirmenci: [
     ['degirdev', 52],
     ['balsultan', 52],
-    ['esinti', 52],
+    ['karayel', 52],
   ],
   bagci: [
     ['bagbozan', 52],
@@ -666,7 +680,7 @@ export const IKINCI = {
   ucurtmaci: [
     ['uckilim', 53],
     ['posthan', 53],
-    ['cikcik', 53],
+    ['cikan', 53],
   ],
   beste: [
     ['uckilim', 53],
@@ -678,7 +692,7 @@ export const IKINCI = {
   guvercinci: [
     ['kumfirt', 54],
     ['nurkanat', 54],
-    ['cikbey', 54],
+    ['cikan', 54],
   ],
   comlekci: [
     ['kupdede', 55],
@@ -738,7 +752,7 @@ export const IKINCI = {
   ],
   varagelci: [
     ['kartalhan', 60],
-    ['bulutcuk', 61],
+    ['firtinabey', 61],
     ['karskaz', 61],
   ],
   kovanci: [
@@ -769,21 +783,21 @@ export const IKINCI = {
   ipci: [
     ['posthan', 62],
     ['kestirpi', 62],
-    ['orsuk', 63],
+    ['demirdoven', 63],
   ],
   dinleyen: [
     ['karayel', 63],
     ['mehtabi', 63],
   ],
   adsiz: [
-    ['murekka', 63],
+    ['hattatmur', 63],
     ['dantelor', 63],
     ['kelayhan', 64],
   ],
   // Kaf Dağı
   masalci: [
     ['hattatmur', 65],
-    ['evrenbay', 65],
+    ['uluevren', 65],
     ['takimyildiz', 65],
   ],
   aynaci: [
@@ -793,13 +807,13 @@ export const IKINCI = {
   ],
   tekerlemeci: [
     ['kirkpabuc', 66],
-    ['kivrik', 66],
+    ['engerhan', 66],
     ['tavusnaz', 66],
   ],
   tasadam: [
     ['tasaslan', 66],
     ['erciyan', 67],
-    ['kayacan', 67],
+    ['boynuzbey', 67],
   ],
   gece2: [
     ['mehtabi', 65],
@@ -836,7 +850,9 @@ const kitap = (id, n, m, ai, k, o = {}) => {
   const L = IKINCI[id];
   TR[id] = {
     n,
-    m: kisi(m),
+    get m() {
+      return kisi(m);
+    },
     ai,
     team: L === 'aras' ? ARAS[id] : L.map(([s, l, b]) => (b ? [s, l, { boss: b }] : [s, l])),
     pay: Math.round((L === 'aras' ? 62 : L[0][1]) * 26 * k),
@@ -1008,4 +1024,19 @@ const SONRA = (id, a, L, k) => {
 SONRA('beste', 56, [['nilsuvar', -1], ['esinti', -1], ['firtinabey'], ['leyleka', 1, { boss: 1.6 }]], 3.2);
 SONRA('halit', 60, [['kupdede', -1], ['gergehan', -1], ['demirdoven'], ['kilimbaga', 1, { boss: 1.55 }]], 3.3);
 SONRA('gokce', 64, [['kardede', -1], ['davulbaz', -1], ['yilkihan'], ['yildiray', 1, { boss: 1.65 }]], 3.4);
+/** Ak Sis'in reisi: arkasında hoca yoktur, savaşı A.reis('unutus') (ya da A.duel('unutus')) kurar */
+TR.unutus = {
+  n: 'Unutuş',
+  m: 'golge',
+  ai: 4,
+  boss: 1,
+  rs: 'unutus',
+  reis: 1,
+  pay: 0,
+  team: [['karabasan', 70, { boss: 3.4 }]],
+};
+/** hocasız büyük reisler: sp yoksa yedek model kullanılır */
+export const REISLER = {
+  unutus: { sp: 'unutus', yedek: 'karabasan', lv: 70, boss: 3.4, ai: 4, ad: 'Unutuş', mus: ['unutus', 'final'] },
+};
 export const teamOf = (t, st, make) => (typeof t.team === 'function' ? t.team(st) : t.team).map(([s, l, o]) => make(s, l, o));
