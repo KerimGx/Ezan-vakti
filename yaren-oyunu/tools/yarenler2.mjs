@@ -34,6 +34,7 @@ const {
   yildiz,
   sirt,
   camkanat,
+  koni,
 } = A;
 const { dort, ayakta, kus, balik, ucan, tek, torna, yilan, kiskac, etek, govde, petal, disc, spike, tail, mir, seed, curl, wing } = A;
 const add = v.add,
@@ -42,34 +43,6 @@ const add = v.add,
 
 /** elle yerleştirilen yuvarlak benekler: [[nokta, yarıçap]..] */
 const leke = (m, c, L) => L.forEach(([p, k]) => m.paint('ball', [p, k], c, { soft: 0.008 }));
-/** iki ucu düz koni/silindir: kova, mantar tıpa, kavanoz gibi eşyalar için */
-function koni(m, b, p0, p1, r0, r1, c, o = {}) {
-  const d = v.sub(p1, p0),
-    L = v.len(d),
-    u = mul(d, 1 / L),
-    e = o.yum ?? 0.008,
-    k = (r1 - r0) / L,
-    f = 1 / Math.hypot(1, k),
-    orta = lerp(p0, p1, 0.5);
-  return m._add(
-    b,
-    (x, y, z) => {
-      const a = x - p0[0],
-        g = y - p0[1],
-        h = z - p0[2],
-        t = a * u[0] + g * u[1] + h * u[2],
-        r = Math.sqrt(Math.max(0, a * a + g * g + h * h - t * t)),
-        A = (r - r0 - k * Math.max(0, Math.min(L, t))) * f + e,
-        B = Math.abs(t - L / 2) - L / 2 + e;
-      return Math.min(Math.max(A, B), 0) + Math.hypot(Math.max(A, 0), Math.max(B, 0)) - e;
-    },
-    orta,
-    Math.hypot(L / 2, Math.max(r0, r1)) + 0.004,
-    c,
-    { k: 0, cs: 0.004, ...o },
-  );
-}
-
 // ================= İMBAT ADASI =================
 /** kireç badanalı küçük ev: gövde, çatı pervazı, mavi kapı, panjurlu pencereler */
 function ev(m, b, p, w, h, d, o = {}) {
