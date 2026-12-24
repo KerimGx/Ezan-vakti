@@ -1,6 +1,7 @@
 // Kayıt ve oyuncu durumu
 import { make, setUid, heal, stats } from './rules.js';
 import { SPECIES } from '../data/species.js';
+import { olay } from './eklenti.js';
 export const S = {};
 const KEY = 'yaren.kayit',
   SK = 'yaren.ayar';
@@ -89,7 +90,9 @@ export function loadGame() {
 }
 export const fl = k => !!S.fl[k],
   set = (k, v = 1) => {
+    const yeni = !S.fl[k];
     S.fl[k] = v;
+    if (yeni && v) olay('bayrak', { k, v });
   };
 export const inv = k => S.inv[k] || 0;
 export const give = (k, n = 1) => {
@@ -103,6 +106,7 @@ export function addYaren(c) {
   c.hp = Math.min(c.hp, stats(c).can);
   S.got[c.sp] = 1;
   S.seen[c.sp] = 1;
+  olay('bag', { sp: c.sp, c });
   if (S.team.length < TEAM) {
     S.team.push(c);
     return 'team';

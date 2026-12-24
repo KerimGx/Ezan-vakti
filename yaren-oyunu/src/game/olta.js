@@ -9,6 +9,7 @@ import { S, SET, fl, set, give, buzz, save } from './state.js';
 import { make, stats } from './rules.js';
 import { outer } from '../world/zones.js';
 import { runBattle } from './battle.js';
+import { olay } from './eklenti.js';
 import { sec, seviye, suY, sicrat } from './canli.js';
 import { h, icon, btn, pic, root, elTag } from '../ui/dom.js';
 import { toast, say } from '../ui/hud.js';
@@ -601,6 +602,7 @@ export async function oltaAt(F, A, q) {
       K = S.balik[sp],
       ilk = !K,
       rek = K && cm > K.max;
+    olay('balik', { sp, cm });
     S.balik[sp] = { n: (K?.n || 0) + 1, max: Math.max(cm, K?.max || 0) };
     S.seen[sp] = 1;
     S.n.tut = (S.n.tut || 0) + 1;

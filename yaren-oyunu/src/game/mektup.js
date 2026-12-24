@@ -1,0 +1,65 @@
+// Eski kayıtla dönen oyuncuya yenilik mektupları
+import { S, fl } from './state.js';
+import { icon } from '../ui/dom.js';
+import { say, toast } from '../ui/hud.js';
+import { sfx } from '../audio.js';
+export const Mektup = {
+  async mektuplar() {
+    if (!S.v11) await this.mektup();
+    if (!S.v12) await this.mektup12();
+    if (!S.v13) await this.mektup13();
+    if (!S.v14) await this.mektup14();
+  },
+  /** 1.3 kaydıyla dönen oyuncuya yenilikler */
+  async mektup14() {
+    S.v14 = 1;
+    if (!fl('starter')) return;
+    await this.run(async () => {
+      sfx('esya');
+      await say(null, 'Kanadı mürekkepli bir kırlangıç omzuna kondu. İki kişilik bir mektup getirmiş:');
+      await say(null, '"Artık yolculuk tek başına değil! Sağ üstteki iki kişilik düğmeye dokun, bir oda kur, kodunu arkadaşına gönder."');
+      await say(null, '"Aynı diyarda gezin, birbirinize düelloda meydan okuyun, ikili savaşlara omuz omuza girin."');
+    });
+    this.save();
+  },
+  /** 1.2 kaydıyla dönen oyuncuya yenilikler */
+  async mektup13() {
+    S.v13 = 1;
+    if (!fl('starter')) return;
+    await this.run(async () => {
+      sfx('esya');
+      await say(null, 'Taçlı bir kuş başının üstünde bir tur attı, önüne kum kokan bir mektup düştü:');
+      await say(null, '"Bozkırın doğusunda yeni bir yol açıldı: Hicaz Yolu. Ucunda, sisin hiç uğramadığı bir şehir var: Mekke."');
+      await say(null, '"Kervancı Bekir, Çınaraltı\'nda develerini yüklüyor. Kâbe\'yi görmek, umre yapmak istersen seni götürür."');
+      await say(null, '"Bir de şehirleri yeniden dolaş. Her birinin artık kendi oyunu, kendi zanaatı, kendi ezgisi var."');
+    });
+    this.save();
+  },
+  /** 1.1 kaydıyla dönen oyuncuya yenilikler */
+  async mektup12() {
+    S.v12 = 1;
+    if (!fl('starter')) return;
+    await this.run(async () => {
+      sfx('esya');
+      await say(null, 'Bembeyaz bir güvercin önüne bir mektup bıraktı:');
+      await say(null, '"Şehirlerin arasına uzun yollar döşendi. Fener Taşı\'yla geçmeden önce bir kez yürü, yol güzeldir."');
+      await say(null, '"On şehrin onunda da bir cami yükseldi. Artık gün doğuyor, gün batıyor; beş vakit namaz kılınıyor."');
+      await say(null, '"Sağ üstteki saate dokun, en yakın caminin yolunu bul. İmam seni bekliyor."');
+    });
+    this.save();
+  },
+  /** 1.0 kaydıyla dönen oyuncuya yenilikler */
+  async mektup() {
+    S.v11 = 1;
+    if (!fl('starter')) return;
+    await this.run(async () => {
+      sfx('esya');
+      await say(null, 'Bir martı omzuna kondu. Gagasında üç satırlık bir mektup var:');
+      await say(null, '"Köyün güneyindeki yol açıldı! Yakamoz Limanı\'nda deniz seni bekliyor. Ovanın güneyinde bir orman, vadinin güneyinde bir göl var."');
+      await say(null, '"Artık bütün evlerin kapısı açık, içeri buyur. Diyarlara da yüzlerce yeni yaren geldi."');
+      await say(null, '"Balıklar suya döndü. Onlarla tanışmak istersen köydeki göletin iskelesinde Can\'ı bul, sana bir olta versin."');
+      if (!S.olta) toast('Yeni: Olta için göletteki Can ile konuş.', icon('olta'), 'gorev');
+    });
+    this.save();
+  },
+};

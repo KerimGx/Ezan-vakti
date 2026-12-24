@@ -1,6 +1,7 @@
 // Vakitler: oyun saati, beş vaktin çizelgesi, günlük namaz kaydı ve ödülleri
 import { S, give } from './state.js';
 import { GUN } from '../world/gun.js';
+import { olay } from './eklenti.js';
 /** 1 oyun saati kaç saniye sürer (bir gün ~30 dakika) */
 export const SAAT = 75;
 export const IMSAK = 5;
@@ -76,6 +77,7 @@ function yeniGun() {
   const N = S.nam;
   if (gunN() < 5) N.seri = 0;
   S.gun++;
+  setTimeout(() => olay('gun', { gun: S.gun }), 0);
   N.gun = S.gun;
   N.k = {};
   N.abd = 0;
