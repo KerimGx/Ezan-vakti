@@ -1,11 +1,13 @@
 // Sahne araçları: kişi getirme ve yürütme, kadraj, sahne içinde serbest gezinti, taşıma ve iz sürme oyunları. Hepsi A'ya eklenir
 import * as THREE from 'three';
-import { E, G, tween, wait } from '../core.js';
+import { E, G, damp, dampA, toScreen, tween, wait } from '../core.js';
 import { Actor } from '../gfx/models.js';
 import { glowSprite } from '../gfx/fx.js';
 import { S, SET, buzz } from './state.js';
 import { P } from '../data/story.js';
-import { GEC, ask, cine, closeDialog, gecDur, gecKur, say } from '../ui/hud.js';
+import { GEC, ask, cine, closeDialog, fade, gecDur, gecKur, say, toast } from '../ui/hud.js';
+import { icon } from '../ui/dom.js';
+import { ring } from '../ui/ring.js';
 import { sfx } from '../audio.js';
 import { eklenti } from './eklenti.js';
 import { KARE } from './ufakoyun.js';
@@ -35,7 +37,8 @@ function yer(q) {
     s = q.a.scale.y;
   return { x: p.x, y: p.y, z: p.z, ry: q.want ?? q.a.rotation.y, bas: (q.a.anim.pose && /^otur/.test(q.a.anim.pose) ? 0.72 : 1.05) * s };
 }
-const konan = new Set(); // sahnenin koyduğu ağlar
+const IZ = new THREE.Raycaster(),
+  konan = new Set(); // sahnenin koyduğu ağlar
 export const Sahne = {
   // ---------- kişiler ----------
   /** sahneye kişi getirir. o: { ry, m, boy, poz, dy, tut, kati, don: [x, z] ona dönük } */
@@ -131,11 +134,25 @@ export const Sahne = {
     };
     return m;
   },
+  /** harfi bir yüzeye kazır: k=[x, z, yükseklik] noktasından h=[x, z] yönüne bakıp ilk çarptığı yere yapıştırır */
+  kazi(ad, k, h, o = {}) {
+    const y = F.W.height(k[0], k[1]) + (k[2] ?? 1.2),
+      a = V(k[0], y, k[1]),
+      yon = V(h[0] - k[0], 0, h[1] - k[1]).normalize();
+    IZ.set(a, yon);
+    IZ.far = 9;
+    const M = [];
+    F.W.scene.traverseVisible(m => m.isMesh && !m.isSkinnedMesh && !m.isInstancedMesh && M.push(m));
+    const c = IZ.intersectObjects(M, false).find(c => c.face),
+      b = c ? c.point.addScaledVector(yon, -0.03) : a.addScaledVector(yon, 1),
+      m = Sahne.esya('harf', b.x, b.z, { y: b.y, ry: Math.atan2(-yon.x, -yon.z), ne: [ad, o.c || '#ffe2a0', o.em ?? 0.5], s: o.s || 1, kal: o.kal });
+    return m;
+  },
   // ---------- görüntü ----------
   /** elle kamera: p ve l = [x, z, yerden yükseklik] */
   kam(p, l, k = 2.6) {
     const W = F.W,
-      ly = W.height(l[0], l[1]);
+      ly = Math.max(W.height(l[0], l[1]), W.Z.water?.y ?? -99);
     F.camFix = { p: V(p[0], Math.max(W.height(p[0], p[1]) + 0.45, ly + p[2]), p[1]), l: V(l[0], ly + (l[2] ?? 0.9), l[1]), k };
   },
   kamBirak() {
@@ -158,11 +175,22 @@ export const Sahne = {
     const R = Math.max(...Q.map(q => hyp(q.x - mx, q.z - mz))),
       D = o.d ?? Math.max(3.1, R * 1.75 + 2.3),
       H = o.h ?? 0.95 + D * 0.13,
-      ly = by + (o.ust || 0);
+      ly = by + (o.ust ?? -0.24); // konuşma kutusu altta: yüzler ekranın üst yarısında kalsın
     if (W.Z.indoor) {
       const sn = W.Z.room.w / 2 - 0.7,
-        yan = o.yan ?? (R < 0.7 ? 1.4 : 0);
-      F.camFix = { p: V(cl(mx * 0.9 + yan, -sn, sn), my + H + 0.35, mz + Math.min(D, 4.2)), l: V(mx, ly, mz - 0.1), k: o.k || 3.4 };
+        cz = Math.min(mz + Math.min(D, 4.2), W.Z.room.d / 2 + 2.4);
+      let en = -99,
+        cx = mx;
+      // yan yana dursunlar: açıları en ayrık, kimsenin merceğe yapışmadığı konum
+      for (let i = -8; i <= 8; i++) {
+        const x = cl(mx + i * 0.45, -sn, sn),
+          A_ = Q.map(q => Math.atan2(q.x - x, cz - q.z)).sort((a, b) => a - b);
+        let n = -Math.abs(x - (mx * 0.9 + (o.yan ?? 0))) * 0.16;
+        for (let j = 1; j < A_.length; j++) n += Math.min(0.42, A_[j] - A_[j - 1]) * 3;
+        for (const q of Q) n -= Math.max(0, 2.2 - hyp(q.x - x, q.z - cz)) * 1.4;
+        if (n > en) ((en = n), (cx = x));
+      }
+      F.camFix = { p: V(cx, my + H + 0.35, cz), l: V(mx, ly, mz - 0.1), k: o.k || 3.4 };
       return;
     }
     let b = null;
@@ -189,6 +217,8 @@ export const Sahne = {
               yan = Math.abs((dx * Math.cos(a) - dz * Math.sin(a)) / l) * l;
             if (yan < 0.75) bad += (0.75 - yan) * 2.2;
           }
+      // hiç kimse merceğe yapışmasın
+      for (const q of Q) bad += Math.max(0, D * 0.74 - hyp(q.x - cx, q.z - cz)) * 2.6;
       bad += engel(cx, cy, cz, mx, ly, mz, L);
       const s = Math.abs(((a - y0 + 9.4248 + 6.2832) % 6.2832) - PI);
       bad += s * 0.16;
@@ -200,7 +230,17 @@ export const Sahne = {
   /** ışık tozu */
   parla(x, z, o = {}) {
     const y = (o.y ?? F.W.height(x, z)) + (o.h ?? 1);
-    F.fx.emit({ kind: 'star', n: o.n || 16, p: V(x, y, z), r: o.r || 0.4, sp: [0.4, 1.6], v: [0, 0.9, 0], c: o.c || ['#ffe9a0', '#ffd15c', '#ffffff'], s: [0.14, 0.4], life: [0.7, 1.5] });
+    F.fx.emit({
+      kind: 'star',
+      n: o.n || 16,
+      p: V(x, y, z),
+      r: o.r || 0.4,
+      sp: [0.4, 1.6],
+      v: [0, 0.9, 0],
+      c: o.c || ['#ffe9a0', '#ffd15c', '#ffffff'],
+      s: [0.14, 0.4],
+      life: [0.7, 1.5],
+    });
   },
   /** sis öbeği */
   sis(x, z, o = {}) {
@@ -406,7 +446,8 @@ export const Sahne = {
         if (es <= 0) can = Math.min(1, can + dt * 0.16);
         bar.className = 'kvb' + (uy > 0 ? ' uy' : es > 0 ? ' es' : '');
         bar.firstChild.style.width = can * 100 + '%';
-        bar.lastChild.textContent = uy > 0 ? 'Rüzgâr geliyor, dur!' : es > 0 ? (F.spd > 0.9 && !sip ? 'Alev titriyor!' : sip ? 'Siperdesin' : 'Dur, avcunla sakla') : 'Kıvılcım';
+        bar.lastChild.textContent =
+          uy > 0 ? 'Rüzgâr geliyor, dur!' : es > 0 ? (F.spd > 0.9 && !sip ? 'Alev titriyor!' : sip ? 'Siperdesin' : 'Dur, avcunla sakla') : 'Kıvılcım';
         if (can <= 0) {
           sonme++;
           can = 1;
@@ -418,7 +459,8 @@ export const Sahne = {
           F.hero.position.copy(F.p);
         }
         // yolun dörtte birini geçince yeni durak
-        if (es <= 0 && uy <= 0 && can > 0.8 && hyp(o.hedef[0] - F.p.x, o.hedef[1] - F.p.z) < hyp(o.hedef[0] - son.x, o.hedef[1] - son.z) - 7) son = { x: F.p.x, z: F.p.z };
+        if (es <= 0 && uy <= 0 && can > 0.8 && hyp(o.hedef[0] - F.p.x, o.hedef[1] - F.p.z) < hyp(o.hedef[0] - son.x, o.hedef[1] - son.z) - 7)
+          son = { x: F.p.x, z: F.p.z };
         const b = 0.55 + can * 0.55 + Math.sin(t * 11) * 0.05 * (es > 0 ? 3 : 1),
           X = p.x + Math.sin(F.ry) * 0.42,
           Z = p.z + Math.cos(F.ry) * 0.42;
@@ -426,7 +468,8 @@ export const Sahne = {
         cv.position.copy(gl.position);
         gl.scale.setScalar(1.5 * b);
         cv.scale.setScalar(0.5 * b);
-        if (r() < dt * 9) F.fx.emit({ kind: 'star', p: V(X, p.y + 0.85, Z), v: [es > 0 ? wx * 2 : 0, 0.8, es > 0 ? wz * 2 : 0], c: ['#ffd76f', '#ff9a3a'], s: 0.12, life: 0.6 });
+        if (r() < dt * 9)
+          F.fx.emit({ kind: 'star', p: V(X, p.y + 0.85, Z), v: [es > 0 ? wx * 2 : 0, 0.8, es > 0 ? wz * 2 : 0], c: ['#ffd76f', '#ff9a3a'], s: 0.12, life: 0.6 });
       },
     });
     bar.remove();
@@ -508,7 +551,7 @@ export const Sahne = {
     };
     await Sahne.gez({
       t: o.t,
-      hedef: () => [T[o.dizi[k]].x, T[o.dizi[k]].z],
+      hedef: () => (k < o.dizi.length ? [T[o.dizi[k]].x, T[o.dizi[k]].z] : null),
       r: 0,
       bitti: () => k >= o.dizi.length,
       kare: dt => {
@@ -530,6 +573,62 @@ export const Sahne = {
       },
     });
     for (const q of T) F.W?.scene.remove(q.g);
+  },
+  // ---------- ufak tefek ----------
+  /** yerdeki bir noktada zamanlama halkası → 1-3 */
+  halka(q, col, dur = 0.9) {
+    const c = Sahne.nokta(q[0], q[1], q[2] ?? 1);
+    return ring(() => toScreen(c), { col, dur });
+  },
+  nokta: (x, z, h = 0) => V(x, F.W.height(x, z) + h, z),
+  /** suya düşen damla halkası */
+  damla(x, z) {
+    const y = F.W.Z.water ? F.W.Z.water.y : F.W.height(x, z);
+    F.fx.shock(V(x, y + 0.05, z), '#e8fbff', 1.5, 0.7);
+    F.fx.emit({ kind: 'drop', n: 8, p: V(x, y + 0.1, z), r: 0.15, sp: [0.6, 1.6], v: [0, 1.9, 0], c: ['#ffffff', '#c8f4ff'], s: [0.06, 0.16], life: 0.6, g: 6 });
+  },
+  duman(x, z) {
+    F.fx.emit({ kind: 'smoke', n: 9, p: V(x, F.W.height(x, z) + 0.15, z), r: 0.35, v: [0, 0.5, 0], c: F.W.Z.pal.path, s: 0.2, s1: 0.8, life: 0.7, a: 0.45, add: false });
+  },
+  bilgi: t => toast(t, icon('el'), null),
+  /** ekran kararır (1) ya da açılır (0); hızlı geçerken beklemez */
+  perde: on => (GEC.v ? Promise.resolve() : fade(on)),
+  /** kişi oyuncunun yanında yürür; gez({ kare }) içinden çağrılır */
+  yanimda(n, dt, o = {}) {
+    const a = n.a,
+      yan = o.yan ?? 0.95,
+      tx = F.p.x + Math.cos(F.ry) * yan - Math.sin(F.ry) * (o.arka || 0),
+      tz = F.p.z - Math.sin(F.ry) * yan - Math.cos(F.ry) * (o.arka || 0),
+      dx = tx - a.position.x,
+      dz = tz - a.position.z,
+      d = hyp(dx, dz),
+      hz = d < 0.18 ? 0 : Math.min(d * 3.2, 6.4);
+    n.want = null;
+    if (d > 14) a.position.set(tx, F.W.height(tx, tz), tz);
+    else if (hz) {
+      a.position.x += (dx / d) * hz * dt;
+      a.position.z += (dz / d) * hz * dt;
+    }
+    a.position.y = damp(a.position.y, F.W.height(a.position.x, a.position.z), 14, dt);
+    a.rotation.y = dampA(a.rotation.y, d > 0.5 ? Math.atan2(dx, dz) : F.ry, 8, dt);
+    a.anim.speed = damp(a.anim.speed, Math.min(1, hz / 5), 8, dt);
+    n.x = a.position.x;
+    n.z = a.position.z;
+    n.ry = a.rotation.y;
+  },
+  /** nesne akıntıda sürüklenir (beklenmez) */
+  surukle(m, dx, dz, sn = 8) {
+    const x = m.position.x,
+      z = m.position.z,
+      y = m.position.y;
+    return tween(
+      sn,
+      k => {
+        m.position.set(x + dx * k, y + Math.sin(k * sn * 2) * 0.07, z + dz * k);
+        m.rotation.y = k * 2.4;
+      },
+      E.lin,
+    );
   },
   // ---------- küçük oyunlar ----------
   doldur: UO.doldur,

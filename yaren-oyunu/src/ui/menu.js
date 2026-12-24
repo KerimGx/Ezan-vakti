@@ -26,6 +26,7 @@ const TABS = [
   ['bahce', 'can', 'Bahçe'],
   ['canta', 'canta', 'Çanta'],
   ['defter', 'defter', 'Defter'],
+  ['hatira', 'kitap', 'Hatıra'],
   ['harita', 'harita', 'Harita'],
   ['gorev', 'gorev', 'Görevler'],
   ['ayar', 'ayar', 'Ayarlar'],
@@ -527,6 +528,7 @@ const PAGES = {
     draw();
     pg.append(m);
   },
+  hatira: (pg, F, go, close) => F.hatira(pg, F, go, close),
   gorev: gorevSayfa,
   ayar(pg, F, go, close) {
     pg.append(

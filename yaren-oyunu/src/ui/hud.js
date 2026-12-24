@@ -306,12 +306,15 @@ export function ask(opts) {
       'div',
       'opts',
       opts.map((t, i) =>
-        btn(i ? 'soft' : '', t, () => {
-          b.remove();
-          r(i);
-        }),
+        btn(i ? 'soft' : '', t, () => son(i)),
       ),
     );
+    const son = i => {
+      window.__ask = null;
+      b.remove();
+      r(i);
+    };
+    window.__ask = son;
     root().append(b);
   });
 }

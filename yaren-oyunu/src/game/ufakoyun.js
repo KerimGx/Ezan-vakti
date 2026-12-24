@@ -383,7 +383,13 @@ export function ayikla(o) {
       K = kabuk(
         'ayikla',
         { baslik: o.baslik, ipucu: o.ipucu },
-        h('div', 'ayg', btn('soft', o.sol, () => koy(0)), yer, btn('', o.sag, () => koy(1))),
+        h(
+          'div',
+          'ayg',
+          btn('soft', o.sol, () => koy(0)),
+          yer,
+          btn('', o.sag, () => koy(1)),
+        ),
         async () => {
           while (k < o.kart.length && window.__mini) {
             await koy(o.kart[k].y);
