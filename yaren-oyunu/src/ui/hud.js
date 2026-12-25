@@ -256,7 +256,10 @@ export class Hud {
     if (this.qut !== t) this.qu.textContent = this.qut = t;
   }
   point(a) {
-    this.arrow.style.opacity = a == null ? 0 : 1;
+    a = a == null ? null : Math.round(a * 50) / 50;
+    if (a === this.pa) return;
+    if ((a == null) !== (this.pa == null)) this.arrow.style.opacity = a == null ? 0 : 1;
+    this.pa = a;
     if (a != null) this.arrow.style.transform = `rotate(${a}rad)`;
   }
   setAct(o) {

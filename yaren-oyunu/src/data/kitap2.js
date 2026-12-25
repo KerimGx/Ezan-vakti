@@ -1310,7 +1310,6 @@ zincir({
     {
       t: 'Yuvarlak kulübeye gir.',
       yer: ['o_vefa', 0, 1.6, 6],
-      hedef: ['kaf', KAF_EV.vefa[0] - 3.4, KAF_EV.vefa[1]],
       do: kulube,
     },
     {

@@ -600,12 +600,16 @@ const PAGES = {
           'grafik',
           [
             ['oto', 'Oto'],
-            ['az', 'Düşük'],
+            ['az', 'Hafif'],
             ['orta', 'Orta'],
             ['cok', 'Yüksek'],
           ],
           applyQuality,
         ),
+        seg('Kare hızı', 'kare', [
+          [30, '30 (pil dostu)'],
+          [60, '60'],
+        ]),
         F &&
           h(
             'div',

@@ -16,7 +16,7 @@ const L = [],
  *   ani: 1                anı sahnelerinde de çalışsın (yoksa F.ani varken uyur)
  * }
  * Olaylar: bolge {z, once} · savas {res, foes, tr, wild, caught} · fener {f} · esya {k, n} · bag {sp} ·
- *          balik {sp} · vakit {gir|az} · gun {gun} · gorev {id} · bayrak {k, v}
+ *          balik {sp} · vakit {gir|az} · gun {gun} · gorev {id} · bayrak {k, v} · hava {t, once, ad, k}
  */
 export const eklenti = e => {
   L.push(e);

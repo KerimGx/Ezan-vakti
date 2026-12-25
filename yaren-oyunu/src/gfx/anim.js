@@ -483,6 +483,7 @@ export class Animator {
       if (K[k + 6] !== p[k + 6] || K[k + 7] !== p[k + 7] || K[k + 8] !== p[k + 8]) b.scale.set(K[k + 6], K[k + 7], K[k + 8]);
     }
     p.set(K);
+    this.yazN = (this.yazN || 0) + 1;
     this.hazir = true;
   }
 }

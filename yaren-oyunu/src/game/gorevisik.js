@@ -7,7 +7,7 @@ import { YolBul } from './yolbul.js';
 import { F } from './field.js';
 import { GOREV, eski, gBitti } from '../data/gorev.js';
 import '../data/gorevler.js';
-import { btn, h, html, icon, root } from '../ui/dom.js';
+import { btn, h, html, icon, root, goster } from '../ui/dom.js';
 import { odulRozet } from '../ui/gorev.js';
 import { toast } from '../ui/hud.js';
 import { sfxYa } from '../audio.js';
@@ -77,10 +77,10 @@ function isaretKur() {
 }
 const SIMGE = { kapi: 'kapi', cikis: 'pusula' };
 function isaret(y, d) {
-  const goster = y && (!F.busy || F.serbest) && F.grace < 2.2;
-  F.gisaret = goster;
-  if (!goster) {
-    if (el) el.style.display = 'none';
+  const acik = y && (!F.busy || F.serbest) && F.grace < 2.2;
+  F.gisaret = acik;
+  if (!acik) {
+    if (el) goster(el, false);
     return;
   }
   if (!el?.isConnected) isaretKur();
@@ -127,11 +127,13 @@ function isaret(y, d) {
     sy = Math.max(sy, 4 * R);
   }
   const c = kenar ? 0.82 : Math.max(0.68, Math.min(1, 15 / d));
-  el.style.display = '';
-  el.style.transform = `translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px) scale(${c.toFixed(2)})`;
+  goster(el, true);
+  const yeni = `translate(${Math.round(sx * 2) / 2}px,${Math.round(sy * 2) / 2}px) scale(${c.toFixed(2)})`;
+  if (el.don !== yeni) el.style.transform = el.don = yeni;
   if (el.kn !== kenar) el.classList.toggle('kenar', (el.kn = kenar));
   if (kenar) {
-    isaretKur.ok.style.transform = `rotate(${aci.toFixed(2)}rad)`;
+    const q = Math.round(aci * 50) / 50;
+    if (el.aci !== q) isaretKur.ok.style.transform = `rotate(${(el.aci = q)}rad)`;
     const alt = Math.abs(aci) > 2.2; // ok aşağı bakarken yazı üste geçer
     if (el.alt !== alt) el.classList.toggle('alt', (el.alt = alt));
   }
@@ -276,7 +278,7 @@ function ipucuKapat(q) {
 function rehber(dt) {
   if (ip) {
     const gizli = F.busy || bildirimVar();
-    ip.el.style.display = gizli ? 'none' : '';
+    goster(ip.el, !gizli);
     if (!gizli) ip.t -= dt;
     if (ip.t < 0 || fl(ip.q.f)) ipucuKapat(ip.q);
     return;
@@ -326,7 +328,7 @@ eklenti({
   },
   sil(F) {
     isik?.parent?.remove(isik);
-    if (el) el.style.display = 'none';
+    if (el) goster(el, false);
     ip?.el.remove();
     ip = null;
     alan = null;
