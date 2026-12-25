@@ -1,4 +1,5 @@
 // İnsan duruşları: namazın rükünleri, abdestin adımları, dua. Her biri iskelete doğrudan yazılır, geçişi anim.js yumuşatır
+import { DURUS } from './durus.js';
 const S = Math.sin,
   C = Math.cos,
   iki = (r, n, x, y, z) => {
@@ -629,4 +630,5 @@ Object.assign(P, {
 });
 for (const k of ['k_secde', 'k_dua']) P[k].goz = 2;
 P.sema.goz = 1;
+/* gündelik duruşlar ayrı dosyada: durus.js */ Object.assign(P, DURUS);
 export const POZ = P;

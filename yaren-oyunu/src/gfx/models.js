@@ -203,6 +203,7 @@ export class Actor extends THREE.Group {
   }
   /** kameraya uzaklığa göre sade örgüye geçer (aynı iskelet, dörtte bir üçgen): hem gövde hem gölge hafifler */
   ayrinti(d) {
+    this.anim.seyrek = d < 19 ? 1 : d < 32 ? 2 : 3;
     const az = this.az ? d > 10 : d > 11.5;
     if (az === !!this.az || !this.ent || (!this.entS && (this.modelName.includes('@') || !HEAD.has(this.modelName + '@lo') || this.ent.h.n.includes('@')))) return;
     if (!this.entS) {
