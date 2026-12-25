@@ -117,11 +117,20 @@ window.tara = (id, R = 3) => {
         const d = F.d(g.L[k][0], g.L[k][1], 10);
         if (!best || d < best.d) best = { d, x: g.L[k][0], z: g.L[k][1] };
       }
-      ada.push({ n: g.L.length, c: [+cx.toFixed(1), +cz.toFixed(1)], y: +W.height(best.x, best.z).toFixed(1), d: +best.d.toFixed(1), k: [best.x, best.z], su: +W.depth((cx + best.x) / 2, (cz + best.z) / 2).toFixed(1) });
+      ada.push({
+        n: g.L.length,
+        c: [+cx.toFixed(1), +cz.toFixed(1)],
+        y: +W.height(best.x, best.z).toFixed(1),
+        d: +best.d.toFixed(1),
+        k: [best.x, best.z],
+        su: +W.depth((cx + best.x) / 2, (cz + best.z) / 2).toFixed(1),
+      });
     }
   // geniş boş köşeler
   const r = rng(id.length * 91 + 7),
-    C = F.L.filter(([x, z]) => W.free(x, z, R - 0.4) && bos(x, z, R - 0.6) && W.T.pd(x, z) > R - 0.8 && W.T.slope(x, z) < 0.3 && (!Z.water || W.height(x, z) > Z.water.y + 0.2)),
+    C = F.L.filter(
+      ([x, z]) => W.free(x, z, R - 0.4) && bos(x, z, R - 0.6) && W.T.pd(x, z) > R - 0.8 && W.T.slope(x, z) < 0.3 && (!Z.water || W.height(x, z) > Z.water.y + 0.2),
+    ),
     yer = [];
   for (let i = 0; i < 14 && C.length; i++) {
     let b = null,
@@ -138,7 +147,11 @@ window.tara = (id, R = 3) => {
     }
     yer.push(b);
   }
-  const out = { ada: ada.sort((a, b) => a.d - b.d).slice(0, 12), yer: yer.map(c => [c[0], c[1], +W.T.pd(c[0], c[1]).toFixed(1), +W.height(c[0], c[1]).toFixed(1)]), alan: F.L.length / 4 };
+  const out = {
+    ada: ada.sort((a, b) => a.d - b.d).slice(0, 12),
+    yer: yer.map(c => [c[0], c[1], +W.T.pd(c[0], c[1]).toFixed(1), +W.height(c[0], c[1]).toFixed(1)]),
+    alan: F.L.length / 4,
+  };
   W.dispose();
   return out;
 };
@@ -184,7 +197,11 @@ window.su = id => {
           .slice(0, 400);
         const x = g.map(p => p[0]),
           z = g.map(p => p[1]);
-        L.push({ n: g.length, kutu: [Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z)], kiyi: kiyi.filter((_, i) => i % Math.ceil(kiyi.length / 14) === 0).map(p => [p[0], p[1], +p[2].toFixed(1)]) });
+        L.push({
+          n: g.length,
+          kutu: [Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z)],
+          kiyi: kiyi.filter((_, i) => i % Math.ceil(kiyi.length / 14) === 0).map(p => [p[0], p[1], +p[2].toFixed(1)]),
+        });
       }
     }
   const dk = [W.bridge, W.pier, ...W.decks].filter(Boolean).map(b => ({ x: b.x, z: b.z, L: b.L, w: b.w, y: b.y, ry: b.ry, ns: b.ns }));
@@ -199,7 +216,14 @@ window.topla = (id, n = 44) => {
     F = sel(W, e.x, e.z),
     D = dolu(id),
     r = rng(id.length * 57 + 3),
-    C = F.L.filter(([x, z]) => W.free(x, z, 0.7) && D.every(q => hyp(q[0] - x, q[1] - z) > Math.min(q[2], 3)) && W.T.pd(x, z) > 0.4 && W.T.slope(x, z) < 0.55 && (!Z.water || W.height(x, z) > Z.water.y + 0.05)),
+    C = F.L.filter(
+      ([x, z]) =>
+        W.free(x, z, 0.7) &&
+        D.every(q => hyp(q[0] - x, q[1] - z) > Math.min(q[2], 3)) &&
+        W.T.pd(x, z) > 0.4 &&
+        W.T.slope(x, z) < 0.55 &&
+        (!Z.water || W.height(x, z) > Z.water.y + 0.05),
+    ),
     out = [];
   for (let i = 0; i < n && C.length; i++) {
     let b = null,
@@ -293,7 +317,14 @@ window.suyer = (id, n = 16) => {
 window.derin = (id, x0, z0, x1, z1, st = 2) => {
   const W = new World(id),
     out = [];
-  for (let z = z0; z <= z1; z += st) out.push(z + ': ' + Array.from({ length: Math.floor((x1 - x0) / st) + 1 }, (_, i) => (suGecer(W, x0 + i * st, z) ? '~' : W.walkable(x0 + i * st, z, W.height(x0 + i * st, z)) ? '.' : '#')).join(''));
+  for (let z = z0; z <= z1; z += st)
+    out.push(
+      z +
+        ': ' +
+        Array.from({ length: Math.floor((x1 - x0) / st) + 1 }, (_, i) =>
+          suGecer(W, x0 + i * st, z) ? '~' : W.walkable(x0 + i * st, z, W.height(x0 + i * st, z)) ? '.' : '#',
+        ).join(''),
+    );
   W.dispose();
   return out;
 };
@@ -347,7 +378,11 @@ window.huneryer = (id, n = 9) => {
       for (let i = 0; i < 24; i++) {
         const q = (i / 24) * 6.2832;
         let c = 0;
-        for (const u of [3.6, 5, 7]) c += W.T.pd(x + Math.sin(q) * u, z + Math.cos(q) * u) + (W.free(x + Math.sin(q) * u, z + Math.cos(q) * u, 0.7) ? 0 : 5) + Math.max(0, W.T.slope(x + Math.sin(q) * u, z + Math.cos(q) * u) - 0.4) * 9;
+        for (const u of [3.6, 5, 7])
+          c +=
+            W.T.pd(x + Math.sin(q) * u, z + Math.cos(q) * u) +
+            (W.free(x + Math.sin(q) * u, z + Math.cos(q) * u, 0.7) ? 0 : 5) +
+            Math.max(0, W.T.slope(x + Math.sin(q) * u, z + Math.cos(q) * u) - 0.4) * 9;
         if (c < b) {
           b = c;
           a = q;
@@ -367,7 +402,16 @@ window.huneryer = (id, n = 9) => {
     },
     C = s.L.filter(([x, z]) => {
       const p = W.T.pd(x, z);
-      return p > 3.6 && p < 17 && W.free(x, z, 3.1) && duz(x, z, 2.8) < 1.3 && (!Z.water || W.depth(x, z) < -0.25) && g.every(q => hyp(q[0] - x, q[1] - z) > q[2] + 3) && Math.abs(x) < Z.size / 2 - 9 && Math.abs(z) < Z.size / 2 - 9;
+      return (
+        p > 3.6 &&
+        p < 17 &&
+        W.free(x, z, 3.1) &&
+        duz(x, z, 2.8) < 1.3 &&
+        (!Z.water || W.depth(x, z) < -0.25) &&
+        g.every(q => hyp(q[0] - x, q[1] - z) > q[2] + 3) &&
+        Math.abs(x) < Z.size / 2 - 9 &&
+        Math.abs(z) < Z.size / 2 - 9
+      );
     }),
     out = [];
   for (let i = 0; i < n && C.length; i++) {
@@ -402,10 +446,62 @@ window.huneryer = (id, n = 9) => {
           }
         }
         if (!b || b[2] < 4.2 || b[2] > 7.5) continue;
-        if (W.free(x, z, 1.8) && g.every(q => hyp(q[0] - x, q[1] - z) > q[2] + 2) && g.every(q => hyp(q[0] - b[0], q[1] - b[1]) > q[2])) ada.push([x, z, +b[0].toFixed(1), +b[1].toFixed(1), b[2]]);
+        if (W.free(x, z, 1.8) && g.every(q => hyp(q[0] - x, q[1] - z) > q[2] + 2) && g.every(q => hyp(q[0] - b[0], q[1] - b[1]) > q[2]))
+          ada.push([x, z, +b[0].toFixed(1), +b[1].toFixed(1), b[2]]);
       }
   const ad2 = [];
   for (const a of ada.sort((p, q) => W.T.pd(p[2], p[3]) - W.T.pd(q[2], q[3]))) if (ad2.length < 3 && ad2.every(f => hyp(f[0] - a[0], f[1] - a[1]) > 14)) ad2.push(a);
   W.dispose();
   return { yer: out.map(q => q.join(',')).join(' '), ada: ad2.map(q => q.join(',')).join(' ') };
+};
+import { hunerKur } from '../../src/game/huner.js';
+import { HUNER } from '../../src/data/huner.js';
+/** hüner engelleri: önü erişilir mi, yürünür alanı daraltıyor mu, açılınca sandığa varılıyor mu */
+window.hunerdenet = id => {
+  const Z = ZONES[id],
+    e = Z.spawn || Object.values(Z.entry)[0],
+    out = [],
+    kur = ev => {
+      const W = new World(id),
+        F = { W, zone: id, sandikKur() {}, hero: null };
+      return [W, hunerKur(F, ev)];
+    },
+    W0 = new World(id),
+    s0 = sel(W0, e.x, e.z);
+  W0.dispose();
+  const [W1, L1] = kur(0),
+    s1 = sel(W1, e.x, e.z),
+    [W2, L2] = kur(9),
+    s2 = sel(W2, e.x, e.z),
+    D = dolu(id),
+    H = STORY[id] || { npc: [] };
+  const yut = s0.L.length - s1.L.length;
+  L1.forEach((q, i) => {
+    const o = HUNER[id][i][4],
+      a = L2[i],
+      not = [];
+    const N = q.t === 'basamak' ? [[q.kx, q.kz]] : q.G ? q.G.map(g => [g.x, g.z]) : q.t === 'kapi' ? [[q.gx, q.gz]] : [[q.ax, q.az]];
+    for (const [x, z] of N) {
+      const d = s1.d(x, z, 2.4);
+      if (d > (q.t === 'golge' ? 0.8 : q.t === 'hortum' ? 1.4 : 1.6)) not.push('önü kapalı ' + d.toFixed(1));
+    }
+    if (q.kc?.length && s1.d(q.s.x, q.s.z, 1.4) < 1.2) not.push('kapalıyken içine girilebiliyor');
+    if (a.s && q.t !== 'kule') {
+      const d = s2.d(a.s.x, a.s.z, 2);
+      if (d > 1.35) not.push('açılınca sandığa varılmıyor ' + d.toFixed(1));
+    }
+    if (q.t === 'basamak' && sel(W2, o.b[0], o.b[1]).L.length < 900) not.push('adacıktan dönülmüyor');
+    if (q.K) for (const k of q.K) if (s2.d(k.x, k.z, 1.6) > 1.1) not.push('kandile varılmıyor');
+    if (q.Q) for (const k of [1, 2]) if (s2.d(q.Q[k].x, q.Q[k].z, 1.6) > 1.1) not.push('aynaya varılmıyor');
+    if (o.b && q.t === 'yazi' && s1.d(o.b[0], o.b[1], 1.5) > 0.7) not.push('kazı yerine varılmıyor');
+    // yerleşmiş kişi ve nesnelerle çakışma
+    const R = q.kc ? 3.2 : q.t === 'ayna' || q.t === 'kandil' ? 3 : 1.7;
+    for (const [x, z] of [[q.x, q.z], ...(o.b && q.t !== 'basamak' ? [o.b] : [])])
+      for (const n of [...H.npc, ...(H.obj || [])])
+        if (hyp(n.x - x, n.z - z) < R + 0.6) not.push('çakışma ' + (n.who || n.tr || n.id) + ' ' + hyp(n.x - x, n.z - z).toFixed(1));
+    if (not.length) out.push(q.id + ' ' + q.t + ' [' + q.x + ',' + q.z + ']: ' + not.join('; '));
+  });
+  W1.dispose();
+  W2.dispose();
+  return { n: L1.length, yutulan: yut, sorun: out };
 };

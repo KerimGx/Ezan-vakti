@@ -16,6 +16,7 @@ module.exports = async (p, o = {}) => {
   await p.until('window.F.W && !window.F.busy && window.F.hud', 40, { talk: 1 });
   await p.evaluate(() => {
     for (const c of window.S.team) c.hp = Math.min(c.hp, window.__dev.stats(c).can);
+    if (window.__sade !== 0) document.head.insertAdjacentHTML('beforeend', '<style>.toasts,.zone,.grade{display:none!important}</style>'); // fotoğrafta sahne görünsün
     window.__say = (a, b) => console.log('DENETIM ' + (b ? 'geçti ' : 'KALDI ') + a);
   });
   let kaldi = 0;

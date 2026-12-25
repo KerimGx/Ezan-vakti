@@ -159,3 +159,7 @@ h1,h2,h3,.disp{font-family:Lemonada,serif;font-weight:700;margin:0;line-height:1
 .ekc.uyar{background:var(--coral);animation:vkn .5s infinite alternate}
 .ekc.uyar .ic{color:#fff}
 .mark.mekn span{display:block}
+.hnd{position:absolute;left:50%;bottom:calc(var(--sb,0px) + 1.1rem);transform:translateX(-50%);display:flex;gap:.9rem;align-items:center;z-index:30;padding:.6rem .9rem;border-radius:2rem;background:rgba(43,32,66,.72)}
+.hnb{width:3.7rem;height:3.7rem;border-radius:50%;background:var(--r);border:.24rem solid #fff4dc;box-shadow:0 .25rem 0 rgba(0,0,0,.25),inset 0 -.35rem .5rem rgba(0,0,0,.16);touch-action:none}
+.hnb:active{transform:translateY(.16rem) scale(.96);filter:brightness(1.35)}
+.hnd .btn{margin-left:.3rem}
