@@ -1,5 +1,5 @@
 // Kayıt ve oyuncu durumu
-import { make, setUid, heal, stats } from './rules.js';
+import { make, setUid, heal, stats, learnable } from './rules.js';
 import { SPECIES } from '../data/species.js';
 import { olay } from './eklenti.js';
 export const S = {};
@@ -85,6 +85,8 @@ export function loadGame() {
   if (!j) return false;
   for (const k in S) delete S[k];
   Object.assign(S, { olta: 0, balik: {}, on: {} }, j);
+  // sonradan eklenen usta hareketleri eski yarenlerin öğrendikleri arasına girer
+  for (const c of [...S.team, ...S.box]) if (c.kn && SPECIES[c.sp]) for (const m of learnable(c.sp, c.lv)) if (!c.kn.includes(m)) c.kn.push(m);
   setUid(Math.max(0, ...[...S.team, ...S.box].map(c => c.id)) + 1);
   return true;
 }
@@ -103,6 +105,7 @@ export function addYaren(c) {
   delete c.gone;
   delete c.boss;
   delete c.mist;
+  delete c.basi;
   c.hp = Math.min(c.hp, stats(c).can);
   S.got[c.sp] = 1;
   S.seen[c.sp] = 1;

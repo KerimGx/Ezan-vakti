@@ -241,7 +241,7 @@ export async function ihram(F, A, I) {
   if (!abdestli()) {
     await A.say(I, 'İhrama temizlenip girilir. Önce şuradaki muslukta bir abdest al, sonra gel.');
     const c = F.W.Z.cesme;
-    F.hedefKoy({ z: F.zone, x: c[0], y: c[1], t: 'Mîkat musluğunda abdest al.' });
+    F.hedefKoy({ z: F.zone, x: c[0], y: c[1], t: 'Mîkat musluğunda abdest al.', bit: abdestli });
     return;
   }
   await A.say(
@@ -368,7 +368,7 @@ export async function tavaf(F, A) {
   if (!abdestli()) {
     await A.say(null, 'Tavaf abdestli yapılır. Meydandaki şadırvanda abdest al.');
     const s = W.Z.sad;
-    F.hedefKoy({ z: 'mekke', x: s.x + 3, y: s.z, t: 'Şadırvanda abdest al.' });
+    F.hedefKoy({ z: 'mekke', x: s.x + 3, y: s.z, t: 'Şadırvanda abdest al.', bit: abdestli });
     return;
   }
   if (!um) {

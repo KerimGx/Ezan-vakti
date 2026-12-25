@@ -38,9 +38,12 @@ import { LOOT } from '../data/ganimet.js';
 import '../data/mekke.js';
 import '../data/kultur.js';
 import '../data/yolcular.js';
+import '../data/sakin2.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
   r = Math.random,
-  hyp = Math.hypot;
+  hyp = Math.hypot,
+  /** kilit bayrağı tek ad ya da liste olabilir; biri bile yanmadıysa kapalı */
+  eksik = n => !!n && [].concat(n).some(k => !fl(k));
 export const F = {
   ...Kamera,
   ...Yaban,
@@ -142,6 +145,8 @@ export const F = {
         menu: t => this.menu(t),
         action: () => this.action(),
         dost: () => G.ark?.panel(),
+        gorev: () => this.menu('gorev'),
+        iz: () => this.izGoster(),
         busy: () => this.busy > 0,
         vakit: () => {
           if (!this.busy) this.run(() => this.namazPanel());
@@ -312,7 +317,7 @@ export const F = {
     }
   },
   locked(e) {
-    return e.kapi ? false : ihramYol(e) ? true : this.zone === 'koy' ? !fl('t_aras0') : e.need && !fl(e.need);
+    return e.kapi ? false : ihramYol(e) ? true : this.zone === 'koy' ? !fl('t_aras0') : eksik(e.need);
   },
   save() {
     S.pos = { x: +this.p.x.toFixed(2), z: +this.p.z.toFixed(2), ry: +this.ry.toFixed(2) };
@@ -344,7 +349,9 @@ export const F = {
     const px = this.p.x + Math.sin(this.ry) * 0.5,
       pz = this.p.z + Math.cos(this.ry) * 0.5;
     for (const n of this.npcs) {
-      const d = hyp(n.x - px, n.z - pz);
+      // yan yana duran iki kişiden görevin kişisi öne geçer
+      const y = this.yon,
+        d = hyp(n.x - px, n.z - pz) - (y?.tip === 'yer' && hyp(y.x - n.x, y.z - n.z) < 1.2 ? 0.9 : 0);
       if (d < 1.9 && d < bd) {
         bd = d;
         b = { t: 'Konuş', ic: n.d.shop ? 'akce' : 'konus', n };
@@ -409,7 +416,7 @@ export const F = {
   /** kapıdan içeri */
   gir(k) {
     if (this.busy) return;
-    if (k.need && !fl(k.need)) {
+    if (eksik(k.need)) {
       if (this.kapiT > 0) return;
       this.kapiT = 4;
       this.run(() => say(null, k.msg || 'Kapı kilitli.'));
@@ -437,7 +444,7 @@ export const F = {
       bd = 13;
       for (const e of W.Z.exits || []) {
         const d = hyp(e.x - p.x, e.z - p.z);
-        if (d < bd) {
+        if (d < bd && !(e.gizli && d > 5)) {
           bd = d;
           b = e;
         }
@@ -458,7 +465,7 @@ export const F = {
         const el = h(
           'div',
           'mark kapim',
-          icon((b.nx == null ? this.locked(b) : b.need && !fl(b.need)) ? 'kilit' : b.nx == null ? 'pusula' : 'kapi'),
+          icon((b.nx == null ? this.locked(b) : eksik(b.need)) ? 'kilit' : b.nx == null ? 'pusula' : 'kapi'),
           b.name,
           b.hedef ? h('small', '', b.hedef) : null,
         );
@@ -477,7 +484,7 @@ export const F = {
             k = n.mk.length > 1 ? 4.6 : 2.1;
           if (Math.abs(q) < 10 * R && s.y > y - k * R && s.y < y + 2.2 * R) s.y = y - k * R;
         }
-      e.style.display = s.v ? '' : 'none';
+      e.style.display = s.v && !(s.y < 8.4 * R && s.x < 33 * R) ? '' : 'none'; // görev kartının altında kalmasın
       e.style.left = s.x + 'px';
       e.style.top = s.y + 'px';
     }
@@ -569,8 +576,10 @@ export const F = {
     if (d.pre) await d.pre(this.A);
     else if (t.pre) await say(who, t.pre);
     if (await this.A.duel(d.tr)) {
+      const odul = d.odul && this.A.odul(d.odul);
       if (d.post) await d.post(this.A);
       else if (t.win) await say(who, t.win);
+      odul?.();
       if (d.block) {
         const a = n.a,
           x0 = n.x;

@@ -5,6 +5,7 @@ import { ZONES } from '../world/zones.js';
 import { Actor } from '../gfx/models.js';
 import { healAll } from './state.js';
 import { make } from './rules.js';
+import { ITEMS, SHOPS } from '../data/items.js';
 import { AGR, SHY, evAt } from '../data/yasam.js';
 import { fade, say } from '../ui/hud.js';
 import { runBattle } from './battle.js';
@@ -21,6 +22,10 @@ export const savas = async o => {
   olay('savas', { res: x.res, foes: o.foes, tr: o.trainer, wild: !!o.wild, caught: x.caught });
   return x;
 };
+/** yabaninin savaş huyu: ürkekler kaçmaya, sertler öfkelenmeye yatkındır; efsane, reis ve sisliler hariç */
+const huyu = c => (c.boss || c.mist ? null : SHY.has(c.sp) ? 'kacar' : AGR.has(c.sp) ? 'kizar' : null);
+/** sürü başı: nadir, iri, biraz güçlü; yenince bölgenin çarşısından iyi bir armağan bırakır */
+const BASI = { sans: 0.045, lv: 2, boss: 1.35, boy: 1.3 };
 export const Yaban = {
   // ---------- yabaniler ----------
   spawnWild(g, first) {
@@ -37,10 +42,13 @@ export const Yaban = {
       (!this.W.walkable(x, z, this.W.height(x, z)) || !this.W.free(x, z, 0.6) || this.W.T.slope(x, z) > 0.8 || hyp(x - this.p.x, z - this.p.z) < (first ? 9 : 15))
     );
     if (k >= 30) return;
-    const lv = seviye(this, g.lv),
-      sp = evAt(sec(g.t), lv, 0.35),
-      c = make(sp, lv, { shiny: r() < 0.016 });
+    const lv0 = seviye(this, g.lv),
+      basi = lv0 > 7 && r() < BASI.sans,
+      lv = Math.min(78, lv0 + (basi ? BASI.lv : 0)),
+      sp = evAt(sec(g.t), lv, basi ? 0.8 : 0.35),
+      c = make(sp, lv, { shiny: r() < 0.016, basi, boss: basi ? BASI.boss : 0 });
     const a = new Actor(sp, { lo: true });
+    if (basi) a.scale.setScalar(BASI.boy);
     if (c.sh) a.u.uHue.value = 1.35;
     a.position.set(x, this.W.height(x, z), z);
     a.rotation.y = r() * 6.28;
@@ -162,16 +170,27 @@ export const Yaban = {
     sfx('karsilas');
     const f = this.W.Z.arena;
     try {
-      const x = await savas({ arena: f, foes: [w.c], wild: 1, first: back ? 2 : 0, ...this.bopt() });
+      const x = await savas({ arena: f, foes: [w.c], wild: 1, first: back ? 2 : 0, yab: huyu(w.c), ...this.bopt() });
       if (i >= 0) this.wild.splice(this.wild.indexOf(w), 1);
       this.drop(w);
       w.g.live--;
       w.g.t0 = 22 + r() * 18;
       await this.afterBattle(x.res);
+      if (w.c.basi && x.res === 'win') this.basiOdul(w.c);
+      delete w.c.basi;
     } finally {
       this.busy--;
       this.grace = 2.6;
     }
+  },
+  /** sürü başının armağanı */
+  basiOdul(c) {
+    const L = (SHOPS[this.zone] || SHOPS.ova).filter(k => ITEMS[k].p >= 100),
+      k = r() < 0.12 ? 'ceviz' : L.length ? L[(r() * L.length) | 0] : 'altin_yag',
+      n = k === 'ceviz' ? 1 : c.lv > 30 ? 2 : 1;
+    this.A.give(k, n);
+    olay('surubasi', { sp: c.sp, lv: c.lv });
+    this.save();
   },
   bopt() {
     return {
