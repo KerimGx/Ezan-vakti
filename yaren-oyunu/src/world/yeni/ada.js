@@ -61,6 +61,8 @@ export const adaKur = W => {
   for (let i = 0; i < 5; i++) W.put(X.rihtim(9), -18 + i * 9, -33.7, { y: 0, ry: PI });
   W.decks.push({ x: -22.6, z: -33.65, L: 45.2, w: 1.7, y: 1.02, ry: PI / 2 });
   for (const x of [-20, -9, -3.4, 4, 10.2, 20]) W.put(X.baba(), x, -33.6, { y: 1.02, col: 0.3 });
+  // iskele ağzındaki babalar: çapraz gelen, iskelenin yanındaki kumluğa kaymaz
+  for (const x of [-1.62, 1.62]) W.put(X.baba(), x, -34.35, { y: 1.02, col: 0.55 });
   // evler
   ADA_EV.forEach(([x, z, ry, s]) => W.put(Y.egeEv({ seed: (s % 5) + 1, b: KEPENK[s % 3], cc: CIC[s % 3] }), x, z, { ry, box: [4.7, 4.2] }));
   for (const [x, z, ry] of DEG) degirmen(W, x, z, ry);
