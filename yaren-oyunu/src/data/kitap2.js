@@ -26,10 +26,13 @@ const { ada: AD, derin: DE, yayla: YA, kaf: KA } = YER2,
 const kisi = (z, who, [x, y, ry], o = {}) => kisiEkle(z, { who, x: x + (o.dx || 0), z: y + (o.dy2 || 0), ry: o.ry ?? ry, ...o });
 /** bir düelloyu bir kez kazandırır; fener yakılamazsa yeniden dövüşülmez */
 const yen = async (A, k) => fl('t_' + k) || (await A.duel(k));
-/** feneri yakar → yandı mı (sınavdan vazgeçilebilir) */
-const yak = async (A, f, m) => {
-  if (!fl(f)) await A.ceremony(f, m);
-  return !!fl(f);
+/** fenerin sınavı ve töreni → yandı mı. n: bekçi (vazgeçilirse kendi sözüyle bekler) */
+const yak = async (A, f, m, n, sonra) => {
+  if (fl(f)) return true;
+  if (await A.ceremony(f, m, n.d.who ? P[n.d.who] : n.who)) return true;
+  A.kadraj([n, 'ben'], { d: 3.4 });
+  await A.konus(...sonra);
+  return false;
 };
 async function dogru(A, L) {
   for (;;) {
@@ -74,7 +77,17 @@ const akSis = F => {
   const z = F.zone,
     n = ['f_ada', 'f_derin', 'f_yayla'].filter(fl).length;
   F.W.akSis =
-    F.ani || fl('f_kaf') ? 0 : z === 'koy' ? (fl('k2_koy_a') ? 0.8 - 0.12 * n : 0) : z === 'kaf' ? 0.5 : ['ada', 'yayla'].includes(z) && !fl('f_' + z) ? 0.4 : 0;
+    F.ani || fl('f_kaf') || (z === 'kaf' && fl('k2_ad'))
+      ? 0
+      : z === 'koy'
+        ? fl('k2_koy_a')
+          ? 0.8 - 0.12 * n
+          : 0
+        : z === 'kaf'
+          ? 0.5
+          : ['ada', 'yayla'].includes(z) && !fl('f_' + z)
+            ? 0.4
+            : 0;
 };
 /** Ak Sis varken köyün ezgisi değişir */
 F_.mzEk = () => (F_.zone === 'koy' && fl('k2_koy_a') && !fl('f_kaf') ? 'kitap2' : null);
@@ -526,7 +539,8 @@ zincir({
           if (!(await yen(A, 'beste'))) return false;
           await A.konus('beste: Vay! Rüzgâr senden yanaydı. Benden yana olsaydı da kazanırdın galiba.', 'beste: Hadi. Kaldır fenerini.');
         }
-        if (!(await yak(A, 'f_ada', 'Çan Mührü'))) return false;
+        if (!(await yak(A, 'f_ada', 'Çan Mührü', n, ['beste: Olsun. Çanlar uyumaz, ben de uyumam. Soluğun yerine gelince söyle, rüzgârı yeniden çağırırız.'])))
+          return false;
         await A.konus('* Işık çanlara vurdu. En eskisinin içinde, dilin asıldığı yerde, kazınmış bir şey parladı.');
         await harfBul(A, F, 0, n);
         await A.konus(
@@ -804,7 +818,7 @@ zincir({
           }
           if (!(await yen(A, 'halit'))) return false;
         }
-        if (!(await yak(A, 'f_derin', 'Taş Mühür'))) return false;
+        if (!(await yak(A, 'f_derin', 'Taş Mühür', n, ['halit: Taş bir günde yontulmaz. Ben buradayım. Bu sefer nerede olduğumu da biliyorum!']))) return false;
         await A.konus('* Işık yukarı değil, aşağı aktı. Sokak sokak, kapı kapı indi. En son, en alttaki kapının arkasına düştü.');
         await harfBul(A, F, 1, n);
         await A.konus(
@@ -1207,7 +1221,8 @@ zincir({
           if (!(await yen(A, 'gokce'))) return false;
           await A.konus('gokce: Oy benim canım! Tulumun bile ağzı açık kaldı! Yani hep açık da, bu sefer şaşkınlıktan.');
         }
-        if (!(await yak(A, 'f_yayla', 'Bulut Mührü'))) return false;
+        if (!(await yak(A, 'f_yayla', 'Bulut Mührü', n, ['gokce: Koyun bu, bazen o seni güder! Dinlen de gel uşağum, düelloyu yeniden etmeyiz. Tulum buna dayanmaz.'])))
+          return false;
         await A.konus('* Işık bulutun içine girdi. Bulut turuncu oldu, sonra pembe, sonra uzun uzun güldü.');
         await harfBul(A, F, 2, n);
         await A.konus(
@@ -1383,7 +1398,7 @@ zincir({
       },
     },
     {
-      t: "Unutulan Fener'in önünde Unutuş ile yüzleş.",
+      t: () => (fl('k2_ad') ? "Unutulan Fener'i Vefa ile birlikte yak." : "Unutulan Fener'in önünde Unutuş ile yüzleş."),
       yer: ['kaf', ...yer(KA.son), 5],
       do: buyukFinal,
     },
@@ -1591,6 +1606,63 @@ async function buyukFinal(A, F) {
     set('unutus_yendi');
     A.save();
   }
+  if (!fl('k2_ad')) await adiniSoyle(A, F);
+  // Vefa
+  koy(F, x + 0.3, fz + 5.6, Math.PI);
+  const v = A.bul('vefa') || A.kisi('vefa', x, fz + 3, { ry: 0, poz: 'otur' });
+  if (!(await vefayiBul(A, v))) return false;
+  if (
+    !(await yak(A, 'f_kaf', 'Vefa Mührü', v, [
+      'vefa: Olsun. Ben bu kapıda elli yıl bekledim. Sen gelince beklemek de kısaldı.',
+      'vefa: Dinlen. Ateş bende. İkimiz de buradayız.',
+    ]))
+  )
+    return false;
+  // on dört fener: güneş batar, ufuk belirir
+  const h0 = Math.min(S.saat, 20.6);
+  await A.gecis(2.4, k => {
+    S.saat = GUN.h = h0 + (20.8 - h0) * k;
+    F.W.apply();
+  });
+  koy(F, x, z - 1, 0);
+  v.a.position.set(x - 1.1, F.W.height(x - 1.1, z - 1), z - 1);
+  v.x = x - 1.1;
+  v.z = z - 1;
+  A.bak(v, [x, z + 30]);
+  A.music('toren');
+  A.kam([x + 0.6, z - 6.4, 3.4], [x, z + 14, 6.4], 1);
+  await A.konus('* Unutulan Fener yandı. Işık dağdan aşağı aktı. Ve ufuk cevap verdi.');
+  const y0 = F.W.height(x, z);
+  for (const [i, [ad, r]] of UFUK.entries()) {
+    const a = -0.86 + (i / 13) * 1.72 + (i % 2 ? 0.05 : -0.04),
+      R = 34;
+    A.isikNokta([x + Math.sin(a) * R, z + Math.cos(a) * R, y0 + 8 + (i % 3) * 2 + Math.sin(i * 2.1)], r, 5);
+    A.sfx('nota' + (i % 4));
+    A.bilgi(`${ad} (${i + 1}/14)`);
+    await A.es(0.42);
+  }
+  await A.es(0.8);
+  await A.konus(
+    '* On dört fener. Hepsi aynı anda, bir göz gibi, bir kere kırpıştı.',
+    'vefa: Bak... Bak, hepsi burada. Hepsi hâlâ burada.',
+    'aras: Ben ağlamıyorum. Gözüme fener kaçtı.',
+    'gece: On dördünün de.',
+    'vefa: Hadi. Eve gidelim. Çay soğumasın.',
+  );
+  set('k2_vefa_bulundu');
+  A.save();
+}
+// sınavdan dönülürse Vefa kapıda, elinde fenerle bekler
+kisi('kaf', 'vefa', [KA.fener[0], KA.fener[1] + 3, 0], {
+  poz: 'otur',
+  if: () => fl('k2_ad') && !fl('k2_kaf'),
+  mark: () => 'yildiz',
+  talk: A => A.konus('vefa: Hazır olunca söyle. Ben de bu arada adımı tekrar ediyorum. Vefa. Vefa. Alıştım galiba.'),
+});
+/** adı söyleme: harfler dizilir, sis dağılır */
+async function adiniSoyle(A, F) {
+  const [x, z] = KA.son,
+    fz = KA.fener[1];
   koy(F, x, z + 1.2, Math.PI);
   A.music('unutus');
   const u = A.kisi({ n: 'Unutuş', m: 'unutus', pt: 1 }, x, fz + 3.6, { ry: 0, boy: 1.1 });
@@ -1634,10 +1706,18 @@ async function buyukFinal(A, F) {
   F.W.apply();
   await A.dagil(u, ['#ffffff', '#fff2c0']);
   set('k2_ad');
-  // Vefa
-  koy(F, x + 0.3, fz + 5.6, Math.PI);
-  const v = A.kisi('vefa', x, fz + 3, { ry: 0, poz: 'otur' });
+  A.save();
+}
+/** fenerin kapısındaki ihtiyar: ilk karşılaşma, sınavdan dönülürse kısa bir çağrı */
+async function vefayiBul(A, v) {
+  if (fl('f_kaf')) return true;
   A.music('ani');
+  if (fl('k2_vefa_gor')) {
+    A.poz(v, null);
+    A.kadraj([v, 'ben'], { d: 3.4 });
+    await A.konus('vefa: Geldin. Geleceğini biliyordum. Bilmek ne güzel şeymiş.', 'vefa: Birlikte bir daha?');
+    return (await A.ask(['Birlikte!', 'Biraz daha dinleneyim'])) === 0;
+  }
   A.kadraj([v, 'ben'], { d: 3.4 });
   await A.es(0.8);
   await A.konus('* Kapıdaki ihtiyar başını kaldırdı. Saçları bembeyazdı. Ama bakışı sekiz yaşındaydı.', 'vefa: ...Sen mi söyledin?');
@@ -1661,40 +1741,9 @@ async function buyukFinal(A, F) {
     'vefa: Bunu tek başıma yakamadım. Denedim. Çok denedim. Demek tek başına yakılmıyormuş.',
     'vefa: Birlikte?',
   );
-  if (!(await yak(A, 'f_kaf', 'Vefa Mührü'))) return false;
-  // on dört fener: güneş batar, ufuk belirir
-  const h0 = Math.min(S.saat, 20.6);
-  await A.gecis(2.4, k => {
-    S.saat = GUN.h = h0 + (20.8 - h0) * k;
-    F.W.apply();
-  });
-  koy(F, x, z - 1, 0);
-  v.a.position.set(x - 1.1, F.W.height(x - 1.1, z - 1), z - 1);
-  v.x = x - 1.1;
-  v.z = z - 1;
-  A.bak(v, [x, z + 30]);
-  A.music('toren');
-  A.kam([x + 0.6, z - 6.4, 3.4], [x, z + 14, 6.4], 1);
-  await A.konus('* Unutulan Fener yandı. Işık dağdan aşağı aktı. Ve ufuk cevap verdi.');
-  const y0 = F.W.height(x, z);
-  for (const [i, [ad, r]] of UFUK.entries()) {
-    const a = -0.86 + (i / 13) * 1.72 + (i % 2 ? 0.05 : -0.04),
-      R = 34;
-    A.isikNokta([x + Math.sin(a) * R, z + Math.cos(a) * R, y0 + 8 + (i % 3) * 2 + Math.sin(i * 2.1)], r, 5);
-    A.sfx('nota' + (i % 4));
-    A.bilgi(`${ad} (${i + 1}/14)`);
-    await A.es(0.42);
-  }
-  await A.es(0.8);
-  await A.konus(
-    '* On dört fener. Hepsi aynı anda, bir göz gibi, bir kere kırpıştı.',
-    'vefa: Bak... Bak, hepsi burada. Hepsi hâlâ burada.',
-    'aras: Ben ağlamıyorum. Gözüme fener kaçtı.',
-    'gece: On dördünün de.',
-    'vefa: Hadi. Eve gidelim. Çay soğumasın.',
-  );
-  set('k2_vefa_bulundu');
+  set('k2_vefa_gor');
   A.save();
+  return true;
 }
 // ================================================================ SONSÖZ: VEFA GECESİ
 zincir({

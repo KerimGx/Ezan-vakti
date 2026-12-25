@@ -16,10 +16,11 @@ const sayfa = () => {
   let bt = null;
   Object.defineProperty(window, '__bt', {
     configurable: true,
-    get: () => bt,
+    get: () => (bt?.rakN ? null : bt), // ikili savaşı aşağıda ufak() oynar
     set: b => {
       bt = b;
       const q = b?.B;
+      if (b?.rakN) for (const y of b.Y0) for (const c of y?.team || []) c.hp = b.rakN.includes(b.Y0.indexOf(y)) ? Math.min(c.hp, 1) : 9999;
       if (!q?.S) return;
       const [ben, o] = q.S,
         kay = G.yenil ? ben : o,
@@ -47,6 +48,7 @@ const sayfa = () => {
   const ufak = () => {
     const m = window.__mini,
       g = window.__gez;
+    if (bt?.rakN && bt.pickA && ++mt % 10 === 0) bt.pickA(bt.B.temel(bt.y(bt.ben)));
     if (m) {
       if (m !== mini) [mini, mt] = [m, 0];
       mt++;
@@ -86,6 +88,7 @@ const sayfa = () => {
     if (o?.hal === 'vur') o.dokun();
     else if (o?.hal === 'cek') o.tut(o.ge < 0.55 && !o.as ? 1 : 0);
     if (window.__kart) window.__kart(1);
+    if (window.__sinav?.on && window.SB) SB.oyna(__sinav, (G.prof ||= { ...SB.PROF.usta }), a[0]);
     const ab = window.__abdest && !G.abd && [...document.querySelectorAll('.abw .btn')].find(e => /Göster/.test(e.textContent));
     if (ab) B.click(ab);
     G.abd = !!window.__abdest;
@@ -257,6 +260,7 @@ module.exports = async (p, shot) => {
         await p.waitForTimeout(700);
       }
       await p.evaluate(sayfa);
+      await p.addScriptTag({ path: __dirname + '/sinavbot.js' });
       await p.evaluate(async () => {
         await BOT.adv(60, () => window.F?.W && F.hud && !F.busy);
         await BOT.idle(120);

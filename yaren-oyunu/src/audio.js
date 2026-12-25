@@ -127,7 +127,6 @@ export function cry(sp, p = 1, g = 1) {
 /** bu adda bir ezgi var mı (ses listesi yüklenmediyse yok sayılır) */
 export const varMuzik = n => !!man?.mus?.[n];
 /** bu ad ses listesinde var mı (müzik) */
-export const ezgiVar = n => !!man?.mus[n];
 export async function music(n, o = {}) {
   if (o.once) {
     const g = cur;
