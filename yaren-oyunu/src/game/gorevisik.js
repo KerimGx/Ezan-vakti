@@ -341,7 +341,7 @@ eklenti({
     if (kare % 24 === 0) {
       hedefN = y?.tip === 'yer' ? F.npcs.find(n => hyp(n.x - y.x, n.z - y.z) < 1.2) || null : null;
       if (y) {
-        hedefY = hedefN ? hedefN.a.position.y : Math.max(F.W.height(y.x, y.z), F.W.Z.water && !F.W.Z.indoor ? F.W.Z.water.y : -99);
+        hedefY = hedefN ? hedefN.a.position.y : Math.max(F.W.height(y.x, y.z), F.W.Z.indoor ? -99 : F.W.suKotu(y.x, y.z));
         alan ||= new YolBul(F.W);
         alan.iste(y.x, y.z, y.r, new Set(F.npcs.filter(n => n.d.gez && n.col).map(n => n.col)));
       }

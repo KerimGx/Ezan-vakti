@@ -35,6 +35,9 @@ const IMAM = {
   liman: ['İlyas Hoca', 'imam2', 'Denizciler sefere çıkmadan burada helalleşir. Kubbenin altındaki maketleri onlar asar.'],
   orman: ['Yunus Hoca', 'imam', 'Bu camide tek çivi yok. Kerestesi geçme, gönlü bütün.'],
   bozkir: ['Yakup Hoca', 'imam2', 'Kervanlar bin yıldır bu taç kapıdan geçer. Taşındaki her yıldızı bir usta, bir dua ile oymuş.'],
+  ada: ['Halil Hoca', 'imam', 'Rüzgâr dinince minareye ilk ben çıktım, bayrak kıpırdamıyordu. Dua, rüzgârı beklemeyi de öğretir insana.'],
+  derin: ['Eyüp Hoca', 'imam2', 'Bu camide tek taş taşınmadı. Ustalar kayayı sabırla eksilttiler, geriye mihrap kaldı.'],
+  yayla: ['Bekir Hoca', 'imam', 'Yaz gelince obalarla birlikte ben de çıkarım. Bulut avluya dolunca safları el yordamıyla buluruz.'],
 };
 /** rahledeki sayfalar: söz, kaynak */
 const SAYFA = [
@@ -48,6 +51,9 @@ const SAYFA = [
   ['Sizi milletler ve kabileler haline koyduk ki birbirinizi kolayca tanıyasınız.', 'Hucurât, 13'],
   ['Cemaatle kılınan namaz, tek başına kılınan namazdan yirmi yedi derece daha üstündür.', 'Hadis, Tirmizî'],
   ['Yol üstünde insanlara zarar veren bir dal vardı. Bir adam o dalı yoldan uzaklaştırdı ve bundan dolayı cennete girdi.', 'Hadis, İbn Mâce'],
+  ['Müminler ancak kardeştirler.', 'Hucurât, 10'],
+  ['Kolaylaştırınız, zorlaştırmayınız; müjdeleyiniz, nefret ettirmeyiniz.', 'Hadis, Buhârî ve Müslim'],
+  ['Rabbimiz! Bize dünyada da iyilik ver, ahirette de iyilik ver.', 'Bakara, 201'],
 ];
 export const KIDS = Object.keys(IMAM);
 const gezilen = () => KIDS.filter(k => fl('v_' + camiId(k))).length;
@@ -58,7 +64,7 @@ SIDE.push(
     f: 'q_cami',
     n: 'On şehrin kubbesi',
     get t() {
-      return `Her şehrin camisini ziyaret et. (${gezilen()}/10)`;
+      return `On şehrin camisini ziyaret et. (${Math.min(10, gezilen())}/10)`;
     },
     open: () => fl('imam0'),
   },

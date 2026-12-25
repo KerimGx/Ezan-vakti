@@ -499,7 +499,7 @@ const PAGES = {
         ep = es && pin(es.z, es.p);
       m.innerHTML = mapSvg(bu, sel, hd, pin(bu, F.p), ep && { x: ep[0] + (es.z === bu ? 34 : 0), y: ep[1] - 40, ad: es.ad }, igne);
       m.append(i);
-      i.classList.toggle('mil', (MP[sel]?.[0] > 640 && MP[sel][1] > 300) || sel === 'yol_mekke');
+      i.classList.toggle('mil', (MP[sel]?.[0] > 640 && MP[sel][1] > 300) || ['yol_mekke', 'yol_kaf', 'yol_yayla'].includes(sel));
       const s = fl('v_' + sel),
         L = sel === 'koy' ? fl('son') : fl(ZONES[sel].lit),
         M = ZONES[sel].aydin;
@@ -559,6 +559,10 @@ const PAGES = {
         seg('Titreşim', 'titre', [
           [1, 'Açık'],
           [0, 'Kapalı'],
+        ]),
+        seg('Savaş kamerası', 'kamera', [
+          [1, 'Canlı'],
+          [0, 'Sakin'],
         ]),
       ),
       sheet(

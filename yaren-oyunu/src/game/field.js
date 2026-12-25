@@ -38,9 +38,12 @@ import { LOOT } from '../data/ganimet.js';
 import '../data/mekke.js';
 import '../data/kultur.js';
 import '../data/yolcular.js';
+import '../data/sakin2.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
   r = Math.random,
-  hyp = Math.hypot;
+  hyp = Math.hypot,
+  /** kilit bayrağı tek ad ya da liste olabilir; biri bile yanmadıysa kapalı */
+  eksik = n => !!n && [].concat(n).some(k => !fl(k));
 export const F = {
   ...Kamera,
   ...Yaban,
@@ -92,6 +95,7 @@ export const F = {
     this.kapiT = 1.1;
     this.camFix = null;
     this.hero = new Actor(kilik());
+    if (!ic) this.hero.anim.zemin = (x, z) => W.height(x, z);
     this.hizA = null;
     sc.add(this.hero);
     this.spd = 0;
@@ -314,7 +318,7 @@ export const F = {
     }
   },
   locked(e) {
-    return e.kapi ? false : ihramYol(e) ? true : this.zone === 'koy' ? !fl('t_aras0') : e.need && !fl(e.need);
+    return e.kapi ? false : ihramYol(e) ? true : this.zone === 'koy' ? !fl('t_aras0') : eksik(e.need);
   },
   save() {
     S.pos = { x: +this.p.x.toFixed(2), z: +this.p.z.toFixed(2), ry: +this.ry.toFixed(2) };
@@ -413,7 +417,7 @@ export const F = {
   /** kapıdan içeri */
   gir(k) {
     if (this.busy) return;
-    if (k.need && !fl(k.need)) {
+    if (eksik(k.need)) {
       if (this.kapiT > 0) return;
       this.kapiT = 4;
       this.run(() => say(null, k.msg || 'Kapı kilitli.'));
@@ -441,7 +445,7 @@ export const F = {
       bd = 13;
       for (const e of W.Z.exits || []) {
         const d = hyp(e.x - p.x, e.z - p.z);
-        if (d < bd) {
+        if (d < bd && !(e.gizli && d > 5)) {
           bd = d;
           b = e;
         }
@@ -462,7 +466,7 @@ export const F = {
         const el = h(
           'div',
           'mark kapim',
-          icon((b.nx == null ? this.locked(b) : b.need && !fl(b.need)) ? 'kilit' : b.nx == null ? 'pusula' : 'kapi'),
+          icon((b.nx == null ? this.locked(b) : eksik(b.need)) ? 'kilit' : b.nx == null ? 'pusula' : 'kapi'),
           b.name,
           b.hedef ? h('small', '', b.hedef) : null,
         );
@@ -567,15 +571,15 @@ export const F = {
       who = { n: t.n, m: t.m, pt: t.m === 'golge' ? 0.75 : t.m.startsWith('cocuk') ? 1.4 : 1 };
     if (fl('t_' + d.tr)) {
       if (d.after) await d.after(this.A);
-      else await say(who, t.post || t.win);
+      else await F.A.say(who, t.post || t.win);
       return;
     }
     if (d.pre) await d.pre(this.A);
-    else if (t.pre) await say(who, t.pre);
+    else if (t.pre) await F.A.say(who, t.pre);
     if (await this.A.duel(d.tr)) {
       const odul = d.odul && this.A.odul(d.odul);
       if (d.post) await d.post(this.A);
-      else if (t.win) await say(who, t.win);
+      else if (t.win) await F.A.say(who, t.win);
       odul?.();
       if (d.block) {
         const a = n.a,
@@ -960,6 +964,7 @@ export const F = {
     this.W.scene.remove(o);
     o.dispose();
     this.W.scene.add(a);
+    a.anim.zemin = o.anim.zemin;
     this.hero = a;
   },
   /** yolda gidip gelen yolcu: oyuncu yaklaşınca durup selam verir */

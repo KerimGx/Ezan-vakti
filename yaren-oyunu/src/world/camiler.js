@@ -8,7 +8,7 @@ const S = Math.sin,
   PI = Math.PI,
   hyp = Math.hypot;
 export const CAMI_RY = KIBLE + PI;
-/** [x, z, avlu kotu?, bağlantı yolunun ara noktaları?] */
+/** [x, z, avlu kotu?, bağlantı yolunun ara noktaları?, yamaç payı?] */
 const YER = {
   koy: [
     -25.5,
@@ -30,6 +30,9 @@ const YER = {
   liman: [36, -10, 1.6],
   orman: [35, 35, 3.3],
   bozkir: [-27, 10, 2.4],
+  ada: [29, -6, 2.2, null, 5],
+  derin: [15, 42, 2, null, 2.6],
+  yayla: [-24, 30, 6.2, null, 5],
 };
 export const camiId = id => 'o_cami_' + id;
 /** ry ile dönmüş yapının yerel eksenleri */
@@ -49,7 +52,7 @@ export function camiler(Z) {
   for (const id in YER) {
     const q = Z[id],
       K = CAMILER[id],
-      [cx, cz, h, ara] = YER[id],
+      [cx, cz, h, ara, pay = 7] = YER[id],
       Y = yerel(cx, cz, CAMI_RY),
       sel = K.u === 'selcuk',
       F = (u, v, r, fall) => {
@@ -57,8 +60,8 @@ export function camiler(Z) {
         q.flats.push({ x, z, r, h, fall });
       };
     q.flats = q.flats || [];
-    F(0, 1, 13.5, 7);
-    F(0, 14, 11, 7);
+    F(0, 1, 13.5, pay);
+    F(0, 14, 11, pay);
     if (id === 'koy') F(0, 24, 8, 8);
     const [ax, az] = Y.p(0, 13),
       [bx, bz] = Y.p(0, 20.5);

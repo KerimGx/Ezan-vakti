@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { E, G, toScreen, tween, wait } from '../core.js';
 import { ZONES } from '../world/zones.js';
 import { Actor } from '../gfx/models.js';
+import { KARSI, duyguBul } from '../gfx/jest.js';
 import { glowSprite } from '../gfx/fx.js';
 import { S, SET, addYaren, avgLv, fl, give, healAll, set } from './state.js';
 import { MAX_LV, make, nameOf, stats } from './rules.js';
@@ -27,19 +28,35 @@ import { toren } from './sinav/toren.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
   r = Math.random,
   hyp = Math.hypot;
+/** konuşanın jestlerini başlatır, yakındakiler dinler ve karşılık verir. Sözün duygusunu döndürür */
+export function konusur(a, t, sure, duygu) {
+  const ana = a ? a.anim.soyle(t.split('{ad}').join(S.name), duygu, sure) : duygu || duyguBul(t),
+    k = KARSI[ana],
+    p = (a || F.hero)?.position;
+  if (!p) return ana;
+  if (F.hero && F.hero !== a && k) F.hero.anim.tepki(k, 0.45);
+  let n = 0;
+  for (const x of F.npcs) {
+    if (n > 2) break;
+    if (!x.a || x.a === a || !x.a.visible || x.a.anim.v > 0.1 || x.a.anim.pose || hyp(x.a.position.x - p.x, x.a.position.z - p.z) > 4.5) continue;
+    n++;
+    x.a.anim.tepki(k || 'd_dinle', 0.4 + r() * 0.5);
+  }
+  return ana;
+}
 // ================= betik arayüzü =================
 export const A = (F.A = {
-  say: (who, t) => {
+  /** konuşma. duygu: jesti elle seçer ('gul', 'uzul', 'sas'... ya da cümle cümle 'sas,gul'); verilmezse metinden çıkar */
+  say: (who, t, { duygu } = {}) => {
     const n =
-      who && (F.npcs.find(x => x.d.who && P[x.d.who] === who) || F.npcs.find(x => x.d.tr && TR[x.d.tr].n === who.n) || (F.tmp && F.tmp.who === who ? F.tmp : null));
-    const T = t.length * 0.03 * 0.5 + 0.2;
-    if (n) n.a.anim.talking = T;
+        who && (F.npcs.find(x => x.d.who && P[x.d.who] === who) || F.npcs.find(x => x.d.tr && TR[x.d.tr].n === who.n) || (F.tmp && F.tmp.who === who ? F.tmp : null)),
+      ana = who ? konusur(n?.a, t, t.length * 0.03 * 0.5 + 0.2, duygu) : null;
     return say(who, t, {
       onDone: () => {
         if (n) n.a.anim.talking = 0;
-        if (who && r() < 0.3 && F.hero && !F.hero.anim.act) F.hero.anim.play('nod');
+        if (ana && r() < 0.3 && F.hero && !F.hero.anim.act && !F.hero.anim.jest) F.hero.anim.play('nod');
       },
-    });
+    }).then(() => n?.a.anim.sus());
   },
   ask,
   wait,

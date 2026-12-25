@@ -10,6 +10,7 @@ import { PORTRAITS } from './data/portraits.js';
 import { S, SET, loadSettings, newGame, loadGame, hasSave, save, fl, set } from './game/state.js';
 import { F } from './game/field.js';
 import './game/betik.js';
+import './game/sevme.js';
 import './game/gorevisik.js';
 import { YolBul } from './game/yolbul.js';
 import { GOREV } from './data/gorev.js';
