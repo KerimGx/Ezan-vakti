@@ -1,6 +1,6 @@
 // Hareket ölçümü (tarayıcısız): node tools/dev/olcum.mjs tum | hiz | kayma [model,...] | poz dosya.json | poz-kars a.json b.json
 //   tum: bütün modeller bütün hareketlerle çalışır; sayı olmayan ya da aşırı açı arar
-//   boy dosya.json: türlerin boyu ve yarıçapı
+//   ad: model adları; boy dosya.json: türlerin boyu ve yarıçapı
 //   hiz: Animator.update süresi; kayma: yerdeki ayağın kayması, yere batma ve havada durma; poz: bütün duruşların kemik açıları
 // env: SRC başka kaynak kökü
 import { build } from 'esbuild';
@@ -53,6 +53,10 @@ const { ACT, initModels, Actor, modelNames, modelInfo, POZ, THREE } = await impo
 fs.unlinkSync(f);
 const bin = fs.readFileSync(path.join(root, 'assets/models.bin'));
 initModels(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length));
+if (is === 'ad') {
+  console.log(modelNames().join(' '));
+  process.exit(0);
+}
 if (is === 'boy') {
   // türlerin boyu ve yarıçapı: savaş kadrajı hesapları için
   const o = {};
