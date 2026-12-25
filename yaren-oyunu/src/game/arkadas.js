@@ -24,6 +24,7 @@ import { cagir as etCagir, davetGeldi } from './ikili/cekirdek.js';
 import { FENER, KILIK, UNVAN, dostVer, duzey, fenerRenk, susKare, susTemiz } from './ikili/dostluk.js';
 import { TK, takasDinle } from './ikili/takas.js';
 import { dunyaKur } from './ikili/dunya.js';
+import { sinavda } from './sinav/index.js';
 import { KURAL, NOBET, dalga, dalgaKur, kuralTemiz, odul as nobetOdul } from './ikili/nobet.js';
 import { durusKur } from './ikili/durus.js';
 import './ikili/index.js';
@@ -33,7 +34,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z),
   cl = (v, a, b) => Math.max(a, Math.min(b, v)),
   rid = () => Math.random().toString(36).slice(2, 10);
 const ADRES = 'https://kerimgx.github.io/Ezan-vakti/yaren/';
-export const DURUM = [null, 'Savaşta', 'Menüde', 'Meşgul', 'Namazda', 'Uzakta', 'Etkinlikte'];
+export const DURUM = [null, 'Savaşta', 'Menüde', 'Meşgul', 'Namazda', 'Uzakta', 'Etkinlikte', 'Fener sınavında'];
 const OYNA = /^(t_|halay|horon|zeybek|kasik|karsilama|bar|reyhani|mehter|yogur|cekic|dokuma|carkta)/;
 const AR = ['cayir', 'kiyi', 'kanyon', 'magara', 'kar', 'sis'];
 const cihaz = () => {
@@ -243,20 +244,28 @@ export const Ark = {
   get mesgul() {
     return !F.W || !!this.kilit || !!this.et || !!this.kopru || G.paused || document.hidden || F.busy - this.panelde > 0;
   },
+  /** davet geri çevrilirken söylenecek neden; sınavdaysa bitince arkadaşa haber verilir */
+  mesgulNe() {
+    if (!sinavda()) return 'mesgul';
+    this.bekler = 1;
+    return 'sinav';
+  },
   hal() {
     return document.hidden
       ? 5
-      : this.kopru || (F.W && G.scene !== F.W.scene)
-        ? 1
-        : this.et
-          ? 6
-          : F.busy && F.hero?.anim.pose && !OYNA.test(F.hero.anim.pose)
-            ? 4
-            : G.paused
-              ? 2
-              : F.busy - this.panelde > 0 || this.kilit
-                ? 3
-                : 0;
+      : sinavda()
+        ? 7
+        : this.kopru || (F.W && G.scene !== F.W.scene)
+          ? 1
+          : this.et
+            ? 6
+            : F.busy && F.hero?.anim.pose && !OYNA.test(F.hero.anim.pose)
+              ? 4
+              : G.paused
+                ? 2
+                : F.busy - this.panelde > 0 || this.kilit
+                  ? 3
+                  : 0;
   },
   tik() {
     const o = this.oda;
@@ -344,6 +353,13 @@ export const Ark = {
   // ---------- dünyada görünme (F.update çağırır) ----------
   kare(dt) {
     this.et?.her(dt);
+    if (this.bekler && !sinavda() && !F.busy) {
+      this.bekler = 0;
+      if (this.bagli) {
+        this.yolla({ t: 'bos' });
+        toast(`Sen sınavdayken ${this.ad} seni çağırdı.`, icon('dost'), null);
+      }
+    }
     susKare(F, this, dt);
     this.kareEk?.(dt);
     const E = this.E,
@@ -648,7 +664,9 @@ export const Ark = {
       this.davet.kapat();
       return;
     }
-    if (t === 'gel') this.gelDavet(m);
+    if (t === 'bos') toast(`${this.ad} sınavını bitirdi, şimdi çağırabilirsin.`, icon('dost'), 'gorev');
+    else if (t === 'g-') this.red({ s: 'sinav' });
+    else if (t === 'gel') this.gelDavet(m);
     else if (t === 'd?') this.duelDavet(m);
     else if (t === 'c?') this.ciftDavet(m);
     else if (t === 'n?') this.nobetDavet(m);
@@ -702,13 +720,15 @@ export const Ark = {
     toast(
       !m
         ? `${this.ad} yanıt vermedi.`
-        : m.s === 'mesgul'
-          ? `${this.ad} şu an meşgul.`
-          : m.s === 'yorgun'
-            ? `${this.ad}: yarenleri çok yorgun.`
-            : m.s === 'yok'
-              ? `${this.ad} henüz yaren edinmedi.`
-              : `${this.ad} ${ne} geri çevirdi.`,
+        : m.s === 'sinav'
+          ? `${this.ad} şu an fener sınavında. Bitirince haber vereceğiz.`
+          : m.s === 'mesgul'
+            ? `${this.ad} şu an meşgul.`
+            : m.s === 'yorgun'
+              ? `${this.ad}: yarenleri çok yorgun.`
+              : m.s === 'yok'
+                ? `${this.ad} henüz yaren edinmedi.`
+                : `${this.ad} ${ne} geri çevirdi.`,
       icon('dost'),
       null,
     );
@@ -789,6 +809,7 @@ export const Ark = {
   },
   async gelDavet(m) {
     if (this.mesgul || !ZONES[m.z]) {
+      if (sinavda()) this.yolla({ t: 'g-', s: this.mesgulNe() });
       return;
     }
     const n = this.gidebilir(m.z);
@@ -989,7 +1010,7 @@ export const Ark = {
     const no = s => this.yolla({ t: 'c-', id: m.id, s });
     if (!S.team.length) return no('yok');
     if (!alive()) return no('yorgun');
-    if (this.mesgul) return no('mesgul');
+    if (this.mesgul) return no(this.mesgulNe());
     const ne = m.w ? 'yabaniye karşı' : 'düellosunda';
     if (
       !(m.o && this.ikili) &&
@@ -1198,7 +1219,7 @@ export const Ark = {
       kr = kuralTemiz(m.kr),
       N = dalga(z, kr);
     if (!S.team.length) return no('yok');
-    if (this.mesgul) return no('mesgul');
+    if (this.mesgul) return no(this.mesgulNe());
     if (
       !(await this.sor(m.id, {
         b: 'Sis Nöbeti',
@@ -1302,7 +1323,7 @@ export const Ark = {
       this.teklifBoz();
       await new Promise(r => setTimeout(r, 60));
     }
-    if (this.mesgul) return no('mesgul');
+    if (this.mesgul) return no(this.mesgulNe());
     if (!a.s && !S.team.length) return no('yok');
     if (
       !this.karsi &&

@@ -688,7 +688,7 @@ export async function davetGeldi(A, m) {
     A.teklifBoz();
     await new Promise(r => setTimeout(r, 60));
   }
-  if (A.mesgul) return no('mesgul');
+  if (A.mesgul) return no(A.mesgulNe());
   const n = neden(e, a);
   if (n) {
     toast(`${A.ad} seni ${e.cagri} çağırdı. ${n}`, icon(e.ic), null);
