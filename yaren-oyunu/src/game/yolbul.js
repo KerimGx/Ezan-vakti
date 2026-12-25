@@ -142,7 +142,9 @@ export class YolBul {
     this.hx = x;
     this.hz = z;
     // hedefin çevresindeki boş hücreler başlangıçtır; uzaktakiler pahalıdır (tezgâh ardındaki kişiye önünden varılır)
-    for (let R1 = r + 2.4; R1 < r + 7 && !this.hn; R1 += 1.2) {
+    // uçurumlu bölgede önce hedefle aynı kattakiler: üst yoldaki hücre, alttaki kişiye "vardın" sayılmaz
+    const hy = this.W.height(x, z);
+    for (let R1 = r + 2.4, kat = this.W.Z.ucurum ? 1 : 0; kat >= 0 && !this.hn; R1 = R1 + 1.2 < r + 7 ? R1 + 1.2 : (kat--, r + 2.4)) {
       const u = Math.ceil(R1 / this.h),
         ci = this.ix(x),
         cj = this.ix(z);
@@ -150,7 +152,7 @@ export class YolBul {
         for (let i = Math.max(0, ci - u); i <= Math.min(this.n - 1, ci + u); i++) {
           const c = j * this.n + i,
             d = Math.hypot(this.x(c) - x, this.z(c) - z);
-          if (d <= R1 && this.yer(c)) {
+          if (d <= R1 && this.yer(c) && (!kat || Math.abs(this.Y[c] - hy) < 1.6)) {
             this.D[c] = d + Math.max(0, d - r) * 6;
             this.L[c] = d;
             this.S[c] = c;
@@ -234,7 +236,8 @@ export class YolBul {
   yakinH(x, z) {
     const ci = this.ix(x),
       cj = this.ix(z),
-      { n, K, D } = this;
+      { n, K, D, Y } = this,
+      y = this.W.height(x, z);
     let b = -1,
       bd = 1e9;
     for (let u = 0; u <= 3; u++) {
@@ -242,15 +245,15 @@ export class YolBul {
         for (let i = Math.max(0, ci - u); i <= Math.min(n - 1, ci + u); i++) {
           const c = j * n + i;
           if (!K[c]) continue;
-          const d = D[c] + Math.hypot(this.x(c) - x, this.z(c) - z) * 1.6;
+          const d = D[c] + Math.hypot(this.x(c) - x, this.z(c) - z) * 1.6 + Math.max(0, Math.abs(Y[c] - y) - 0.9) * 40; // iskele altındaki, iskeledeki hücreyi yakın sanmasın
           if (d < bd) {
             bd = d;
             b = c;
           }
         }
-      if (b >= 0) return b;
+      if (b >= 0 && Math.abs(Y[b] - y) < 1) return b;
     }
-    return -1;
+    return b;
   }
   /** noktadan hedefe kalan yürüme yolu (metre); bilinmiyorsa null */
   kalan(x, z) {
