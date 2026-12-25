@@ -177,7 +177,7 @@ const { chromium } = require('playwright'),
         },
         [h, y, process.env.HAVA, z.startsWith('savas:')],
       );
-      await p.waitForTimeout(60);
+      await p.waitForTimeout(h === saatler[0] ? 500 : 60);
       const ad = `${z.replace(':', '_')}${typeof y === 'string' ? '_' + y : y ? '_' + liste.split(',').indexOf(x) : ''}_${h}${process.env.HAVA ? '_' + process.env.HAVA : ''}`;
       await p.screenshot({ path: path.join(out, ad + '.jpg'), type: 'jpeg', quality: 88 });
     }
