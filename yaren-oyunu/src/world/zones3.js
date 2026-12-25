@@ -4,7 +4,14 @@ import * as X from './props2.js';
 import { rng } from './kit.js';
 import { adaH, derinH, yaylaH, kafH, sarmalP, SAR, OYUK } from './yeni/sekil.js';
 import { GIZLI } from './yeni/gizli.js';
-import { adaKur, derinKur, yaylaKur, kafKur } from './yeni/kurul.js';
+import { adaKur } from './yeni/ada.js';
+import { adaKule, kur } from './yeni/esya.js';
+import { derinKur } from './yeni/derin.js';
+import { derinKule } from './yeni/oyma.js';
+import { yaylaKur } from './yeni/yayla.js';
+import { yaylaKule } from './yeni/dag.js';
+import { kafKur } from './yeni/kaf.js';
+import { kafKule } from './yeni/masal.js';
 const PI = Math.PI,
   T = P.trees;
 /** sarmal yol: üst sokaktan tabana iki tur */
@@ -31,7 +38,7 @@ export const YENI3 = {
     lvA: [50, 54],
     spawn: { x: 0, z: -40.5, ry: 0 },
     shrine: { x: 5.4, z: -15.4 },
-    tower: { x: 49.5, z: 13, h: 9, r: 1.7, c: '#ffffff', c2: '#e8e2d4' },
+    tower: { x: 49.5, z: 13, g: adaKule, ry: -PI / 2, r: 2 },
     pal: { g1: '#c6cf74', g2: '#a3bf62', g3: '#e0d488', path: '#ece2cc', sand: '#f6e7bd', rock: '#d8c9b4', rock2: '#b3a394', shore: 1.25 },
     flowers: ['#d8428f', '#ffffff', '#ffd54a'],
     grassH: 0.75,
@@ -54,6 +61,14 @@ export const YENI3 = {
           [0, -31],
           [0, -24],
           [0, -15],
+          [0, -6],
+          [0.6, -1],
+        ],
+        w: 2.9,
+        soft: 3,
+      },
+      {
+        pts: [
           [0, -6],
           [1.5, 3],
           [-3, 11],
@@ -120,11 +135,7 @@ export const YENI3 = {
     ],
     exits: [{ x: 0, z: -45.6, r: 1.3, to: 'liman', at: 's', name: 'Yakamoz Limanı' }],
     entry: { n: { x: 0, z: -40.5, ry: 0 } },
-    build(W) {
-      W.put(P.pier(12), 0, -34.2, { y: 0.58, ry: PI });
-      W.decks.push({ x: 0, z: -33.9, L: 12.6, w: 1.9, y: 1.02, ry: PI });
-      adaKur(W);
-    },
+    build: kur('ada', adaKur),
   },
 
   derin: {
@@ -141,7 +152,7 @@ export const YENI3 = {
     lvA: [54, 58],
     spawn: { x: -52, z: -11, ry: PI / 2 },
     shrine: { x: -23, z: -14.6 },
-    tower: { x: SAR.x, z: SAR.z, h: 13, r: 1.7, c: '#d9b083', c2: '#b98a60' },
+    tower: { x: SAR.x, z: SAR.z, g: derinKule, ry: 0, r: 2 },
     pal: {
       g1: '#c9a87c',
       g2: '#b9966c',
@@ -184,7 +195,7 @@ export const YENI3 = {
     ],
     exits: [{ x: -54.6, z: -11, r: 2.6, to: 'vadi', at: 'e', name: 'Peri Vadisi' }],
     entry: { w: { x: -49.4, z: -11, ry: PI / 2 } },
-    build: derinKur,
+    build: kur('derin', derinKur),
   },
 
   yayla: {
@@ -200,7 +211,7 @@ export const YENI3 = {
     lvA: [58, 62],
     spawn: { x: -53, z: 5, ry: PI / 2 },
     shrine: { x: -13.4, z: -8.6 },
-    tower: { x: 45, z: -10, h: 8, r: 1.7, c: '#e6dccb', c2: '#7a5a44' },
+    tower: { x: 45, z: -10, g: yaylaKule, ry: -PI / 2, r: 2 },
     pal: { g1: '#7fc45e', g2: '#5fae54', g3: '#b0d46c', path: '#cdb48c', sand: '#c4bd9c', rock: '#9aa09c', rock2: '#747c80', cl0: 0.56, cl1: 0.78, shore: 0.5 },
     flowers: ['#b48cff', '#ffd54a', '#ffffff'],
     grassH: 1.05,
@@ -214,13 +225,13 @@ export const YENI3 = {
       ],
       snow: '#ffffff',
     },
-    water: { y: 5.3, a: '#a4f0e8', b: '#2f86a8', at: [17, 3, 14] },
+    water: { y: 6.3, a: '#a4f0e8', b: '#2f86a8', at: [17, 3, 14] },
     h: yaylaH,
     flats: [
-      { x: 17, z: 3, r: 7, h: 3.6, fall: 5 },
+      { x: 17, z: 3, r: 5, h: 4.2, fall: 10 },
       { x: -8, z: -3, r: 7.5, h: 6.2, fall: 6 },
       { x: 45, z: -10, r: 5, h: 8.6, fall: 6 },
-      { x: 41, z: 31, r: 7, h: 6.6, fall: 5 },
+      { x: 42, z: 32, r: 10, h: 6.6, fall: 5 },
     ],
     paths: [
       {
@@ -293,7 +304,7 @@ export const YENI3 = {
       },
     ],
     entry: { w: { x: -52.5, z: 5, ry: PI / 2 }, n: { x: 2, z: -51.5, ry: 0 } },
-    build: yaylaKur,
+    build: kur('yayla', yaylaKur),
   },
 
   kaf: {
@@ -309,7 +320,10 @@ export const YENI3 = {
     lvA: [62, 68],
     spawn: { x: 0, z: 52, ry: PI },
     shrine: { x: 6, z: 38 },
-    tower: { x: 0, z: -46, h: 11, r: 1.8, c: '#dff6ee', c2: '#8fd8c4' },
+    tower: { x: 0, z: -46, g: kafKule, ry: 0, r: 2.3 },
+    namaz: { x: -21.4, z: 35.6 },
+    cesme: [-21.4 - Math.cos(0.42) * 3.1, 35.6 + Math.sin(0.42) * 3.1],
+    alan: (x, z, m = 0) => Math.hypot(x + 21.4, z - 35.6) < 3.9 + m,
     pal: {
       g1: '#4fbf8f',
       g2: '#35a583',
@@ -343,6 +357,8 @@ export const YENI3 = {
       { x: 0, z: -46, r: 6, h: 13.4, fall: 5 },
       { x: 0, z: -33, r: 9, h: 12.6, fall: 4 },
       { x: 0, z: 37, r: 8, h: 2.6, fall: 6 },
+      { x: -21.4, z: 35.6, r: 4.2, h: 3.5, fall: 6 },
+      { x: 20.4, z: 37.4, r: 3.4, h: 3.4, fall: 5 },
       { x: 29, z: -11, r: 8, h: 7.6, fall: 5 },
       { x: -30, z: -15, r: 6, h: 7.8, fall: 5 },
       { x: -30, z: -38, r: 5.2, h: 20, fall: 2.4 },
@@ -404,7 +420,7 @@ export const YENI3 = {
     ],
     exits: [{ x: 0, z: 58, r: 3, to: 'yayla', at: 'n', name: 'Bulut Yaylası' }],
     entry: { s: { x: 0, z: 52, ry: PI } },
-    build: kafKur,
+    build: kur('kaf', kafKur),
   },
   ...GIZLI,
 };

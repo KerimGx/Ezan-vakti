@@ -7,6 +7,8 @@
  * ilk    kaçıncı turda nefes toplar (yoksa 2) · ara: iki büyük vuruş arasındaki olağan tur sayısı (yoksa 2)
  * sayac  nefes toplama turu harcamadan, sayacı ekranda görünerek gelir
  * evre   [{h: can eşiği, yaz, self: {guc|sav|hiz}, ara}]
+ * can    yarenin can çarpanına eklenen dayanıklılık (yoksa 1.3; Masal'da yok)
+ * guc    vuruşlarının çarpanı (tools/dev/sim.mjs ile ölçülüp ayarlanır; Masal'da 1)
  * kural  reis.js KURAL tablosundaki ad · kilit: evre eşiği tek vuruşta geçilemez
  */
 export const REIS = {
@@ -24,12 +26,16 @@ export const REIS = {
   },
   // ---- Birinci Kitap ----
   lale: {
+    can: 1.1,
+    guc: 1.3,
     n: 'Gelincik Kasırgası',
     ipucu: 'Gelinşah büyük vuruşundan önce taç yapraklarını toplar. O tur <b>Kolla</b> ile karşıla!',
     b: { n: 'Gelincik Kasırgası', el: 'yaprak', pow: 96, an: 'halka', yaz: 'taç yapraklarını topluyor!' },
     evre: [{ h: 0.5, yaz: 'Ova bir anda çiçeğe durdu. {ad} coştu!', self: { hiz: 1 } }],
   },
   poyraz: {
+    can: 1.15,
+    guc: 1.25,
     n: 'Üç Turda Bir Dalga',
     ipucu: 'Dev dalga her <b>üç turda</b> bir gelir. Sayacı izle, dalga vuracağı tur kolla!',
     b: { n: 'Dev Dalga', el: 'su', pow: 104, an: 'dalga', yaz: 'dalgayı çağırıyor!', ek: { isik: -1 } },
@@ -37,6 +43,8 @@ export const REIS = {
     evre: [{ h: 0.4, yaz: 'Rüzgâr sertleşti, dalgalar büyüdü!', self: { guc: 1 } }],
   },
   kaya: {
+    can: 1.5,
+    guc: 1.3,
     n: 'Üst Üste Taşlar',
     ipucu: '{ad} her tur bir taş dizer; üç taş olunca yer yarılır. <b>Etkili</b> ya da ağır bir vuruş taşı düşürür.',
     b: { n: 'Yer Yarılması', el: 'tas', pow: 122, an: 'yer', yaz: 'üçüncü taşı koydu!' },
@@ -44,6 +52,8 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: '{ad} kayalarını silkeledi!', self: { sav: 1 } }],
   },
   yildiz: {
+    can: 2.2,
+    guc: 1.3,
     n: 'Kristal Kalkan',
     ipucu: 'Kristal kalkan, üstünde yazan elementle <b>tek vuruşta</b> kırılır. Kırılınca {ad} bir tur sersemler!',
     b: { n: 'Yıldız Yağmuru', el: 'isik', pow: 124, an: 'gok', yaz: 'yıldızları topluyor!' },
@@ -53,14 +63,18 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Kristaller yeniden çınladı!', self: { guc: 1 } }],
   },
   ayaz: {
+    can: 1,
+    guc: 0.62,
     n: 'Buz Zırhı',
-    ipucu: 'Buz zırhı gelen vuruşu yarıya indirir. <b>Köz</b> zırhı bir anda eritir, öbür vuruşlar kat kat soyar.',
+    ipucu: 'Buz zırhı gelen vuruşu hafifletir. <b>Köz</b> zırhı bir anda eritir, öbür vuruşlar kat kat soyar.',
     b: { n: 'Zirvenin Çığı', el: 'buz', pow: 128, an: 'dalga', yaz: 'zirvedeki karı topluyor!' },
     kural: 'zirh',
     ilk: 3,
     evre: [{ h: 0.5, yaz: 'Ayaz bastırdı, zırh yeniden buz tuttu!', self: { guc: 1 } }],
   },
   gece: {
+    can: 1.27,
+    guc: 1.08,
     n: 'Gece Çökünce',
     ipucu: 'Gece çökünce Işığın dolmaz. <b>Kusursuz</b> bir vuruş ya da Işık elementi karanlığı dağıtır.',
     b: { n: 'Gecenin Kalbi', el: 'golge', pow: 128, an: 'gok', yaz: 'geceyi avucunda topluyor!', ek: { isik: -2 } },
@@ -71,6 +85,8 @@ export const REIS = {
     ],
   },
   karabasan: {
+    can: 1,
+    guc: 0.82,
     n: 'Korkuyla Büyüyen',
     ipucu: 'Karabasan korkuyla büyür: <b>Ürkek</b> ya da uyuyan yarene çok sert vurur. Korkanı geri çek!',
     b: { n: 'Bitmeyen Kâbus', el: 'golge', pow: 126, an: 'nefes', yaz: 'bütün korkuları içine çekiyor!', ek: { st: 'urkek' } },
@@ -83,6 +99,8 @@ export const REIS = {
   },
   // ---- Kayıp fenerler ----
   piri: {
+    can: 1.1,
+    guc: 1.03,
     n: 'Yelken Açık',
     ipucu: 'Rüzgâr iki turda bir döner: <b>yelken açıkken</b> sert vurur ama savunması düşer.',
     b: { n: 'Borda Dalgası', el: 'su', pow: 112, an: 'dalga', yaz: 'dümeni kırıyor!' },
@@ -91,6 +109,8 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Yelkenler rüzgârla doldu!', self: { hiz: 1 } }],
   },
   yaprak: {
+    can: 2.1,
+    guc: 1.3,
     n: 'Kök Salan',
     ipucu: '{ad} kök salınca her tur iyileşir. <b>Etkili</b> bir vuruş kökleri söker.',
     b: { n: 'Uyanan Orman', el: 'yaprak', pow: 112, an: 'yer', yaz: 'ormanı uyandırıyor!' },
@@ -98,6 +118,8 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Bütün orman hışırdadı. Kökler yeniden tuttu!', self: { sav: 1 } }],
   },
   elvan: {
+    can: 2.2,
+    guc: 1.3,
     n: 'Gözüne Kestiren',
     ipucu: '{ad} bir yarenini gözüne kestirir. Cirit inmeden <b>yaren değiştirirsen</b> vuruş boşa gider.',
     b: { n: 'Cirit Akını', pow: 126, an: 'kes', yaz: 'gözünü kırpmadan nişan alıyor!' },
@@ -106,6 +128,8 @@ export const REIS = {
   },
   // ---- İkinci Kitap ----
   beste: {
+    can: 1.2,
+    guc: 0.88,
     n: 'Rüzgâr Çanları',
     ipucu: 'Çanları dinle: rüzgâr <b>senden yanayken</b> vur, ondan yanayken kolla.',
     b: { n: 'İmbat Fırtınası', el: 'yel', pow: 128, an: 'dalga', yaz: 'bütün çanları birden çaldırıyor!' },
@@ -114,6 +138,8 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Çanlar hep bir ağızdan çaldı!', self: { hiz: 1 } }],
   },
   halit: {
+    can: 1.32,
+    guc: 1.03,
     n: 'Taş Kapı',
     ipucu: 'Kapı kapalıyken vuruşlar işlemez: güçlen, iyileş, ışık topla. <b>Kapı açılınca</b> bütün gücünle vur!',
     b: { n: 'Değirmen Taşı', el: 'tas', pow: 132, an: 'yer', yaz: 'kapıyı aralıyor, taş yuvarlanacak!' },
@@ -123,6 +149,8 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Koridorun sonunda bir kapı daha gümbürdedi!', self: { sav: 1 } }],
   },
   gokce: {
+    can: 1.1,
+    guc: 1.1,
     n: 'Hızlanan Horon',
     ipucu: 'Horon her tur hızlanır, vuruşlar sertleşir. <b>Kusursuz</b> zamanlama tempoyu bozar.',
     b: { n: 'Sallama', pow: 126, an: 'gok', yaz: 'tulumu şişiriyor!' },
@@ -130,6 +158,7 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Tulum coştu, yayla sallandı!', self: { guc: 1 } }],
   },
   aras: {
+    can: 1.3,
     n: 'Seni İyi Tanır',
     ipucu: 'Aras seni iyi tanır: <b>aynı elementle</b> üst üste vurursan alışır. Şaşırt onu!',
     b: { n: 'Fenerci Andı', pow: 122, an: 'nefes', yaz: 'bütün gücünü topluyor!' },
@@ -137,6 +166,8 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Aras güldü: "İşte şimdi başlıyoruz!"', self: { guc: 1 } }],
   },
   aras4: {
+    can: 2.2,
+    guc: 1.3,
     n: 'Unutulan Arkadaş',
     ipucu: 'Aras seni unutmuş. Her <b>Kusursuz</b> vuruş ona bir anı geri verir; hatırladıkça eli yavaşlar.',
     b: { n: 'Ak Sisin Nefesi', pow: 122, an: 'nefes', yaz: 'içindeki sisi topluyor!' },
@@ -147,6 +178,8 @@ export const REIS = {
     ],
   },
   unutus: {
+    can: 1,
+    guc: 0.8,
     n: 'Unutuş',
     ipucu: 'Unutuş her evrede bir şeyi unutturur. İyi zamanlanan her vuruş ve korunma onu <b>geri getirir</b>.',
     b: { n: 'Her Şeyi Unut', el: 'golge', pow: 124, an: 'nefes', yaz: 'bembeyaz sisi içine çekiyor!' },
@@ -160,6 +193,8 @@ export const REIS = {
   },
   // ---- Efsaneler ----
   tepegoz: {
+    can: 2.1,
+    guc: 1.1,
     n: 'Uykucu Dev',
     ipucu: 'Tepegöz büyük vuruşundan sonra yorulup <b>uyuklar</b>. O turu kaçırma!',
     b: { n: 'Dev Topuz', el: 'tas', pow: 140, an: 'yer', yaz: 'topuzunu iki eliyle kaldırıyor!' },
@@ -167,6 +202,7 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Tepegöz ayağını yere vurdu, mağara inledi!', self: { guc: 1 } }],
   },
   sahmeran: {
+    can: 1.2,
     n: 'Şifalı Bahçe',
     ipucu: 'Şahmeran bahçesine kök salınca her tur iyileşir. <b>Etkili</b> bir vuruş kökleri söker.',
     b: { n: 'Yeraltı Bahçesi', el: 'yaprak', pow: 122, an: 'yer', yaz: 'bahçesini uyandırıyor!' },
@@ -174,6 +210,7 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Şahmeran doğruldu, pulları ışıldadı!', self: { guc: 1 } }],
   },
   tulpar: {
+    can: 1.55,
     n: 'Yıldız Dörtnalı',
     ipucu: 'Tulpar bir yarenini gözüne kestirir. Dörtnala kalkmadan <b>yaren değiştirirsen</b> ıskalar.',
     b: { n: 'Yıldız Dörtnalı', el: 'yel', pow: 130, an: 'kes', yaz: 'kanatlarını açıyor, dörtnala kalkacak!' },
@@ -181,6 +218,8 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Tulpar kişnedi, yelesinden yıldızlar döküldü!', self: { hiz: 1 } }],
   },
   anka: {
+    can: 1.02,
+    guc: 0.78,
     n: 'Küllerinden Doğan',
     ipucu: 'Zümrüdüanka küllerinden <b>bir kez daha</b> doğar. Bütün ışığını hemen harcama!',
     b: { n: 'Bin Yıllık Alev', el: 'koz', pow: 126, an: 'nefes', yaz: 'kanatlarını ateşle dolduruyor!' },
@@ -188,6 +227,8 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Anka parladı, avlu gün gibi aydınlandı!', self: { guc: 1 } }],
   },
 };
+/** Kaf Dağı'ndaki sınav: aynı gece, daha derin */
+REIS.gece2 = { ...REIS.gece, can: 1.32, guc: 1.08 };
 /** hangi kitap sayfası: açıkça verilen, hocanın adı, türün adı ya da genel */
 export const reisAdi = (...L) => {
   for (const k of L) {

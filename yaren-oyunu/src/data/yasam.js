@@ -1097,7 +1097,7 @@ export const VAHSI = {
       [
         ['tekercik', 3],
         ['tespicik', 3],
-        ['bacacik', 2],
+        ['bacakule', 2],
       ],
     ),
     yE(
@@ -1208,7 +1208,7 @@ export const VAHSI = {
       [54, 57],
       [
         ['egreltik', 4],
-        ['mantaras', 2],
+        ['mantarik', 2],
         ['semsik', 2],
       ],
     ),
@@ -1221,7 +1221,7 @@ export const VAHSI = {
       [
         ['semsik', 3],
         ['egreltik', 3],
-        ['findikfare', 2],
+        ['findicik', 2],
       ],
     ),
     yE(
@@ -1233,7 +1233,7 @@ export const VAHSI = {
       [
         ['egreltik', 3],
         ['semsik', 2],
-        ['kirpik', 2],
+        ['kestirpi', 2],
       ],
     ),
     yE(

@@ -2,7 +2,7 @@
 import { OYUNAD, ZANAAT, Kl, kulN } from '../game/kultur.js';
 import { h, html, tap, btn, icon, elTag, elIcon, itIcon, pic, root, fmt } from './dom.js';
 import { S, SET, saveSettings, save, fl, inv, beadN, gotN, TEAM } from '../game/state.js';
-import { stats, nameOf, need, canUse, applyItem, MAX_LV, addXp, canEvolve, evolve, heal } from '../game/rules.js';
+import { ZOR, stats, nameOf, need, canUse, applyItem, MAX_LV, addXp, canEvolve, evolve, heal } from '../game/rules.js';
 import { SPECIES } from '../data/species.js';
 import { MOVES } from '../data/moves.js';
 import { ELEM, HUY, strongOf, weakOf } from '../data/elements.js';
@@ -531,6 +531,7 @@ const PAGES = {
   hatira: (pg, F, go, close) => F.hatira(pg, F, go, close),
   gorev: gorevSayfa,
   ayar(pg, F, go, close) {
+    const zorAc = h('p', 'zrac', (ZOR[SET.zor] || ZOR[1]).d);
     pg.append(
       sheet(
         '1',
@@ -554,11 +555,17 @@ const PAGES = {
       sheet(
         '1.250',
         h('h2', '', 'Oyun'),
-        seg('Zorluk', 'zor', [
-          [0, 'Masal'],
-          [1, 'Yolcu'],
-          [2, 'Usta'],
-        ]),
+        seg(
+          'Zorluk',
+          'zor',
+          [
+            [0, 'Masal'],
+            [1, 'Yolcu'],
+            [2, 'Usta'],
+          ],
+          () => (zorAc.textContent = ZOR[SET.zor].d),
+        ),
+        zorAc,
         seg('Zamanlama', 'oto', [
           [0, 'Elle'],
           [1, 'Kendiliğinden'],

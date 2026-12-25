@@ -21,23 +21,23 @@ export function denk(c, d) {
 export function degisSec(b, S, D, dolu = []) {
   const c = S.team[S.i],
     hak = b.ai >= 3 ? 2 : b.ai === 2 ? 1 : 0;
-  if (!hak || (S.degis || 0) >= hak || c.boss || S.taze || !D.length) return -1;
+  if (!hak || (S.degis || 0) >= hak || (c.boss && !c.basi) || S.taze || !D.length) return -1;
   const h = c.hp / stats(c).can;
   if (h < 0.3) return -1;
   const ort = x => D.reduce((a, d) => a + denk(x, d), 0) / D.length,
     v = ort(c);
-  if (v > -0.55) return -1;
+  if (v > -0.25) return -1;
   let en = -1,
-    ev = v + 0.85;
+    ev = v + 0.5;
   S.team.forEach((x, i) => {
-    if (i === S.i || x.hp <= 0 || x.boss || dolu.includes(i) || x.hp < stats(x).can * 0.45) return;
+    if (i === S.i || x.hp <= 0 || (x.boss && !x.basi) || dolu.includes(i) || x.hp < stats(x).can * 0.45) return;
     const q = ort(x);
     if (q > ev) {
       ev = q;
       en = i;
     }
   });
-  return en >= 0 && b.r() < (b.ai === 2 ? 0.55 : 0.8) ? en : -1;
+  return en >= 0 && b.r() < (b.ai === 2 ? 0.6 : 0.85) ? en : -1;
 }
 /** yorulan yarenin yerine gelecek olan: usta rakip karşısındakine göre seçer, reis hep sona kalır */
 export function siradaki(b, S, D, dolu = []) {
@@ -77,6 +77,7 @@ export function hamleSec(b, S, H) {
   const akil = ai >= 2,
     gelen = akil ? b.gelir() : 0,
     tehlike = akil && gelen >= c.hp,
+    omur = gelen ? c.hp / gelen - 0.6 : 2,
     oyn = OYNAK[ai] ?? 0.25;
   let top = 0,
     oldur = false;
@@ -131,6 +132,7 @@ export function hamleSec(b, S, H) {
         if (m.en) s += rahat && S.en < 3 ? 0.5 : 0;
         if (m.st) s += d.st || oldur ? 0 : 0.85 * m.st[1] * (dh > 0.45 ? 1 : 0.4);
         if (m.foe) s += oldur || S.f2 ? 0.03 : 0.46 * (dh > 0.5 ? 1 : 0.5);
+        s *= 0.7 * Math.min(1, omur);
       }
       s *= 1 + (r() - 0.5) * oyn;
       if (s > bs) {

@@ -6,7 +6,7 @@ import { SPECIES } from '../data/species.js';
 import { ELEM } from '../data/elements.js';
 import { stats, nameOf } from './rules.js';
 /** zorluğa göre büyük vuruşun gücü */
-const BUYUK = [0.8, 1, 1.1];
+const BUYUK = [0.8, 1.35, 1.5];
 /** vuruşları iki yuvaya birden dokunan görsel türler */
 export const genis = m => m.an === 'dalga' || m.an === 'nefes';
 const agirMi = (R, v) => v.k > 1 || v.n >= stats(R.m.c()).can * 0.2;
@@ -56,7 +56,7 @@ const KURAL = {
       R.d.k = 3;
       return R.olay('{ad} buz zırhını kuşandı!', 0, 'kur');
     },
-    al: R => (R.d.k > 0 ? 0.5 : 1),
+    al: R => (R.d.k > 0 ? 0.6 : 1),
     async vuruldu(R, v) {
       if (R.d.k <= 0) return;
       R.d.k = v.m.el === 'koz' ? 0 : Math.max(0, R.d.k - (v.k > 1 ? 2 : 1));
@@ -131,7 +131,7 @@ const KURAL = {
     cip: R => (R.d.k > 2 ? { ic: 'yel', y: 'Rüzgâr ondan yana', c: '#d9674c' } : { ic: 'yel', y: 'Rüzgâr senden yana', c: '#2f9f7a' }),
   },
   kapi: {
-    al: R => (R.d.tp || R.d.kap ? 0.25 : 1.12),
+    al: R => (R.d.tp || R.d.kap ? 0.25 : 1.25),
     async tur(R) {
       R.d.kap = !R.d.tp && R.d.s === 2 ? 1 : 0;
       if (R.d.kap) await R.olay('Taş kapı kapandı! Vuruşlar işlemiyor.', 0, 'kur');
@@ -333,7 +333,8 @@ export class Reis {
   }
   /** reisin verdiği hasarın çarpanı */
   ver(m, S, c) {
-    return this.kr.ver?.(this, m, S, c) ?? 1;
+    const g = this.m.zor ? this.q.guc || 1 : 1;
+    return (this.kr.ver?.(this, m, S, c) ?? 1) * (m.buyuk ? Math.min(1, g) : g);
   }
   /** evre eşiği tek vuruşta geçilemez: canın inebileceği en alt sınır */
   taban() {

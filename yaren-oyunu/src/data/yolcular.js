@@ -16,7 +16,7 @@ Object.assign(P, {
   nobet: { n: 'Eski Nöbetçi', m: 'golge', pt: 0.8 },
   lavinya: { n: 'Lavantacı Firuze', m: 'sifaci', pt: 1.15 },
   findikci: { n: 'Fındıkçı Dursun', m: 'ciftci', pt: 0.85 },
-  kervan: { n: 'Kervanbaşı İdris', m: 'hanci', pt: 0.8 },
+  kervanb: { n: 'Kervanbaşı İdris', m: 'hanci', pt: 0.8 },
   seyyar: { n: 'Seyyar Satıcı Raif', m: 'tuccar', pt: 0.8 },
   yolcu1: { n: 'Yolcu Hasret', m: 'koylu1', pt: 1.1 },
   yolcu2: { n: 'Yolcu Kerem', m: 'koylu2', pt: 0.95 },
@@ -316,7 +316,7 @@ yol('yol_orman', ({ C, D, G }) => ({
 }));
 yol('yol_bozkir', ({ C, D, M, G }) => ({
   npc: [
-    C('kervan', 34, -13.5, PI / 2, [
+    C('kervanb', 34, -13.5, PI / 2, [
       'Bu kervansarayda üç gece yemek, yatak, yem bedavaydı eskiden. Hanın töresi böyledir.',
       'Kuyunun yanındaki namazgâhı da kervancılar yapmış. Yolda vakit girince saf tutarlarmış.',
     ]),
