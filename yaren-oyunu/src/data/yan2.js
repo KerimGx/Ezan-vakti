@@ -427,8 +427,8 @@ const SK = [
   ],
   [
     'sk_idris',
-    DE.h1[0] + 1.6,
-    DE.h1[1] + 1,
+    DE.h1[0] + 2.3,
+    DE.h1[1] + 4,
     'Bir gölge esniyor.',
     ['sk_idris: Bulundum mu? Ne güzel! Acıkmıştım zaten.', '* Cebinden yarım gözleme çıkardı. "Bunu saklanırken yemedim," dedi. "Ses çıkarır diye."'],
   ],
@@ -791,7 +791,7 @@ zincir({
           ['derin', DE.meydan[0] + 3, DE.meydan[1] + 2.4],
           ['derin', -6, -20],
           ['derin', DE.g1[0], DE.g1[1]],
-          ['derin', DE.h1[0], DE.h1[1]],
+          ['derin', DE.h1[0] + 2.3, DE.h1[1] + 4],
         ],
         t: 'Suyu bırak',
         ic: 'damla',
@@ -895,7 +895,7 @@ zincir({
         yer: [
           ['yayla', YA.g1[0], YA.g1[1]],
           ['yayla', YA.g2[0], YA.g2[1]],
-          ['yayla', YA.h2[0], YA.h2[1]],
+          ['yayla', YA.h2[0] + 4.4, YA.h2[1] - 1.2],
         ],
         t: 'Sese bak',
         ic: 'nota',
@@ -1139,8 +1139,8 @@ zincir({
       t: "Kaf Dağı'ndan üç yeşil renk taşı getir.",
       topla: {
         yer: [
-          ['kaf', KA.h2[0], KA.h2[1]],
-          ['kaf', KA.h6[0], KA.h6[1]],
+          ['kaf', KA.h2[0] + 1.2, KA.h2[1] - 4.4],
+          ['kaf', KA.h6[0] - 2.3, KA.h6[1] + 4],
           ['kaf', KA.g3[0] + 1, KA.g3[1] - 5],
         ],
         t: 'Taşı al',
@@ -1244,7 +1244,7 @@ zincir({
       topla: {
         yer: [
           ['kaf', -18, 34],
-          ['kaf', KA.h1[0], KA.h1[1]],
+          ['kaf', KA.h1[0] + 6.1, KA.h1[1] - 3.5],
           ['kaf', KA.zanaat[0], KA.zanaat[1]],
         ],
         t: 'Bak',

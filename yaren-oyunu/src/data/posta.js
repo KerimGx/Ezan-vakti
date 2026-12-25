@@ -289,16 +289,12 @@ posta({
           'yildiz: Benden önceki yıldızcıya yazılmış. Altmış yıla yakın olmuş. ...Çocuk hâlâ bekliyor olabilir mi?',
           'yildiz: Birlikte yazalım. Doğru yazalım ama. Altı yaşındakiler yalanı hemen anlar. Yıldızlar gündüz nereye gider?',
         );
-        for (;;) {
-          const i = await A.ask(['Uyumaya.', 'Denizin altına.', 'Hiçbir yere. Güneş parlak, göremeyiz.']);
-          if (i === 2) break;
-          await A.konus(
-            [
-              'yildiz: Çok güzel. Ama yarın bir gündüz uyumaz da gökyüzüne bakarsa bize inanmaz.',
-              'yildiz: Adada büyümüş. Denizin altını benden iyi bilir. Bir daha düşün.',
-            ][i],
-          );
-        }
+        const C = [
+          ['Uyumaya.', 'yildiz: Çok güzel. Ama yarın bir gündüz uyumaz da gökyüzüne bakarsa bize inanmaz.'],
+          ['Denizin altına.', 'yildiz: Adada büyümüş. Denizin altını benden iyi bilir. Bir daha düşün.'],
+          ['Hiçbir yere. Güneş parlak, göremeyiz.'],
+        ];
+        for (let i; C[(i = await A.ask(C.map(c => c[0])))][1]; C.splice(i, 1)) await A.konus(C[i][1]);
         await A.konus(
           '* Yıldız yazdı: "Sevgili Rasim. Hiçbir yere gitmiyorlar. Hep oradalar. Güneş çok parlak olduğu için göremiyoruz."',
           '* Biraz düşündü, bir satır daha ekledi: "Göremediğin şey gitmiş demek değildir."',
