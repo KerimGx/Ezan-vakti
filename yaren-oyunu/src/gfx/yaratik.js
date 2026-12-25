@@ -271,7 +271,7 @@ function ikiAyak(A, w, t) {
   A.evF = uL;
 }
 /** kapalı duran kanadı yana açar: uç yönü ve dış yüzü birlikte çevrilir (dış yüz üste gelir). fi: çırpma açısı, k: açılma */
-function kanatAc(A, fi, k) {
+export function kanatAc(A, fi, k) {
   const d = A.kd,
     n = A.kn0,
     b = A.kb,
