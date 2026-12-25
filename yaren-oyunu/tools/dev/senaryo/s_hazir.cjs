@@ -24,6 +24,7 @@ module.exports = async t => {
     await a.evaluate(prof => {
       const F = window.F;
       F.A.wild = async () => true;
+      for (const q of window.__an.anListe()) if (q.z === F.zone) window.S.fl[q.id] = 1; // hikâye anları bu denemenin konusu değil
       F.A.ritim = async () => 3;
       window.__prof = prof;
       window.__kur = () => {
@@ -59,6 +60,7 @@ module.exports = async t => {
               F.p.set(o.x + dx, F.W.height(o.x + dx, o.z + dz), o.z + dz);
               F.ry = Math.atan2(-dx, -dz);
               F.cam.yaw = F.ry + Math.PI;
+              F.near = null; // eski yerin düğmesi kalmasın
               break;
             }
           F.snap();

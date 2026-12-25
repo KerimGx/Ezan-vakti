@@ -77,7 +77,12 @@ module.exports = async (p, shot) => {
     F.spawnWild(g, true);
     F.wildBattle(F.wild.at(-1), false);
   });
-  if (!(await p.until('window.__bt && window.__bt.B', 20)))
+  let sv = 0; // modeller gerçek zamanda yüklenir
+  for (let i = 0; i < 60 && !sv; i++) {
+    sv = await p.until('window.__bt && window.__bt.B', 0.5);
+    if (!sv) await p.waitForTimeout(100);
+  }
+  if (!sv)
     console.log('savaş yok', await S(() => JSON.stringify([window.F.busy, window.F.wild.length, window.F.groups.map(g => [g.su, g.n])])));
   ok('ilk çıkan binek', await S(() => window.S.team[0].sp === window.F.binek?.sp && window.__bt.B.me === window.S.team[0]));
   await S(() => {

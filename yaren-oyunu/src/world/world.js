@@ -724,7 +724,7 @@ export class World {
           ez = z - c.z,
           m = c.r + r,
           d2 = ex * ex + ez * ez;
-        if (d2 >= m * m) continue;
+        if (m <= 0 || d2 >= m * m) continue; // m <= 0: kapatılmış engel (binekle atlanan çit)
         const d = Math.sqrt(d2);
         if (d < 1e-4) x += m;
         else {
