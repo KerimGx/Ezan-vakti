@@ -16,7 +16,7 @@ import { TR } from '../data/trainers.js';
 import { P, STORY } from '../data/story.js';
 import { SANDIK } from '../data/story2.js';
 import { BONCUK, PLACES } from '../data/places.js';
-import { h, icon, root } from '../ui/dom.js';
+import { h, icon, root, yerles, goster } from '../ui/dom.js';
 import { Hud, IN, banner, cine, closeDialog, fade, say, toast } from '../ui/hud.js';
 import { amb, music, sfx } from '../audio.js';
 import { openMenu, openStone } from '../ui/menu.js';
@@ -353,8 +353,7 @@ export const F = {
         return;
       }
       const s = toScreen(V(a.position.x, a.position.y + a.height + 0.35, a.position.z));
-      e.style.left = s.x + 'px';
-      e.style.top = s.y + 'px';
+      yerles(e, s.x, s.y);
       requestAnimationFrame(f);
     };
     f();
@@ -495,15 +494,14 @@ export const F = {
         s = toScreen(b.nx == null ? V(b.x, W.height(b.x, b.z) + 2.7, b.z) : V(b.x + b.nx * 0.3, W.height(b.x + b.nx, b.z + b.nz) + 2.25, b.z + b.nz * 0.3));
       const R = Math.min(innerHeight * 0.0365, innerWidth * 0.0195);
       for (const n of this.npcs)
-        if (n.el && n.mk.endsWith('n') && n.el.style.display !== 'none') {
-          const q = parseFloat(n.el.style.left) - s.x,
-            y = parseFloat(n.el.style.top),
+        if (n.el && n.mk.endsWith('n') && n.el.gor) {
+          const q = n.el.ex - s.x,
+            y = n.el.ey,
             k = n.mk.length > 1 ? 4.6 : 2.1;
           if (Math.abs(q) < 10 * R && s.y > y - k * R && s.y < y + 2.2 * R) s.y = y - k * R;
         }
-      e.style.display = s.v && !(s.y < 8.4 * R && s.x < 33 * R) ? '' : 'none'; // görev kartının altında kalmasın
-      e.style.left = s.x + 'px';
-      e.style.top = s.y + 'px';
+      goster(e, s.v && !(s.y < 8.4 * R && s.x < 33 * R)); // görev kartının altında kalmasın
+      yerles(e, s.x, s.y);
     }
     return false;
   },

@@ -2,6 +2,7 @@
 import { HAVA, HAVA_AD } from '../world/hava.js';
 import { eklenti, olay } from './eklenti.js';
 import { S, fl } from './state.js';
+import { GUN } from '../world/gun.js';
 import { havaSes, gokGurle } from '../audio.js';
 const DILIM = 3; // oyun saati
 const TUR = {
@@ -47,6 +48,7 @@ export function havaNe(z, gun, saat, Z = globalThis.__dev?.ZONES?.[z]) {
   return { t: 'acik', k: 0 };
 }
 const sec = (F, hemen) => {
+  GUN.evre = ((((S.gun || 1) + 9) % 24) + 0.5) / 24; // ay yirmi dört günde bir dolunay olur
   const W = F.W,
     Z = W?.Z;
   if (!Z) return;

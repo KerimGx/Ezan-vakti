@@ -7,7 +7,7 @@ import { S, fl } from './state.js';
 import { umreAdim, ihramYol } from './umre.js';
 import { objective } from '../data/story.js';
 import { gAdim, gBitti, gBul } from '../data/gorev.js';
-import { h, icon, root } from '../ui/dom.js';
+import { h, icon, root, yerles, goster } from '../ui/dom.js';
 import { camiId } from '../world/camiler.js';
 const M = new THREE.Vector3(),
   hyp = Math.hypot,
@@ -134,11 +134,10 @@ export const Izci = {
       const R = Math.min(innerHeight * 0.0365, innerWidth * 0.0195),
         hud = s.y < 6.6 * R && (s.x > innerWidth - 21 * R || s.x < 31 * R),
         c = nm ? 1 : Math.max(0.5, Math.min(1, 13 / d));
-      n.el.style.display = s.v && !hud ? '' : 'none';
-      n.el.style.left = s.x + 'px';
-      n.el.style.top = s.y + 'px';
-      n.el.style.transform = c < 1 ? `translate(-50%,-100%) scale(${c.toFixed(2)})` : '';
-      n.el.style.opacity = c < 0.7 ? 0.85 : '';
+      goster(n.el, s.v && !hud);
+      if (!n.el.gor) return;
+      yerles(n.el, s.x, s.y, c);
+      if (n.el.sol !== c < 0.7) n.el.style.opacity = (n.el.sol = c < 0.7) ? 0.85 : '';
     }
   },
   /** karttaki ok ve uzaklık */

@@ -815,6 +815,10 @@ export class World {
     this.wave = null;
     this.setLit(false);
   }
+  /** 0 gündüz, 1 gece: parlamanın gücü buna bakar */
+  get karanlik() {
+    return this.Z.indoor ? 0.18 : U.uGece.value;
+  }
   update(dt, t, focus, cam) {
     havaKare(this, dt, t, focus, cam, Q.grass);
     if (Math.abs(GUN.h - (this.gh ?? 99)) > 0.012) {

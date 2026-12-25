@@ -1,67 +1,100 @@
-// Görüntü kalitesi: seçilen ya da ölçülen hıza göre
+// Görüntü kalitesi: seçilen düzeyde ya da ölçülen hıza göre. Önce çözünürlük ince ince oynar, yetmezse düzey değişir.
 import { Q, World } from './world/world.js';
 import { SET, saveSettings } from './game/state.js';
 import { G } from './core.js';
 const L = [
-    { grass: 0, shadow: 0, dpr: 0.75, far: 0.85, golgeR: 20, depo: 1 },
-    { grass: 1, shadow: 0, dpr: 1, far: 1, golgeR: 20, depo: 2 },
-    { grass: 2, shadow: 1024, dpr: 1.25, far: 1, golgeR: 22, depo: 3 },
-    { grass: 2, shadow: 1024, dpr: 1.6, far: 1, golgeR: 24, depo: 4 },
-    { grass: 3, shadow: 1536, dpr: 2, far: 1, golgeR: 26, depo: 4 },
+    { grass: 0, shadow: 0, dpr: 0.9, far: 0.8, golgeR: 20, depo: 1, parla: 0 },
+    { grass: 1, shadow: 0, dpr: 1.1, far: 0.95, golgeR: 20, depo: 2, parla: 0 },
+    { grass: 2, shadow: 1024, dpr: 1.3, far: 1, golgeR: 22, depo: 3, parla: 0 },
+    { grass: 2, shadow: 1024, dpr: 1.65, far: 1, golgeR: 24, depo: 4, parla: 0 },
+    { grass: 3, shadow: 1536, dpr: 2, far: 1, golgeR: 26, depo: 4, parla: 1 },
   ],
-  TOP = L.length - 1;
+  TOP = L.length - 1,
+  EN_AZ = 0.7; // çözünürlük çarpanı 0.7–1, 0.1 adımla
 let lv = 3,
-  slow = 0,
-  fast = 0,
-  was = 0,
-  seen = 0;
+  yavas = 0,
+  hizli = 0,
+  sakin = 8, // yükseltmeden önce beklenen rahat ölçüm sayısı; boşa çıkan her denemede ikiye katlanır
+  deneme = null, // son değişiklik: { ne, f } işe yarayıp yaramadığına bakılır
+  kilit = 0; // düşürmek işe yaramıyor (ör. pil tasarrufunun 30 kare sınırı): bu oturumda dokunma
 const put = i => {
   if (i !== lv) World.bosalt(); // saklanan bölgeler eski kaliteyle kurulmuştu
   lv = i;
   Object.assign(Q, L[i]);
-  if (G.r) {
-    G.resize?.();
-    G.onq?.();
-  }
+  if (G.r) G.resize?.();
 };
-const set = i => {
+const olcek = k => {
+  Q.olcek = Math.round(k * 10) / 10;
+  G.resize?.();
+};
+const duzey = i => {
   SET.otoLv = i;
   put(i);
   saveSettings();
 };
 export function applyQuality() {
   const g = SET.grafik;
-  put(g === 'az' ? 1 : g === 'orta' ? 2 : g === 'cok' ? 4 : (SET.otoLv ?? 3));
+  yavas = hizli = kilit = 0;
+  sakin = 8;
+  deneme = null;
+  Q.olcek = 1;
+  put(g === 'az' ? 0 : g === 'orta' ? 2 : g === 'cok' ? TOP : Math.min(TOP, SET.otoLv ?? 3));
 }
-G.onfps = f => {
-  if (SET.grafik !== 'oto') return;
-  // düşürmek işe yaramadıysa (ör. pil tasarrufunun 30 kare sınırı) eski düzeye dön ve orada kal
-  if (was) {
-    if (++seen < 3) return;
-    const ok = f > was * 1.07;
-    was = 0;
-    if (!ok && f > 26) {
-      SET.otoS = 1;
-      set(Math.min(TOP, lv + 1));
+/** ilk açılışta kenar yumuşatma: hafif düzeyde kapalı (çizici bir kez kurulur) */
+export const yumusak = () => SET.grafik !== 'az' && !(SET.grafik === 'oto' && SET.otoLv === 0);
+/** f: son ölçümün ortanca karesinden hız (kare/sn); js: karedeki iş süresi (ms). Tek tük takılmalar ortancayı oynatmaz. */
+G.onfps = (f, js = 0) => {
+  if (SET.grafik !== 'oto' || kilit) return;
+  const h = SET.kare === 30 ? 30 : 60,
+    az = f < h * 0.8,
+    iyi = f > h * 0.94;
+  if (deneme && ++deneme.n >= 2) {
+    const d = deneme;
+    deneme = null;
+    if (d.ne === 'in') {
+      // çözünürlüğü indirmek hızı hiç oynatmadıysa: ya ekran 30'a kilitli ya da yük işlemcide
+      if (f < d.f * 1.06 && f > 27 && f < 33 && js < 14) {
+        kilit = 1;
+        olcek(1);
+        return;
+      }
+    } else if (az) {
+      // yükseltme fazla geldi: geri al, bir dahakine daha uzun bekle
+      sakin = Math.min(120, sakin * 2);
+      if (d.ne === 'duzey') {
+        SET.otoT = lv - 1;
+        duzey(lv - 1);
+      } else olcek(Q.olcek - 0.1);
+      yavas = hizli = 0;
       return;
     }
   }
-  if (f < 38) {
-    fast = 0;
-    if (!SET.otoS && ++slow >= 3 && lv > 0) {
-      slow = seen = 0;
-      was = f;
-      SET.otoK = 1;
-      set(lv - 1);
+  if (az) {
+    hizli = 0;
+    if (++yavas < 2) return;
+    yavas = 0;
+    const islemci = js > (1000 / h) * 0.7; // yük çizimde değil hesapta: çözünürlük kısmak işe yaramaz
+    if (!islemci && Q.olcek > EN_AZ + 0.01) {
+      deneme = { ne: 'in', f, n: 0 };
+      olcek(Q.olcek - (f < h * 0.6 ? 0.2 : 0.1) < EN_AZ ? EN_AZ : Q.olcek - (f < h * 0.6 ? 0.2 : 0.1));
+    } else if (lv > 0) {
+      SET.otoT = lv - 1;
+      Q.olcek = islemci ? Q.olcek : 0.9;
+      duzey(lv - 1);
     }
   } else {
-    slow = 0;
-    if (f > 57 && lv < TOP && !SET.otoK) {
-      if (++fast >= 14) {
-        fast = 0;
-        set(lv + 1);
-      }
-    } else fast = 0;
+    yavas = 0;
+    if (!iyi) return void (hizli = Math.max(0, hizli - 1));
+    if (++hizli < sakin) return;
+    hizli = 0;
+    if (Q.olcek < 0.99) {
+      deneme = { ne: 'boy', f, n: 0 };
+      olcek(Q.olcek + 0.1);
+    } else if (lv < Math.min(TOP, SET.otoT ?? TOP)) {
+      deneme = { ne: 'duzey', f, n: 0 };
+      Q.olcek = 0.9;
+      duzey(lv + 1);
+    }
   }
 };
 export const quality = () => lv;

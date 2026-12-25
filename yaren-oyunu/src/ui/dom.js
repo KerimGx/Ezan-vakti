@@ -19,6 +19,23 @@ export const html = (c, s) => {
   return e;
 };
 export const root = () => document.getElementById('ui');
+/** işareti ekranda (x, y) noktasının üstüne koyar, c: boyu; yarım pikselden küçük kaymada DOM'a dokunmaz. Yerini el.ex, el.ey'den oku. */
+export function yerles(el, x, y, c = 1) {
+  x = Math.round(x * 2) / 2;
+  y = Math.round(y * 2) / 2;
+  c = Math.round(c * 50) / 50;
+  if (el.ex === x && el.ey === y && el.ec === c) return;
+  el.ex = x;
+  el.ey = y;
+  el.ec = c;
+  el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)${c < 1 ? ` scale(${c})` : ''}`;
+}
+/** görünürlük: yalnız değişince yazar */
+export function goster(el, on) {
+  if (el.gor === on) return;
+  el.gor = on;
+  el.style.display = on ? '' : 'none';
+}
 /** dokunma: kaydırmayı bozmadan çalışır */
 export function tap(e, f, s = 'tik') {
   let x,

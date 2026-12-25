@@ -35,7 +35,7 @@ import { kodKutu } from './ui/arkpanel.js';
 import { fade, say, cine, closeDialog } from './ui/hud.js';
 import { settingsPanel } from './ui/menu.js';
 import { initAudio, music, sfx, cry, amb, duck } from './audio.js';
-import { applyQuality } from './quality.js';
+import { applyQuality, yumusak } from './quality.js';
 import { ZONES } from './world/zones.js';
 import { U } from './gfx/materials.js';
 import { P } from './data/story.js';
@@ -148,7 +148,7 @@ async function boot() {
       .catch(() => null);
     initAudio(man || { fx: {}, mus: {} });
     b.style.width = '90%';
-    initCore(document.getElementById('c'));
+    initCore(document.getElementById('c'), yumusak());
     await pause(20);
     await title();
     b.style.width = '100%';

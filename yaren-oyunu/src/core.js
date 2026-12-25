@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { Q } from './world/world.js';
 import { golgeKare, GOLGE } from './gfx/golge.js';
 import { kareBas } from './gfx/kare.js';
+import { parlat } from './gfx/parlama.js';
+import { SET } from './game/state.js';
 export const G = { t: 0, dt: 0, scene: null, cam: new THREE.PerspectiveCamera(44, 2, 0.1, 420), update: null, paused: false, speed: 1, shake: 0, don: 0 };
 const jobs = new Set();
 /** süre boyunca f(k) çağırır (k 0→1), bitince çözülür */
@@ -22,8 +24,8 @@ export const dampA = (a, b, l, dt) => {
   if (d < -Math.PI) d += 6.28319;
   return a + d * (1 - Math.exp(-l * dt));
 };
-export function initCore(canvas) {
-  const r = (G.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false }));
+export function initCore(canvas, yumusak = true) {
+  const r = (G.r = new THREE.WebGLRenderer({ canvas, antialias: yumusak, powerPreference: 'high-performance', stencil: false }));
   r.toneMapping = THREE.NoToneMapping;
   r.shadowMap.enabled = false; // gölgeler gfx/golge.js'te
   r.info.autoReset = true;
@@ -32,27 +34,40 @@ export function initCore(canvas) {
   const size = (G.resize = () => {
     const w = innerWidth,
       h = innerHeight;
-    r.setPixelRatio(Math.min(devicePixelRatio || 1, Q.dpr));
+    r.setPixelRatio(Math.min(devicePixelRatio || 1, Q.dpr) * (Q.olcek || 1));
     r.setSize(w, h, false);
     G.cam.aspect = w / h;
     G.cam.updateProjectionMatrix();
   });
   addEventListener('resize', size);
   size();
+  const N = 72,
+    sure = new Float32Array(N),
+    is = new Float32Array(N);
   let last = 0,
     acc = 0,
     n = 0;
   const loop = now => {
     G.raf = requestAnimationFrame(loop);
-    step(Math.min(0.05, (now - last) / 1000 || 0.016));
     const ms = now - last;
+    // kare sınırı: 30 seçiliyse ekranın her ikinci karesi, 120 Hz ekranda 60
+    if (ms < (SET.kare === 30 ? 26 : 10)) return;
     last = now;
+    const t0 = performance.now();
+    step(Math.min(0.05, ms / 1000 || 0.016));
     if (ms < 1500 && !G.paused) {
-      acc += Math.min(ms, 400);
-      if (++n >= 90 || acc > 2400) {
-        G.fps = (1000 * n) / acc;
+      sure[n] = ms;
+      is[n] = performance.now() - t0;
+      acc += ms;
+      if (++n >= N || (acc > 2400 && n > 11)) {
+        // ortanca: bölge geçişi gibi tek tük takılmalar kaliteyi düşürmez
+        const a = sure.subarray(0, n).sort(),
+          b = is.subarray(0, n).sort(),
+          m = n >> 1;
+        G.fps = 1000 / a[m];
+        G.js = b[m];
         acc = n = 0;
-        G.onfps && G.onfps(G.fps);
+        G.onfps && G.onfps(G.fps, G.js);
       }
     }
   };
@@ -104,6 +119,7 @@ function ciz() {
   }
   s.matrixWorldAutoUpdate = false;
   G.r.render(s, G.cam);
+  if (Q.parla) parlat(G.r, W ? 0.1 + 0.48 * W.karanlik : 0.1);
   s.matrixWorldAutoUpdate = true;
 }
 /** dünya noktasını ekran pikseline çevirir */
