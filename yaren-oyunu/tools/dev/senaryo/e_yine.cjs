@@ -6,12 +6,17 @@ module.exports = async d => {
     [a, b] = await require('./ortak.cjs')(d),
     iki = f => Promise.all([a, b].map(f)),
     say = p => p.evaluate(() => [document.querySelectorAll('.etk,.ets2,.dvt,.hap').length, window.F.W.scene.children.length, window.F.W.cols.length, window.F.busy, window.F.zone].join());
-  const once = await iki(say);
+  const once = await iki(say),
+    hava = p => p.evaluate(() => window.__dev.HAVA.t);
+  /* iki kayıtta ayrı hava: etkinlikte aynı olmalı, dönünce eski hâline gelmeli */ await a.evaluate(() => window.__dev.HAVA.zorla('yagmur', 1, true));
+  await b.evaluate(() => window.__dev.HAVA.zorla('sis', 1, true));
   for (const id of (process.env.E || Object.keys(HEP).join()).split(',')) {
     try {
       await T.basla(a, b, id, HEP[id]);
       await T.oynuyor([a, b]);
       await bek(500);
+      const hv = await iki(hava);
+      if (hv[0] !== hv[1]) ok(id + ' hava aynı', 0, hv.join());
       for (let i = 0; i < 2; i++) {
         await iki(p => p.evaluate(() => window.ARK.et.bit({ oz: 1, bas: 'Deneme', kaz: null, sat: [] })));
         await T.sonuc([a, b], 25);
@@ -28,7 +33,8 @@ module.exports = async d => {
       await a.press('.ets2 .btn:not(.gold)').catch(() => {});
       await iki(p => p.bekle(() => !window.ARK.et && !window.F.busy && window.F.zone === 'ova', 30));
       await bek(300);
-      ok(id + ' iki rövanş, dönüş', 1, s.join(' / ') + ' ' + sure());
+      const h2 = await iki(hava);
+      ok(id + ' iki rövanş, dönüş', h2.join() === 'yagmur,sis', hv[0] + ' · ' + h2.join() + ' · ' + s.join(' / ') + ' ' + sure());
     } catch (e) {
       ok(id + ' rövanş', 0, String(e.message || e).slice(0, 160) + ' ' + sure());
       break;

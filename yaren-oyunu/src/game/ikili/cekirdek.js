@@ -6,6 +6,7 @@ import { S, save, ihramda, give } from '../state.js';
 import { F } from '../field.js';
 import { eklenti } from '../eklenti.js';
 import { ZONES, outer } from '../../world/zones.js';
+import { HAVA } from '../../world/hava.js';
 import { rng } from '../../world/kit.js';
 import { h, icon, pic, root } from '../../ui/dom.js';
 import { closeDialog, confirm, fade, toast } from '../../ui/hud.js';
@@ -472,6 +473,7 @@ export class Oturum {
     this.sc?.remove();
     if (tas) await fade(1);
     this.temizle();
+    if (this.zor0 !== undefined) HAVA.zor = this.zor0;
     if (tas) {
       if (F.zone !== y.z || F.gecici) await F.load(y.z, { x: y.x, z: y.zz, ry: y.ry }, { nofade: 1, stay: 1, noenter: 1 });
       else yerles(y.x, y.zz, y.ry);
@@ -510,6 +512,9 @@ export class Oturum {
   /** etkinlik sahnesine geç (kayıttaki yer değişmez); ekran kapalı kalır, hazır olunca açılır */
   async git(z, at, o = {}) {
     await fade(1);
+    /* hava kayıttaki güne göredir: iki ekranda aynı olsun diye etkinlik boyunca sabit */
+    if (this.zor0 === undefined) this.zor0 = HAVA.zor || null;
+    HAVA.zorla(...(this.e.hava?.(this.a) || ['acik', 0]), true);
     if (F.zone !== z || !F.gecici || o.yeni) await F.load(z, { ...at }, { nofade: 1, stay: 1, noenter: 1, nosave: 1, gecici: 1, lit: 1 });
     else yerles(at.x, at.z, at.ry);
     F.hud?.visible(false);

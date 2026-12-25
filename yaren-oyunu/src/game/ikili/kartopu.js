@@ -462,6 +462,7 @@ etkinlik({
   uzun: '“At” düz gider, siperlere takılır. “Aşırt” siperin arkasına düşer ama yeri bellidir, kaçılır. Eğilince hem korunur hem çabuk top toplarsın. Beş isabet bir set, iki set oyunu alır.',
   sure: '3 dk',
   yer: '3 meydan',
+  hava: a => (a.y === 'kar' ? ['kar', 0.45] : ['acik', 0]),
   cagri: 'kartopuna',
   basYazi: 'Başla!',
   yuru: 1,
