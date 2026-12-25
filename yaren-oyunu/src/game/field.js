@@ -72,16 +72,20 @@ export const F = {
     this.busy++;
     this.gidis = 1; // bölge değişiyor (binek inmesin)
     vakitKur();
+    if (o.ani) GUN.h = o.ani.saat ?? 10;
     const onceki = this.W ? outer(this.zone) : null;
     if (!o.nofade) await fade(1);
     this.unload();
+    this.ani = o.ani || null; // geçmişten bir sahne: günlük hayat, eklentiler ve kayıt durur
     const Z = ZONES[zone],
       ic = !!Z.indoor,
       kp = typeof at === 'string' && (at === 'in' || at.startsWith('r_'));
     /* geçici bölge (iki kişilik etkinlik): kayıttaki yer değişmez */ this.gecici = !!o.gecici;
     if (!o.gecici) S.zone = zone;
     this.zone = zone;
-    const W = (this.W = World.al(zone, { lit: ic ? true : zone === 'koy' ? !!fl('son') || !!o.lit : !!Z.aydin || !!fl(Z.lit) || !!o.lit }));
+    const W = (this.W = World.al(zone, {
+      lit: o.ani ? o.ani.lit !== 0 : ic ? true : zone === 'koy' ? !!fl('son') || !!o.lit : !!Z.aydin || !!fl(Z.lit) || !!o.lit,
+    }));
     const sc = W.scene;
     this.fx = W.fx = new Particles(sc);
     const e = typeof at === 'string' ? Z.entry[at] : at || Z.spawn;
@@ -98,7 +102,7 @@ export const F = {
     this.cam.pitch = ic ? 0.74 : 0.38;
     this.kapiT = 1.1;
     this.camFix = null;
-    this.hero = new Actor(kilik());
+    this.hero = new Actor(o.ani?.hero || kilik());
     if (!ic) this.hero.anim.zemin = (x, z) => W.height(x, z);
     this.hizA = null;
     sc.add(this.hero);
@@ -107,7 +111,7 @@ export const F = {
       m.on = !!fl('mill' + i);
       m.sp = m.on ? 1 : 0;
     });
-    this.story = STORY[zone] || { npc: [] };
+    this.story = o.ani ? { npc: [] } : STORY[zone] || { npc: [] };
     this.balik = [];
     this.yuzen = null;
     this.tik = null;
@@ -119,21 +123,21 @@ export const F = {
     this.groups = [];
     this.follow = null;
     this.trail = [];
-    this.pl = PLACES[zone] || { chest: SANDIK[zone] || [], bead: [] };
+    this.pl = o.ani ? { chest: [], bead: [] } : PLACES[zone] || { chest: SANDIK[zone] || [], bead: [] };
     if (ic) odaKur(this);
     this.populate();
     this.hac = zone === 'mekke' ? new Hac(this) : null;
-    this.kul = new Kultur(this);
-    this.cemKur();
+    this.kul = o.ani ? null : new Kultur(this);
+    if (!o.ani) this.cemKur();
     this.kusKur();
-    this.setFollow();
-    if (Z.wild)
+    if (!o.ani) this.setFollow();
+    if (Z.wild && !o.ani)
       Z.wild.forEach(g => {
         const q = { ...g, t0: 0, live: 0 };
         this.groups.push(q);
         if (fl('starter')) for (let i = 0; i < g.n; i++) this.spawnWild(q, true);
       });
-    for (const g of Z.fish || []) {
+    for (const g of (!o.ani && Z.fish) || []) {
       const q = { ...g, t0: 0, live: 0, su: 1 };
       this.groups.push(q);
       for (let i = 0; i < g.n; i++) balikDog(this, q, true);
@@ -159,17 +163,17 @@ export const F = {
       this.hud = new Hud({
         menu: t => this.menu(t),
         action: () => this.action(),
-        dost: () => G.ark?.panel(),
-        gorev: () => this.menu('gorev'),
-        iz: () => this.izGoster(),
-        busy: () => this.busy > 0,
+        dost: () => !this.serbest && G.ark?.panel(),
+        gorev: () => !this.serbest && this.menu('gorev'),
+        iz: () => !this.serbest && this.izGoster(),
+        busy: () => this.busy > 0 && !this.serbest,
         vakit: () => {
           if (!this.busy) this.run(() => this.namazPanel());
         },
       });
     this.hud.refresh();
     this.refresh();
-    if (!o.gecici) {
+    if (!o.ani && !o.gecici) {
       const once = this.sonBolge;
       this.sonBolge = zone;
       set('v_' + zone);
@@ -326,7 +330,7 @@ export const F = {
       } else if (!g.if() && f) this.clearFog(f);
     }
     for (const e of W.Z.exits || []) {
-      const lock = this.locked(e) && !W.Z.aydin;
+      const lock = !this.ani && this.locked(e) && !W.Z.aydin;
       let f = this.fogs.find(q => q.e === e);
       if (lock && !f) {
         f = this.fog(e.x, e.z, e.r + 0.6);
@@ -413,6 +417,7 @@ export const F = {
     return b;
   },
   action() {
+    if (this.serbest) return this.serbest.bas();
     const a = this.near;
     if (!a || this.busy) return;
     if (a.et) a.et();
@@ -524,6 +529,7 @@ export const F = {
     this.camFix = null;
     this.busy--;
     if (!this.busy) {
+      this.toparla?.();
       this.hud.visible(true);
       this.refresh();
     }
@@ -675,7 +681,7 @@ export const F = {
     S.time += dt;
     const p = this.p;
     let mv = 0;
-    if (!this.busy) {
+    if (!this.busy || this.serbest) {
       const m = Math.min(1, hyp(IN.x, IN.y));
       if (m > 0.05) {
         const a = Math.atan2(IN.x, IN.y) + this.cam.yaw;
@@ -737,7 +743,7 @@ export const F = {
     if (Math.abs(H.position.y - p.y) > 1.5) H.position.y = p.y;
     H.rotation.y = this.ry;
     H.anim.speed = (this.hizA ?? this.spd) / 5;
-    if (H.anim.hold !== 'olta') H.anim.hold = !H.anim.pose && (!W.lit || (W.Z.dark && !W.Z.indoor) || this.geceMi()) ? 'lamp' : null;
+    if (H.anim.hold !== 'olta') H.anim.hold = !H.anim.pose && (this.ani ? this.ani.tut : !W.lit || (W.Z.dark && !W.Z.indoor) || this.geceMi()) ? 'lamp' : null;
     H.update(dt);
     this.tik?.(dt);
     this.fol(dt);
@@ -830,9 +836,9 @@ export const F = {
           g.su ? balikDog(this, g) : this.spawnWild(g);
         }
       }
-    if (this.kapilar(dt)) return;
+    if (!this.ani && this.kapilar(dt)) return;
     const yolda = gecir('yolda', false, this);
-    for (const e of yolda ? [] : W.Z.exits || []) {
+    for (const e of yolda || this.ani ? [] : W.Z.exits || []) {
       const d = hyp(e.x - p.x, e.z - p.z);
       if (d < e.r + (e.kapi ? 0.35 : 0.6) && !this.busy) {
         if (this.locked(e)) {
@@ -862,12 +868,12 @@ export const F = {
         toast(g.t, icon('golge'), 'hayir');
       }
     this.camUp(dt);
-    G.ark?.kare(dt);
+    if (!this.ani) G.ark?.kare(dt);
     her('kare', this, dt);
     this.fx.update(dt);
     W.update(dt, G.t, p, G.cam);
     if (this.fr % 4 === 0) {
-      this.near = this.busy ? null : this.nearest();
+      this.near = this.serbest ? this.serbest.yakin() : this.busy ? null : this.nearest();
       this.hud?.setAct(this.near && { t: this.near.t, ic: this.near.ic, k: this.near });
       if (this.near && this.hud.cur) this.hud.cur = { ...this.near };
       this.compass();
@@ -935,11 +941,20 @@ export const F = {
   muzik() {
     const Z = this.W?.Z;
     if (!Z) return;
+    if (this.ani) {
+      music(this.ani.mus || 'huzur');
+      amb(Z.indoor ? 'ic' : this.ani.saat > 19 || this.ani.saat < 5 ? 'gece_ses' : Z.amb || this.zone);
+      return;
+    }
     const g = (this.mzG = this.geceMi());
-    music(g ? 'gece' : Z.music);
+    music(this.mzEk?.() || (g ? 'gece' : Z.music)); // mzEk: hikâyenin o bölgeye geçici ezgisi
     amb(g ? 'gece_ses' : Z.indoor ? Z.amb || 'ic' : Z.amb || this.zone);
   },
   vakitTik(dt) {
+    if (this.ani) {
+      GUN.h = this.ani.saat ?? 10;
+      return;
+    }
     if (this.busy || !fl('starter')) {
       GUN.h = S.saat;
       return;

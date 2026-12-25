@@ -7,7 +7,7 @@ import { healAll } from './state.js';
 import { make } from './rules.js';
 import { ITEMS, SHOPS } from '../data/items.js';
 import { AGR, SHY, evAt } from '../data/yasam.js';
-import { fade, say } from '../ui/hud.js';
+import { fade, gecKur, say } from '../ui/hud.js';
 import { runBattle } from './battle.js';
 import { cry, sfx } from '../audio.js';
 import { sec, seviye } from './canli.js';
@@ -18,6 +18,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z),
   hyp = Math.hypot;
 /** arkadaş katılırsa ikili savaş, yoksa her zamanki savaş */
 export const savas = async o => {
+  gecKur(0);
   const y = await G.ark?.ortak(o),
     x = y || (await runBattle(o));
   olay('savas', { res: x.res, foes: o.foes, tr: o.trainer, wild: !!o.wild, caught: x.caught, ikili: !!y });

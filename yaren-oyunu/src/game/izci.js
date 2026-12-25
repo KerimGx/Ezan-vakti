@@ -20,7 +20,7 @@ const kapaliMi = (z, e) => {
   if (e.kapi) return false;
   if (e.nx == null && ihramYol(e)) return true;
   if (e.nx == null && z === 'koy') return !fl('t_aras0');
-  return !!(e.need && !fl(e.need));
+  return [].concat(e.need || []).some(k => !fl(k));
 };
 const gecitler = z => [...(ZONES[z]?.exits || []), ...(ZONES[z]?.doors || [])];
 export const Izci = {
@@ -142,14 +142,20 @@ export const Izci = {
   },
   /** karttaki ok ve uzaklık */
   compass() {
+    const sb = this.serbest;
+    if (sb) {
+      // sahne içi gezinti: hedef her karede yeniden sorulur
+      const o = sb.hedef();
+      this.yon = o ? Object.assign(this.yonS || (this.yonS = { r: 1.3, tip: 'yer', n: 0 }), { x: o.x, z: o.y }) : null;
+    }
     const y = this.yon;
-    if (!y || this.busy) {
+    if (!y || (this.busy && !sb)) {
       this.hud?.point(null);
       if (!y) this.hud?.uzaklik(this.adim?.z === this.zone ? 'Bu diyarda' : '');
       return;
     }
     const d = hyp(y.x - this.p.x, y.z - this.p.z);
-    if (this.hedef && !this.hedef.bit && y.tip === 'yer' && d < 3) {
+    if (!sb && this.hedef && !this.hedef.bit && y.tip === 'yer' && d < 3) {
       this.hedef = null;
       this.refresh();
       return;

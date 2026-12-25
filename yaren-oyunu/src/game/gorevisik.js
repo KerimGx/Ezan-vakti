@@ -77,7 +77,7 @@ function isaretKur() {
 }
 const SIMGE = { kapi: 'kapi', cikis: 'pusula' };
 function isaret(y, d) {
-  const acik = y && !F.busy && F.grace < 2.2;
+  const acik = y && (!F.busy || F.serbest) && F.grace < 2.2;
   F.gisaret = acik;
   if (!acik) {
     if (el) goster(el, false);
@@ -85,11 +85,12 @@ function isaret(y, d) {
   }
   if (!el?.isConnected) isaretKur();
   const o = F.adim,
-    ic = SIMGE[y.tip] || (o.tur === 'yol' ? 'pusula' : 'unlem'),
-    key = ic + o.tur;
+    tur = F.serbest ? 'yol' : o.tur,
+    ic = SIMGE[y.tip] || (tur === 'yol' ? 'pusula' : 'unlem'),
+    key = ic + tur;
   if (el.key !== key) {
     el.key = key;
-    el.className = 'gis ' + o.tur;
+    el.className = 'gis ' + tur;
     isaretKur.ic.replaceChildren(icon(ic));
   }
   const W = innerWidth,
@@ -241,6 +242,8 @@ function bitenBak() {
     }
 }
 function seritBak() {
+  // konuşma başlarsa yazının üstünü kapatmaz
+  if (serit) serit.style.visibility = F.busy && !F.serbest ? 'hidden' : '';
   if (serit || !sira.length || F.busy) return;
   const q = sira.shift();
   serit = h('div', 'gbt', h('div', 'gbi', icon('ok')), h('div', '', h('small', '', 'Görev Tamamlandı'), h('b', '', q.n), h('div', 'odl', odulRozet(q.odul))));
@@ -349,7 +352,7 @@ eklenti({
       }
     }
     if (y && alan) {
-      alan.adim(F.busy ? 5 : 2.2, p.x, p.z);
+      alan.adim(F.busy && !F.serbest ? 5 : 2.2, p.x, p.z);
       if (kare % 10 === 0) {
         F.kalanYol = alan.hazir ? alan.kalan(p.x, p.z) : null;
         // okun baktığı yer: görüş hattı açık en uzak yol noktası (köşeyi kestirmez)
@@ -359,7 +362,7 @@ eklenti({
     } else F.kalanYol = F.ilk = null;
     const d = y ? hyp(y.x - p.x, y.z - p.z) : 0,
       g = isik;
-    g.visible = !!y && !F.busy;
+    g.visible = !!y && (!F.busy || !!F.serbest);
     if (g.visible) {
       g.position.set(hedefN ? hedefN.x : y.x, hedefY + 0.06, hedefN ? hedefN.z : y.z);
       const a = Math.max(0, Math.min(1, (d - 2) / 5));
@@ -367,7 +370,7 @@ eklenti({
       g.halka.material.uniforms.a.value = 0.35 + a * 0.6;
       for (const m of [g.boru.material, g.halka.material]) {
         m.uniforms.t.value = G.t;
-        m.uniforms.c.value.set(RENK[F.adim.tur] || RENK.ana);
+        m.uniforms.c.value.set(F.serbest ? RENK.yol : RENK[F.adim.tur] || RENK.ana);
       }
     }
     isaret(y, d);

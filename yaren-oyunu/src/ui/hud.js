@@ -310,12 +310,28 @@ export class Hud {
   }
 }
 // ---- konuşma ----
+/** hızlı geçme. 1: bir sonraki seçime, oyuna ya da düelloya dek satırları atla; 2: sahneyi bütünüyle bitir */
+export const GEC = { v: 0 };
+export const gecKur = v => {
+  GEC.v = v;
+  G.speed = v > 1 ? 40 : v ? 6 : 1;
+};
+/** oyuncunun karar vereceği yere gelindi: atlamayı durdur (sahneden çıkılıyorsa durmaz) */
+export const gecDur = () => {
+  if (GEC.v === 1) gecKur(0);
+};
 let D = null;
 export function closeDialog() {
   D?.el.remove();
   D = null;
 }
+/** who: { n, m, pt } kişi · { anlat: 1 } anlatıcı · null düz bilgi. who.sil: yüzü ve adı silik, who.solgun: hatıradaki solgun yüz */
 export function say(who, text, o = {}) {
+  if (GEC.v) {
+    closeDialog();
+    o.onDone?.();
+    return pause(0);
+  }
   return new Promise(res => {
     if (!D) {
       D = { el: h('div', 'panel dlg') };
@@ -324,8 +340,15 @@ export function say(who, text, o = {}) {
     const p = who?.m ? pic(who.m) : null,
       tx = h('span', ''),
       nx = icon('asagi', 'nx');
-    D.el.className = 'panel dlg' + (p ? '' : ' nop');
-    D.el.replaceChildren(...[p, who?.n && h('div', 'who', who.n), tx, nx].filter(Boolean));
+    D.el.className = 'panel dlg' + (p ? '' : ' nop') + (who?.anlat ? ' anl' : '') + (who?.sil ? ' silik' : who?.solgun ? ' solgun' : '');
+    const gec = h('button', 'gecd', 'Geç', icon('ileri'));
+    gec.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      gecKur(1);
+      fin();
+      next();
+    });
+    D.el.replaceChildren(...[p, who?.n && h('div', 'who', who.n), tx, nx, gec].filter(Boolean));
     nx.style.visibility = 'hidden';
     const T = [...text.split('{ad}').join(S.name)];
     let i = 0,
@@ -367,21 +390,28 @@ export function say(who, text, o = {}) {
   });
 }
 export function ask(opts) {
+  if (GEC.v > 1) return Promise.resolve(0);
+  gecDur();
   return new Promise(r => {
     const b = h(
       'div',
       'opts',
       opts.map((t, i) =>
-        btn(i ? 'soft' : '', t, () => {
-          b.remove();
-          r(i);
-        }),
+        btn(i ? 'soft' : '', t, () => son(i)),
       ),
     );
+    const son = i => {
+      window.__ask = null;
+      b.remove();
+      r(i);
+    };
+    window.__ask = son;
     root().append(b);
   });
 }
 export function modal(title, body, ok = 'Tamam') {
+  if (GEC.v > 1) return Promise.resolve();
+  gecDur();
   return new Promise(r => {
     const sh = h('div', 'shade');
     sh.append(

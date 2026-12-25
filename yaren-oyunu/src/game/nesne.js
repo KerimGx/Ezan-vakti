@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { E, tween } from '../core.js';
 import { outer } from '../world/zones.js';
 import * as PR from '../world/props.js';
+import * as HE from '../world/hikayeesya.js';
 import { Actor } from '../gfx/models.js';
 import { glowSprite, tex } from '../gfx/fx.js';
 import { fl } from './state.js';
@@ -131,6 +132,21 @@ export const Nesne = {
       return;
     }
     if (q.mesh || q.a) return;
+    if (o.esya) {
+      // hikâye eşyası: { esya: hikayeesya adı | Geo, ne: [], y | dy, ry, s, isik, kati }
+      q.mesh = W.mesh(typeof o.esya === 'string' ? HE[o.esya](...(o.ne || [])) : o.esya, o.x, o.y ?? y + (o.dy || 0), o.z);
+      q.mesh.rotation.y = o.ry || 0;
+      if (o.s) q.mesh.scale.setScalar(o.s);
+      if (o.isik) {
+        const g = glowSprite(o.isik, 1.5);
+        g.position.y = 0.3;
+        g.material.opacity = 0.55;
+        q.mesh.add(g);
+        q.spark = 1;
+      }
+      if (o.kati) q.col = W.collide(o.x, o.z, o.kati);
+      return;
+    }
     if (o.look === 'kristal') {
       const c = KRIS[o.k].c;
       q.mesh = W.mesh(PR.crystal(c[0], c[1], o.k % 3, 0.8), o.x, y, o.z);

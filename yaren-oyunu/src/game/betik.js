@@ -49,8 +49,13 @@ export const A = (F.A = {
   /** konuşma. duygu: jesti elle seçer ('gul', 'uzul', 'sas'... ya da cümle cümle 'sas,gul'); verilmezse metinden çıkar */
   say: (who, t, { duygu } = {}) => {
     const n =
-        who && (F.npcs.find(x => x.d.who && P[x.d.who] === who) || F.npcs.find(x => x.d.tr && TR[x.d.tr].n === who.n) || (F.tmp && F.tmp.who === who ? F.tmp : null)),
-      ana = who ? konusur(n?.a, t, t.length * 0.03 * 0.5 + 0.2, duygu) : null;
+        who &&
+        !who.anlat &&
+        (F.npcs.find(x => x.d.who && P[x.d.who] === who) ||
+          F.npcs.find(x => x.d.tr && TR[x.d.tr].n === who.n) ||
+          F.npcs.find(x => x.who && x.who.n === who.n && x.who.m === who.m) ||
+          (F.tmp && F.tmp.who === who ? F.tmp : null)),
+      ana = who && !who.anlat ? konusur(n?.a, t, t.length * 0.03 * 0.5 + 0.2, duygu) : null;
     return say(who, t, {
       onDone: () => {
         if (n) n.a.anim.talking = 0;
@@ -608,6 +613,8 @@ export const A = (F.A = {
     await fade(1, true);
     await F.load('koy', { x: 9, z: 1, ry: -Math.PI / 2 }, { nofade: 1, noenter: 1 });
   },
+  /** akan yazılar. L: [[başlık, yazı], ...] */
+  jenerik: L => credits(L),
   async ending() {
     if (!sinavKayit('son').n) {
       cine(true);
@@ -785,9 +792,9 @@ async function walkTo(n, x, z, ry, rm) {
     if (!n.col) n.col = W.collide(x, z, 0.42);
   }
 }
-async function credits() {
+async function credits(M) {
   music('jenerik');
-  const L = [
+  const L = M || [
     ['YAREN', 'Sönen Fenerler'],
     ['Hikâye, dünya ve yarenler', 'Bu oyundaki her yaren, her ezgi ve her diyar bu masal için özgün olarak hazırlandı.'],
     ['İlham', "Anadolu masalları, Kapadokya'nın bacaları, Pamukkale'nin suları, Karadeniz'in horonu, Van'ın kedileri, Kangal'ın sadakati"],

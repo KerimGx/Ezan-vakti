@@ -1,7 +1,7 @@
 // İkinci Kitap'ın gezilerde karşılaşılan efsaneleri. main.js bütün hikâye yüklendikten sonra efsaneYerlestir() çağırır.
 import { S, fl } from '../game/state.js';
 import { STORY } from './story.js';
-const lv = (ek, a, b) => Math.max(a, Math.min(b, (S.party[0]?.lv || a) + ek));
+const lv = (ek, a, b) => Math.max(a, Math.min(b, (S.team[0]?.lv || a) + ek));
 /** bir kez görünen efsane: koşul tutunca belirir, bağ kurulunca ya da gidince kaybolur */
 const lig = (sp, x, z, kosul, sv, sozler) => ({
   id: sp,

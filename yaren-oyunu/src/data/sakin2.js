@@ -33,18 +33,18 @@ const bak = (id, x, z, L, o = {}) => {
 };
 Object.assign(P, {
   pembe: { n: 'Postacı Pembe', m: 'adali_k', pt: 1.12 },
-  nazmi: { n: 'Zeytinyağcı Nazmi', m: 'adali_e', pt: 0.86 },
+  nazmi2: { n: 'Zeytinyağcı Nazmi', m: 'adali_e', pt: 0.86 },
   cemil: { n: 'Kahveci Cemil', m: 'adali_e', pt: 0.96 },
   nermin: { n: 'Bakkal Nermin', m: 'adali_k', pt: 1.02 },
   rasim: { n: 'Süngerci Rasim', m: 'adali_e', pt: 0.78 },
-  defne: { n: 'Defne', m: 'cocuk2', pt: 1.42 },
+  defne2: { n: 'Defne', m: 'cocuk2', pt: 1.42 },
   fatma: { n: 'Aşçı Fatma', m: 'derinli_k', pt: 0.98 },
   yusufe: { n: 'Kitapçı Yusuf', m: 'derinli_e', pt: 0.82 },
   kadir: { n: 'Nöbetçi Kadir', m: 'derinli_e', pt: 0.9 },
   selime: { n: 'Bakkal Selime', m: 'derinli_k', pt: 1.08 },
   halil: { n: 'Sucu Halil', m: 'derinli_e', pt: 1.04 },
   kerim: { n: 'Kerim', m: 'cocuk1', pt: 1.4 },
-  emine: { n: 'Emine Yenge', m: 'yaylaci_k', pt: 0.94 },
+  emine2: { n: 'Emine Yenge', m: 'yaylaci_k', pt: 0.94 },
   salihu: { n: 'Peynirci Salih', m: 'yaylaci_e', pt: 0.84 },
   asiye: { n: 'Dokumacı Asiye', m: 'yaylaci_k', pt: 1.06 },
   mustafa: { n: 'Çoban Mustafa', m: 'yaylaci_e', pt: 0.92 },
@@ -73,7 +73,7 @@ ekle('ada', [
           'Yine de deniz küsmez. Biraz bekler, sonra yine koynuna alır.',
         ],
   ),
-  chat('defne', -5.2, 19.4, 2.6, () => [
+  chat('defne2', -5.2, 19.4, 2.6, () => [
     'Buradan bakınca bütün deniz benim oluyor! İstersen yarısı senin olsun.',
     fl('f_ada') ? 'Geceleri fener göz kırpınca ben de ona göz kırpıyorum. Anlaşıyoruz biz.' : 'Rüzgâr dün şapkamı aldı. Kızmadım, o da üşümüştür belki.',
   ]),
@@ -105,7 +105,7 @@ ekle(
 ekle(
   'o_islik',
   [
-    chat('nazmi', 0.9, -1.2, -0.6, [
+    chat('nazmi2', 0.9, -1.2, -0.6, [
       'Taş ağır döner, yağ yavaş akar. Zeytin acele edeni sevmez.',
       'Dedemin dedesi dikmiş dışarıdaki ağaçları. Gölgesinde oturacağını bilmeden dikmiş. İyilik dediğin de böyle bir şey işte.',
     ]),
@@ -209,7 +209,7 @@ ekle('yayla', [
 ekle(
   'o_yayla',
   [
-    chat('emine', 1.9, -1.9, 0.3, [
+    chat('emine2', 1.9, -1.9, 0.3, [
       'Gel gel, kapıda durma, içeri soğuk giriyor. Mısır ekmeği yeni çıktı.',
       'Yaylada kapı kilitlenmez. Biri üşürse girsin, acıkırsa yesin diye.',
     ]),

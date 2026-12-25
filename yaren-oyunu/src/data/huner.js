@@ -171,8 +171,8 @@ export const HUNER = {
   ],
   derin: [
     ['ayna', -50, -27, 0.4, { es: ['gok_yag', 2] }],
-    ['duzenek', -50, 6.6, 2.6, { es: ['mesir', 1], n: 5 }],
-    ['catlak', 8.4, -51.4, 0, { es: ['gok_yag', 1] }],
+    ['duzenek', -42.8, 2.3, 2.6, { es: ['mesir', 1], n: 5 }],
+    ['catlak', -23.5, -43.5, 0.45, { es: ['gok_yag', 1] }],
     ['golge', -26, -4, 3.1, { b: [24.5, 36, 3.7] }],
   ],
   yayla: [

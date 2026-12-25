@@ -69,7 +69,7 @@ export function newGame(name, hero) {
   });
 }
 export function save() {
-  if (!S.v) return;
+  if (!S.v || globalThis.F?.ani) return; // anı sahnesi kayda geçmez
   S.when = Date.now();
   put(KEY, JSON.stringify(S));
 }

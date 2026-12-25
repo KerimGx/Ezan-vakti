@@ -18,7 +18,7 @@ export const Mektup = {
     await this.run(async () => {
       sfx('esya');
       await say(null, 'Sırtında minik bir eyer, gagasında kalın bir zarf... Yorgun bir posta güvercini önüne kondu:');
-      await say(null, '"Haritanın kenarında dört yeni diyar belirdi: Rüzgâr Adası, Derin Şehir, Bulut Yaylası ve Kaf Dağı."');
+      await say(null, '"Haritanın kenarında dört yeni diyar belirdi: İmbat Adası, Derin Şehir, Bulut Yaylası ve Kaf Dağı."');
       if (fl('son')) await say(null, '"Köyde bir tuhaflık var. İnsanlar bir şeyi unutuyor. Çınaraltı\'na uğra, Nuri Dede seni soruyor."');
       else await say(null, '"Işıkların hepsi yanınca başka bir hikâye başlayacakmış. Acele etme, yol seni bekler."');
       await say(null, '"Gelincik Ovası\'nda Saraç Bekir eyer dikiyor, köyde Otacı Safiye tencere kaynatıyor. Şehir meydanlarındaki ilan tahtalarına da bak."');

@@ -57,11 +57,12 @@ export class YolBul {
     }
     return this.B[i] !== 2 && !this.E[i];
   }
-  /** iskele ve köprülerin kenarı: ortasından yürünsün */
+  /** iskele, köprü ve uçurum kenarı: ortasından yürünsün, ok da kenarı kestirmesin */
   kenar(x, z, y) {
-    const W = this.W;
-    if (W.Z.room || y < W.T.h(x, z) + 0.3) return false;
-    return W.height(x + 0.45, z) < y - 0.6 || W.height(x - 0.45, z) < y - 0.6 || W.height(x, z + 0.45) < y - 0.6 || W.height(x, z - 0.45) < y - 0.6;
+    const W = this.W,
+      u = W.Z.ucurum ? 0.7 : 0.45;
+    if (W.Z.room || (!W.Z.ucurum && y < W.T.h(x, z) + 0.3)) return false;
+    return W.height(x + u, z) < y - 0.6 || W.height(x - u, z) < y - 0.6 || W.height(x, z + u) < y - 0.6 || W.height(x, z - u) < y - 0.6;
   }
   /** engelleri ızgaraya işler; gezen kişiler sayılmaz */
   engeller(gez) {
@@ -141,7 +142,9 @@ export class YolBul {
     this.hx = x;
     this.hz = z;
     // hedefin çevresindeki boş hücreler başlangıçtır; uzaktakiler pahalıdır (tezgâh ardındaki kişiye önünden varılır)
-    for (let R1 = r + 2.4; R1 < r + 7 && !this.hn; R1 += 1.2) {
+    // uçurumlu bölgede önce hedefle aynı kattakiler: üst yoldaki hücre, alttaki kişiye "vardın" sayılmaz
+    const hy = this.W.height(x, z);
+    for (let R1 = r + 2.4, kat = this.W.Z.ucurum ? 1 : 0; kat >= 0 && !this.hn; R1 = R1 + 1.2 < r + 7 ? R1 + 1.2 : (kat--, r + 2.4)) {
       const u = Math.ceil(R1 / this.h),
         ci = this.ix(x),
         cj = this.ix(z);
@@ -149,7 +152,7 @@ export class YolBul {
         for (let i = Math.max(0, ci - u); i <= Math.min(this.n - 1, ci + u); i++) {
           const c = j * this.n + i,
             d = Math.hypot(this.x(c) - x, this.z(c) - z);
-          if (d <= R1 && this.yer(c)) {
+          if (d <= R1 && this.yer(c) && (!kat || Math.abs(this.Y[c] - hy) < 1.6)) {
             this.D[c] = d + Math.max(0, d - r) * 6;
             this.L[c] = d;
             this.S[c] = c;
@@ -233,7 +236,8 @@ export class YolBul {
   yakinH(x, z) {
     const ci = this.ix(x),
       cj = this.ix(z),
-      { n, K, D } = this;
+      { n, K, D, Y } = this,
+      y = this.W.height(x, z);
     let b = -1,
       bd = 1e9;
     for (let u = 0; u <= 3; u++) {
@@ -241,15 +245,15 @@ export class YolBul {
         for (let i = Math.max(0, ci - u); i <= Math.min(n - 1, ci + u); i++) {
           const c = j * n + i;
           if (!K[c]) continue;
-          const d = D[c] + Math.hypot(this.x(c) - x, this.z(c) - z) * 1.6;
+          const d = D[c] + Math.hypot(this.x(c) - x, this.z(c) - z) * 1.6 + Math.max(0, Math.abs(Y[c] - y) - 0.9) * 40; // iskele altındaki, iskeledeki hücreyi yakın sanmasın
           if (d < bd) {
             bd = d;
             b = c;
           }
         }
-      if (b >= 0) return b;
+      if (b >= 0 && Math.abs(Y[b] - y) < 1) return b;
     }
-    return -1;
+    return b;
   }
   /** noktadan hedefe kalan yürüme yolu (metre); bilinmiyorsa null */
   kalan(x, z) {
@@ -318,15 +322,20 @@ export class YolBul {
     }
     const n = Math.ceil(L / 0.13),
       k0 = this.C[this.hucre(a[0], a[1])] || this.C[this.hucre(b[0], b[1])], // zaten kapı önündeyse serbest
+      k3 = !W.Z.ucurum || this.B[this.hucre(a[0], a[1])] === 3 || this.B[this.hucre(b[0], b[1])] === 3, // kenardaysa ya da uçurum yoksa serbest
       suA = Math.min(W.height(a[0], a[1]), W.height(b[0], b[1])) - 0.02;
     let y = W.height(a[0], a[1]);
+    const dip = W.Z.ucurum ? suA - 0.35 : -1e9; // halka yolda iç kenardan aşağı sarkan kestirme
     for (let i = 1; i <= n; i++) {
       const x = a[0] + (dx * i) / n,
         z = a[1] + (dz * i) / n;
       const h = W.height(x, z);
       const e = this.hucre(x, z);
-      if (!this.yer(e) || h < Math.min(W.suKotu(x, z) - 0.15, suA) || (this.C[e] && !k0)) return false;
-      if (W.Z.ucurum && h - y < (-L / n) * 1.6) return false;
+      if (!this.yer(e) || h < Math.min(W.suKotu(x, z) - 0.15, suA) || (this.C[e] && !k0) || (!k3 && this.B[e] === 3)) return false;
+      if (h < dip || (W.Z.ucurum && h - y < (-L / n) * 1.6)) return false;
+      // iskele kenarına sürtünme: bir omuz payı bırak
+      if (this.B[e] === 3 && !W.Z.room && !W.Z.ucurum && i > 3 && (W.height(x - uz * 0.3, z + ux * 0.3) < h - 0.6 || W.height(x + uz * 0.3, z - ux * 0.3) < h - 0.6))
+        return false;
       if (h - y > (L / n) * 1.22 && (h - y > (L / n) * 1.75 || W.Z.room || W.T.pd(x, z) > 0)) return false;
       y = h;
     }

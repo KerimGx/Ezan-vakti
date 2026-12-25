@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { U } from '../gfx/materials.js';
 import { ss } from './kit.js';
+import { Q } from './world.js';
 export const GUN = { h: 10, g: 0, a: 0 };
 const c1 = new THREE.Color(),
   ax = new THREE.Vector3(0, 1, 0);
@@ -99,6 +100,15 @@ export function gunUygula(W, h = GUN.h) {
     U.uFogB.value.lerp(c1.setRGB(1, 0.93, 0.8).multiplyScalar(1 - 0.8 * g), S * 0.55);
   }
   U.uFogP.value.set(f.near * W.uzakK * (1 - 0.72 * S) * (1 - 0.2 * K), f.far * W.uzakK * (1 - 0.6 * S) * (1 - 0.14 * K), f.y + S * 1.6, f.h + S * 0.3);
+  // Ak Sis (hikâye): 0-1, sis beyazlaşır ve yaklaşır
+  const ak = W.akSis || 0;
+  if (ak) {
+    const gn = 1 - 0.55 * g;
+    U.uFogA.value.lerp(c1.setRGB(0.9 * gn, 0.91 * gn, 0.96 * gn), ak * 0.85);
+    U.uFogB.value.lerp(c1.setRGB(0.98 * gn, 0.97 * gn, gn), ak * 0.85);
+    U.uFogP.value.x *= 1 - 0.86 * ak;
+    U.uFogP.value.y *= 1 - 0.5 * ak;
+  }
   // güneş gün boyu döner, sabah akşam alçalır; gece aynı yayı ay izler
   W.gunes = W.gunes || new THREE.Vector3(...l.sun).normalize();
   const yon = W.sunDir.copy(W.gunes);

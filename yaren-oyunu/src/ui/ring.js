@@ -3,6 +3,7 @@ import { h, html, root, pause } from './dom.js';
 import { G, tween, E, wait } from '../core.js';
 import { sfx } from '../audio.js';
 import { SET } from '../game/state.js';
+import { GEC, gecDur } from './hud.js';
 const T0 = 50,
   R0 = 150,
   PF = 9,
@@ -67,6 +68,8 @@ export function yerBul(e, x, y) {
 }
 /** pos: ekran noktası döndüren fonksiyon; döner 1-3 */
 export function ring(pos, { col = '#ffd76f', dur = 0.85, text = '', guard = false, auto = SET.oto, n = '' } = {}) {
+  if (GEC.v > 1) return Promise.resolve(3);
+  gecDur();
   if (auto)
     return wait(0.12).then(() => {
       const g = Math.random() < 0.28 ? 3 : 2;
