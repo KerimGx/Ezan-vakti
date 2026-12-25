@@ -9,7 +9,7 @@ import * as P from '../../world/props.js';
 import * as X from '../../world/props2.js';
 import { cl, etkinlik, hyp, sayi, yerles } from './cekirdek.js';
 import { Geo, glowSprite, kume, parca, yerHalka } from './arac.js';
-import { DUZ, alan } from './alan.js';
+import { DUZ, alan, kutuAl, kutuKoy } from './alan.js';
 const AX = 8.5,
   AZ = 9.5,
   G0 = 9.8,
@@ -160,7 +160,7 @@ class Savas {
         m.position.set(x * y, DUZ, z * y);
         this.K.add(m);
         const s = { m, x: x * y, z: z * y, y, i, can: 4, b: { x: x * y, z: z * y, w: 1.15, d: 0.32, c: 1, s: 0 } };
-        F.W.boxes.push(s.b);
+        kutuKoy(s.b);
         this.siper.push(s);
       });
     this.geo = new Geo();
@@ -307,8 +307,7 @@ class Savas {
     s.can--;
     sfx('vurus');
     if (s.can <= 0) {
-      const i = F.W.boxes.indexOf(s.b);
-      if (i >= 0) F.W.boxes.splice(i, 1);
+      kutuAl(s.b);
     }
   }
   /** set bitti mi (yalnız çağıran karar verir) */
@@ -349,7 +348,7 @@ class Savas {
     this.can = [0, 0];
     this.T0 = Math.max(sayi(d.T, 0, 9999, O.t + 2), O.t + 0.5);
     for (const s of this.siper) {
-      if (s.can <= 0) F.W.boxes.push(s.b);
+      if (s.can <= 0) kutuKoy(s.b);
       s.can = 4;
     }
     this.cep = 4;

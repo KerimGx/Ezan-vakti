@@ -10,6 +10,7 @@ import { rng } from '../../world/kit.js';
 import { SK, sandikG, sandikK } from '../../world/sandik.js';
 import { SINAV, TEMA, HUCRE as C, MOTIF, MOTIF_SOZ } from '../../data/sinav.js';
 import { V, cl, dk, etkinlik, hyp, sayi, yerles } from './cekirdek.js';
+import { kutuAl, kutuKoy } from './alan.js';
 import { Geo, glowSprite, isikli, kivilcim, kume, parca, yerHalka } from './arac.js';
 import { MOTIF_RENK, ZEMIN, duvar, harf, hi, hj, hx, hz, levhaAg, motifDoku } from './sinavyer.js';
 const RENK = ['#ff8a5c', '#3fd0c0', '#ffd04a', '#c98cff', '#7fd45a', '#ff7fb0', '#6fb0ff', '#ffffff'],
@@ -197,7 +198,7 @@ class Sinav {
           return m;
         });
         o.kut = { x: o.x, z: o.z, w: d.ic ? 0.2 : 0.8, d: d.ic ? 0.8 : 0.2, c: 1, s: 0 };
-        F.W.boxes.push(o.kut);
+        kutuKoy(o.kut);
         o.kapali = 1;
       } else if (d.t === 'tas' || d.t === 'ayna_e') {
         D['e' + c] = [0, i, j];
@@ -698,13 +699,12 @@ class Sinav {
         const icte = Math.abs(p.x - o.x) < 1.1 && Math.abs(p.z - o.z) < 0.6;
         if (a && o.kapali) {
           o.kapali = 0;
-          const i = F.W.boxes.indexOf(o.kut);
-          if (i >= 0) F.W.boxes.splice(i, 1);
+          kutuAl(o.kut);
           sfxYa('kapi', 'isik');
           this.igeo && this.degis();
         } else if (!a && !o.kapali && !icte) {
           o.kapali = 1;
-          F.W.boxes.push(o.kut);
+          kutuKoy(o.kut);
           this.igeo && this.degis();
         }
         o.m.position.y = damp(o.m.position.y, o.kapali ? ZEMIN : ZEMIN - 1.75, 7, dt);

@@ -1,6 +1,7 @@
 // Etkinlik alanları: haritada görünmeyen küçük düzlükler (kartopu, kovalamaca, halay meydanı)
 import { ZONES } from '../../world/zones.js';
 import { ss } from '../../world/kit.js';
+import { F } from '../field.js';
 export const DUZ = 0.5;
 /** gizli bölge kur: yari [x, z] düzlüğün yarı boyu; kur(W) süsler */
 export function alan(id, o) {
@@ -47,3 +48,13 @@ export function alan(id, o) {
     },
   });
 }
+/** oyun sırasında açılıp kapanan engeller: çarpışma ızgarası yeniden kurulur (sayı aynı kalsa bile) */
+export const kutuKoy = b => {
+  if (!F.W.boxes.includes(b)) F.W.boxes.push(b);
+  F.W.izs = -1;
+};
+export const kutuAl = b => {
+  const i = F.W.boxes.indexOf(b);
+  if (i >= 0) F.W.boxes.splice(i, 1);
+  F.W.izs = -1;
+};

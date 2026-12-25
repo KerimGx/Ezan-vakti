@@ -296,6 +296,8 @@ h1,h2,h3,.disp{font-family:Lemonada,serif;font-weight:700;margin:0;line-height:1
 .mk.on .mh{opacity:.5}
 .cin{animation:cincin .5s;transform-box:fill-box;transform-origin:50% 0}
 @keyframes cincin{20%{transform:rotate(9deg)}50%{transform:rotate(-7deg)}80%{transform:rotate(3deg)}}
+/* --- gorsel --- */
+.mark,.balon{left:0;top:0;will-change:transform}
 /* --- ikili --- */
 .brl{display:flex;align-items:center;gap:.9rem;width:100%;text-align:left;margin:.7rem 0 0;border-radius:1.2rem;padding:.55rem 1rem;background:linear-gradient(#ffd98a,#f5b83d);box-shadow:0 .22rem 0 var(--gold2),inset 0 0 0 .14rem rgba(255,255,255,.55);font:700 1.45rem/1.05 'Baloo 2',sans-serif;color:#4a2c05}
 .brl>.ic{width:2.6rem;height:2.6rem;flex:none}.brl>.ic:last-child{width:1.6rem;height:1.6rem}.brl>div{flex:1}.brl small{display:block;font:700 .98rem/1.2 Nunito,sans-serif;opacity:.85}.brl.dn{transform:translateY(.12rem);box-shadow:0 .1rem 0 var(--gold2)}

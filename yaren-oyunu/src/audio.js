@@ -297,3 +297,85 @@ export async function amb(z) {
   v.gain.setTargetAtTime(1, C.currentTime, 0.8);
   amb0 = { k, s, v };
 }
+
+// ---------- hava sesleri: bölgenin ortam sesinin üstüne binen ikinci kat ----------
+let hv = null,
+  gurul = null;
+/** yumuşak gürültü tamponu: yağmur hışırtısı ve gök gürlemesi buradan süzülür */
+const hisirti = () => {
+  if (gurul) return gurul;
+  const n = C.sampleRate * 3,
+    b = C.createBuffer(1, n, C.sampleRate),
+    d = b.getChannelData(0);
+  let a = 0,
+    c = 0;
+  for (let i = 0; i < n; i++) {
+    const w = Math.random() * 2 - 1;
+    a = 0.97 * a + 0.03 * w;
+    c = w * 0.35 + a * 2.2;
+    d[i] = c * 0.5 * Math.min(1, i / 2000, (n - i) / 2000);
+  }
+  return (gurul = b);
+};
+const HV = { yagmur: [0.2, 1500], firtina: [0.3, 1150], ruzgar: [0.8, 0, 'ruzgar'], kar: [0.5, 0, 'tipi'] };
+/** t: hava türü; değişince eskisi söner, yenisi yavaşça açılır */
+export async function havaSes(t, k = 1) {
+  if (!C || !man) return;
+  const q = HV[t];
+  if (!q) t = null;
+  if ((hv?.t ?? null) === t) return;
+  if (hv) {
+    const o = hv;
+    hv = null;
+    o.v?.gain.setTargetAtTime(0, C.currentTime, 1.2);
+    setTimeout(() => {
+      try {
+        o.s?.stop();
+      } catch {}
+    }, 6000);
+  }
+  if (!t) return;
+  const h = (hv = { t }),
+    b = q[2] ? man.amb?.[q[2]] && amb0?.k !== q[2] && (await load(`ses/${q[2]}.ogg`)) : hisirti();
+  if (!b || hv !== h) return;
+  const s = (h.s = C.createBufferSource()),
+    v = (h.v = C.createGain());
+  s.buffer = b;
+  s.loop = true;
+  v.gain.value = 0;
+  if (q[1]) {
+    const f = C.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = q[1];
+    f.Q.value = 0.35;
+    s.connect(f);
+    f.connect(v);
+  } else s.connect(v);
+  v.connect(ag);
+  s.start();
+  v.gain.setTargetAtTime(q[0] * (0.6 + 0.4 * k), C.currentTime, 2);
+}
+/** uzaktan yuvarlanan gök gürlemesi */
+export function gokGurle() {
+  if (!C || C.state !== 'running') return;
+  const s = C.createBufferSource(),
+    f = C.createBiquadFilter(),
+    v = C.createGain(),
+    t = C.currentTime;
+  s.buffer = hisirti();
+  s.loop = true;
+  s.playbackRate.value = 0.35;
+  f.type = 'lowpass';
+  f.frequency.setValueAtTime(190, t);
+  f.frequency.exponentialRampToValueAtTime(60, t + 3);
+  v.gain.setValueAtTime(0, t);
+  v.gain.linearRampToValueAtTime(0.75, t + 0.12);
+  v.gain.linearRampToValueAtTime(0.35, t + 0.5);
+  v.gain.linearRampToValueAtTime(0.55, t + 0.9);
+  v.gain.exponentialRampToValueAtTime(0.001, t + 3.6);
+  s.connect(f);
+  f.connect(v);
+  v.connect(ag);
+  s.start();
+  s.stop(t + 3.8);
+}

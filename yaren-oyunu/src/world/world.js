@@ -6,8 +6,10 @@ import { ZONES, ARENAS, suArena } from './zones.js';
 import * as P from './props.js';
 import { rng, Geo, ss, lerp } from './kit.js';
 import { PLACES } from '../data/places.js';
-import { glowSprite } from '../gfx/fx.js';
+import { Isiltilar } from '../gfx/fx.js';
 import { GUN, gunUygula, gunK } from './gun.js';
+import { temasKur, haleKur } from './temas.js';
+import { havaKare, HAVA } from './hava.js';
 const S = Math.sin,
   C = Math.cos;
 const statMat = () => toon({ attr: 'acol', sway: 'aux', key: 'stat', extraF: YAKIN });
@@ -15,101 +17,178 @@ let SM = null;
 /** kameranın dibine giren dal, flama ve direkler noktalanarak saydamlaşır */
 const YAKIN =
   '{ float nd=distance(cameraPosition,vWP); if(nd<3.4){ float t=smoothstep(1.5,3.4,nd), b=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); if(b>=t) discard; } }';
-export const Q = { grass: 9000, shadow: 1536, far: 1, dpr: 2 };
+export const Q = { grass: 3, shadow: 1536, far: 1, dpr: 2, depo: 4 }; // grass: çim basamağı (0–3); depo: saklanan kurulu bölge sayısı
+/** parçanın en büyük kenarı: küçük eşya uzakta ve gölgede çizilmez */
+const enBoy = g => {
+  if (g._boy) return g._boy;
+  const a = [9, 9, 9],
+    b = [-9, -9, -9],
+    p = g.p;
+  for (let i = 0; i < p.length; i++) {
+    const k = i % 3;
+    if (p[i] < a[k]) a[k] = p[i];
+    if (p[i] > b[k]) b[k] = p[i];
+  }
+  return (g._boy = Math.max(b[0] - a[0], b[1] - a[1], b[2] - a[2]));
+};
 class Baker {
   // hücrelere ayrılmış birleşik ağlar
   constructor(cell = 24) {
     this.cell = cell;
     this.m = new Map();
+    this.L = [];
   }
-  add(g, M) {
+  /** dy: parçanın dibinin yerden yüksekliği */
+  add(g, M, dy = 0) {
     const e = M.elements,
       k = Math.round(e[12] / this.cell) + ',' + Math.round(e[14] / this.cell);
     let a = this.m.get(k);
     if (!a) this.m.set(k, (a = []));
-    a.push([g, M]);
+    const q = [g, M, dy];
+    a.push(q);
+    this.L.push(q);
   }
   build(group) {
     const nm = new THREE.Matrix3();
     for (const list of this.m.values()) {
       let nv = 0,
         ni = 0;
-      for (const [g] of list) {
-        nv += g.nv;
-        ni += g.i.length;
+      for (const q of list) {
+        const e = q[1].elements;
+        q[3] = enBoy(q[0]) * Math.sqrt(e[4] * e[4] + e[5] * e[5] + e[6] * e[6]);
+        nv += q[0].nv;
+        ni += q[0].i.length;
       }
+      list.sort((a, b) => b[3] - a[3]); // büyükten küçüğe: baştan bir bölümü çizmek yeter
       const p = new Float32Array(nv * 3),
         n = new Int8Array(nv * 4),
-        c = new Uint8Array(nv * 4),
-        a = new Uint8Array(nv * 4),
+        c = new Uint8ClampedArray(nv * 4),
+        a = new Uint8ClampedArray(nv * 4),
         ix = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
       let v = 0,
-        q = 0;
-      for (const [g, M] of list) {
-        const e = M.elements;
+        q = 0,
+        nG = 0,
+        nU = 0;
+      for (const [g, M, dy, boy] of list) {
+        const [e0, e1, e2, , e4, e5, e6, , e8, e9, e10, , e12, e13, e14] = M.elements;
         nm.getNormalMatrix(M);
-        const R = nm.elements,
-          N = g.nv;
-        for (let i = 0; i < N; i++) {
-          const x = g.p[i * 3],
-            y = g.p[i * 3 + 1],
-            z = g.p[i * 3 + 2],
-            o = (v + i) * 3,
-            w = (v + i) * 4;
-          p[o] = e[0] * x + e[4] * y + e[8] * z + e[12];
-          p[o + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
-          p[o + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
-          const a1 = g.n[i * 3],
-            b = g.n[i * 3 + 1],
-            d = g.n[i * 3 + 2];
-          let X = R[0] * a1 + R[3] * b + R[6] * d,
-            Y = R[1] * a1 + R[4] * b + R[7] * d,
-            Z = R[2] * a1 + R[5] * b + R[8] * d;
-          const l = 127 / (Math.hypot(X, Y, Z) || 1);
+        const [r0, r1, r2, r3, r4, r5, r6, r7, r8] = nm.elements,
+          N = g.nv,
+          gp = g.p,
+          gn = g.n,
+          gc = g.c,
+          ga = g.a,
+          gi = g.i,
+          y0 = dy - e13;
+        for (let i = 0, o = v * 3, w = v * 4, i3 = 0, i4 = 0; i < N; i++, o += 3, w += 4, i3 += 3, i4 += 4) {
+          const x = gp[i3],
+            y = gp[i3 + 1],
+            z = gp[i3 + 2],
+            Y0 = e1 * x + e5 * y + e9 * z + e13;
+          p[o] = e0 * x + e4 * y + e8 * z + e12;
+          p[o + 1] = Y0;
+          p[o + 2] = e2 * x + e6 * y + e10 * z + e14;
+          const a1 = gn[i3],
+            b = gn[i3 + 1],
+            d = gn[i3 + 2],
+            X = r0 * a1 + r3 * b + r6 * d,
+            Y = r1 * a1 + r4 * b + r7 * d,
+            Z = r2 * a1 + r5 * b + r8 * d,
+            l = 127 / (Math.sqrt(X * X + Y * Y + Z * Z) || 1),
+            h = (Y0 + y0) * 10; // yerden yükseklik (12,7 m'ye dek)
           n[w] = X * l;
           n[w + 1] = Y * l;
           n[w + 2] = Z * l;
-          for (let k = 0; k < 4; k++) {
-            const cv = g.c[i * 4 + k] * 255,
-              av = g.a[i * 4 + k] * 255;
-            c[w + k] = cv > 255 ? 255 : cv < 0 ? 0 : cv;
-            a[w + k] = av > 255 ? 255 : av < 0 ? 0 : av;
-          }
+          n[w + 3] = 127 - (h < 0 ? 0 : h > 127 ? 127 : h);
+          c[w] = gc[i4] * 255;
+          c[w + 1] = gc[i4 + 1] * 255;
+          c[w + 2] = gc[i4 + 2] * 255;
+          c[w + 3] = gc[i4 + 3] * 255;
+          a[w] = ga[i4] * 255;
+          a[w + 1] = ga[i4 + 1] * 255;
+          a[w + 2] = ga[i4 + 2] * 255;
+          a[w + 3] = ga[i4 + 3] * 255;
         }
-        for (let i = 0; i < g.i.length; i++) ix[q + i] = v + g.i[i];
+        const M3 = gi.length;
+        for (let i = 0; i < M3; i++) ix[q + i] = v + gi[i];
         v += N;
-        q += g.i.length;
+        q += M3;
+        if (boy > 0.42) nG = q;
+        if (boy > 0.95) nU = q;
       }
-      const G = new THREE.BufferGeometry();
+      const G = new THREE.BufferGeometry(),
+        nb = new THREE.InterleavedBuffer(n, 4);
       G.setAttribute('position', new THREE.BufferAttribute(p, 3));
-      G.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(n, 4), 3, 0, true));
+      G.setAttribute('normal', new THREE.InterleavedBufferAttribute(nb, 3, 0, true));
+      G.setAttribute('yer', new THREE.InterleavedBufferAttribute(nb, 1, 3, true));
       G.setAttribute('acol', new THREE.BufferAttribute(c, 4, true));
       G.setAttribute('aux', new THREE.BufferAttribute(a, 4, true));
       G.setIndex(new THREE.BufferAttribute(ix, 1));
       G.computeBoundingSphere();
+      G.userData.golgeN = nG;
+      G.userData.uzakN = nU;
       const m = new THREE.Mesh(G, SM);
       m.castShadow = m.receiveShadow = true;
+      m.matrixAutoUpdate = false;
       group.add(m);
     }
     this.m.clear();
   }
 }
+/** fenerin iki yana uzanan ışığı */
 function beamGeo() {
   const g = new THREE.ConeGeometry(2.6, 26, 20, 8, true).translate(0, -13, 0).rotateX(-Math.PI / 2),
     p = g.attributes.position,
-    c = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) {
+    n = p.count,
+    c = new Float32Array(n * 6),
+    q = new Float32Array(n * 6),
+    ix = [...g.index.array];
+  for (let i = 0; i < n; i++) {
     const k = Math.max(0, 1 - Math.abs(p.getZ(i)) / 26) ** 1.6;
     c.fill(k, i * 3, i * 3 + 3);
+    c.fill(k, (i + n) * 3, (i + n) * 3 + 3);
+    q.set([p.getX(i), p.getY(i), p.getZ(i)], i * 3);
+    q.set([-p.getX(i), p.getY(i), -p.getZ(i)], (i + n) * 3);
   }
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  return g;
+  const o = new THREE.BufferGeometry();
+  o.setAttribute('position', new THREE.BufferAttribute(q, 3));
+  o.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  o.setIndex([...ix, ...ix.map(i => i + n)]);
+  return o;
 }
 /** yerel göl: su yalnızca [x, z, yarıçap] içinde */
-const suIci = (w, x, z) => !w.at || Math.hypot(x - w.at[0], z - w.at[1]) < w.at[2];
+const suIci = (w, x, z) => !w.at || Math.sqrt((x - w.at[0]) * (x - w.at[0]) + (z - w.at[1]) * (z - w.at[1])) < w.at[2];
+/** kurulmuş bölgeler: sık gidilen yer ve savaş alanı yeniden kurulmaz */
+const DEPO = new Map(),
+  EN_COK = 5;
+const MERKEZ = new THREE.Vector3(),
+  G0 = new THREE.Object3D(), // kamera henüz yokken
+  HUC = 4, // çarpışma ızgarasının hücresi (m)
+  PAY = 1.5; // bundan ince gövdeler ızgaradan sorulur
 export class World {
+  /** kurulmuşu varsa onu, yoksa yenisini verir */
+  static al(id, o = {}) {
+    const k = id + (o.arena ? '*' : ''),
+      W = DEPO.get(k);
+    if (!W) return new World(id, o);
+    DEPO.delete(k);
+    W.lit = o.lit ?? true;
+    return W;
+  }
+  /** bekleyen bölgeleri bırak (görüntü kalitesi değişti ya da bellek dar) */
+  static bosalt(kalan = 0) {
+    for (const [k, W] of DEPO) {
+      if (DEPO.size <= kalan) break;
+      DEPO.delete(k);
+      W.yoket();
+    }
+  }
   constructor(id, { arena = false, lit = true } = {}) {
     SM = SM || statMat();
+    this.odak = new THREE.Vector3();
+    this.isik = [];
+    this.isilti = new Isiltilar();
+    this.izg = [];
     this.id = id;
     this.arena = arena;
     const A = arena ? ARENAS[id] || suArena(id) : null,
@@ -133,6 +212,8 @@ export class World {
         }
       : Z0);
     this.scene = new THREE.Scene();
+    this.scene.userData.W = this;
+    this.scene.matrixAutoUpdate = false; // yoksa her kare bütün çocukları yeniden hesaplatır
     this.lit = lit;
     this.anim = [];
     this.cols = [];
@@ -144,6 +225,7 @@ export class World {
     this.T = new Terrain(Z);
     if (Z.indoor) {
       this.indoor(Z);
+      this.damga();
       return;
     }
     const ter = this.T.mesh();
@@ -162,10 +244,10 @@ export class World {
       this.towerLamp = new THREE.Mesh(L, toon({ attr: 'acol' }));
       this.towerLamp.position.set(t.x, this.towerY, t.z);
       this.scene.add(this.towerLamp);
-      this.towerGlow = glowSprite('#ffd98a', 9);
+      this.towerGlow = this.isilti.ekle('#ffd98a', 9);
       this.towerGlow.position.copy(this.towerLamp.position);
       this.scene.add(this.towerGlow);
-      const bm = new THREE.Mesh(
+      this.beam = new THREE.Mesh(
         beamGeo(),
         new THREE.MeshBasicMaterial({
           color: '#ffe9b0',
@@ -177,9 +259,6 @@ export class World {
           side: THREE.DoubleSide,
         }),
       );
-      this.beam = new THREE.Group();
-      this.beam.add(bm, bm.clone());
-      this.beam.children[1].rotation.y = Math.PI;
       this.beam.position.copy(this.towerLamp.position);
       this.scene.add(this.beam);
     }
@@ -204,7 +283,7 @@ export class World {
       );
       fl.position.set(Z.shrine.x, y + 1.46, Z.shrine.z);
       this.scene.add(fl);
-      const gl = glowSprite('#ffc46a', 3.4);
+      const gl = this.isilti.ekle('#ffc46a', 3.4);
       gl.position.set(Z.shrine.x, y + 1.72, Z.shrine.z);
       this.scene.add(gl);
       this.anim.push(t => {
@@ -212,9 +291,9 @@ export class World {
         gl.material.opacity = 0.55 + S(t * 5) * 0.08;
       });
     }
-    this.baker.build(this.static);
+    this.pisir(this.T.N);
     if (Q.grass && (Z.grassH ?? 1) > 0) {
-      this.grass = makeGrass(this.T, Z, arena ? Math.round(Q.grass * 0.8) : Q.grass, arena ? 15 : 22);
+      this.grass = makeGrass(this.T, Z, Q.grass, arena);
       this.scene.add(this.grass);
     }
     if (Z.water) {
@@ -234,17 +313,61 @@ export class World {
     const l = Z.light;
     this.sun = new THREE.DirectionalLight(l.c, l.i);
     this.sunDir = new THREE.Vector3(...l.sun).normalize();
-    this.sun.castShadow = Q.shadow > 0;
-    const sc = this.sun.shadow;
-    sc.mapSize.set(Q.shadow, Q.shadow);
-    const R = arena ? 13 : 20;
-    Object.assign(sc.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 90 });
-    sc.bias = -0.0006;
-    sc.normalBias = 0.045;
-    sc.radius = 2.5;
     this.scene.add(this.sun, this.sun.target);
     this.hemi = new THREE.HemisphereLight(l.sky, l.gr, l.hi);
     this.scene.add(this.hemi);
+    this.damga();
+  }
+  /** eşyaları pişirir, temas haritasını ve gece halelerini kurar. B: alanın kenarı (m) */
+  pisir(B) {
+    this.baker.build(this.static);
+    const t = temasKur(this.baker.L, this.isik, B);
+    this.temas = { tex: t.tex, k: 1 / B };
+    this.hale = haleKur(t.hale, U);
+    if (this.hale) this.scene.add(this.hale);
+    this.baker = null;
+  }
+  /** kurulduğu andaki hâli: bölge yeniden kullanılırken buraya döner */
+  damga() {
+    const k = a => a.map(o => ({ o, d: { ...o } })),
+      dizi = Object.entries(this).filter(([a, v]) => Array.isArray(v) && !['izg', 'cols', 'boxes', 'anim'].includes(a));
+    this.ilk = {
+      cocuk: [...this.scene.children],
+      anim: this.anim.length,
+      isil: this.isilti.L.length,
+      cols: k(this.cols),
+      boxes: k(this.boxes),
+      dizi: dizi.map(([, v]) => [v, [...v]]),
+      ad: null,
+    };
+    this.ilk.ad = Object.fromEntries(Object.entries(this).filter(([a]) => !['ilk', 'izg'].includes(a)));
+  }
+  /** çizimden önce: uzaktaki hücrelerin küçük eşyası atlanır, çim yaması bakılan yöne kayar */
+  ayikla(cam) {
+    if (this.isilti.ag.parent !== this.scene) this.scene.add(this.isilti.ag);
+    this.isilti.kare(this.scene);
+    const p = cam.position,
+      L = this.static.children;
+    for (let i = 0; i < L.length; i++) {
+      const g = L[i].geometry,
+        u = g?.userData.uzakN;
+      if (u == null) continue;
+      const s = g.boundingSphere,
+        d = Math.sqrt((s.center.x - p.x) ** 2 + (s.center.z - p.z) ** 2) - s.radius;
+      g.setDrawRange(0, d > 34 * Q.far ? u : d > 18 * Q.far ? g.userData.golgeN : Infinity);
+    }
+    const c = U.uCim.value,
+      e = cam.matrixWorld.elements,
+      m = Math.sqrt(e[8] * e[8] + e[10] * e[10]) || 1,
+      k = this.arena ? 0 : [4, 5, 7, 9][Q.grass] || 0,
+      o = this.arena ? MERKEZ : this.odak;
+    c.set(o.x - (e[8] / m) * k, o.z - (e[10] / m) * k, p.x, p.z);
+  }
+  /** gölge haritasının sabit alanı (iç mekân, savaş alanı); açık bölgede yok */
+  golgeAlan() {
+    const r = this.Z.room;
+    if (!r && !this.arena) return null;
+    return (this.ga = this.ga || { c: new THREE.Vector3(0, r ? 0 : 0.5, 0), R: r ? Math.max(r.w || 2 * r.R, r.d || 2 * r.R) * 0.5 + 3 : 14 });
   }
   /** iç mekân: arazi, gökyüzü ve su yok; ışık önden ve tavandan gelir */
   indoor(Z) {
@@ -252,28 +375,21 @@ export class World {
     this.scene.add(this.static);
     this.baker = new Baker(40);
     Z.build(this);
-    this.baker.build(this.static);
+    this.pisir(Math.max(Z.room.w || 2 * Z.room.R, Z.room.d || 2 * Z.room.R) + 8);
     this.scene.background = new THREE.Color(Z.bg || '#1b1330');
     const l = Z.light;
     this.sun = new THREE.DirectionalLight(l.c, l.i);
     this.sunDir = new THREE.Vector3(...l.sun).normalize();
-    this.sun.castShadow = Q.shadow > 0;
-    const sc = this.sun.shadow,
-      R = Math.max(Z.room.w, Z.room.d) * 0.5 + 3;
-    sc.mapSize.set(Math.min(1024, Q.shadow || 512), Math.min(1024, Q.shadow || 512));
-    Object.assign(sc.camera, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 60 });
-    sc.bias = -0.0006;
-    sc.normalBias = 0.04;
-    sc.radius = 3;
     this.scene.add(this.sun, this.sun.target);
     this.hemi = new THREE.HemisphereLight(l.sky, l.gr, l.hi);
     this.scene.add(this.hemi);
   }
   /** ateş ya da kandil parıltısı */
   glow(x, y, z, c = '#ffb04a', s = 2.4, k = 1) {
-    const g = glowSprite(c, s);
+    const g = this.isilti.ekle(c, s);
     g.position.set(x, y, z);
     this.scene.add(g);
+    if (this.baker) this.isik.push([x, y - (this.Z.indoor ? 0 : this.T.h(x, z)), z, c, (s / 2.4) * k]);
     const o = 0.5 * k;
     g.material.opacity = o;
     this.anim.push(t => {
@@ -316,7 +432,7 @@ export class World {
       new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, o.rz || 0, 'YXZ')),
       new THREE.Vector3(s, s, s),
     );
-    this.baker.add(g, M);
+    this.baker.add(g, M, y - (this.Z.indoor ? 0 : this.T.h(x, z)));
     if (g.cit) (this.citler = this.citler || []).push({ x, z, ry: o.ry || 0, L: g.cit * s });
     if (o.col) this.collide(x, z, o.col * s);
     if (o.box) this.boxes.push({ x, z, w: (o.box[0] / 2) * s, d: (o.box[1] / 2) * s, c: C(o.ry || 0), s: S(o.ry || 0) });
@@ -331,11 +447,13 @@ export class World {
   collide(x, z, r) {
     const c = { x, z, r };
     this.cols.push(c);
+    this.izs = -1;
     return c;
   }
   uncollide(c) {
     const i = this.cols.indexOf(c);
     if (i >= 0) this.cols.splice(i, 1);
+    this.izs = -1;
   }
   free(x, z, m = 1.2) {
     for (const s of this.sand) if (Math.hypot(x - s[0], z - s[1]) < 1.9 + m) return false;
@@ -468,36 +586,42 @@ export class World {
     /* eğimli şerit üstünde mi (ek yerlerindeki küçük basamağa izin) */ this.rampa = false;
     /* açık deniz: kayık suyun yüzünde; suGec: süzülen binek */ if (this.Z.deniz) return Math.max(h, this.Z.water.y);
     if (this.suGec && this.Z.water && suIci(this.Z.water, x, z)) h = Math.max(h, this.Z.water.y);
-    for (const b of [this.bridge, this.pier, ...this.decks])
-      if (b) {
-        let u, w;
-        if (b.ry !== undefined) {
-          const c = C(b.ry),
-            s = S(b.ry),
-            dx = x - b.x,
-            dz = z - b.z;
-          w = dx * c - dz * s;
-          u = dx * s + dz * c;
-          if (u > -0.4 && u < b.L && Math.abs(w) < b.w / 2) {
-            const y = b.y1 === undefined ? b.y : lerp(b.y, b.y1, u / b.L);
-            if (y > h) {
-              h = y;
-              this.rampa = b.y1 !== undefined;
-            }
-          }
-        } else {
-          u = b.ns ? z - b.z : x - b.x;
-          w = b.ns ? x - b.x : z - b.z;
-          if (Math.abs(u) < b.L / 2 && Math.abs(w) < b.w / 2 - 0.1) h = Math.max(h, b.y + 1.5 * S(Math.PI * (u / b.L + 0.5)) * 0.9 + 0.12);
+    if (this.bridge) h = this.serit(this.bridge, x, z, h);
+    if (this.pier) h = this.serit(this.pier, x, z, h);
+    const D = this.decks;
+    for (let i = 0; i < D.length; i++) if (D[i]) h = this.serit(D[i], x, z, h);
+    return h;
+  }
+  /** köprü, iskele, basamak: noktadaki yüksekliği h ile karşılaştırır */
+  serit(b, x, z, h) {
+    const dx = x - b.x,
+      dz = z - b.z;
+    if (b.ry !== undefined) {
+      const m = b.L + b.w + 1;
+      if (dx * dx + dz * dz > m * m) return h;
+      const c = C(b.ry),
+        s = S(b.ry),
+        w = dx * c - dz * s,
+        u = dx * s + dz * c;
+      if (u > -0.4 && u < b.L && Math.abs(w) < b.w / 2) {
+        const y = b.y1 === undefined ? b.y : lerp(b.y, b.y1, u / b.L);
+        if (y > h) {
+          h = y;
+          this.rampa = b.y1 !== undefined;
         }
       }
+    } else {
+      const u = b.ns ? dz : dx,
+        w = b.ns ? dx : dz;
+      if (Math.abs(u) < b.L / 2 && Math.abs(w) < b.w / 2 - 0.1) h = Math.max(h, b.y + 1.5 * S(Math.PI * (u / b.L + 0.5)) * 0.9 + 0.12);
+    }
     return h;
   }
   walkable(x, z, y) {
     const q = this.Z.room;
     if (q) {
       if (z > q.d / 2 - 0.4) return Math.abs(x) < 0.66 && z < q.d / 2 + 2;
-      return q.R ? Math.hypot(x, z) < q.R - 0.3 : Math.abs(x) < q.w / 2 - 0.3 && z > -q.d / 2 + 0.3;
+      return q.R ? Math.sqrt(x * x + z * z) < q.R - 0.3 : Math.abs(x) < q.w / 2 - 0.3 && z > -q.d / 2 + 0.3;
     }
     const o = this.T.off - 2;
     if (Math.abs(x) > o || Math.abs(z) > o) return false;
@@ -507,61 +631,136 @@ export class World {
     if (h - y > 0.55) return false;
     return true;
   }
+  /** noktanın hücresindeki engeller {c: yuvarlak, b: kutu}; sıraları asıl listelerdeki gibidir */
+  hucre(x, z) {
+    if (this.izs !== this.cols.length || this.izb !== this.boxes.length) this.izgara();
+    const k = (((x + 256) / HUC) | 0) * 128 + (((z + 256) / HUC) | 0);
+    return this.izg[k] || (this.izg[k] = this.hucKur(k));
+  }
+  izgara() {
+    const L = this.cols,
+      B = this.boxes;
+    this.izg = [];
+    this.izs = L.length;
+    this.izb = B.length;
+    const y = (this.izy = new Float64Array(L.length * 2));
+    this.izo = [...L];
+    for (let i = 0; i < L.length; i++) {
+      L[i].sr = i;
+      y[i * 2] = L[i].x;
+      y[i * 2 + 1] = L[i].z;
+    }
+    for (let i = 0; i < B.length; i++) B[i].sr = i;
+  }
+  hucKur(k) {
+    const x0 = ((k / 128) | 0) * HUC - 256,
+      z0 = (k % 128) * HUC - 256,
+      var_ = (x, z, r) => {
+        const dx = x < x0 ? x0 - x : x > x0 + HUC ? x - x0 - HUC : 0,
+          dz = z < z0 ? z0 - z : z > z0 + HUC ? z - z0 - HUC : 0;
+        return dx * dx + dz * dz < r * r;
+      };
+    return {
+      k,
+      c: this.cols.filter(c => c.oynak || var_(c.x, c.z, c.r + PAY + 0.4)),
+      b: this.boxes.filter(b => var_(b.x, b.z, Math.sqrt((b.w + PAY) ** 2 + (b.d + PAY) ** 2))),
+    };
+  }
+  /** kare başı: yeri değişen engeller (yürüyen kişiler) artık her hücrede sayılır */
+  izBak() {
+    const L = this.cols;
+    if (this.izs !== L.length || this.izb !== this.boxes.length) return;
+    const y = this.izy,
+      o = this.izo;
+    for (let i = 0; i < L.length; i++) {
+      const c = L[i];
+      if (c !== o[i]) this.izs = -1;
+      else if (!c.oynak && (c.x !== y[i * 2] || c.z !== y[i * 2 + 1])) {
+        c.oynak = 1;
+        this.izs = -1;
+      }
+    }
+  }
+  adimOlur(p, x, z) {
+    if (!this.walkable(x, z, p.y)) return false;
+    const dx = x - p.x,
+      dz = z - p.z,
+      L = Math.sqrt(dx * dx + dz * dz),
+      h = this.height(x, z) - p.y;
+    const e = h / (L + 1e-6);
+    // uçurum kenarı: aşağı adım da engel; duvar dibindeki alçak set değil (0,7 m önde ne kadar aşağı iniyor)
+    if (h <= 0) return !(this.Z.ucurum && h < -0.12 && e < -1.8 && this.height(p.x + (dx / L) * 0.7, p.z + (dz / L) * 0.7) - p.y < -0.95);
+    if (e < 1.35 || (this.rampa && h < 0.35) || (e < 1.9 && !this.Z.room && this.T.pd(x, z) < 1)) return true; // geçit yolları dik olsa da çıkılır
+    // alçak basamak: önü düzse üstüne çıkılır (dik yamaçta takılmaya devam eder)
+    return h < 0.4 && L > 1e-4 && this.height(p.x + (dx / L) * 0.4, p.z + (dz / L) * 0.4) - p.y < 0.4;
+  }
   move(p, dx, dz, r = 0.32) {
     // kayarak hareket
-    const tryM = (x, z) => {
-      if (!this.walkable(x, z, p.y)) return false;
-      const L = Math.hypot(x - p.x, z - p.z),
-        h = this.height(x, z) - p.y;
-      const e = h / (L + 1e-6);
-      // uçurum kenarı: aşağı adım da engel; duvar dibindeki alçak set değil (0,7 m önde ne kadar aşağı iniyor)
-      if (h <= 0) return !(this.Z.ucurum && h < -0.12 && e < -1.8 && this.height(p.x + ((x - p.x) / L) * 0.7, p.z + ((z - p.z) / L) * 0.7) - p.y < -0.95);
-      if (e < 1.35 || (this.rampa && h < 0.35) || (e < 1.9 && !this.Z.room && this.T.pd(x, z) < 1)) return true; // geçit yolları dik olsa da çıkılır
-      // alçak basamak: önü düzse üstüne çıkılır (dik yamaçta takılmaya devam eder)
-      return h < 0.4 && L > 1e-4 && this.height(p.x + ((x - p.x) / L) * 0.4, p.z + ((z - p.z) / L) * 0.4) - p.y < 0.4;
-    };
     let x = p.x + dx,
       z = p.z + dz;
-    if (!tryM(x, z)) {
-      if (tryM(p.x + dx, p.z)) z = p.z;
-      else if (tryM(p.x, p.z + dz)) x = p.x;
+    if (!this.adimOlur(p, x, z)) {
+      if (this.adimOlur(p, p.x + dx, p.z)) z = p.z;
+      else if (this.adimOlur(p, p.x, p.z + dz)) x = p.x;
       else return false;
     }
     const x0 = x,
-      z0 = z;
+      z0 = z,
+      ince = r < PAY;
+    let H = ince ? this.hucre(x, z) : { c: this.cols, b: this.boxes, k: -1 };
     for (let k = 0; k < 2; k++) {
-      for (const c of this.cols) {
-        const ex = x - c.x,
+      // itilince başka hücreye geçilirse o hücrenin listesinde kaldığı sıradan sürer
+      let L = H.c;
+      for (let i = 0; i < L.length; i++) {
+        const c = L[i],
+          ex = x - c.x,
           ez = z - c.z,
-          d = Math.hypot(ex, ez),
-          m = c.r + r;
-        if (d < m) {
-          if (d < 1e-4) {
-            x += m;
-            continue;
-          }
+          m = c.r + r,
+          d2 = ex * ex + ez * ez;
+        if (d2 >= m * m) continue;
+        const d = Math.sqrt(d2);
+        if (d < 1e-4) x += m;
+        else {
           x = c.x + (ex / d) * m;
           z = c.z + (ez / d) * m;
         }
+        if (ince) {
+          const Y = this.hucre(x, z);
+          if (Y !== H) {
+            H = Y;
+            L = H.c;
+            for (i = 0; i < L.length && L[i].sr <= c.sr; i++);
+            i--;
+          }
+        }
       }
-      for (const b of this.boxes) {
-        const ex = x - b.x,
-          ez = z - b.z;
+      L = H.b;
+      for (let i = 0; i < L.length; i++) {
+        const b = L[i],
+          ex = x - b.x,
+          ez = z - b.z,
+          W = b.w + r,
+          D = b.d + r;
         let u = ex * b.c - ez * b.s,
           w = ex * b.s + ez * b.c;
-        const W = b.w + r,
-          D = b.d + r;
-        if (Math.abs(u) < W && Math.abs(w) < D) {
-          if (W - Math.abs(u) < D - Math.abs(w)) u = Math.sign(u) * W;
-          else w = Math.sign(w) * D;
-          x = b.x + u * b.c + w * b.s;
-          z = b.z - u * b.s + w * b.c;
+        if (Math.abs(u) >= W || Math.abs(w) >= D) continue;
+        if (W - Math.abs(u) < D - Math.abs(w)) u = Math.sign(u) * W;
+        else w = Math.sign(w) * D;
+        x = b.x + u * b.c + w * b.s;
+        z = b.z - u * b.s + w * b.c;
+        if (ince) {
+          const Y = this.hucre(x, z);
+          if (Y !== H) {
+            H = Y;
+            L = H.b;
+            for (i = 0; i < L.length && L[i].sr <= b.sr; i++);
+            i--;
+          }
         }
       }
     }
     if (!this.walkable(x, z, p.y + 0.2)) return false;
     const up = this.height(x, z) - p.y; // engelin ittiği yer dik yamaçsa oraya çıkılmaz
-    if (up > 0.3 && (x !== x0 || z !== z0) && !this.rampa && up > Math.hypot(x - p.x, z - p.z) * 1.9) return false;
+    if (up > 0.3 && (x !== x0 || z !== z0) && !this.rampa && up > Math.sqrt((x - p.x) * (x - p.x) + (z - p.z) * (z - p.z)) * 1.9) return false;
     p.x = x;
     p.z = z;
     p.y = this.height(x, z);
@@ -577,9 +776,14 @@ export class World {
     U.uSunCol.value.set(l.c).multiplyScalar(Math.min(1, l.i / 2.6));
     U.uFogA.value.set(f.a);
     U.uFogB.value.set(f.b);
+    this.uzakK = Q.far;
+    HAVA.simdi = true;
+    havaKare(this, 0, U.uTime.value, this.odak, G0, Q.grass);
     U.uFogP.value.set(f.near * Q.far, f.far * Q.far, f.y, f.h);
     U.uRim.value.set(l.c);
     U.uRimP.value = Z.dark ? 0.7 : 0.42;
+    U.uTemas.value = this.temas.tex;
+    U.uTemP.value.set(this.temas.k, 0, 1, 0);
     if (this.Z.indoor) {
       this.setLit(true);
       gunUygula(this);
@@ -622,13 +826,20 @@ export class World {
     this.wave = null;
     this.setLit(false);
   }
+  /** 0 gündüz, 1 gece: parlamanın gücü buna bakar */
+  get karanlik() {
+    return this.Z.indoor ? 0.18 : this.Z.dark && this.Z.sky?.cloud ? 0.3 : U.uGece.value;
+  }
   update(dt, t, focus, cam) {
+    havaKare(this, dt, t, focus, cam, Q.grass);
     if (Math.abs(GUN.h - (this.gh ?? 99)) > 0.012) {
       this.gh = GUN.h;
       gunUygula(this);
     }
     U.uTime.value = t;
     U.uPlayer.value.copy(focus);
+    this.odak.copy(focus);
+    this.izBak();
     for (const a of this.anim) a(t, dt);
     if (this.dk) {
       const t0 = this.Z.tower || { x: 0, z: -30 },
@@ -657,13 +868,7 @@ export class World {
       this.snowU.uC.value.copy(focus);
       this.snowU.uS.value = innerHeight * Math.min(devicePixelRatio, Q.dpr);
     }
-    const s = this.sun,
-      k = 40 / Math.max(512, Q.shadow),
-      fx = Math.round(focus.x / k) * k,
-      fz = Math.round(focus.z / k) * k;
-    if (this.Z.indoor) s.target.position.set(0, 0, 0);
-    else s.target.position.set(fx, focus.y, fz);
-    s.position.copy(this.sunDir).multiplyScalar(42).add(s.target.position);
+    this.sun.position.copy(this.sunDir).multiplyScalar(42).add(this.sun.target.position);
     const lamp = this.Z.lamp;
     if (this.ates) U.uLamp.value.set(this.ates[0], this.ates[1], this.ates[2], this.ates[3] * (1 + S(t * 7) * 0.05 + S(t * 12.3) * 0.03));
     else if (this.Z.indoor) {
@@ -678,15 +883,49 @@ export class World {
       else U.uLamp.value.w = 0;
     }
   }
+  /** bölgeden çıkıldı: eklenenler sökülür, kurulu hâli bir süre saklanır */
   dispose() {
-    this.scene.traverse(o => {
-      if (o.isMesh || o.isPoints || o.isSprite) {
-        if (o.geometry && !o.isSprite && !o.userData.keep && !o.isSkinnedMesh) o.geometry.dispose();
-        if (o.material && o.material !== SM && !Array.isArray(o.material)) o.material.dispose();
+    const I = this.ilk,
+      ek = this.scene.children.filter(o => !I.cocuk.includes(o));
+    for (const o of ek) {
+      this.scene.remove(o);
+      sok(o);
+    }
+    if (!Q.depo || I.cocuk.some(o => o.parent !== this.scene)) return this.yoket();
+    this.anim.length = I.anim;
+    for (const a of ['cols', 'boxes']) {
+      const L = this[a];
+      L.length = 0;
+      for (const { o, d } of I[a]) {
+        for (const k in o) if (!(k in d)) delete o[k];
+        L.push(Object.assign(o, d));
       }
-      if (o.isLight && o.shadow?.map) o.shadow.map.dispose();
-    });
+    }
+    for (const [v, k] of I.dizi) v.splice(0, v.length, ...k);
+    this.isilti.L.length = I.isil;
+    for (const k of Object.keys(this)) if (!(k in I.ad) && k !== 'ilk') delete this[k];
+    Object.assign(this, I.ad);
+    this.izg = [];
+    this.izs = -1;
+    const k = this.id + (this.arena ? '*' : '');
+    DEPO.get(k)?.yoket();
+    DEPO.delete(k);
+    DEPO.set(k, this);
+    World.bosalt(Math.min(EN_COK, Q.depo));
+  }
+  /** belleği bırakır */
+  yoket() {
+    sok(this.scene);
+    this.temas.tex.dispose();
     this.T.gtex?.dispose();
     this.T.htex?.dispose();
   }
 }
+const sok = k =>
+  k.traverse(o => {
+    if (o.userData.hava) return;
+    if (o.isMesh || o.isPoints || o.isSprite) {
+      if (o.geometry && !o.isSprite && !o.userData.keep && !o.isSkinnedMesh) o.geometry.dispose();
+      if (o.material && o.material !== SM && !Array.isArray(o.material)) o.material.dispose();
+    }
+  });

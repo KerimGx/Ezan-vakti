@@ -14,7 +14,7 @@ import { SPECIES } from '../data/species.js';
 import { evAt } from '../data/yasam.js';
 import { MAX_LV, heal, make, stats, zorluk } from './rules.js';
 import { sec, seviye } from './canli.js';
-import { h, icon, pic, tap, btn, root, itIcon } from '../ui/dom.js';
+import { h, icon, pic, tap, btn, root, itIcon, yerles, goster } from '../ui/dom.js';
 import { fade, ask, toast, closeDialog, cine } from '../ui/hud.js';
 import { panelAc, davetAc, takimSec, duelSonuc } from '../ui/arkpanel.js';
 import { ITEMS } from '../data/items.js';
@@ -431,9 +431,8 @@ export const Ark = {
     this.binekKare?.(q, dt);
     const s = toScreen(V(q.p.x, q.p.y + (E.poz ? 1.35 : 1.85), q.p.z)),
       uzk = hyp(q.p.x - F.p.x, q.p.z - F.p.z);
-    q.el.style.display = s.v && !this.gizli && (!F.camFix || this.et) && (!F.busy || this.panelde || (this.et && !this.et.sonda)) ? '' : 'none';
-    q.el.style.left = s.x + 'px';
-    q.el.style.top = s.y + 'px';
+    goster(q.el, s.v && !this.gizli && (!F.camFix || !!this.et) && (!F.busy || !!this.panelde || (!!this.et && !this.et.sonda)));
+    yerles(q.el, s.x, s.y);
     const y = (this.et ? '' : DURUM[E.dur]) || (uzk > 25 ? Math.round(uzk) + ' m' : UNVAN[E.sus?.[1]]?.n || '');
     if (q.yz !== y) {
       q.yz = y;
@@ -522,9 +521,8 @@ export const Ark = {
       q.a.anim.play(t === SOZ[0] ? 'wave' : 'nod');
     }
     if (q.bl) {
-      q.bl.style.display = q.el.style.display;
-      q.bl.style.left = s.x + 'px';
-      q.bl.style.top = s.y - parseFloat(getComputedStyle(document.documentElement).fontSize) * 2.6 + 'px';
+      goster(q.bl, q.el.gor);
+      yerles(q.bl, s.x, s.y - Math.min(innerHeight * 0.0365, innerWidth * 0.0195) * 2.6);
     }
   },
   benBalon() {
@@ -537,8 +535,7 @@ export const Ark = {
     }
     const H = F.hero.position,
       s = toScreen(V(H.x, H.y + 1.85, H.z));
-    b.el.style.left = s.x + 'px';
-    b.el.style.top = s.y + 'px';
+    yerles(b.el, s.x, s.y);
   },
   soyle(i) {
     if (!this.bagli) return;
