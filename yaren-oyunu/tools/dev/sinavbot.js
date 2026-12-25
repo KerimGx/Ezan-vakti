@@ -382,6 +382,56 @@
     if (d.gor < P.dus) return dur();
     git(E, P.g.x - S(P.g.a) * 0.9, P.g.z - C(P.g.a) * 0.9, 0.1, P.hiz);
   };
+  BOT.f_ada = (E, P) => {
+    const d = E.d,
+      Y = d.Y;
+    if (E.basili) bas(E, 0);
+    // esintinin varacağı yelkenden başlayıp uyumamış bütün çanları gezen yol
+    const uf = P.hata > 0.15 ? 3 : P.hata > 0.05 ? 5 : 9; // kaç yelken ilerisini görebilir
+    const ara = (i, G, L) => {
+      if (Y.every(y => G.has(y.i)) || L.length > uf) return L;
+      for (const j of Y[i].N)
+        if (!G.has(j)) {
+          const q = ara(j, new Set([...G, j]), [...L, j]);
+          if (q) return q;
+        }
+      return null;
+    };
+    const G0 = new Set([d.p.h, ...Y.filter(y => y.can).map(y => y.i)]);
+    const L =
+      ara(d.p.h, G0, [d.p.h]) ||
+      (() => {
+        // çıkmaz: en yakın uyuyan çana git
+        const K = [[d.p.h]],
+          g0 = new Set([d.p.h]);
+        while (K.length) {
+          const q = K.shift(),
+            a = q[q.length - 1];
+          if (!Y[a].can && q.length > 1) return q;
+          for (const j of Y[a].N) if (!g0.has(j)) (g0.add(j), K.push([...q, j]));
+        }
+        return [d.p.h];
+      })();
+    let h = null;
+    for (let k = 0; k < L.length - 1 && !h; k++) if (Y[L[k]].N[Y[L[k]].s] !== L[k + 1]) h = [Y[L[k]], L[k + 1]];
+    if (!h) return dur();
+    const [y, hd] = h;
+    if (P.hy !== y.i) {
+      P.hy = y.i;
+      P.mt = E.zaman + P.tep * 1.4;
+    }
+    if (E.zaman < P.mt) return dur();
+    if (hyp(y.x - E.p.x, y.z - E.p.z) < 1.8) {
+      dur();
+      if (E.zaman > (P.bt || 0)) {
+        P.bt = E.zaman + 0.16 + P.tep * 0.55;
+        bas(E, 1);
+        if (r() < P.hata * 0.7 && y.N[(y.s + 1) % y.N.length] === hd)
+          P.bt += 0.1; // fazladan dokunur
+        else if (r() < P.hata) P.mt = E.zaman + 0.9; // dalar
+      }
+    } else git(E, y.x + S(E.zaman) * 0.1, y.z, 1.2, P.hiz);
+  };
   // ---- hazırlık adımları ----
   BOT.h_mesale = (E, P) => {
     const d = E.d;

@@ -24,6 +24,10 @@ const RENK = {
   f_liman: ['#7ae6e4', '#ffe9b0', '#5f9fff'],
   f_orman: ['#b8f08a', '#fff2a0', '#7ff0d8'],
   f_bozkir: ['#ffb86f', '#ffd9dc', '#8fd0ff'],
+  f_ada: ['#7fd0f0', '#ff9ec4', '#fff0b0'],
+  f_derin: ['#ffc46f', '#7ff0e0', '#ffe9b8'],
+  f_yayla: ['#a8f0c0', '#ffffff', '#ffb0a0'],
+  f_kaf: ['#7ff0b8', '#ffe9a0', '#d8a8ff'],
 };
 const sayac = f =>
   KAYIP.includes(f)
