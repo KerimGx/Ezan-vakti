@@ -321,6 +321,67 @@
     const q = P.yol[Math.min(P.yi, P.yol.length - 1)];
     git(E, q[0], q[1], 0.35, P.hiz);
   };
+  BOT.f_liman = (E, P) => {
+    const d = E.d;
+    if (E.basili) bas(E, 0);
+    if (!(P.ps > E.zaman)) {
+      P.ps = E.zaman + P.tep;
+      // en tehlikedeki kayık; elindekini bırakmakta biraz isteksiz
+      const L = d.B.map(b => ({ b, v: b.s + (b === P.b ? (b.s > 0.06 ? 0.14 : -0.1) : 0) + b.u * 0.05 })).sort((a, b) => b.v - a.v);
+      P.b = r() < P.hata ? L[(r() * L.length) | 0]?.b : L[0]?.b;
+      P.nx = g() * P.sap * 5;
+      P.nz = g() * P.sap * 5;
+      if (L.filter(o => o.b.s > 0.7).length > 1 && !d.bekle && r() > P.hata * 3) bas(E, 1);
+    }
+    if (!P.b || !d.B.includes(P.b)) return dur();
+    const dx = P.b.x + P.nx - d.x,
+      dz = P.b.z + P.nz - d.z,
+      u = hyp(dx, dz);
+    if (u < 1) dur();
+    else yon(Math.atan2(dx, dz), Math.min(1, 0.2 + u * 0.16));
+  };
+  BOT.f_orman = (E, P) => {
+    const d = E.d,
+      L = d.l;
+    if (E.basili) bas(E, 0);
+    if (d.f === 'goster') {
+      P.of = 0;
+      P.om = E.nokta;
+      return dur();
+    }
+    // hafıza: yol akılda uzadıkça kayar; dikene girince toparlar
+    const z = 1 + E.nokta * 0.35;
+    if (!(P.ps > E.zaman)) {
+      P.ps = E.zaman + 0.5;
+      P.of += g() * P.sap * 3 * z + (r() < P.hata * 0.3 ? (r() < 0.5 ? -2.6 : 2.6) : 0);
+      P.of *= 0.93;
+    }
+    if (d.dis && karar(P, E, 'd' + ((d.iyi * 2) | 0))) P.of *= 0.93;
+    const q = yolda(L, d.u + 2.2),
+      q2 = yolda(L, d.u + 2.6),
+      a = Math.atan2(q2[0] - q[0], q2[1] - q[1]);
+    const k = d.K[E.nokta].find(k => !k.ok && k.u > d.u - 0.5);
+    if (k && k.u - d.u < 1.5) {
+      if (P.kk !== k) {
+        P.kk = k;
+        P.ka = r() < P.hata * 1.6;
+        P.ku = 1.15 + g() * P.sap * 2.4;
+      }
+      if (!P.ka && k.u - d.u < P.ku && E.yz < 0.02) bas(E, 1);
+    }
+    git(E, q[0] + C(a) * P.of, q[1] - S(a) * P.of, 0.15, P.hiz);
+  };
+  BOT.f_bozkir = (E, P) => {
+    const d = E.d;
+    if (P.no !== d.no || !d.G.includes(P.g)) {
+      P.no = d.no;
+      const ya = r() < P.hata * (1.1 + E.nokta * 0.65) + E.nokta * 0.015;
+      P.g = d.G.filter(g => g.dogru !== ya)[ya ? (r() * 2) | 0 : 0];
+      P.dus = (1.1 + E.nokta * 0.5) * (1 + P.tep * 2.2) * (0.7 + r() * 0.7);
+    }
+    if (d.gor < P.dus) return dur();
+    git(E, P.g.x - S(P.g.a) * 0.9, P.g.z - C(P.g.a) * 0.9, 0.1, P.hiz);
+  };
   window.SB = { yolBul: window.__sinavlar.yolBul, acik: window.__sinavlar.acik, BOT, PROF, git, yon, dur, bas, karar, yolda, fark, g, IN };
   SB.oyna = (E, P, dt) => BOT[E.t.f]?.(E, P, dt);
   /** görüntüsüz n deneme: { ilk: ilk denemede geçme oranı, uc: üç denemede geçme, sure, hata, yildiz } */

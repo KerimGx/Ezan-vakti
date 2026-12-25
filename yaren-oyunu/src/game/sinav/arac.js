@@ -37,7 +37,7 @@ class Zemin extends THREE.Mesh {
         Z = -u * n + w * c;
       a[i] = X;
       a[i + 2] = Z;
-      a[i + 1] = this.W.height(x + X, z + Z) + this.dy;
+      a[i + 1] = this.yuk ?? this.W.height(x + X, z + Z) + this.dy;
     }
     p.needsUpdate = true;
     this.x = x;

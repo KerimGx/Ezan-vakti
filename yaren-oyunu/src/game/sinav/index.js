@@ -6,5 +6,8 @@ import './magara.js';
 import './doruk.js';
 import './kale.js';
 import './koy.js';
+import './liman.js';
+import './orman.js';
+import './bozkir.js';
 import './tas.js';
 export * from './cekirdek.js';

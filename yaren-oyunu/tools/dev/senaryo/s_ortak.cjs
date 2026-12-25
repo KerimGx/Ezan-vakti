@@ -11,6 +11,7 @@ exports.bolgeAc = async ({ ac, KAY }, z, pos, sil = [], ek = {}) => {
   const a = await ac('a', K);
   await a.kos(+(process.env.HIZ || 10));
   await a.press('.tbtn .btn.gold');
+  await a.evaluate(() => (window.__oto = () => window.__dlg?.()));
   await a.bekle(() => window.F.W && !window.F.busy, 40);
   await a.evaluate(() => {
     for (const w of [...window.F.wild]) window.F.drop(w);

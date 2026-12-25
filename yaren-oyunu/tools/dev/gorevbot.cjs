@@ -3,6 +3,7 @@
 // KIP=ana: ana hikâyeyi BIT bayrağına dek; yan: GOREV'deki görevleri; kes: her adımda kaydet-yükle ve savaşta yenilme
 const fs = require('fs');
 const sayfa = () => {
+  window.__sinavGec = 1; // fener sınavları s_*.cjs ile ayrıca denenir
   const B = window.BOT,
     D = window.__dev,
     hyp = Math.hypot,

@@ -131,6 +131,13 @@ export function rota(W, pts, o = {}) {
       const q = [(L[i - 1][0] + p[0] * 2 + L[i + 1][0]) / 4, (L[i - 1][1] + p[1] * 2 + L[i + 1][1]) / 4];
       return acik(W, q[0], q[1], (o.r ?? 0.55) * 0.8) ? q : p;
     });
+  // kendi üstüne dönen çıkmazları buda: yol hiç geri sarmaz
+  for (let i = 0; i < L.length; i++)
+    for (let j = Math.min(L.length - 1, i + 22); j > i + 3; j--)
+      if (hyp(L[i][0] - L[j][0], L[i][1] - L[j][1]) < (o.buda ?? 0)) {
+        L.splice(i + 1, j - i - 1);
+        break;
+      }
   let d = 0;
   return L.map((p, i) => {
     if (i) d += hyp(p[0] - L[i - 1][0], p[1] - L[i - 1][1]);
