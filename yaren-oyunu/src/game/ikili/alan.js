@@ -36,6 +36,7 @@ export function alan(id, o) {
       sky: o.sky,
       fog: o.fog,
       mount: o.mount,
+      ...(o.ek || {}),
       build(W) {
         /* görünmez sınır */ for (const s of [-1, 1]) {
           W.boxes.push({ x: s * (ax + 0.6), z: 0, w: 0.5, d: az + 1.2, c: 1, s: 0 });

@@ -407,7 +407,7 @@ export const Ark = {
     A.anim.speed = q.v / 5;
     const pz = this.sabit?.pose ?? E.poz;
     if (A.anim.pose !== pz) A.anim.pose = pz || null;
-    A.anim.hold = !pz && (!W.lit || (W.Z.dark && !W.Z.indoor) || F.geceMi()) ? 'lamp' : null;
+    A.anim.hold = this.sabit?.hold ? this.sabit.hold : !pz && (!W.lit || (W.Z.dark && !W.Z.indoor) || F.geceMi()) ? 'lamp' : null;
     fenerRenk(q, E.sus?.[0], G.t);
     A.visible = uz < 60 && uz > 1.1 && !this.gizli;
     if (A.visible) {

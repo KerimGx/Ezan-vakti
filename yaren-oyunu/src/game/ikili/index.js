@@ -5,3 +5,5 @@ import './yaris.js';
 import './sinav.js';
 import './kartopu.js';
 import './saklambac.js';
+import './olta.js';
+import './halay.js';

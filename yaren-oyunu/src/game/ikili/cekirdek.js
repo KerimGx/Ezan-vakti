@@ -530,7 +530,7 @@ export class Oturum {
   /** ortada kocaman yazı */
   buyuk(t, s = 1.2, c = '') {
     this.by?.remove();
-    const e = (this.by = h('div', 'etb ' + c, String(t)));
+    const e = (this.by = h('div', 'etb ' + c + (String(t).length > 11 ? ' uzy' : ''), String(t)));
     root().append(e);
     setTimeout(() => e.remove(), s * 1000);
   }

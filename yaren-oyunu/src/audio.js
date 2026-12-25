@@ -149,7 +149,7 @@ export async function music(n, o = {}) {
   }
   want = n;
   if (!C) return;
-  if (cur && cur.n === n) return;
+  if (cur && cur.n === n && o.at == null) return;
   const old = cur;
   cur = null;
   if (old) {
@@ -179,15 +179,19 @@ export async function music(n, o = {}) {
   v.gain.value = 0;
   s.connect(v);
   v.connect(mb);
-  const t0 = C.currentTime + 0.02;
-  s.start(t0);
+  const t0 = C.currentTime + 0.02,
+    at = o.at?.() || 0, // ezginin ortasından başlat (iki kişilik düette ortak saat)
+    a0 = s.loopStart,
+    b0 = s.loopEnd;
+  s.start(t0, s.loop && at >= b0 ? a0 + ((at - a0) % (b0 - a0)) : at);
   v.gain.setTargetAtTime(1, C.currentTime, old ? 0.3 : 0.12);
-  cur = { n, s, v, t0 };
+  cur = { n, s, v, t0: t0 - at };
 }
 const KEEP = new Set(['savas', 'zafer', 'bag_jingle']);
 export const bolgeMuzigi = m => !want || want === m || want === 'gece' || want === yo?.n;
 /** çalan parçanın kulağa ulaşan zamanı (sn); çalmıyorsa null */
 const zaman = q => (q && C?.state === 'running' ? Math.max(0, C.currentTime - q.t0 - Math.min(0.25, C.outputLatency || C.baseLatency || 0.03)) : null);
+export const muzikYukle = n => (C && man?.mus[n] ? load(`ses/${n}.ogg`) : null);
 export const muzikZaman = n => (cur?.n === n ? zaman(cur) : null),
   yoreZaman = n => (yo?.n === n ? zaman(yo) : null);
 /** yöresel ezgi: oyun alanına yaklaştıkça açılır, bölgenin müziği o ölçüde geri çekilir */
