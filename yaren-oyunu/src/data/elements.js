@@ -1,4 +1,4 @@
-// Elementler: renkler, üstünlükler, durum etkileri, huylar
+// Elementler: renkler, üstünlükler, durum etkileri
 export const ELEM = {
   koz: { n: 'Köz', c: '#f2643d', d: '#a8321c', l: '#ffd0a8' },
   su: { n: 'Su', c: '#3a93e0', d: '#1d5aa0', l: '#bfe6ff' },
@@ -37,20 +37,10 @@ export const strongOf = e => STRONG[e],
 /** saldıran elementin savunan element(ler)e çarpanı */
 export const eff = (e, els) => els.reduce((k, x) => k * (STRONG[e].includes(x) ? 1.6 : WEAK[e].includes(x) ? 0.62 : 1), 1);
 export const STATUS = {
-  yanik: { n: 'Yanık', c: '#f2643d', d: 'Her tur canı azalır, gücü biraz düşer.', turns: 4 },
+  yanik: { n: 'Yanık', c: '#f2643d', d: 'Her tur canı azalır, fiziksel vuruşları zayıflar.', turns: 4 },
   donuk: { n: 'Donuk', c: '#62b9ea', d: 'Hızı yarıya iner, bazen hareket edemez.', turns: 3 },
   uyusuk: { n: 'Uyuşuk', c: '#e0a516', d: 'Bazen hareket edemez.', turns: 4 },
   uyku: { n: 'Uykuda', c: '#8f7fd0', d: 'Uyanana dek hareket edemez. Vurulunca uyanabilir.', turns: 2 },
   sarmasik: { n: 'Sarmaşık', c: '#56b04a', d: 'Her tur canını rakibine kaptırır.', turns: 4 },
-  urkek: { n: 'Ürkek', c: '#7a55c7', d: 'Verdiği hasar azalır.', turns: 3 },
-};
-export const HUY = {
-  cesur: { n: 'Cesur', d: '+%10 Güç' },
-  sabirli: { n: 'Sabırlı', d: '+%10 Can' },
-  inatci: { n: 'İnatçı', d: '+%10 Savunma' },
-  kipir: { n: 'Kıpır kıpır', d: '+%10 Hız' },
-  sicak: { n: 'Sıcakkanlı', d: 'Uyum %30 hızlı dolar' },
-  kismetli: { n: 'Kısmetli', d: '+%8 can alıcı vuruş' },
-  merakli: { n: 'Meraklı', d: '+%15 deneyim' },
-  obur: { n: 'Obur', d: 'Yiyeceklerden %30 fazla can' },
+  urkek: { n: 'Ürkek', c: '#7a55c7', d: 'Yetenek vuruşları çok, fiziksel vuruşları biraz zayıflar.', turns: 3 },
 };

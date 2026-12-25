@@ -1,9 +1,10 @@
 // Sis Nöbeti: dereceler, her hafta değişen kural, dalgaların kurulması
 import { S } from '../state.js';
 import { BALIK, evAt } from '../../data/yasam.js';
-import { MAX_LV, heal, make, stats } from '../rules.js';
+import { MAX_LV, ciftPay, heal, make, stats } from '../rules.js';
 import { SPECIES } from '../../data/species.js';
 import { REIS } from '../../data/reisler.js';
+import { MACUN } from '../../data/items.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 /** k: seviye farkı, ai: akıl, b: son dalganın canı, n: dalga, sol: arada toplanan can, ac: açılması için bitirilmiş derece */
 export const NOBET = [
@@ -63,7 +64,7 @@ export function dalgaKur(z, i, L, kr) {
     if (!i || !gece) gece = [...reisler()].sort(() => Math.random() - 0.5);
     const k = gece[i];
     if (k) {
-      const c = make(k, lv, { mist: 1, boss: 2.3 + i * 0.35, shiny: K.sh });
+      const c = make(k, lv, { mist: 1, boss: (2.3 + i * 0.35) * ciftPay(lv), shiny: K.sh });
       return { f: [can(c, K)], rs: k };
     }
   }
@@ -79,7 +80,7 @@ export function dalgaKur(z, i, L, kr) {
     };
   if (!dev) return { f: [bir(), bir()], rs: 'nobet' };
   const son = i === dalga(z, kr) - 1,
-    c = bir({ boss: (N.reis ? 3.4 : N.b) * (son ? 1 : 0.72) });
+    c = bir({ boss: (N.reis ? 3.4 : N.b) * (son ? 1 : 0.72) * ciftPay(lv) });
   return { f: [c], rs: 'nobet' };
 }
 const can = (c, K) => {
@@ -96,6 +97,7 @@ export function odul(z, kr) {
         ['cay', 1],
       ],
       [
+        [MACUN[(Math.random() * 6) | 0], 1],
         ['altin_yag', 2],
         ['borek', 2],
         ['baklava', 1],
@@ -103,16 +105,19 @@ export function odul(z, kr) {
       [
         ['gok_yag', 1],
         ['ceviz', 1],
+        [MACUN[(Math.random() * 6) | 0], 3],
         ['mesir', 1],
       ],
       [
         ['gok_yag', 2],
         ['ceviz', 2],
+        ['cila', 1],
         ['mesir', 2],
       ],
       [
         ['gok_yag', 2],
         ['ceviz', 3],
+        ['cila', 2],
         ['altin_yag', 5],
       ],
     ][z],

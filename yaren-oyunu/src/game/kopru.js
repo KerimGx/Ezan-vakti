@@ -1,7 +1,8 @@
 // İki cihazdaki aynı savaşı birbirine bağlar: her girdinin sırası bellidir; sahibi gönderir, öteki bekler.
 import { SPECIES } from '../data/species.js';
 import { MOVES } from '../data/moves.js';
-import { HUY, STATUS } from '../data/elements.js';
+import { STATUS } from '../data/elements.js';
+import { OZ, HUY, MARIFET, CV_MAX, EM_MAX, EM_TOP } from '../data/ozellik.js';
 import { stats, defaultMoves, MAX_LV } from './rules.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 export const adTemiz = (s, y = 'Fenerci', n = 12) =>
@@ -24,8 +25,13 @@ export const paketle = (c, tam) => [
   c.mist ? 1 : 0,
   c.boss || 0,
   c.basi || 0,
+  c.mr || '',
+  c.cv || 0,
+  c.em || 0,
 ];
-/** kısa dizi → savaş kopyası. Ağdan geldiği için her alan süzülür; lo-hi: seviye eşitleme */
+/** altılı sayı dizisi: bozuksa varsayılan */
+const alti = (L, y, en) => OZ.map((_, i) => (Array.isArray(L) && Number.isFinite(+L[i]) ? cl(Math.round(+L[i]), 0, en) : y));
+/** kısa dizi → savaş kopyası. Ağdan geldiği için her alan süzülür; lo-hi: seviye eşitleme, es: cevher ve emek de eşitlenir */
 export function coz(d, o = {}) {
   if (!Array.isArray(d) || !SPECIES[d[1]]) return null;
   const lv0 = cl(Math.round(+d[2]) || 1, 1, MAX_LV),
@@ -33,7 +39,8 @@ export function coz(d, o = {}) {
     sp = d[1];
   let mv = (Array.isArray(d[4]) ? d[4] : []).filter((m, i, L) => typeof m === 'string' && MOVES[m] && L.indexOf(m) === i).slice(0, 4);
   if (!mv.some(m => MOVES[m].pow && !MOVES[m].cost) || lv - lv0 > 4 || (lv > lv0 && mv.length < 4)) mv = defaultMoves(sp, lv);
-  const c = { id: Math.round(+d[0]) || 0, sp, lv, xp: 0, huy: HUY[d[3]] ? d[3] : Object.keys(HUY)[0], mv, kn: [], st: null, stT: 0 };
+  const c = { id: Math.round(+d[0]) || 0, sp, lv, xp: 0, huy: HUY[d[3]] ? d[3] : 'dengeli', mr: MARIFET[d[13]] ? d[13] : 'sicak', cv: alti(o.es ? 0 : d[14], 15, CV_MAX), em: alti(o.es ? 0 : d[15], 0, EM_MAX), mv, kn: [], st: null, stT: 0 };
+  if (c.em.reduce((a, b) => a + b, 0) > EM_TOP) c.em = c.em.map(v => Math.floor((v * EM_TOP) / c.em.reduce((a, b) => a + b, 0)));
   if (d[5]) c.nick = adTemiz(d[5], '');
   if (!c.nick) delete c.nick;
   if (d[6]) c.sh = 1;

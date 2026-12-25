@@ -48,7 +48,21 @@ export const ITEMS = {
     d: 'Balık tutunca denizin verdiği armağan. Limandaki oltacıda değerli şeylerle takas edilir.',
   },
   ceviz: { n: 'Bilge Cevizi', ic: 'ceviz', c: '#9a6b3f', use: 'yaren', lvl: 1, p: 0, d: 'Yiyen ottomon bir seviye atlar.' },
+  // talim eşyaları (gel: 1): emek, cevher ve huy. em: OZ sırası
+  can_macunu: { n: 'Can Macunu', ic: 'macun', c: '#e2574c', use: 'yaren', gel: 1, em: 0, p: 250, d: 'Can özelliğine 10 emek ekler.' },
+  kuvvet_macunu: { n: 'Kuvvet Macunu', ic: 'macun', c: '#e07a2f', use: 'yaren', gel: 1, em: 1, p: 250, d: 'Güç özelliğine 10 emek ekler; fiziksel hareketler güçlenir.' },
+  tilsim_macunu: { n: 'Tılsım Macunu', ic: 'macun', c: '#5b6fe0', use: 'yaren', gel: 1, em: 2, p: 250, d: 'Yetenek özelliğine 10 emek ekler; yetenek hareketleri güçlenir.' },
+  kalkan_macunu: { n: 'Kalkan Macunu', ic: 'macun', c: '#b8862f', use: 'yaren', gel: 1, em: 3, p: 250, d: 'Savunma özelliğine 10 emek ekler.' },
+  gonul_macunu: { n: 'Gönül Macunu', ic: 'macun', c: '#8a5fc8', use: 'yaren', gel: 1, em: 4, p: 250, d: 'Direnç özelliğine 10 emek ekler.' },
+  ruzgar_macunu: { n: 'Rüzgâr Macunu', ic: 'macun', c: '#2f9f8f', use: 'yaren', gel: 1, em: 5, p: 250, d: 'Hız özelliğine 10 emek ekler.' },
+  arinma: { n: 'Arınma Şerbeti', ic: 'surahi', c: '#4fa8c8', use: 'yaren', gel: 1, p: 300, d: 'Ottomonun bütün emeğini siler; baştan dilediğin gibi yetiştirirsin.' },
+  cila: { n: 'Cevher Cilası', ic: 'cevher', c: '#d99a1c', use: 'yaren', gel: 1, cila: 6, p: 3000, d: 'Seçtiğin bir özelliğin cevherini 6 parlatır.' },
+  huy_cayi: { n: 'Huy Çayı', ic: 'cay', c: '#7d9f3f', use: 'yaren', gel: 1, huyc: 1, p: 4000, d: 'Kırk ot, bir gece demi. Ottomonun huyunu senin seçtiğine döndürür.' },
 };
+/** altı macun, özellik sırasıyla */
+export const MACUN = ['can_macunu', 'kuvvet_macunu', 'tilsim_macunu', 'kalkan_macunu', 'gonul_macunu', 'ruzgar_macunu'];
+/** dükkânların Talim bölümü */
+export const TALIM = [...MACUN, 'arinma', 'cila', 'huy_cayi'];
 export const SHOPS = {
   koy: ['yag', 'simit', 'lokum'],
   ova: ['yag', 'simit', 'lokum', 'ayran'],
@@ -75,5 +89,7 @@ export const TAKAS = [
   ['gok_yag', 12],
   ['cay', 5],
   ['ceviz', 18],
+  ['cila', 24],
+  ['huy_cayi', 30],
   ['mesir', 22],
 ];

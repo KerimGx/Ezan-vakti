@@ -1,8 +1,9 @@
 // Savaş kuralları: görselden bağımsız. io ile konuşur (io.choose, io.timing, io.guard, io.ev, io.bond)
 // Reis kuralları reis.js, rakip zekâsı zeka.js dosyasındadır; ikisini çok kişilik savaş (meydan.js) da kullanır.
 import { SPECIES } from '../data/species.js';
-import { MOVES, ULT } from '../data/moves.js';
-import { eff, STATUS, HUY } from '../data/elements.js';
+import { MOVES, ULT, esi } from '../data/moves.js';
+import { eff, STATUS } from '../data/elements.js';
+import { OZ, HUY, MARIFET, CV_MAX, EM_MAX, EM_TOP, cvK, emK } from '../data/ozellik.js';
 import { ITEMS } from '../data/items.js';
 import { Reis, unuttu } from './reis.js';
 import { aiSev, degisSec, hamleSec, ikramSec, siradaki } from './zeka.js';
@@ -24,16 +25,148 @@ export const setUid = n => {
 };
 export const need = lv => Math.round(16 + lv * 7 + lv * lv * 1.9);
 const pick = (a, r = Math.random) => a[Math.floor(r() * a.length)];
+/** altı özellik: türün yaradılışı × seviye × cevher × emek × huy */
 export function stats(c) {
-  const b = SPECIES[c.sp].b,
+  const B = SPECIES[c.sp].B,
     k = 1 + c.lv * 0.09,
-    h = c.huy;
+    h = HUY[c.huy],
+    o = {};
+  for (let i = 0; i < 6; i++) {
+    const q = OZ[i],
+      g = cvK(c.cv ? c.cv[i] : 15) * (c.em ? emK(c.em[i]) : 1);
+    o[q] = i ? Math.round(B[q] * k * g * (h?.a === q ? 1.1 : h?.e === q ? 0.9 : 1)) : Math.round((B.can * k * 1.95 + 12) * g * (c.boss || 1));
+  }
+  return o;
+}
+/** hareketin türü: yazılı değilse (Ottomon Nefesi, reislerin büyük vuruşu) sahibinin güçlü yanı */
+export const turu = (m, c) => {
+  if (m.tr) return m.tr;
+  const s = stats(c);
+  return s.guc >= s.yet ? 'f' : 'y';
+};
+const oran = c => c.hp / stats(c).can,
+  ZAYIF = { yanik: { f: 0.72, y: 1 }, urkek: { f: 0.88, y: 0.62 } };
+/** fiziksel vuruşta Güç ile Savunma, yetenek vuruşunda Yetenek ile Direnç karşılaşır. a vuran, d yiyen, sa/sd kademeleri → {t, n: ham hasar} */
+export function carpis(a, sa, d, sd, m) {
+  const t = turu(m, a),
+    x = stats(a),
+    y = stats(d),
+    [p, q] = t === 'f' ? ['guc', 'sav'] : ['yet', 'dir'],
+    A = x[p] * stage(sa[p]),
+    D = y[q] * stage(sd[q]);
   return {
-    can: Math.round((b[0] * k * 1.95 + 12) * (h === 'sabirli' ? 1.1 : 1) * (c.boss || 1)),
-    guc: Math.round(b[1] * k * (h === 'cesur' ? 1.1 : 1)),
-    sav: Math.round(b[2] * k * (h === 'inatci' ? 1.1 : 1)),
-    hiz: Math.round(b[3] * k * (h === 'kipir' ? 1.1 : 1)),
+    t,
+    n:
+      (((m.pow / 50) * A * A) / (A + D)) *
+      0.92 *
+      (ZAYIF[a.st]?.[t] ?? 1) *
+      (MARIFET[a.mr]?.v?.(a, d, t, oran) ?? 1) *
+      (MARIFET[d.mr]?.g?.(d, t, oran) ?? 1),
   };
+}
+export const kritik = (c, m) => 0.06 + (m.crit || 0) + (c.mr === 'kismetli' ? 0.08 : 0);
+/** durum etkisinin süresi (yarım: rastgele uzayan tur) */
+export const durumSure = (c, st, yarim) => Math.max(1, STATUS[st].turns + (yarim ? 1 : 0) - (c.mr === 'sogukkanli' ? 1 : 0));
+/** kademe değişimi tek yazıda çıksın diye aynı yöndeki eş özellikler birleşir → [[özellikler], değer] */
+export function kademeler(b) {
+  const L = [];
+  for (const [x, y] of [
+    ['guc', 'yet'],
+    ['sav', 'dir'],
+  ])
+    if (b[x] && b[x] === b[y]) L.push([[x, y], b[x]]);
+    else for (const k of [x, y]) if (b[k]) L.push([[k], b[k]]);
+  if (b.hiz) L.push([['hiz'], b.hiz]);
+  return L;
+}
+/** kademeleri işler: her küme için [ad ('guc+yet' gibi), değişim, yukarı mı] */
+export const kademeIsle = (sg, b) =>
+  kademeler(b).map(([K, v]) => {
+    let d = 0;
+    for (const k of K) {
+      const o = sg[k];
+      sg[k] = Math.max(-3, Math.min(3, o + v));
+      if (sg[k] - o) d = sg[k] - o;
+    }
+    return [K.join('+'), d, v > 0];
+  });
+/** kartta görünecek kademeler: [ad, değer] */
+export const kademeYaz = sg => kademeler(sg).map(([K, v]) => [K.join('+'), v]);
+// ---------- cevher, emek, huy, marifet ----------
+export const cevherTop = c => (c.cv || []).reduce((a, b) => a + b, 0);
+export const emekTop = c => (c.em || []).reduce((a, b) => a + b, 0);
+/** türün asıl vuruş özelliği */
+export const asil = c => (SPECIES[c.sp].eg === 'y' ? 'yet' : SPECIES[c.sp].eg === 'f' ? 'guc' : stats({ ...c, huy: null }).yet > stats({ ...c, huy: null }).guc ? 'yet' : 'guc');
+/** n emek ekler (tek özellik en çok 100, toplam 240); gerçekten eklenen döner */
+export function emekVer(c, i, n) {
+  c.em = c.em || [0, 0, 0, 0, 0, 0];
+  const a = stats(c).can,
+    v = Math.max(0, Math.min(Math.round(n), EM_MAX - c.em[i], EM_TOP - emekTop(c)));
+  c.em[i] += v;
+  if (!i && v && c.hp > 0) c.hp += stats(c).can - a;
+  return v;
+}
+/** yenilen rakipten kazanılan emek → [[özellik sırası, miktar]] */
+export function emekKazan(c, f, k = 1) {
+  const L = [];
+  SPECIES[f.sp].ye.forEach((n, i) => {
+    if (!n) return;
+    const v = emekVer(c, i, n * k * (f.basi ? 1.5 : f.boss ? 2.5 : 1) * (c.mr === 'caliskan' ? 1.5 : 1));
+    if (v) L.push([i, v]);
+  });
+  return L;
+}
+/** iki kişinin karşısındaki reisin can payı: takımların emeği arttıkça büyür */
+export const ciftPay = lv => 1 + 0.13 * Math.max(0, Math.min(1, (lv - 14) / 34));
+/** [en az, en çok cevher, 54. seviyedeki emek] */
+const YETIS = [
+  [6, 22, 50],
+  [6, 22, 50],
+  [8, 22, 75],
+  [8, 22, 70],
+];
+/** hocaların ve reislerin yetiştirilmiş ottomonu: sev 1 acemi, 2 usta, 3 bekçi */
+export function yetistir(c, sev, r = Math.random) {
+  const [lo, hi, top] = YETIS[Math.max(0, Math.min(3, sev))],
+    s = asil(c),
+    T = top * Math.max(0, Math.min(1, (c.lv - 8) / 46)),
+    ek = c.lv % 2 ? 'sav' : 'dir';
+  c.cv = OZ.map(() => lo + Math.floor(r() * (hi - lo + 1)));
+  c.em = OZ.map(k => Math.min(EM_MAX, Math.round(T * (k === s ? 0.42 : k === 'can' ? 0.3 : k === 'hiz' ? 0.18 : k === ek ? 0.1 : 0))));
+  if (sev > 1) {
+    const L = Object.keys(HUY).filter(k => HUY[k].a && HUY[k].e !== s && (HUY[k].a === s || HUY[k].a === 'hiz'));
+    c.huy = pick(L, r);
+  }
+  c.yt = 1;
+  return c;
+}
+/** 2.2'den önceki ottomon: seviyesinin emeğini, ortalamanın üstünde bir cevheri ve yaradılışına uygun bir huyu olur; hareketleri türünün eşlerine döner */
+export function gelistir(c) {
+  if (c.cv && c.em && HUY[c.huy]) return false;
+  let s = (Math.imul((c.id || 1) ^ 0x51ed27, 2654435761) ^ (c.lv * 7919 + SPECIES[c.sp].no * 104729)) >>> 0;
+  const r = () => {
+      s = (s + 0x6d2b79f5) >>> 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    },
+    k = c.hp / stats(c).can,
+    a = asil(c),
+    z = a === 'guc' ? 'yet' : 'guc',
+    eski = { cesur: a, sabirli: 'dir', inatci: 'sav', kipir: 'hiz' }[c.huy];
+  c.mr = MARIFET[c.huy] ? c.huy : c.mr || pick(Object.keys(MARIFET), r);
+  c.cv = OZ.map(() => 14 + Math.floor(r() * 16));
+  if (c.huy === 'sabirli') c.cv[0] = CV_MAX;
+  c.huy = pick(
+    Object.keys(HUY).filter(q => HUY[q].e === z && (!eski || HUY[q].a === eski)),
+    r,
+  );
+  const T = 200 * Math.max(0, Math.min(1, (c.lv - 5) / 50));
+  c.em = OZ.map(q => Math.min(EM_MAX, Math.round(T * (q === a ? 0.45 : q === 'can' ? 0.35 : q === 'hiz' ? 0.2 : 0))));
+  const L = new Set(SPECIES[c.sp].L.map(x => x[1]));
+  c.mv = c.mv.map(m => (!L.has(m) && L.has(esi(m)) && !c.mv.includes(esi(m)) ? esi(m) : m));
+  c.hp = c.hp > 0 ? Math.max(1, Math.round(stats(c).can * Math.min(1, k))) : 0;
+  return true;
 }
 export const learnable = (sp, lv) => SPECIES[sp].L.filter(([l]) => l <= lv).map(x => x[1]);
 /** dengeli 4'lü: temel vuruş, ucuz ve güçlü bir hareket, ağır ya da başka elementten bir hareket, bir destek */
@@ -42,7 +175,8 @@ export function defaultMoves(sp, lv) {
     at = all.filter(m => MOVES[m].pow),
     su = all.filter(m => !MOVES[m].pow),
     el = SPECIES[sp].el,
-    deg = m => MOVES[m].pow * (el.includes(MOVES[m].el) ? 1.2 : 1),
+    B = SPECIES[sp].B,
+    deg = m => MOVES[m].pow * (el.includes(MOVES[m].el) ? 1.2 : 1) * (MOVES[m].tr === 'f' ? B.guc : B.yet),
     out = [at[0]],
     al = L => {
       const m = L.filter(x => !out.includes(x)).sort((a, b) => deg(b) - deg(a))[0];
@@ -59,7 +193,27 @@ export function defaultMoves(sp, lv) {
 }
 export function make(sp, lv, o = {}) {
   const r = o.rnd || Math.random;
-  const c = { id: o.id ?? uid++, sp, lv, xp: 0, huy: o.huy || pick(Object.keys(HUY), r), mv: o.mv || defaultMoves(sp, lv), kn: learnable(sp, lv), st: null, stT: 0 };
+  const c = {
+    id: o.id ?? uid++,
+    sp,
+    lv,
+    xp: 0,
+    huy: o.huy || pick(Object.keys(HUY), r),
+    mr: o.mr || pick(Object.keys(MARIFET), r),
+    cv: o.cv ? [...o.cv] : OZ.map(() => Math.floor(r() * (CV_MAX + 1))),
+    em: o.em ? [...o.em] : [0, 0, 0, 0, 0, 0],
+    mv: o.mv || defaultMoves(sp, lv),
+    kn: learnable(sp, lv),
+    st: null,
+    stT: 0,
+  };
+  // ışıltılılar, sürü başları ve efsaneler parlak cevherle doğar
+  if (!o.cv && (o.shiny || o.basi || SPECIES[sp].leg)) {
+    const L = [0, 1, 2, 3, 4, 5].sort((a, b) => c.cv[b] - c.cv[a]);
+    for (const i of L.slice(0, o.basi && !o.shiny ? 2 : 3)) c.cv[i] = CV_MAX;
+  }
+  if (o.boss && !o.basi) yetistir(c, 3, r);
+  else if (o.mist) yetistir(c, 1, r);
   if (o.shiny) c.sh = 1;
   if (o.mist) c.mist = 1;
   if (o.boss) c.boss = o.boss;
@@ -79,7 +233,7 @@ export const stage = s => (s >= 0 ? 1 + s * 0.25 : 1 / (1 - s * 0.25));
 export function addXp(c, n) {
   const ev = [];
   if (c.lv >= MAX_LV) return ev;
-  c.xp += Math.round(n * (c.huy === 'merakli' ? 1.15 : 1));
+  c.xp += Math.round(n * (c.mr === 'merakli' ? 1.15 : 1));
   while (c.lv < MAX_LV && c.xp >= need(c.lv)) {
     c.xp -= need(c.lv);
     const a = stats(c);
@@ -130,7 +284,7 @@ export const ahenkIsle = (S, m) => {
 };
 /** hareketin duruma bağlı ek gücü: fir = rakipte durum etkisi varken */
 export const ekGuc = (m, d) => (m.fir && d.st ? m.fir : 1);
-const sifir = () => ({ guc: 0, sav: 0, hiz: 0 });
+export const sifir = () => ({ guc: 0, yet: 0, sav: 0, dir: 0, hiz: 0 });
 
 export class Battle {
   /**
@@ -192,7 +346,7 @@ export class Battle {
   async durum(s, st) {
     const d = this.cur(s);
     d.st = st;
-    d.stT = STATUS[st].turns + (this.rnd() < 0.5 ? 1 : 0);
+    d.stT = durumSure(d, st, this.rnd() < 0.5);
     await this.ev('status', { s, st });
   }
   spd(s) {
@@ -209,18 +363,16 @@ export class Battle {
       d = this.cur(1 - s),
       S = this.S[s],
       sil = S.unut?.t === 'element',
-      A = stats(a).guc * stage(S.sg.guc) * (a.st === 'yanik' ? 0.85 : 1),
-      D = stats(d).sav * stage(this.S[1 - s].sg.sav),
+      v = carpis(a, S.sg, d, this.S[1 - s].sg, m),
       k = sil ? 1 : eff(m.el, SPECIES[d.sp].el),
       sh = this.saha;
     return {
       k,
+      t: v.t,
       n:
-        (((m.pow / 50) * A * A) / (A + D)) *
-        0.92 *
+        v.n *
         (!sil && SPECIES[a.sp].el.includes(m.el) ? 1.2 : 1) *
         k *
-        (a.st === 'urkek' ? 0.72 : 1) *
         (s === 1 ? this.easy * kademe(a.lv, this.zor) : this.gucK || 1) *
         ekGuc(m, d) *
         (s === 0 || this.zor > 1 ? 1 + AHENK * ahenk(S, m) : 1) *
@@ -232,7 +384,7 @@ export class Battle {
   }
   addUyum(n) {
     if (this.S[0].unut?.t === 'uyum') return;
-    this.uyum = Math.min(100, this.uyum + n * (this.me.huy === 'sicak' ? 1.3 : 1));
+    this.uyum = Math.min(100, this.uyum + n * (this.me.mr === 'sicak' ? 1.3 : 1));
   }
   /** Yaren Nefesi hazır mı (Unutuş uyumu sildiyse değil) */
   get nefes() {
@@ -269,7 +421,7 @@ export class Battle {
     } else if (this.yab === 'kizar' && h < 0.55 && !this.kizdi && this.rnd() < 0.55) {
       this.kizdi = 1;
       await this.ev('kizdi', { s: 1 });
-      await this.buff(1, { guc: 1 });
+      await this.buff(1, { guc: 1, yet: 1 });
     }
     return null;
   }
@@ -438,7 +590,7 @@ export class Battle {
       if (s === 0) g = await this.io.timing(this, m);
       else g = await this.io.guard(this, m);
       const tm = s === 0 ? [0, 1, 1.15, 1.35][g] : [0, 1, 0.82, 0.62][g];
-      const cr = this.rnd() < 0.06 + (m.crit || 0) + (c.huy === 'kismetli' ? 0.08 : 0) && !(s === 1 && g === 3),
+      const cr = this.rnd() < kritik(c, m) && !(s === 1 && g === 3),
         ah = s === 0 || this.zor > 1 ? ahenk(S, m) : 0,
         e = this.dmg(s, m, { t: tm * (T.kol ? KOL : 1) });
       ahenkIsle(S, m);
@@ -454,7 +606,7 @@ export class Battle {
       if (s === 0) this.addUyum((g === 3 ? 13 : g === 2 ? 8 : 5) + (e.k > 1 ? 3 : 0));
       else this.addUyum((g === 3 ? 9 : g === 2 ? 5 : 2) + 3 + (b && T.kol ? 10 : 0));
       const sav = s === 1 && (!!T.kol || g >= (this.zor ? 3 : 2) || (ab > 0 && !n));
-      await this.ev('hit', { s, m, n, ab, k: e.k, cr, g, u, b, ah, kol: T.kol, sav });
+      await this.ev('hit', { s, m, n, ab, k: e.k, tr: e.t, cr, g, u, b, ah, kol: T.kol, sav });
       if (m.drain && n) {
         const h = Math.min(stats(c).can - c.hp, Math.round(n * m.drain));
         if (h > 0) {
@@ -508,12 +660,7 @@ export class Battle {
     }
   }
   async buff(s, b) {
-    const S = this.S[s];
-    for (const k in b) {
-      const o = S.sg[k];
-      S.sg[k] = Math.max(-3, Math.min(3, o + b[k]));
-      await this.ev('buff', { s, k, d: S.sg[k] - o, up: b[k] > 0 });
-    }
+    for (const [k, d, up] of kademeIsle(this.S[s].sg, b)) await this.ev('buff', { s, k, d, up });
   }
   async tick(s) {
     const c = this.cur(s),
@@ -555,7 +702,7 @@ export class Battle {
             (c.hp <= 0 ? 0.5 : this.part.has(c.id) ? 1 : 0.65),
         );
         const from = { lv: c.lv, xp: c.xp };
-        gain.push({ c, n, from, ups: addXp(c, n) });
+        gain.push({ c, n, from, ups: addXp(c, n), em: this.part.has(c.id) ? emekKazan(c, f, this.wild ? 1 : 1.25) : [] });
       }
       await this.ev('xp', { gain });
       this.part = new Set(this.me.hp > 0 ? [this.me.id] : []);
@@ -612,6 +759,7 @@ export class Battle {
   }
 }
 export function applyItem(it, c, team) {
+  if (it.gel) return 0;
   const one = x => {
     const M = stats(x).can;
     let n = 0;
@@ -619,7 +767,7 @@ export function applyItem(it, c, team) {
       x.hp = Math.round(M * it.revive);
       n = x.hp;
     } else if (it.heal && x.hp > 0) {
-      const h = Math.min(M - x.hp, Math.round(it.heal * (x.huy === 'obur' ? 1.3 : 1)));
+      const h = Math.min(M - x.hp, Math.round(it.heal * (x.mr === 'obur' ? 1.3 : 1)));
       x.hp += h;
       n = h;
     }
@@ -639,6 +787,7 @@ export function applyItem(it, c, team) {
   return one(c);
 }
 export function canUse(it, c) {
+  if (it.gel) return it.em != null ? c.em[it.em] < EM_MAX && emekTop(c) < EM_TOP : it.cila ? c.cv.some(v => v < CV_MAX) : it.huyc ? true : emekTop(c) > 0;
   const M = stats(c).can;
   if (it.revive && it.use === 'yaren') return c.hp <= 0;
   if (it.heal && !it.revive) return c.hp > 0 && c.hp < M;

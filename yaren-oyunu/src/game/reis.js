@@ -372,7 +372,7 @@ export class Reis {
       c.st = null;
       c.stT = 0;
       await this.m.ev('evre', { R: this, n: this.d.e, yaz: this.yaz(v.yaz) });
-      if (v.self) await this.m.buff(v.self);
+      if (v.self) await this.m.buff(v.self.guc ? { ...v.self, yet: v.self.guc } : v.self);
       await this.kr.evre?.(this);
     }
   }

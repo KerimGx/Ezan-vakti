@@ -7,6 +7,22 @@ On beş diyar (dördü İkinci Kitap'la açılır), aralarında uzun yollar, 323
 
 2.0 ile gelenler: iki kitaplık hikâye, on üç gönül görevi, Vefa Postası, on dört fenerin kendine özgü sınavı, reis savaşları, ottomon sırtında yolculuk, kayık, hüner engelleri, toplama ve ocak, ilan tahtası, izler (başarımlar), hava durumu, iki kişilik etkinlikler ve yol gösteren görev izi.
 
+2.2 ile gelenler: savaşta fiziksel ve yetenek hasarı, altı özellik, 48 yeni hareket ve her ottomonu ötekinden ayıran gelişim (aşağıda).
+
+## Savaş ve gelişim
+
+Kurallar `src/data/ozellik.js` (özellikler, huylar, marifetler, yaradılış), `src/data/moves.js` (hareketler) ve `src/game/rules.js` içindedir; çok kişilik motor (`meydan.js`) aynı işlevleri kullanır.
+
+- **Altı özellik:** Can, Güç, Yetenek, Savunma, Direnç, Hız. Fiziksel hareketlerde Güç ile Savunma, yetenek hareketlerinde Yetenek ile Direnç karşılaşır.
+- **Yaradılış:** her tür fiziksele, yeteneğe ya da ikisine birden yatkındır; soy boyunca değişmez. Hareketlerin çoğunun öbür türden bir eşi vardır, tür kendine uyanı öğrenir.
+- **Cevher:** doğuştan gelir, özellik başına 0-30 (±%9). Toplamına göre Ham, Sıradan, Parlak, Nadide, Eşsiz, Kusursuz.
+- **Emek:** savaşa giren ottomon, yendiğinin güçlü yanından emek kazanır; özellik başına en çok 100, toplam 240 (100 emek +%16).
+- **Huy:** 25 huy; yirmisi bir özelliği %10 artırıp başkasını %10 azaltır.
+- **Marifet:** 14 küçük hüner.
+- **Talim eşyaları:** altı macun (10 emek), Arınma Şerbeti (emeği siler), Cevher Cilası (+6 cevher), Huy Çayı (huyu değiştirir).
+
+2.2'den önceki kayıtlar açılırken `gelistir()` her ottomona seviyesine göre emek, ortalamanın üstünde cevher ve yaradılışına uygun bir huy verir. Ağ sürümü (`SURUM`) 3 oldu: 2.2 ile eski sürümler birlikte oynayamaz. Denge ölçümü: `node tools/dev/sim.mjs [koşu] [zorluk]`.
+
 ## Derleme
 
 ```bash

@@ -1,4 +1,5 @@
 import { SET, avgLv } from '../game/state.js';
+import { stats, yetistir } from '../game/rules.js';
 import { evAt } from './yasam.js';
 import { REIS, reisAdi } from './reisler.js';
 // Düellocular. team: [tür, seviye, seçenek]. ai: 1 acemi, 2 usta, 3 bekçi
@@ -1043,6 +1044,12 @@ export const teamOf = (t, st, make) => {
       SET.zor !== 0 &&
       GOZDE[SET.zor ?? 1] + (L.length < 3 ? 0.4 : 0) + 0.3 * Math.max(0, Math.min(1, (L[L.length - 1].lv - 20) / 30)),
     c = L[L.length - 1];
+  // hocaların ottomonları yetişmiştir: ustalaştıkça cevherleri parlak, emekleri çok olur
+  for (const x of L)
+    if (!x.yt) {
+      yetistir(x, t.ai || 1);
+      x.hp = stats(x).can;
+    }
   if (g && !c.boss) {
     c.boss = g;
     c.basi = 2;

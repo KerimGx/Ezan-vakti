@@ -37,7 +37,7 @@ export function acPaket(p) {
   if (!Array.isArray(p)) return null;
   const q = coz(p[0]);
   if (!q || SPECIES[q.sp].leg) return null;
-  const c = make(q.sp, q.lv, { huy: q.huy, mv: q.mv, shiny: q.sh, nick: q.nick });
+  const c = make(q.sp, q.lv, { huy: q.huy, mr: q.mr, cv: q.cv, em: q.em, mv: q.mv, shiny: q.sh, nick: q.nick });
   c.xp = Math.max(0, Math.min(1e6, p[1] | 0));
   const D = c.kn;
   c.kn = [...new Set([...D, ...q.mv, ...(Array.isArray(p[2]) ? p[2].filter(m => typeof m === 'string').slice(0, 40) : [])])].filter(

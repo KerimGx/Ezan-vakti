@@ -12,7 +12,7 @@ import { Actor, modelInfo } from '../gfx/models.js';
 import { ZONES, DIYAR, outer } from '../world/zones.js';
 import { SPECIES } from '../data/species.js';
 import { evAt } from '../data/yasam.js';
-import { MAX_LV, heal, make, stats, zorluk } from './rules.js';
+import { ciftPay, MAX_LV, heal, make, stats, zorluk } from './rules.js';
 import { sec, seviye } from './canli.js';
 import { h, icon, pic, tap, btn, root, itIcon, yerles, goster } from '../ui/dom.js';
 import { fade, ask, toast, closeDialog, cine } from '../ui/hud.js';
@@ -960,7 +960,7 @@ export const Ark = {
       } else if (foes.length < 2) {
         cf = 1;
         const x = foes[0];
-        foes[0] = { ...x, boss: +((x.boss || 1) * 1.75).toFixed(2) };
+        foes[0] = { ...x, boss: +((x.boss || 1) * 1.75 * ciftPay(x.lv)).toFixed(2) };
         heal(foes[0]);
       }
       const ez = +(zorluk(SET.zor).gelen * (o.ease || 1)).toFixed(3),
@@ -1269,7 +1269,7 @@ export const Ark = {
     }
   },
   // ---------- düello ----------
-  /** a: {n: yaren sayısı, e: eşit seviye, s: sürpriz takım} */
+  /** a: {n: yaren sayısı, e: eşit seviye, g: eşit cevher ve emek, s: sürpriz takım} */
   async duello(a) {
     if (!this.bagli || this.kilit) return;
     if (!a.s && !S.team.length) {
@@ -1307,7 +1307,7 @@ export const Ark = {
     await this.duelloya(id, a, sd, ar, 0);
   },
   async duelDavet(m) {
-    const a = { n: [1, 3, 5].includes(m.a?.n) ? m.a.n : 3, e: m.a?.e ? 1 : 0, s: m.a?.s ? 1 : 0 },
+    const a = { n: [1, 3, 5].includes(m.a?.n) ? m.a.n : 3, e: m.a?.e ? 1 : 0, g: m.a?.g ? 1 : 0, s: m.a?.s ? 1 : 0 },
       no = s => this.yolla({ t: 'd-', id: m.id, s });
     /* rövanş: sonuç ekranı kapanana dek bekle */ for (let i = 0; i < 100 && this.dsn && this.bagli; i++) {
       window.__dson?.yaz(`${this.ad} rövanş istiyor!`);
@@ -1326,7 +1326,7 @@ export const Ark = {
       !this.karsi &&
       !(await this.sor(m.id, {
         b: 'Düello!',
-        y: `${this.ad} seni düelloya çağırıyor. ${a.s ? 'Sürpriz takım' : 'Kendi ottomonlarınızla'}, ${a.n}'e ${a.n}${a.e && !a.s ? ', eşit seviye' : ''}.`,
+        y: `${this.ad} seni düelloya çağırıyor. ${a.s ? 'Sürpriz takım' : 'Kendi ottomonlarınızla'}, ${a.n}'e ${a.n}${a.e && !a.s ? ', eşit seviye' : ''}${a.g && !a.s ? ', eşit cevher ve emek' : ''}.`,
         e: 'Kabul et',
         h: 'Şimdi değil',
         sn: 28,
@@ -1367,7 +1367,7 @@ export const Ark = {
         if (!iptal) toast(m ? `${this.ad} düellodan vazgeçti.` : 'Düello başlamadı.', icon('dost'), 'hayir');
         return;
       }
-      const lv = a.e || a.s ? { lo: 40, hi: 40 } : {},
+      const lv = { ...(a.e || a.s ? { lo: 40, hi: 40 } : {}), es: a.g || a.s ? 1 : 0 },
         ben2 = [S.name, kilik()],
         o2 = [this.ad, this.E?.hr],
         c = { id, tur: 'duello', sd, ar, A: ben ? m.T.slice(0, a.n) : P, B: ben ? P : m.T.slice(0, a.n), la: lv, lb: lv, ay: ben ? o2 : ben2, by: ben ? ben2 : o2 };

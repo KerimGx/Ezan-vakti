@@ -2,14 +2,16 @@
 import { S } from '../game/state.js';
 import { h, icon, itIcon, pic, tap, btn, elIcon, fmt } from './dom.js';
 import { toast } from './hud.js';
-import { nameOf } from '../game/rules.js';
+import { nameOf, sifir } from '../game/rules.js';
+import { cevherTag, savasAyrinti } from './gelisim.js';
 import { SPECIES } from '../data/species.js';
 import { ITEMS } from '../data/items.js';
 import { sfx } from '../audio.js';
 import { TK, HD, acPaket, alinir, hediyelik, paket, verilir } from '../game/ikili/takas.js';
 import { SAYFA } from './ikisayfa.js';
-const kart = (c, ad, bos) =>
-  h(
+/** dokununca huyu, cevheri ve özellikleri görünür */
+const kart = (c, ad, bos) => {
+  const e = h(
     'div',
     'tkk' + (c ? '' : ' bos'),
     h('small', '', ad),
@@ -21,9 +23,12 @@ const kart = (c, ad, bos) =>
           '',
           `Sv ${c.lv}`,
           SPECIES[c.sp].el.map(e => elIcon(e, 'sm')),
+          cevherTag(c),
         )
       : null,
   );
+  return c ? tap(e, () => savasAyrinti(c, sifir(), { yab: 1 })) : e;
+};
 /** sonuç: { id, ev, y } | null */
 export function takasAc(O) {
   return new Promise(son => {

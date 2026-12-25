@@ -1,5 +1,6 @@
 import { YENI } from './species2.js';
-import { USTA } from './moves.js';
+import { USTA, MOVES, esi } from './moves.js';
+import { yaradilis } from './ozellik.js';
 // Yaren Defteri: türler. b: [can, güç, savunma, hız]. r: bağ kolaylığı. ev: [seviye, tür]
 const S = {};
 let no = 0;
@@ -274,6 +275,29 @@ for (const k in S) {
           [64, USTA[a][1]],
         ];
   S[k].L = [...S[k].L, ...ek];
+}
+/** yaradılış: soy boyunca aynı kalır. Fiziksel türler vuruşlarını fiziksel eşleriyle, yetenek türleri yetenek eşleriyle öğrenir; ikisine de yatkın olanlar karışık */
+{
+  const kok = { kervansah: 'devecan', yilkihan: 'taycik', avizar: 'kandilik', nazarhan: 'nazarcik', takimyildiz: 'yildizik', kissahan: 'masalik' };
+  for (const k in S) if (S[k].ev) kok[S[k].ev[1]] = k;
+  for (const k in S) {
+    const s = S[k];
+    let a = k;
+    while (kok[a]) a = kok[a];
+    Object.assign(s, yaradilis(a, S[a].el, s.b));
+    const var_ = new Set(s.L.map(x => x[1]));
+    let n = 0;
+    s.L = s.L.map(([l, m]) => {
+      const t = MOVES[m].tr,
+        e = t && esi(m);
+      if (!e || var_.has(e)) return [l, m];
+      // karma türde vuruşlar sırayla iki türden gelir
+      const is = s.eg === 'k' ? 'fy'[n++ % 2] : s.eg;
+      if (t === is) return [l, m];
+      var_.add(e);
+      return [l, e];
+    });
+  }
 }
 Object.assign(S.hamsik, { h: 'su' });
 Object.assign(S.hamsikral, { h: 'su' });

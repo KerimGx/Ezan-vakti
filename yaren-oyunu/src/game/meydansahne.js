@@ -7,11 +7,12 @@ import { ACT } from '../gfx/eylem.js';
 import { Particles } from '../gfx/particles.js';
 import { BattleScene, BN } from './battle.js';
 import { Meydan, dostca } from './meydan.js';
-import { stats, nameOf, MAX_EN, need, addXp, xpFor, canUse, bondChance, make } from './rules.js';
+import { stats, nameOf, MAX_EN, need, addXp, emekKazan, kademeYaz, xpFor, canUse, bondChance, make } from './rules.js';
 import { MOVES } from '../data/moves.js';
 import { SPECIES } from '../data/species.js';
 import { ELEM, STATUS, eff } from '../data/elements.js';
 import { ITEMS } from '../data/items.js';
+import { savasAyrinti } from '../ui/gelisim.js';
 import { S, SET, see, kilik } from './state.js';
 import { h, icon, elIcon, itIcon, pic, tap, btn, root, show } from '../ui/dom.js';
 import { ring, grade } from '../ui/ring.js';
@@ -178,6 +179,11 @@ export class MeydanSahne extends BattleScene {
         o.el.append((o.uy = h('div', 'bar uy', (o.uf = h('i')))));
         o.uy.style.height = '.5rem';
       }
+      this.ayrTus(o, () => {
+        const y = this.y(n),
+          b = this.y(this.ben);
+        savasAyrinti(this.B.cur(y), y.sg, { foe: rk, yab: this.wild, ben: rk && { c: this.B.cur(b), sg: b.sg } });
+      });
       show(o.el, false);
       return o;
     };
@@ -254,12 +260,11 @@ export class MeydanSahne extends BattleScene {
       x.style.setProperty('--c', STATUS[c.st].c);
       t.push(x);
     }
-    for (const g in y.sg)
-      if (y.sg[g]) {
-        const x = h('span', 'tag', BN[g] + (y.sg[g] > 0 ? ' +' : ' ') + y.sg[g]);
-        x.style.setProperty('--c', y.sg[g] > 0 ? '#3f9f6a' : '#a0525f');
-        t.push(x);
-      }
+    for (const [g, v] of kademeYaz(y.sg)) {
+      const x = h('span', 'tag', BN[g] + (v > 0 ? ' +' : ' ') + v);
+      x.style.setProperty('--c', v > 0 ? '#3f9f6a' : '#a0525f');
+      t.push(x);
+    }
     o.tags.replaceChildren(...t);
     if (this.ds) {
       this.df.style.width = this.B.dost + '%';
@@ -563,7 +568,7 @@ export class MeydanSahne extends BattleScene {
     const y = this.y(this.ben),
       es = this.B.es(y),
       f = this.B.canli(1 - y.t)[0],
-      ids = Object.keys(ITEMS).filter(i => S.inv[i] > 0 && (k === 'bond' ? ITEMS[i].use === 'bag' : ITEMS[i].use !== 'bag' && ITEMS[i].use !== 'takas' && !ITEMS[i].lvl));
+      ids = Object.keys(ITEMS).filter(i => S.inv[i] > 0 && (k === 'bond' ? ITEMS[i].use === 'bag' : ITEMS[i].use !== 'bag' && ITEMS[i].use !== 'takas' && !ITEMS[i].lvl && !ITEMS[i].gel));
     const sh = h('div', 'shade'),
       close = () => sh.remove();
     const list = h(
@@ -732,7 +737,7 @@ export class MeydanSahne extends BattleScene {
             sfx('art');
           }
           if (y.s !== 'ai') this.ahenkGor(v.h.n, v.ah);
-          return this.carpti(v.h.n, { m, n: v.n, ab: v.ab, k: v.k, cr: v.cr, g: v.h.s === 'ai' ? 1 : v.sav && v.g < 2 ? 2 : v.g }).then(() => {
+          return this.carpti(v.h.n, { m, n: v.n, ab: v.ab, k: v.k, tr: v.tr, cr: v.cr, g: v.h.s === 'ai' ? 1 : v.sav && v.g < 2 ? 2 : v.g }).then(() => {
             if (b && v.sav) this.num(v.h.n, 'Karşıladı!', 'heal');
           });
         }),
@@ -954,8 +959,10 @@ export class MeydanSahne extends BattleScene {
       n = Math.round(Math.min(n, need(c.lv) * 1.05));
       if (n < 1) continue;
       const from = { lv: c.lv, xp: c.xp },
-        up = addXp(c, n);
-      this.xp.set(c, { c, from, n, nw: up.flatMap(u => u.nw) });
+        up = addXp(c, n),
+        em = [0, 0, 0, 0, 0, 0];
+      for (const { c: f, m } of this.B.yenilen) if (m[this.ben]?.has(q.id)) for (const [i, v] of emekKazan(c, f, this.wild ? 1 : 1.25)) em[i] += v;
+      this.xp.set(c, { c, from, n, nw: up.flatMap(u => u.nw), em });
     }
   }
   /** savaşta eskiyen canı gerçek yarenlere işle (yalnız savaşı başlatan) */
@@ -993,7 +1000,7 @@ export class MeydanSahne extends BattleScene {
     if (res === 'bond' && this.caught) {
       const { addYaren } = await import('./state.js'),
         f = this.caught,
-        c = make(f.sp, f.lv, { shiny: !!f.sh, huy: f.huy, mv: [...f.mv] });
+        c = make(f.sp, f.lv, { shiny: !!f.sh, huy: f.huy, mr: f.mr, cv: f.cv, mv: [...f.mv] });
       c.hp = Math.max(1, Math.round((f.hp / stats(f).can) * stats(c).can));
       this.tecrube();
       await this.newCard(c, addYaren(c));

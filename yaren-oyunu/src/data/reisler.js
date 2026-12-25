@@ -43,7 +43,7 @@ export const REIS = {
     evre: [{ h: 0.4, yaz: 'Rüzgâr sertleşti, dalgalar büyüdü!', self: { guc: 1 } }],
   },
   kaya: {
-    can: 1.5,
+    can: 1.75,
     guc: 1.3,
     n: 'Üst Üste Taşlar',
     ipucu: '{ad} her tur bir taş dizer; üç taş olunca yer yarılır. <b>Etkili</b> ya da ağır bir vuruş taşı düşürür.',
@@ -64,7 +64,7 @@ export const REIS = {
   },
   ayaz: {
     can: 1,
-    guc: 0.62,
+    guc: 0.59,
     n: 'Buz Zırhı',
     ipucu: 'Buz zırhı gelen vuruşu hafifletir. <b>Köz</b> zırhı bir anda eritir, öbür vuruşlar kat kat soyar.',
     b: { n: 'Zirvenin Çığı', el: 'buz', pow: 128, an: 'dalga', yaz: 'zirvedeki karı topluyor!' },
@@ -86,7 +86,7 @@ export const REIS = {
   },
   karabasan: {
     can: 1,
-    guc: 0.82,
+    guc: 0.76,
     n: 'Korkuyla Büyüyen',
     ipucu: 'Karabasan korkuyla büyür: <b>Ürkek</b> ya da uyuyan ottomona çok sert vurur. Korkanı geri çek!',
     b: { n: 'Bitmeyen Kâbus', el: 'golge', pow: 126, an: 'nefes', yaz: 'bütün korkuları içine çekiyor!', ek: { st: 'urkek' } },
@@ -228,7 +228,7 @@ export const REIS = {
   },
 };
 /** Kaf Dağı'ndaki sınav: aynı gece, daha derin */
-REIS.gece2 = { ...REIS.gece, can: 1.32, guc: 1.08 };
+REIS.gece2 = { ...REIS.gece, can: 1.42, guc: 1.08 };
 /** hangi kitap sayfası: açıkça verilen, hocanın adı, türün adı ya da genel */
 export const reisAdi = (...L) => {
   for (const k of L) {

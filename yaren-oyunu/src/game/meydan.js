@@ -1,12 +1,12 @@
 // Çok kişilik savaş kuralları: arkadaş düellosu (1'e 1) ve ikili savaş (2'ye 2). Görüntüden ve ağdan bağımsızdır.
 // İki cihazda aynı tohum ve aynı girdilerle adım adım aynı yürür: sonucu etkileyen her rastgelelik this.r() ile çekilir.
 // io: sec(b,y) seçim · vurus(b,y,m) · kalkan(b,y,m) · sonraki(b,y) · bag(b,y,yag) · ev(tür, veri, b)
-import { stats, stage, applyItem, bondChance, nameOf, MAX_EN, KOL, AHENK, ahenk, ahenkIsle, ekGuc, kademe } from './rules.js';
+import { stats, stage, sifir, carpis, kritik, durumSure, kademeIsle, applyItem, bondChance, nameOf, MAX_EN, KOL, AHENK, ahenk, ahenkIsle, ekGuc, kademe } from './rules.js';
 import { Reis, genis, unuttu } from './reis.js';
 import { aiSev, degisSec, hamleSec, ikramSec, siradaki } from './zeka.js';
 import { SPECIES } from '../data/species.js';
 import { MOVES, ULT } from '../data/moves.js';
-import { eff, STATUS } from '../data/elements.js';
+import { eff } from '../data/elements.js';
 import { ITEMS } from '../data/items.js';
 /** tohumlu rastgele sayı üreteci; durumu okunup yazılabilir */
 export const tohumla = s => {
@@ -30,7 +30,6 @@ export const YAY = 0.75,
   KOLLA = 0.62;
 /** tek yuvada en çok iki kez aynı işi yapan reisin ikinci vuruşu için yavaşlık */
 const CIFT = 0.45;
-const sifir = () => ({ guc: 0, sav: 0, hiz: 0 });
 
 export class Meydan {
   /** o: {tur:'duello'|'ikili', yuva:[{t:taraf, s:'a'|'b'|'ai', team, uy, cift}], tohum, io, ai, wild, easy, ult, zor, reis, canta} */
@@ -115,7 +114,7 @@ export class Meydan {
   async durum(h, st, y) {
     const d = this.cur(h);
     d.st = st;
-    d.stT = STATUS[st].turns + (this.r() < 0.5 ? 1 : 0);
+    d.stT = durumSure(d, st, this.r() < 0.5);
     h.sar = y.n;
     await this.ev('durum', { h, st });
   }
@@ -135,17 +134,15 @@ export class Meydan {
     const a = this.cur(y),
       d = this.cur(h),
       sil = y.unut?.t === 'element',
-      A = stats(a).guc * stage(y.sg.guc) * (a.st === 'yanik' ? 0.85 : 1),
-      D = stats(d).sav * stage(h.sg.sav),
+      v = carpis(a, y.sg, d, h.sg, m),
       k = sil ? 1 : eff(m.el, SPECIES[d.sp].el);
     return {
       k,
+      t: v.t,
       n:
-        (((m.pow / 50) * A * A) / (A + D)) *
-        0.92 *
+        v.n *
         (!sil && SPECIES[a.sp].el.includes(m.el) ? 1.2 : 1) *
         k *
-        (a.st === 'urkek' ? 0.72 : 1) *
         (y.s === 'ai' ? this.easy * kademe(a.lv, this.zor) : 1) *
         (1 + this.yor * 0.12) *
         ekGuc(m, d) *
@@ -156,7 +153,7 @@ export class Meydan {
     };
   }
   uyum(y, n) {
-    if (y.s !== 'ai' && y.unut?.t !== 'uyum') y.uy = Math.min(100, y.uy + Math.round(n * (this.cur(y).huy === 'sicak' ? 1.3 : 1)));
+    if (y.s !== 'ai' && y.unut?.t !== 'uyum') y.uy = Math.min(100, y.uy + Math.round(n * (this.cur(y).mr === 'sicak' ? 1.3 : 1)));
   }
   dostluk(n) {
     if (this.tur === 'ikili') this.dost = Math.min(100, this.dost + n);
@@ -190,7 +187,7 @@ export class Meydan {
       const i = a.i | 0;
       if (i !== y.i && y.team[i]?.hp > 0) return { t: 'swap', i };
     }
-    if (a.t === 'item' && this.tur === 'ikili' && ITEMS[a.id] && !['bag', 'takas'].includes(ITEMS[a.id].use) && !ITEMS[a.id].lvl) {
+    if (a.t === 'item' && this.tur === 'ikili' && ITEMS[a.id] && !['bag', 'takas'].includes(ITEMS[a.id].use) && !ITEMS[a.id].lvl && !ITEMS[a.id].gel) {
       const es2 = a.es && es && !es.bos ? 1 : 0;
       return { t: 'item', id: a.id, es: es2, i: Math.max(0, Math.min(y.team.length - 1, a.i ?? y.i)) };
     }
@@ -372,11 +369,7 @@ export class Meydan {
     return ok;
   }
   async buff(h, b) {
-    for (const k in b) {
-      const o = h.sg[k];
-      h.sg[k] = Math.max(-3, Math.min(3, o + b[k]));
-      await this.ev('buff', { h, k, d: h.sg[k] - o, up: b[k] > 0 });
-    }
+    for (const [k, d, up] of kademeIsle(h.sg, b)) await this.ev('buff', { h, k, d, up });
   }
   g(v) {
     return v === 3 ? 3 : v === 2 ? 2 : 1;
@@ -449,7 +442,7 @@ export class Meydan {
           tk = h.s === 'ai' ? 1 : [0, 1, 0.82, 0.62][g],
           omuz = !!es && [...(this.vur.get(h.n) || [])].some(n => n !== y.n),
           e = this.dmg(y, h, m, tv * tk * yay * (T.length > 1 && h.kol ? KO : kol) * (omuz ? OMUZ : 1)),
-          cr = this.r() < 0.06 + (m.crit || 0) + (c.huy === 'kismetli' ? 0.08 : 0) && !(h.s !== 'ai' && g === 3);
+          cr = this.r() < kritik(c, m) && !(h.s !== 'ai' && g === 3);
         let n = Math.max(1, Math.round(e.n * (cr ? 1.5 : 1) * (0.93 + this.r() * 0.14))),
           ab = 0;
         if (h.sh > 0) {
@@ -460,7 +453,7 @@ export class Meydan {
         n = Math.min(n, d.hp - (h.rs ? Math.min(d.hp, h.rs.taban()) : 0));
         d.hp -= n;
         top += n;
-        V.push({ h, n, ab, k: e.k, cr, g, omuz, ah, kol: h.kol, sav: !!h.kol || g >= (this.zor ? 3 : 2) || (ab > 0 && !n) });
+        V.push({ h, n, ab, k: e.k, tr: e.t, cr, g, omuz, ah, kol: h.kol, sav: !!h.kol || g >= (this.zor ? 3 : 2) || (ab > 0 && !n) });
         if (es) {
           const q = this.vur.get(h.n) || new Set();
           q.add(y.n);
@@ -689,9 +682,7 @@ export class Meydan {
           y.sh,
           y.uy,
           y.bos ? 1 : 0,
-          y.sg.guc,
-          y.sg.sav,
-          y.sg.hiz,
+          Object.values(y.sg).join('.'),
           y.team.map(c => c.hp + (c.st || '') + c.stT).join(','),
           y.rs ? y.rs.ozet() : '',
           y.unut ? y.unut.t + y.unut.k : '',

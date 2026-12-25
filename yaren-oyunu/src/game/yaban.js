@@ -5,7 +5,7 @@ import { ZONES } from '../world/zones.js';
 import { Actor } from '../gfx/models.js';
 import { healAll } from './state.js';
 import { make } from './rules.js';
-import { ITEMS, SHOPS } from '../data/items.js';
+import { ITEMS, SHOPS, MACUN } from '../data/items.js';
 import { AGR, SHY, evAt } from '../data/yasam.js';
 import { fade, gecKur, say } from '../ui/hud.js';
 import { runBattle } from './battle.js';
@@ -188,8 +188,9 @@ export const Yaban = {
   /** sürü başının armağanı */
   basiOdul(c) {
     const L = (SHOPS[this.zone] || SHOPS.ova).filter(k => ITEMS[k].p >= 100),
-      k = r() < 0.12 ? 'ceviz' : L.length ? L[(r() * L.length) | 0] : 'altin_yag',
-      n = k === 'ceviz' ? 1 : c.lv > 30 ? 2 : 1;
+      z = r(),
+      k = z < 0.1 ? 'ceviz' : z < 0.16 ? 'cila' : z < 0.5 ? MACUN[(r() * 6) | 0] : L.length ? L[(r() * L.length) | 0] : 'altin_yag',
+      n = z < 0.16 ? 1 : c.lv > 30 ? 2 : 1;
     this.A.give(k, n);
     olay('surubasi', { sp: c.sp, lv: c.lv });
     this.save();

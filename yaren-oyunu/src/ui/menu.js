@@ -5,8 +5,10 @@ import { S, SET, saveSettings, save, fl, inv, beadN, gotN, TEAM } from '../game/
 import { ZOR, stats, nameOf, need, canUse, applyItem, MAX_LV, addXp, canEvolve, evolve, heal } from '../game/rules.js';
 import { SPECIES } from '../data/species.js';
 import { MOVES } from '../data/moves.js';
-import { ELEM, HUY, strongOf, weakOf } from '../data/elements.js';
-import { ITEMS, SHOPS, TAKAS } from '../data/items.js';
+import { ELEM, strongOf, weakOf } from '../data/elements.js';
+import { HUY, MARIFET, TUR, OZ, OZN } from '../data/ozellik.js';
+import { ITEMS, SHOPS, TAKAS, TALIM } from '../data/items.js';
+import { ozellikler, gelisimSayfa, gelisimIlk, cevherTag, talimEsya, turIc } from './gelisim.js';
 import { ZONES, outer } from '../world/zones.js';
 import { objective } from '../data/story.js';
 import { GOREV, gBitti, gAlindi } from '../data/gorev.js';
@@ -83,6 +85,8 @@ export function openMenu(tab, F) {
   });
 }
 /** yaren kartı: istatistik ve hareketler */
+/** kartın açık sekmesi: 0 hareketler, 1 gelişim */
+let KS = 0;
 export function card(c, o = {}) {
   const s = SPECIES[c.sp],
     M = stats(c),
@@ -96,7 +100,21 @@ export function card(c, o = {}) {
   const mv = h('div', o.edit === 2 ? 'mvs' : '');
   const draw = () => mv.replaceChildren(...c.mv.map((m, i) => moveRow(m, o.edit ? () => swapMove(c, i, draw) : null)));
   draw();
-  const st = (i, n, v) => h('div', '', icon(i), n, h('b', '', v));
+  const ic = h('div', ''),
+    sekme = h('div', 'seg ks'),
+    ciz = () => {
+      sekme.replaceChildren(
+        ...['Hareketler', 'Gelişim'].map((t, i) =>
+          tap(h('button', i === KS ? 'on' : '', t, i && !S.n.gel ? h('i', 'ynk') : null), () => {
+            KS = i;
+            if (i) gelisimIlk();
+            ciz();
+          }),
+        ),
+      );
+      ic.replaceChildren(...(KS ? [gelisimSayfa(c)] : [ozellikler(c), h('div', 'mh', 'Hareketler', o.edit && c.kn.length > 4 && h('small', '', 'Değiştirmek için dokun')), mv]));
+    };
+  ciz();
   return [
     h(
       'div',
@@ -108,13 +126,12 @@ export function card(c, o = {}) {
         h('h2', '', nameOf(c) + (c.sh ? ' ✦' : '')),
         h('div', 'sb', s.t + (c.nick ? ` · ${s.n}` : '')),
         h('div', 'tags', s.el.map(elTag)),
-        h('div', 'hu', h('b', '', HUY[c.huy].n), ' ' + HUY[c.huy].d),
+        h('div', 'hu', h('b', '', HUY[c.huy].n), ' · ' + MARIFET[c.mr].n, ' ', cevherTag(c)),
       ),
     ),
     h('div', 'lvx', h('b', '', 'Sv ' + c.lv), h('div', 'bar xp', xp), h('small', '', c.lv >= MAX_LV ? 'En yüksek' : `${c.xp}/${need(c.lv)}`)),
-    h('div', 'stats', st('can', 'Can', `${c.hp}/${M.can}`), st('guc', 'Güç', M.guc), st('kalkan', 'Savunma', M.sav), st('hiz', 'Hız', M.hiz)),
-    h('div', 'mh', 'Hareketler', o.edit && c.kn.length > 4 && h('small', '', 'Değiştirmek için dokun')),
-    mv,
+    sekme,
+    ic,
     o.foot,
   ];
 }
@@ -455,6 +472,7 @@ const PAGES = {
         h('div', 'sb c', `${no(s)} · ${s.t}`),
         h('div', 'tags c', s.el.map(elTag)),
         h('p', '', g ? s.d : 'Bağ kurunca hikâyesi buraya yazılacak.'),
+        h('div', 'ln', 'Yaradılışı: ', s.eg === 'k' ? [turIc('f'), turIc('y'), ' Fiziksel ve yetenek'] : [turIc(s.eg), ' ' + TUR[s.eg].n]),
         h(
           'div',
           'ln',
@@ -683,6 +701,16 @@ async function useItem(k, done) {
     c = await pickYaren({ title: `${it.n} kime?`, ok: c => canUse(it, c) });
     if (!c) return;
   }
+  if (it.gel) {
+    const n = await talimEsya(k, it, c);
+    if (!n) return;
+    S.inv[k] -= n;
+    sfx('ye');
+    setTimeout(() => sfx('sifa'), 250);
+    toast(it.em != null ? `${nameOf(c)}: ${OZN[OZ[it.em]].n} emeği ${c.em[it.em]}` : it.cila ? `${nameOf(c)} parladı!` : it.huyc ? `${nameOf(c)} artık ${HUY[c.huy].n.toLocaleLowerCase('tr')} huylu.` : `${nameOf(c)} yeniden başlamaya hazır.`, itIcon(it), null);
+    done();
+    return;
+  }
   S.inv[k]--;
   if (it.lvl) {
     const e = addXp(c, need(c.lv) - c.xp + 1);
@@ -729,16 +757,20 @@ async function useItem(k, done) {
 }
 const music2 = () => music('evrim', { once: true });
 // ---- dükkân ----
+/** buralarda yalnız yiyecek ve kendi işi satılır */
+const YEMEKCI = ['firin', 'kahve', 'sifa', 'han', 'hali'];
 export function openShop(z) {
   return new Promise(res => {
     const L = h('div', 'col'),
       pr = h('span', ''),
       el = h('div', 'shade');
+    let sy = 0;
+    const sg = h('div', 'seg ks');
     L.style.cssText = 'max-height:62vh;width:40rem;padding:.2rem .3rem';
     const draw = () => {
       pr.replaceChildren(icon('akce'), ' ' + fmt(S.money));
       L.replaceChildren(
-        ...SHOPS[z].map(k => {
+        ...(sy ? TALIM : SHOPS[z]).map(k => {
           const it = ITEMS[k],
             b = n =>
               btn(
@@ -760,7 +792,19 @@ export function openShop(z) {
       save();
       res();
     };
-    const m = h('div', 'panel modal shop', h('div', 'sh', h('h2', '', 'Dükkân'), pr), L, h('div', 'row', btn('red sm', 'Çık', c, 'geri')));
+    const m = h('div', 'panel modal shop', h('div', 'sh', h('h2', '', 'Dükkân'), YEMEKCI.includes(z) ? null : sg, pr), L, h('div', 'row', btn('red sm', 'Çık', c, 'geri')));
+    const sek = () =>
+      sg.replaceChildren(
+        ...['Çarşı', 'Talim'].map((t, i) =>
+          tap(h('button', i === sy ? 'on' : '', t), () => {
+            sy = i;
+            sek();
+            draw();
+            L.scrollTop = 0;
+          }),
+        ),
+      );
+    sek();
     el.append(m);
     root().append(el);
     draw();

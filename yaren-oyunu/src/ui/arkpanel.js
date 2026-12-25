@@ -40,7 +40,7 @@ export function kodKutu(f) {
   i.addEventListener('keyup', e => e.stopPropagation());
   return [i, git];
 }
-const AY = { n: 3, e: 1, s: 0 };
+const AY = { n: 3, e: 1, g: 0, s: 0 };
 let haftalik = 1; // nöbet haftanın kuralıyla mı
 export function panelAc(A) {
   return new Promise(r => {
@@ -193,7 +193,23 @@ export function panelAc(A) {
           },
         ),
       );
+      const gv = h(
+        'div',
+        'set',
+        h('span', '', 'Cevher ve emek'),
+        seg(
+          [
+            [0, 'Kendininki'],
+            [1, 'Herkese eşit'],
+          ],
+          AY.g,
+          k => {
+            AY.g = k;
+          },
+        ),
+      );
       show(sv, !AY.s);
+      show(gv, !AY.s);
       return [
         h('h2', '', 'Düello'),
         h(
@@ -214,6 +230,7 @@ export function panelAc(A) {
               k => {
                 AY.s = k;
                 show(sv, !k);
+                show(gv, !k);
               },
             ),
           ),
@@ -234,6 +251,7 @@ export function panelAc(A) {
             ),
           ),
           sv,
+          gv,
         ),
         h('p', 'dip', 'İkiniz de aynı anda seçersiniz; vuruş ve savunma halkalarını herkes kendi ekranında tutturur. Düelloda ottomonların yorulmaz, çanta kullanılmaz.'),
         h(

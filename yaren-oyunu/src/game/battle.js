@@ -5,11 +5,13 @@ import { World } from '../world/world.js';
 import { Actor } from '../gfx/models.js';
 import { ACT } from '../gfx/eylem.js';
 import { Particles } from '../gfx/particles.js';
-import { Battle, UZUN, zorluk, stats, nameOf, need, bondChance, canUse, MAX_EN, canEvolve, evolve } from './rules.js';
+import { Battle, UZUN, zorluk, stats, nameOf, need, bondChance, canUse, kademeYaz, MAX_EN, canEvolve, evolve } from './rules.js';
 import { MOVES } from '../data/moves.js';
 import { SPECIES, suda } from '../data/species.js';
 import { savasHavuz } from '../world/props2.js';
 import { ELEM, STATUS, eff } from '../data/elements.js';
+import { BN, TUR, HUY, MARIFET } from '../data/ozellik.js';
+import { savasAyrinti, emekSatir, cevherTag } from '../ui/gelisim.js';
 import { ITEMS } from '../data/items.js';
 import { reisEkle } from './reissahne.js';
 import { S, SET, buzz, see, addYaren, kilik } from './state.js';
@@ -20,7 +22,7 @@ import { sfx, music, cry } from '../audio.js';
 import { pickYaren, learnDialog } from '../ui/pick.js';
 import { fade } from '../ui/hud.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
-export const BN = { guc: 'Güç', sav: 'Savunma', hiz: 'Hız' };
+export { BN };
 const HOME = [V(-1, 0, 1.3), V(1.6, 0, -1.1)];
 export class BattleScene {
   /** o: {arena, foes, trainer, wild, boss, first, ult, noflee, tut} */
@@ -304,6 +306,7 @@ export class BattleScene {
         o.el.append((o.uy = h('div', 'bar uy', (o.uf = h('i')))));
         o.uy.style.height = '.5rem';
       }
+      this.ayrTus(o, () => savasAyrinti(this.B.cur(foe ? 1 : 0), this.B.S[foe ? 1 : 0].sg, { foe, yab: this.wild, ben: foe && { c: this.B.me, sg: this.B.S[0].sg } }));
       return o;
     };
     this.C = [card('me'), card('foe', 1)];
@@ -322,6 +325,12 @@ export class BattleScene {
     show(this.C[0].el, false);
     show(this.C[1].el, false);
     root().append(this.el);
+  }
+  /** karta dokununca ayrıntılar açılır (yalnız seçim sırasında) */
+  ayrTus(o, f) {
+    o.el.append(icon('bilgi', 'ayi2'));
+    o.el.classList.add('touch');
+    tap(o.el, () => this.pickA && !document.querySelector('.shade.ayr') && f());
   }
   say(t, d = 1.6) {
     this.sayE.innerHTML = t;
@@ -374,12 +383,11 @@ export class BattleScene {
       x.style.setProperty('--c', '#8d9ab8');
       t.push(x);
     }
-    for (const g in B.sg)
-      if (B.sg[g]) {
-        const x = h('span', 'tag', BN[g] + (B.sg[g] > 0 ? ' +' : ' ') + B.sg[g]);
-        x.style.setProperty('--c', B.sg[g] > 0 ? '#3f9f6a' : '#a0525f');
-        t.push(x);
-      }
+    for (const [g, v] of kademeYaz(B.sg)) {
+      const x = h('span', 'tag', BN[g] + (v > 0 ? ' +' : ' ') + v);
+      x.style.setProperty('--c', v > 0 ? '#3f9f6a' : '#a0525f');
+      t.push(x);
+    }
     o.tags.replaceChildren(...t);
   }
   num(s, t, c = '', sub) {
@@ -432,14 +440,14 @@ export class BattleScene {
       'mv' + (m.cost > en ? ' off' : ''),
       icon(m.el, 'big'),
       m.n,
-      h('small', '', h('span', 'cost', m.cost ? Array.from({ length: m.cost }, () => h('i')) : '+1 Işık'), h('span', '', m.pow ? 'Güç ' + m.pow : this.moveKind(m))),
+      h('small', '', h('span', 'cost', m.cost ? Array.from({ length: m.cost }, () => h('i')) : '+1 Işık'), m.pow ? h('span', 'mvt', icon(TUR[m.tr].ic), m.pow) : h('span', '', this.moveKind(m))),
       k > 1 ? h('span', 'ef', 'Etkili ▲') : k < 1 ? h('span', 'ef dn2', 'Zayıf ▼') : null,
     );
     e.style.setProperty('--c', ELEM[m.el].c);
     e.style.setProperty('--d', ELEM[m.el].d);
     let ht;
     e.addEventListener('pointerdown', () => {
-      ht = setTimeout(() => this.say(`<b>${m.n}</b>: ${m.d}`, 3), 380);
+      ht = setTimeout(() => this.say(`<b>${m.n}</b>${m.pow ? ` (${TUR[m.tr].n})` : ''}: ${m.d}`, 3), 380);
     });
     for (const x of ['pointerup', 'pointerleave', 'pointercancel']) e.addEventListener(x, () => clearTimeout(ht));
     return tap(e, f);
@@ -456,7 +464,7 @@ export class BattleScene {
   }
   bag(k) {
     const ids = Object.keys(ITEMS).filter(
-      i => S.inv[i] > 0 && (k === 'bond' ? ITEMS[i].use === 'bag' : ITEMS[i].use !== 'bag' && ITEMS[i].use !== 'takas' && !ITEMS[i].lvl),
+      i => S.inv[i] > 0 && (k === 'bond' ? ITEMS[i].use === 'bag' : ITEMS[i].use !== 'bag' && ITEMS[i].use !== 'takas' && !ITEMS[i].lvl && !ITEMS[i].gel),
     );
     const sh = h('div', 'shade'),
       close = () => {
@@ -673,18 +681,18 @@ export class BattleScene {
     this.say(`<b>${nameOf(this.B.cur(s))}</b> kendini kolluyor!`, 1.1);
     await this.kollaGor(s);
   }
-  async e_hit({ s, m, n, ab, k, cr, g, b, ah, sav }) {
+  async e_hit({ s, m, n, ab, k, tr, cr, g, b, ah, sav }) {
     const t = 1 - s;
     if (b) this.nefesTut(s, 0);
     this.shot(m.an === 'nefes' ? 'idle' : 'yan', t);
     await strike(this, s, m);
     this.card(s);
     if (!s) this.ahenkGor(t, ah);
-    await this.carpti(t, { m, n, ab, k, cr, g: s === 1 ? (sav && g < 2 ? 2 : g) : 1 });
+    await this.carpti(t, { m, n, ab, k, tr, cr, g: s === 1 ? (sav && g < 2 ? 2 : g) : 1 });
     if (b && sav) this.num(t, 'Karşıladın!', 'heal');
   }
   /** darbenin karşıdaki etkisi: g savunma derecesi */
-  async carpti(t, { m, n, ab, k, cr, g }) {
+  async carpti(t, { m, n, ab, k, tr, cr, g }) {
     const d = this.A[t],
       can = stats(this.ct(t)).can,
       son = n > 0 && this.ct(t).hp <= 0,
@@ -701,7 +709,7 @@ export class BattleScene {
     G.shake = Math.max(G.shake, (k > 1 ? 0.2 : 0.1) + (cr ? 0.14 : 0) + Math.min(0.2, (n / can) * 0.4));
     if (SET.titre && (cr || k > 1 || m.cost > 2)) buzz(cr ? 60 : 30);
     if (ab) this.num(t, 'Kalkan −' + ab, 'wk');
-    if (n) this.num(t, n, cr ? 'cr' : k > 1 ? 'big' : k < 1 ? 'wk' : '', cr ? 'Can alıcı!' : k > 1 ? 'Çok etkili!' : k < 1 ? 'Pek etkili değil' : '');
+    if (n) this.num(t, tr ? [icon(TUR[tr].ic), String(n)] : n, 't' + tr + ' ' + (cr ? 'cr' : k > 1 ? 'big' : k < 1 ? 'wk' : ''), cr ? 'Can alıcı!' : k > 1 ? 'Çok etkili!' : k < 1 ? 'Pek etkili değil' : '');
     this.card(t);
     if (son) this.yavasla(0.24, 330);
     else if (cr || m.pow > 110) this.yavasla(0.25, 90);
@@ -864,8 +872,9 @@ export class BattleScene {
   async e_xp({ gain }) {
     for (const g of gain) {
       this.xp = this.xp || new Map();
-      const q = this.xp.get(g.c) || { c: g.c, from: g.from, n: 0, nw: [] };
+      const q = this.xp.get(g.c) || { c: g.c, from: g.from, n: 0, nw: [], em: [0, 0, 0, 0, 0, 0] };
       q.n += g.n;
+      for (const [i, v] of g.em || []) q.em[i] += v;
       for (const u of g.ups) q.nw.push(...u.nw);
       this.xp.set(g.c, q);
     }
@@ -1048,7 +1057,7 @@ export class BattleScene {
           f.style.width = (q.c.xp / need(q.c.lv)) * 100 + '%';
         }
       }, 350);
-      return h('div', 'xr', pic(q.c.sp, 'disc', { sh: q.c.sh }), h('div', '', h('div', '', nameOf(q.c), ' ', lv), b), h('span', '', '+' + q.n + ' den.'), up);
+      return h('div', 'xr', pic(q.c.sp, 'disc', { sh: q.c.sh }), h('div', '', h('div', '', nameOf(q.c), ' ', lv, emekSatir(q.em)), b), h('span', '', '+' + q.n + ' den.'), up);
     });
     const sh = h('div', 'shade');
     sh.style.background = 'rgba(26,16,48,.28)';
@@ -1058,7 +1067,7 @@ export class BattleScene {
         'panel modal res',
         h('h2', '', baslik),
         ek,
-        rows,
+        h('div', 'resl', rows),
         h('p', '', icon('akce'), ` ${pay} akçe kazandın.${this.xpk > 1 ? ` ${this.xpNot || 'Huzur bereketi'}: +%${Math.round((this.xpk - 1) * 100)} tecrübe.` : ''}`),
         h(
           'div',
@@ -1085,7 +1094,7 @@ export class BattleScene {
         sh = h('div', 'shade');
       sh.style.background = 'rgba(26,16,48,.3)';
       const p = pic(c.sp, 'disc', { sh: c.sh });
-      p.style.cssText += 'width:8.5rem;height:8.5rem;margin:0 auto .5rem';
+      p.style.cssText += 'width:7rem;height:7rem;margin:0 auto .3rem';
       sh.append(
         h(
           'div',
@@ -1093,6 +1102,7 @@ export class BattleScene {
           p,
           h('h2', '', sp.n + (c.sh ? ' ✦' : '')),
           h('p', '', h('b', '', sp.t), h('br'), sp.d),
+          h('div', 'ykr', cevherTag(c), h('span', '', h('b', '', HUY[c.huy].n), ' huylu'), h('span', '', h('b', '', MARIFET[c.mr].n))),
           h('p', '', w === 'team' ? 'Takımına katıldı!' : "Takımın dolu; Ottomon Bahçesi'ne gitti."),
           h(
             'div',

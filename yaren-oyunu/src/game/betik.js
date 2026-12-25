@@ -6,10 +6,11 @@ import { Actor } from '../gfx/models.js';
 import { KARSI, duyguBul } from '../gfx/jest.js';
 import { glowSprite } from '../gfx/fx.js';
 import { S, SET, addYaren, avgLv, fl, give, healAll, set } from './state.js';
-import { MAX_LV, make, nameOf, stats } from './rules.js';
+import { MAX_LV, ciftPay, make, nameOf, stats } from './rules.js';
 import { SPECIES } from '../data/species.js';
 import { REISLER, TR, reisPay, arasSp, starters, teamOf } from '../data/trainers.js';
 import { P, STORY } from '../data/story.js';
+import { MACUN } from '../data/items.js';
 import { btn, elTag, h, icon, pic, root } from '../ui/dom.js';
 import { ask, cine, closeDialog, fade, itemToast, modal, say, toast } from '../ui/hud.js';
 import { ring } from '../ui/ring.js';
@@ -215,9 +216,13 @@ export const A = (F.A = {
       await F.defeat();
       return false;
     }
+    const ilk = !fl('t_' + k);
     set('t_' + k);
     F.camFix && F.camUp(0, true);
     await fade(0);
+    // ilk zaferin armağanı: bekçilerden cila, öbürlerinden ara sıra macun
+    if (ilk && t.boss) A.give('cila', 1);
+    else if (ilk && Math.random() < 0.3) A.give(MACUN[(Math.random() * 6) | 0], 1);
     F.save();
     return true;
   },
@@ -237,6 +242,11 @@ export const A = (F.A = {
       T = k ? TR[k] : null,
       yen = k || 'cift_' + (t.reis || t.foes[0][0]),
       foes = k ? teamOf(T, S.st, make) : t.foes.map(f => (Array.isArray(f) ? make(...f) : f));
+    for (const c of foes)
+      if (c.boss) {
+        c.boss *= ciftPay(c.lv);
+        c.hp = stats(c).can;
+      }
     const x = await runBattle(
       ciftKur(
         {
@@ -421,7 +431,7 @@ export const A = (F.A = {
       root().append(sh);
     });
     S.st = starters[pick];
-    const c = make(S.st, 5, { huy: 'sicak' });
+    const c = make(S.st, 5, { mr: 'sicak', huy: SPECIES[S.st].eg === 'f' ? 'cesur' : 'hayalci', cv: [22, 24, 24, 20, 20, 22].map(v => v + Math.floor(Math.random() * 7)) });
     addYaren(c);
     set('starter');
     music('bag_jingle', { once: true });
@@ -708,6 +718,7 @@ export const A = (F.A = {
       if (n % 5 === 0) {
         A.give('ceviz', 2);
         A.give('mesir', 1);
+        A.give('cila', 1);
         healAll();
         await A.say(P.gece, 'Reisin gecesi bitti. Birer bardak çay için, ottomonların soluklansın.');
       }
@@ -754,7 +765,9 @@ const tut = (b, B) => {
         ? 'Temel vuruş <b>Işık</b> doldurur, güçlü hareketler Işık harcar.'
         : B.round === 2
           ? 'Alttaki renkli çubuk <b>Uyum</b>. Dolunca Ottomon Nefesi açılır!'
-          : null;
+          : B.round === 3
+            ? 'Yumruk simgesi <b>fiziksel</b>, yıldız simgesi <b>yetenek</b> hareketidir. Kartlara dokun, güçlü yanları gör!'
+            : null;
   if (m) b.say(m, 5);
 };
 async function walkTo(n, x, z, ry, rm) {

@@ -3,6 +3,7 @@ import { S, fl } from './state.js';
 import { icon } from '../ui/dom.js';
 import { say, toast } from '../ui/hud.js';
 import { sfx } from '../audio.js';
+import { asil } from './rules.js';
 export const Mektup = {
   async mektuplar() {
     if (!S.v11) await this.mektup();
@@ -11,6 +12,27 @@ export const Mektup = {
     if (!S.v14) await this.mektup14();
     if (!S.v20) await this.mektup20();
     if (!S.v21) await this.mektup21();
+    if (!S.v22) await this.mektup22();
+  },
+  /** 2.1 ve öncesi: cevher, emek, huy ve marifet geldi */
+  async mektup22() {
+    S.v22 = 1;
+    if (!fl('starter')) return;
+    await this.run(async () => {
+      sfx('esya');
+      await say(null, 'Bir baykuş omzuna kondu. Pençesinde küçük bir kese ve Nuri Dede\'nin el yazısı var:');
+      await say(null, '"Her ottomon başkadır evladım. Kiminin pençesi kuvvetlidir, kiminin ışığı. Artık vuruşların kimi fiziksel, kimi yetenek vuruşu."');
+      await say(null, '"Doğuştan bir cevheri, savaştıkça biriken bir emeği, kendine göre bir huyu ve bir marifeti var. Menüde ottomonuna dokun, Gelişim sayfasını aç."');
+      await say(null, '"Kesede birkaç macun, bir cila, bir de huy çayı var. Dostlarının eski alın teri de boşa gitmedi: hepsinin emeği yazıldı."');
+      const L = [...S.team].sort((a, b) => b.lv - a.lv)[0];
+      const g = this.A.odul([
+        [L && asil(L) === 'yet' ? 'tilsim_macunu' : 'kuvvet_macunu', 3],
+        ['cila', 1],
+        ['huy_cayi', 1],
+      ]);
+      g();
+    });
+    this.save();
   },
   /** 2.0 ve öncesi: yarenlerin adı ottomon oldu */
   async mektup21() {

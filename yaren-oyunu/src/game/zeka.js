@@ -2,7 +2,7 @@
 import { MOVES } from '../data/moves.js';
 import { SPECIES } from '../data/species.js';
 import { eff } from '../data/elements.js';
-import { stats } from './rules.js';
+import { asil, stats } from './rules.js';
 /** ai: 0 yabani · 1 acemi · 2 usta · 3 bekçi · 4 bin bir gece / Usta zorluğu */
 const OYNAK = [0, 0.9, 0.5, 0.25, 0.12];
 /** zorluk: 0 Masal, 1 Yolcu, 2 Usta */
@@ -75,6 +75,8 @@ export function hamleSec(b, S, H) {
     return { t: 'move', id: L[0].id, h: hd };
   }
   const akil = ai >= 2,
+    as = asil(c),
+    vur = m => (m.self[as] ? as : null),
     gelen = akil ? b.gelir() : 0,
     tehlike = akil && gelen >= c.hp,
     omur = gelen ? c.hp / gelen - 0.6 : 2,
@@ -119,7 +121,7 @@ export function hamleSec(b, S, H) {
         s = 0;
         if (m.heal) s += h < 0.45 ? 0.95 : 0;
         if (m.shield) s += S.sh ? 0 : 0.42;
-        if (m.self) s += (m.self.guc ? (S.sg.guc < 2 ? 0.4 : 0) : 0.12) * (h > 0.5 ? 1 : 0.4);
+        if (m.self) s += (vur(m) ? (S.sg[vur(m)] < 2 ? 0.4 : 0) : 0.12) * (h > 0.5 ? 1 : 0.4);
         if (m.en) s += S.en < 3 ? 0.42 : 0;
         if (m.st) s += d.st ? 0 : 0.5 * m.st[1];
         if (m.foe) s += S.f2 ? 0.05 : 0.32;
@@ -128,7 +130,7 @@ export function hamleSec(b, S, H) {
         const rahat = !oldur && !tehlike;
         if (m.heal) s += h < 0.5 && gelen < c.hp + M * m.heal * 0.9 ? 1.05 - h * 0.4 : 0;
         if (m.shield) s += S.sh || h < 0.2 ? 0 : (oldur ? 0.2 : 0.5) + (o.S.uy >= 90 ? 0.35 : 0);
-        if (m.self) s += rahat && h > 0.5 ? (m.self.guc ? (S.sg.guc < 2 ? 0.62 : 0) : m.self.sav && S.sg.sav < 2 ? 0.3 : 0.1) : 0;
+        if (m.self) s += rahat && h > 0.5 ? (vur(m) ? (S.sg[vur(m)] < 2 ? 0.62 : 0) : (m.self.sav && S.sg.sav < 2) || (m.self.dir && S.sg.dir < 2) ? 0.3 : 0.1) : 0;
         if (m.en) s += rahat && S.en < 3 ? 0.5 : 0;
         if (m.st) s += d.st || oldur ? 0 : 0.85 * m.st[1] * (dh > 0.45 ? 1 : 0.4);
         if (m.foe) s += oldur || S.f2 ? 0.03 : 0.46 * (dh > 0.5 ? 1 : 0.5);

@@ -5,6 +5,7 @@ import { MOVES } from '../data/moves.js';
 import { SPECIES } from '../data/species.js';
 import { STATUS } from '../data/elements.js';
 import { h, tap, btn, pic, elIcon, root, icon } from './dom.js';
+import { turIc } from './gelisim.js';
 export function yarenRow(c, f, o = {}) {
   const M = stats(c),
     k = c.hp / M.can,
@@ -28,6 +29,7 @@ export function yarenRow(c, f, o = {}) {
         'div',
         'tags',
         SPECIES[c.sp].el.map(e => elIcon(e, 'sm')),
+        SPECIES[c.sp].eg === 'k' ? [turIc('f'), turIc('y')] : turIc(SPECIES[c.sp].eg),
       ),
     ),
     f,
@@ -75,7 +77,7 @@ export function moveRow(id, f, on) {
       'mvl' + (on ? ' on' : ''),
       elIcon(m.el),
       h('div', '', m.n, h('small', '', m.d)),
-      h('span', 'pw', m.pow ? 'Güç ' + m.pow : 'Destek', h('br'), m.cost ? m.cost + ' Işık' : '+1 Işık'),
+      h('span', 'pw', m.pow ? [turIc(m.tr), ' ' + m.pow] : 'Destek', h('br'), m.cost ? m.cost + ' Işık' : '+1 Işık'),
     ),
     f || (() => {}),
     f ? 'tik' : null,
