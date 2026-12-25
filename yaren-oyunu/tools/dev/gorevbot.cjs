@@ -68,7 +68,8 @@ const sayfa = () => {
     const h = g.K.hedef(),
       t = (h && [h.x, h.y]) || g.iz?.();
     B.IN.x = B.IN.y = 0;
-    if (g.K.yakin() && gt > 6 && F.near) return F.action();
+    const yk = g.K.yakin();
+    if (yk && gt > 6 && F.near && (!h || !yk.q || hyp(yk.q.x - h.x, yk.q.z - h.y) < 0.6)) return F.action();
     if (!t || document.querySelector('.kvb.uy,.kvb.es')) return;
     const d = hyp(t[0] - F.p.x, t[1] - F.p.z),
       n = d > 2 && F.yon && hyp(F.yon.x - t[0], F.yon.z - t[1]) < 1 && F.ilk ? F.ilk : t;

@@ -24,6 +24,7 @@ exports.kur = async (p, o = {}) => {
         if (!F.busy && !F.auto) { IN.x = IN.y = 0; if (++H.bos > 8) return 'bitti'; } else H.bos = 0;
         if (window.__bt && !o.savas) { const b = window.__bt; if (b.pickA) { window.__bt = null; const q = b.B; for (const s of q.S || []) { } H.gun.push('savaş'); return 'savas'; } }
         if (window.__cr && document.querySelector('.credits')) { if ((H.cr = (H.cr || 0) + 1) > 60) window.__cr(); continue; }
+        window.__sinavGec = 1; // fener sınavlarını h_sinav.cjs oynatır
         if (window.__ring) { const R = window.__ring; if (R.r() - R.T0 < 6) R.hit(); continue; }
         const G_ = window.__gez, m = window.__mini, op = document.querySelector('.opts .btn'), sh = [...document.querySelectorAll('#ui .shade')].pop();
         if (m) { if (H.mini !== m) { H.mini = m; H.mt = 0; H.gun.push('oyun:' + m.ad); return 'mini'; } H.mt += 1 / f; if (m.ad === 'ezgi' ? m.sira() >= 0 && i % 8 === 0 : false) m.vur(m.sira()); else if (m.ad === 'uyanik') { if (i % 24 === 0) m.bas(); } else if (m.ad !== 'ezgi' && H.mt > .6) { H.mt = -9; m.coz(); } continue; }
@@ -32,7 +33,7 @@ exports.kur = async (p, o = {}) => {
         if (sh) { const g = sh.querySelector('.btn.gold') || sh.querySelector('.btn'); if (o.kart && !H.kf) { H.kf = 1; return 'kart'; } H.kf = 0; if (g) bas(g); continue; }
         if (G_ && F.serbest) {
           if (H.gez !== G_) { H.gez = G_; H.tk = 0; H.gun.push('gezi:' + G_.o.t); H.gt = 0; } H.gt += 1 / f; if (o.foto && !G_.f && H.gt > 1.4) { G_.f = 1; return 'gez'; }
-          const y = G_.K.yakin(); if (y && H.gt > .3 && F.near) { IN.x = IN.y = 0; F.action(); continue; }
+          const y = G_.K.yakin(), hd = G_.K.hedef(); if (y && H.gt > .3 && F.near && (!hd || !y.q || hyp(y.q.x - hd.x, y.q.z - hd.y) < .6)) { IN.x = IN.y = 0; F.action(); continue; }
           const q = G_.K.hedef() || (G_.o.bitti ? null : null); let t = q && [q.x, q.y];
           if (!t && G_.iz) t = G_.iz(); if (!t) continue; const dx = t[0] - F.p.x, dz = t[1] - F.p.z, d = hyp(dx, dz), kv = document.querySelector('.kvb.uy,.kvb.es');
           if (kv) { IN.x = IN.y = 0; hiz = 0; continue; } let a = Math.atan2(dx, dz) + (H.sap || 0); IN.x = Math.sin(a - F.cam.yaw); IN.y = Math.cos(a - F.cam.yaw);
