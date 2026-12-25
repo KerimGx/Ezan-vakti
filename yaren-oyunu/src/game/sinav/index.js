@@ -4,5 +4,7 @@ import './teras.js';
 import './vadi.js';
 import './magara.js';
 import './doruk.js';
+import './kale.js';
+import './koy.js';
 import './tas.js';
 export * from './cekirdek.js';

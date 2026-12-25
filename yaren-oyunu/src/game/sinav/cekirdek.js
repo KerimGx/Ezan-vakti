@@ -1,7 +1,7 @@
 // Fener sınavları: ortak düzen. Kart → 3-2-1 → oyun → ara noktadan yeniden dene / bırak → yıldızlı sonuç
 // Bir sınav = sinavEkle('f_ova', { ad, ic, soz, nasil, yar, ara, sure, hata, kur(E), basla(E, n), kare(E, dt) }). Bütün oynanış kare() içindedir (bekleme yok)
 import * as THREE from 'three';
-import { G, damp, dampA, wait } from '../../core.js';
+import { G, damp, dampA, toScreen, wait } from '../../core.js';
 import { U } from '../../gfx/materials.js';
 import { rng } from '../../world/kit.js';
 import { GUN } from '../../world/gun.js';
@@ -14,10 +14,12 @@ import { btn, h, icon, pic, root, tap } from '../../ui/dom.js';
 import { IN, cine, closeDialog, fade, itemToast, say } from '../../ui/hud.js';
 import { music, muzikVar, sesVar, sfx } from '../../audio.js';
 import { Arac } from './arac.js';
-import { yolda } from './yol.js';
+import { acik, yolBul, yolda } from './yol.js';
 const hyp = Math.hypot,
   kis = (x, a, b) => Math.max(a, Math.min(b, x));
-const tmpY = [0, 0, 0];
+const tmpY = [0, 0, 0],
+  isP = new THREE.Vector3(),
+  isS = { x: 0, y: 0, v: 0 };
 export const SINAV = {};
 export const sinavEkle = (f, t) => (SINAV[f] = { f, ara: 3, sure: 120, hata: 2, canAd: 'Alev', canIc: 'koz', ...t });
 /** kayıt: { y yıldız, t en iyi süre, h en az hata, n deneme, k üst üste yenilgi } */
@@ -153,6 +155,41 @@ export class Sinav extends Arac {
       q = yolda(this.izL, u + on, tmpY);
     this.kk.yaw = Math.atan2(q[0] - p.x, q[1] - p.z) + Math.PI;
   }
+  /** ekran dışında kalan hedefleri kenarda gösteren oklar. L: [{ x, y, z, c }] */
+  isaret(L) {
+    if (this.hizli || !this.el) return;
+    this.oklar = this.oklar || [];
+    const W = innerWidth,
+      H = innerHeight,
+      m = Math.min(W, H) * 0.13;
+    for (let i = 0; i < Math.max(L.length, this.oklar.length); i++) {
+      let e = this.oklar[i];
+      const q = L[i];
+      if (!e) {
+        e = this.oklar[i] = h('div', 'so', icon('yukari'));
+        this.el.append(e);
+      }
+      if (!q) {
+        e.style.opacity = 0;
+        continue;
+      }
+      const s = toScreen(isP.set(q.x, q.y, q.z), isS),
+        on = s.v && s.x > m * 0.6 && s.x < W - m * 0.6 && s.y > m * 1.6 && s.y < H - m * 0.4;
+      e.style.opacity = on ? 0 : 1;
+      if (on) continue;
+      let dx = s.x - W / 2,
+        dy = s.y - H / 2;
+      if (!s.v) {
+        // arkada kalan hedef: kameraya göre yön
+        const a = Math.atan2(q.x - F.p.x, q.z - F.p.z) - Math.atan2(F.p.x - G.cam.position.x, F.p.z - G.cam.position.z);
+        dx = -Math.sin(a);
+        dy = -Math.cos(a);
+      }
+      const k = Math.min((W / 2 - m) / (Math.abs(dx) || 1), (H / 2 - m * (dy < 0 ? 2.1 : 1)) / (Math.abs(dy) || 1));
+      e.style.color = q.c || '#ffe08a';
+      e.style.transform = `translate(${W / 2 + dx * k}px,${H / 2 + dy * k}px) translate(-50%,-50%) rotate(${Math.atan2(dx, -dy)}rad)`;
+    }
+  }
   /** sabit meydan kamerası: o ortası, bütün alan ekranda; kahramanı hafifçe izler */
   meydan(o, { d = 19, pitch = 0.92, yaw = 0, iz = 0.3, dy = 0 } = {}) {
     this.kk = { yaw, pitch, d: 8 };
@@ -160,6 +197,7 @@ export class Sinav extends Arac {
     if (this.hizli) return;
     this.md = { o, d, pitch, yaw, iz, y: this.W.height(o[0], o[1]) + dy };
     F.camFix = { p: new THREE.Vector3(), l: new THREE.Vector3(), k: 5 };
+    this.ayak = this.ayak || this.halka(0.62, '#fff2c0', { a: 0.85, w: 0.13, n: 24 });
     this.mdKare();
     F.camUp(1, true);
   }
@@ -170,6 +208,7 @@ export class Sinav extends Arac {
     const x = m.o[0] + (F.p.x - m.o[0]) * m.iz,
       z = m.o[1] + (F.p.z - m.o[1]) * m.iz,
       c = Math.cos(m.pitch) * m.d;
+    this.ayak.koy(F.p.x, F.p.z);
     f.l.set(x, m.y + 0.5, z);
     f.p.set(x + Math.sin(m.yaw) * c, m.y + Math.sin(m.pitch) * m.d, z + Math.cos(m.yaw) * c);
   }
@@ -742,5 +781,5 @@ eklenti({
 export const TAS = { konus: null };
 const tasKonus = t => TAS.konus(t);
 window.__sinavDur = () => AKT?.duraklat();
-window.__sinavlar = { Sinav, SINAV, kayit: sinavKayit };
+window.__sinavlar = { Sinav, SINAV, kayit: sinavKayit, yolBul, acik };
 export { ELEM, kis };

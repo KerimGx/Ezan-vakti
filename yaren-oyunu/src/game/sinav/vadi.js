@@ -364,6 +364,8 @@ sinavEkle('f_vadi', {
         if (d.dp.x !== h.x || d.dp.z !== h.z) d.dp.koy(h.x, h.z);
       }
     }
+    const hh = H[d.i];
+    E.isaret(hh ? [{ x: hh.x, y: hh.y0, z: hh.z }] : []);
     d.golge.koy(b.x, b.z);
     for (const k of d.Q) {
       const x = k.m.position.x,

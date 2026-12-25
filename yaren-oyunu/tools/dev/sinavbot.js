@@ -234,7 +234,94 @@
       P.bt = E.zaman + 0.25 + P.tep;
     }
   };
-  window.SB = { BOT, PROF, git, yon, dur, bas, karar, yolda, fark, g, IN };
+  BOT.f_kale = (E, P) => {
+    const d = E.d,
+      p = E.p,
+      m = d.M[E.nokta],
+      T = window.__sinavlar.SINAV.f_kale,
+      gor = (x, z, q, pay = 0.6) => d.G.some(g => T.gorur(E, g, x, z, q, pay)),
+      once = P.kn !== E.nokta + ':' + E.yen;
+    if (once) {
+      P.kn = E.nokta + ':' + E.yen;
+      P.ps = 0;
+      P.yol = null;
+    }
+    if (d.an && hyp(m.x - p.x, m.z - p.z) < 1.4) {
+      // mühürde: bakış yaklaşıyorsa kaç
+      if (!(P.ps > E.zaman)) {
+        P.ps = E.zaman + P.tep;
+        P.kac = r() > P.hata * 2 && (gor(p.x, p.z, 0.45) || gor(p.x, p.z, 0));
+      }
+      if (!P.kac) {
+        dur();
+        bas(E, 1);
+        return;
+      }
+    }
+    bas(E, 0);
+    if (P.ps > E.zaman) return;
+    P.ps = E.zaman + P.tep * 0.6;
+    // sekiz yöne ve durmaya puan ver: hedefe yaklaşsın, bakışa girmesin
+    if (P.hh !== d.h) {
+      P.hh = d.h;
+      P.sb = E.zaman;
+      P.en = 1e9;
+    }
+    const L = window.SB.yolBul(E.W, [p.x, p.z], d.h) || [d.h],
+      h = L[Math.min(L.length - 1, 3)];
+    if (L.length < P.en - 1) {
+      P.en = L.length;
+      P.sb = E.zaman;
+    }
+    // uzun süre ilerleyemezse sabrı taşar, bir süre göze alır
+    if (E.zaman - P.sb > 7) {
+      P.goze = E.zaman + 1.6;
+      P.sb = E.zaman;
+    }
+    const an = P.goze > E.zaman || r() < P.hata;
+    let b = null,
+      bs = -1e9;
+    for (let i = -1; i < 12; i++) {
+      const a = (i / 12) * 2 * PI,
+        v = i < 0 ? 0 : 4.2,
+        x1 = p.x + S(a) * v * 0.35,
+        z1 = p.z + C(a) * v * 0.35,
+        x2 = p.x + S(a) * v * 0.8,
+        z2 = p.z + C(a) * v * 0.8;
+      if (i >= 0 && !window.SB.acik(E.W, x1, z1, 0.4)) continue;
+      let s = -hyp(h[0] - x2, h[1] - z2) * 0.55;
+      if (!an) s -= (gor(x1, z1, 0.35) ? 6 : 0) + (gor(x2, z2, 0.8) ? 4 : 0) + (gor(x2, z2, 1.5) ? 1 : 0);
+      if (s > bs) {
+        bs = s;
+        b = i < 0 ? null : a;
+      }
+    }
+    if (b == null) dur();
+    else yon(b + g() * P.sap * 0.6, P.hiz);
+  };
+  BOT.son = (E, P) => {
+    const d = E.d,
+      p = E.p,
+      o = d.I.find(q => q.T);
+    let h = d.git ? d.kapi : o ? [o.x, o.z] : null;
+    if (P.kh2 !== (h && h.join())) {
+      P.kh2 = h && h.join();
+      P.bk = E.zaman + P.tep * 1.6 + (r() < P.hata ? 1.6 : 0);
+      P.yol = null;
+      P.ps = 0;
+    }
+    if (!h || P.bk > E.zaman) return dur();
+    if (!(P.ps > E.zaman)) {
+      P.ps = E.zaman + 0.4 + P.tep;
+      const sis = r() < P.hata ? [] : d.Q.map(q => [q.x, q.z]);
+      P.yol = window.SB.yolBul(E.W, [p.x, p.z], h, { r: 0.5, bedel: (x, z) => (sis.some(q => hyp(q[0] - x, q[1] - z) < 2.8) ? 9 : 0) }) || [h];
+      P.yi = 1;
+    }
+    while (P.yi < P.yol.length - 1 && hyp(P.yol[P.yi][0] - p.x, P.yol[P.yi][1] - p.z) < 1) P.yi++;
+    const q = P.yol[Math.min(P.yi, P.yol.length - 1)];
+    git(E, q[0], q[1], 0.35, P.hiz);
+  };
+  window.SB = { yolBul: window.__sinavlar.yolBul, acik: window.__sinavlar.acik, BOT, PROF, git, yon, dur, bas, karar, yolda, fark, g, IN };
   SB.oyna = (E, P, dt) => BOT[E.t.f]?.(E, P, dt);
   /** görüntüsüz n deneme: { ilk: ilk denemede geçme oranı, uc: üç denemede geçme, sure, hata, yildiz } */
   SB.olc = (f, prof, n, o = {}) => {

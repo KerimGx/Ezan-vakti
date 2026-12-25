@@ -181,6 +181,8 @@ h1,h2,h3,.disp{font-family:Lemonada,serif;font-weight:700;margin:0;line-height:1
 .snv .sp.u{color:#bff6ff}
 .snv .sp.g{font-size:5rem;animation-duration:.62s}
 @keyframes snvsoz{0%{opacity:0;transform:translate(-50%,-50%) scale(1.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}72%{opacity:1}100%{opacity:0;transform:translate(-50%,-80%) scale(1)}}
+.snv .so{position:absolute;left:0;top:0;opacity:0;transition:opacity .2s;filter:drop-shadow(0 .12rem .1rem rgba(31,22,54,.8))}
+.snv .so .ic{width:2.6rem;height:2.6rem;display:block;animation:bob .5s infinite alternate}
 .snv .sk{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 6rem 1.4rem rgba(226,72,58,.75)}
 .snv.vr .sk{animation:snvvur .5s both}
 .snv.az .sk{opacity:.42}
