@@ -271,6 +271,8 @@ const IC = {
   hiz: P('M2 8h9M4 12h7M2 16h9M12 5l8 7-8 7z', 'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'),
   sandik: P('M3 11a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v1h-6v-1H9v1H3zM3 13.500h6V15h6v-1.500h6V20H3z'),
 };
+/** başka dosyalardan simge ekler: { ad: '<path .../>' } */
+export const simgeEkle = o => Object.assign(IC, o);
 export const icon = (n, c = '') => {
   const s = document.createElement('span');
   s.className = 'ic ' + c;

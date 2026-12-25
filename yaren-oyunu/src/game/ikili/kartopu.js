@@ -1,6 +1,5 @@
 // Kartopu: kendi yarında siper al, topla, at. Topun yolu ortak saatten hesaplanır; isabete vurulan taraf karar verir
 import { G, damp, dampA, wait } from '../../core.js';
-import { S } from '../state.js';
 import { F } from '../field.js';
 import { eklenti } from '../eklenti.js';
 import { h, icon, tap } from '../../ui/dom.js';
@@ -510,4 +509,3 @@ etkinlik({
     };
   },
 });
-globalThis.__ik = Object.assign(globalThis.__ik || {}, { KAR: YER, hero: () => S.hero });

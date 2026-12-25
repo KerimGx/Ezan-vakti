@@ -4,3 +4,4 @@ import './takas.js';
 import './yaris.js';
 import './sinav.js';
 import './kartopu.js';
+import './saklambac.js';

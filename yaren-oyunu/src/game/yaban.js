@@ -12,14 +12,15 @@ import { runBattle } from './battle.js';
 import { cry, sfx } from '../audio.js';
 import { sec, seviye } from './canli.js';
 import { abdestBoz, huzurDus, huzurK } from './vakit.js';
-import { olay } from './eklenti.js';
+import { gecir, olay } from './eklenti.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
   r = Math.random,
   hyp = Math.hypot;
 /** arkadaş katılırsa ikili savaş, yoksa her zamanki savaş */
 export const savas = async o => {
-  const x = (await G.ark?.ortak(o)) || (await runBattle(o));
-  olay('savas', { res: x.res, foes: o.foes, tr: o.trainer, wild: !!o.wild, caught: x.caught });
+  const y = await G.ark?.ortak(o),
+    x = y || (await runBattle(o));
+  olay('savas', { res: x.res, foes: o.foes, tr: o.trainer, wild: !!o.wild, caught: x.caught, ikili: !!y });
   return x;
 };
 /** yabaninin savaş huyu: ürkekler kaçmaya, sertler öfkelenmeye yatkındır; efsane, reis ve sisliler hariç */
@@ -72,7 +73,7 @@ export const Yaban = {
       return;
     }
     const facing = (Math.sin(w.ry) * dx + Math.cos(w.ry) * dz) / (d || 1);
-    const sees = d < (AGR.has(sp) ? 7.5 : 5.5) && (facing > -0.15 || (d < 3.2 && this.spd > 3.6)) && this.grace <= 0 && !this.busy;
+    const sees = d < (AGR.has(sp) ? 7.5 : 5.5) * gecir('sezgi', 1, w, this) && (facing > -0.15 || (d < 3.2 && this.spd > 3.6)) && this.grace <= 0 && !this.busy;
     let want = 0,
       goal = null;
     if (w.st === 'kov') {
@@ -193,20 +194,24 @@ export const Yaban = {
     this.save();
   },
   bopt() {
-    return {
-      xpk: huzurK(),
-      hide: () => {
-        this.kul?.sustur();
-        this.hud.visible(false);
+    return gecir(
+      'bopt',
+      {
+        xpk: huzurK(),
+        hide: () => {
+          this.kul?.sustur();
+          this.hud.visible(false);
+        },
+        back: () => {
+          this.W.apply();
+          this.hud.visible(true);
+          this.muzik();
+          this.setFollow();
+          this.refresh();
+        },
       },
-      back: () => {
-        this.W.apply();
-        this.hud.visible(true);
-        this.muzik();
-        this.setFollow();
-        this.refresh();
-      },
-    };
+      this,
+    );
   },
   async afterBattle(res) {
     huzurDus();

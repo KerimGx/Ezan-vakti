@@ -31,6 +31,11 @@ const TABS = [
   ['gorev', 'gorev', 'Görevler'],
   ['ayar', 'ayar', 'Ayarlar'],
 ];
+/** başka dosyalardan menü sekmesi: sayfa(pg, F, go, close), acik() doğruysa görünür */
+export const sekmeEkle = (k, ic, n, sayfa, acik, sira = 3) => {
+  TABS.splice(sira, 0, [k, ic, n, acik]);
+  PAGES[k] = sayfa;
+};
 const col = (w, ...k) => {
   const e = h('div', 'col', k);
   e.style.flex = w;
@@ -65,8 +70,8 @@ export function openMenu(tab, F) {
       'menu',
       h(
         'div',
-        'tabs',
-        TABS.map(([k, i, n]) => (tb[k] = tap(h('button', 'tab', icon(i), n), () => go(k)))),
+        'tabs' + (TABS.filter(q => !q[3] || q[3]()).length > 7 ? ' cok' : ''),
+        TABS.filter(q => !q[3] || q[3]()).map(([k, i, n]) => (tb[k] = tap(h('button', 'tab', icon(i), n), () => go(k)))),
       ),
       pg,
     );
@@ -413,8 +418,8 @@ const PAGES = {
           h('div', 'dx', h('b', '', gotN()), ' bağ kuruldu'),
           h('div', 'dx', h('b', '', Object.keys(S.seen).length), ' görüldü'),
           h('div', 'dx', h('b', '', all.length), ' toplam'),
-          S.olta ? h('div', 'dx', h('b', '', balikN()), ' tür balık tutuldu') : null,
-          S.olta ? h('div', 'ln', icon('olta'), ' ' + OLTA[S.olta].n) : null,
+          S.olta ? h('div', 'dx', h('b', '', balikN()), ' tür balık tutuldu') : '',
+          S.olta ? h('div', 'ln', icon('olta'), ' ' + OLTA[S.olta].n) : '',
         );
         return;
       }

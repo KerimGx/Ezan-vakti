@@ -23,6 +23,7 @@ import { SOZ } from './ikili/soz.js';
 import { cagir as etCagir, davetGeldi } from './ikili/cekirdek.js';
 import { FENER, KILIK, UNVAN, dostVer, duzey, fenerRenk, susKare, susTemiz } from './ikili/dostluk.js';
 import { TK, takasDinle } from './ikili/takas.js';
+import { dunyaKur } from './ikili/dunya.js';
 import './ikili/index.js';
 const sayi = (v, a, b) => (Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : a);
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
@@ -480,6 +481,7 @@ export const Ark = {
     const q = this.gor;
     if (!q) return;
     this.gor = null;
+    this.binekKalk?.(q);
     q.el.remove();
     q.bl?.remove();
     for (const a of [q.a, q.f])
@@ -603,7 +605,10 @@ export const Ark = {
       E.sus = [susTemiz(FENER, u[0]), susTemiz(UNVAN, u[1]), susTemiz(KILIK, u[2]), cl(u[3] | 0, 0, 9)];
       E.bn = Array.isArray(m.bn) && SPECIES[m.bn[0]] ? [m.bn[0], m.bn[1] ? 1 : 0] : null;
       E.ky = Array.isArray(m.ky) ? [String(m.ky[0]).slice(0, 12), SPECIES[m.ky[1]] ? m.ky[1] : null] : null;
-      E.hd = m.hd && ZONES[m.hd.z] && typeof m.hd.t === 'string' ? { z: m.hd.z, x: +m.hd.x || 0, y: +m.hd.y || 0, t: m.hd.t.slice(0, 120) } : null;
+      E.hd =
+        m.hd && ZONES[m.hd.z] && typeof m.hd.t === 'string'
+          ? { z: m.hd.z, x: Number.isFinite(m.hd.x) ? m.hd.x : null, y: Number.isFinite(m.hd.y) ? m.hd.y : null, t: m.hd.t.slice(0, 120) }
+          : null;
       if (a0 !== E.ad && this.gor) this.kaldir();
       this.P?.ciz();
       return;
@@ -1463,6 +1468,7 @@ export const Ark = {
   },
 };
 takasDinle(Ark);
+dunyaKur(Ark);
 G.ark = Ark;
 window.ARK = Ark;
 document.addEventListener('visibilitychange', () => {

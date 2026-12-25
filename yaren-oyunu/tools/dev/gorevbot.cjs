@@ -45,6 +45,23 @@ const sayfa = () => {
     const ab = window.__abdest && !G.abd && [...document.querySelectorAll('.abw .btn')].find(e => /Göster/.test(e.textContent));
     if (ab) B.click(ab);
     G.abd = !!window.__abdest;
+    // binek görevi: Bin düğmesi
+    if (/Bin düğmesine/.test(F.adim?.t || '') && !F.binek && !F.busy && S.time !== G.bin) {
+      G.bin = S.time;
+      dispatchEvent(new KeyboardEvent('keydown', { key: 'b', code: 'KeyB' }));
+    }
+    // ocak: ilk hazır tarifi bir kez pişirir, sofrayı kurar, çıkar
+    const pis = S.n.pisir || 0,
+      oc = document.querySelector('.ocp .btn.gold:not(.off)');
+    if (oc && G.pis !== pis) {
+      G.pis = pis;
+      B.click(oc);
+    } else if (document.querySelector('.ocp') && window.__ocakKapat) window.__ocakKapat();
+    const yl = document.querySelector('.shade .modal .yld') && document.querySelector('.shade .modal .btn.gold');
+    if (yl) {
+      G.pis = S.n.pisir || 0;
+      B.click(yl);
+    }
     if (G.soru && /Yok, öyle değil/.test(document.querySelector('.dlg')?.textContent || '')) {
       G.cev[G.soru] = (G.cev[G.soru] || 0) + 1;
       G.soru = null;
@@ -112,9 +129,9 @@ const sayfa = () => {
     const m0 = metin(),
       z0 = F.zone,
       y0 = F.yon;
-    if (!y0) return G.uyar(`YÖN YOK → ${m0}`), false;
-    if (y0.engel) return G.uyar(`KAPALI YOL → ${m0}`), false;
-    if (y0.e && F.locked(y0.e)) return G.uyar(`KİLİTLİ GEÇİDİ GÖSTERİYOR → ${y0.e.to}`), false;
+    if (!y0) return (G.uyar(`YÖN YOK → ${m0}`), false);
+    if (y0.engel) return (G.uyar(`KAPALI YOL → ${m0}`), false);
+    if (y0.e && F.locked(y0.e)) return (G.uyar(`KİLİTLİ GEÇİDİ GÖSTERİYOR → ${y0.e.to}`), false);
     const n0 = y0.n;
     let ok = await B.adv(12, () => F.kalanYol != null || F.busy);
     if (!ok) G.uyar(`YÜRÜNEBİLİR YOL YOK → ${m0} (${y0.x},${y0.z})`);
@@ -127,7 +144,12 @@ const sayfa = () => {
     const kim = F.npcs.find(n => hyp(n.x - y0.x, n.z - y0.z) < 1.2),
       son = () => {
         const d = hyp(F.yon?.x - F.p.x, F.yon?.z - F.p.z);
-        return F.zone !== z0 || metin() !== m0 || d < 1.4 || (F.near && d < 2.6 && (kim ? F.near.n === kim : F.near.o ? hyp(F.near.o.x - y0.x, F.near.o.z - y0.z) < 1.4 : !F.near.n));
+        return (
+          F.zone !== z0 ||
+          metin() !== m0 ||
+          d < 1.4 ||
+          (F.near && d < 2.6 && (kim ? F.near.n === kim : F.near.o ? hyp(F.near.o.x - y0.x, F.near.o.z - y0.z) < 1.4 : !F.near.n))
+        );
       };
     await G.yuru(son);
     if (F.zone === z0 && metin() === m0 && !F.busy) {
@@ -154,7 +176,7 @@ const sayfa = () => {
       if (dur()) return true;
       const m = metin() + F.zone;
       if (m === son) {
-        if (++ayni > (G.son === 'Olta At' || F.near?.q ? 60 : 5)) return G.uyar(`İLERLEMİYOR → ${metin()} son eylem: ${G.son}`), false;
+        if (++ayni > (G.son === 'Olta At' || F.near?.q ? 60 : 5)) return (G.uyar(`İLERLEMİYOR → ${metin()} son eylem: ${G.son}`), false);
       } else {
         son = m;
         ayni = 0;
@@ -164,7 +186,7 @@ const sayfa = () => {
       B.heal();
       if (!(await G.adim())) return false;
     }
-    return G.uyar('ÇOK ADIM'), false;
+    return (G.uyar('ÇOK ADIM'), false);
   };
 };
 module.exports = async (p, shot) => {
@@ -181,8 +203,12 @@ module.exports = async (p, shot) => {
       if (!k) {
         await p.evaluate(() => {
           document.querySelector('.sheet input, input').value = 'Deniz';
-          [...document.querySelectorAll('.btn')].find(e => /Masala başla/.test(e.textContent))?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
-          [...document.querySelectorAll('.btn')].find(e => /Masala başla/.test(e.textContent))?.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
+          [...document.querySelectorAll('.btn')]
+            .find(e => /Masala başla/.test(e.textContent))
+            ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
+          [...document.querySelectorAll('.btn')]
+            .find(e => /Masala başla/.test(e.textContent))
+            ?.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1 }));
         });
         await p.waitForTimeout(700);
       }
@@ -214,7 +240,8 @@ module.exports = async (p, shot) => {
       say = 0,
       bitti = 0;
     for (let i = 0; i < 160 && !bitti; i++) {
-      const d = () => p.evaluate(bit => ({ m: GB.metin(), z: F.zone, b: F.busy, x: !!S.fl[bit], env: JSON.stringify([S.money, S.inv, S.team.length + S.box.length]) }), E.BIT);
+      const d = () =>
+        p.evaluate(bit => ({ m: GB.metin(), z: F.zone, b: F.busy, x: !!S.fl[bit], env: JSON.stringify([S.money, S.inv, S.team.length + S.box.length]) }), E.BIT);
       const a = await d();
       bitti = a.x;
       if (bitti) break;
@@ -273,9 +300,31 @@ module.exports = async (p, shot) => {
       );
       console.log(id, ok ? 'GEÇTİ' : 'KALDI');
     }
-  const r = await p.evaluate(() => ({  uy: GB.uy, ad: GB.adimlar, yol: Math.round(GB.yol), kac: GB.kac, log: BOT.log.slice(-5), lv: S.team.map(c => c.lv), t: Math.round(S.time / 60) }));
+  const r = await p.evaluate(() => ({
+    uy: GB.uy,
+    ad: GB.adimlar,
+    yol: Math.round(GB.yol),
+    kac: GB.kac,
+    log: BOT.log.slice(-5),
+    lv: S.team.map(c => c.lv),
+    t: Math.round(S.time / 60),
+  }));
   console.log(r.ad.join('\n'));
-  console.log('uyarı:', r.uy.length ? '\n  ' + r.uy.join('\n  ') : 'yok', '| yol', r.yol, 'm | kaçış', r.kac, '| günlük', r.log.join(' / '), '| sv', r.lv.join(','), '|', ((Date.now() - t0) / 1000) | 0, 'sn');
+  console.log(
+    'uyarı:',
+    r.uy.length ? '\n  ' + r.uy.join('\n  ') : 'yok',
+    '| yol',
+    r.yol,
+    'm | kaçış',
+    r.kac,
+    '| günlük',
+    r.log.join(' / '),
+    '| sv',
+    r.lv.join(','),
+    '|',
+    ((Date.now() - t0) / 1000) | 0,
+    'sn',
+  );
   if (p.errs.length) console.log('HATALAR', [...new Set(p.errs)].slice(0, 6));
   if (E.YAZ) fs.writeFileSync(E.YAZ, await oku());
   await shot('son');

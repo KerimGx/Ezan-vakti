@@ -7,6 +7,7 @@ import { ET, SIRA, kayit, neden } from '../game/ikili/cekirdek.js';
 import { DUZEY, FENER, KILIK, UNVAN, duzey } from '../game/ikili/dostluk.js';
 import { HD } from '../game/ikili/takas.js';
 import { sozler } from '../game/ikili/soz.js';
+import { birlikteKisa } from '../game/ikili/dunya.js';
 export const seg = (L, v, f, c = '') => {
   const e = h(
     'div',
@@ -65,6 +66,11 @@ export function birlikteSayfa(A, ac) {
       'brb',
       h('h2', '', 'Birlikte'),
       dostRozet(() => ac('dost')),
+    ),
+    h(
+      'div',
+      'brc',
+      birlikteKisa(A).map(([n, i, f]) => tap(h('button', 'brcb', icon(i), n), f)),
     ),
     h(
       'div',
