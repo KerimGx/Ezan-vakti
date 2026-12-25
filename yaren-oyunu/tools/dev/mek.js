@@ -561,3 +561,81 @@ window.pano = id => {
   W.dispose();
   return b ? [b.x, b.z, b.ry, b.c].map(v => +v.toFixed(2)) : null;
 };
+window.suengel = (id, L) => {
+  const W = new World(id),
+    o = L.map(([x, z]) => ({
+      x,
+      z,
+      ok: suGecer(W, x, z),
+      der: +W.depth(x, z).toFixed(2),
+      h: +W.height(x, z).toFixed(2),
+      wy: W.Z.water.y,
+      c: W.cols.filter(c => hyp(c.x - x, c.z - z) < c.r + 4).map(c => [c.x, c.z, c.r].map(v => +v.toFixed(1)).join()),
+    }));
+  W.dispose();
+  return o;
+};
+/** açık deniz yarışı: şamandıralar arasında kapalı ayaklar için en az sayıda ara halka bulur → { ayak: [[x, z], …] } */
+window.turayak = id => {
+  const W = new World(id),
+    T = YER2[id].tur,
+    h = 1.5,
+    n = 121,
+    X = i => (i - 60) * h,
+    A = new Uint8Array(n * n),
+    out = {};
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) A[j * n + i] = suGecer(W, X(i), X(j), 2.3) ? 1 : 0;
+  const duz = (a, b, r = 1.9) => {
+    const L = hyp(b[0] - a[0], b[1] - a[1]);
+    for (let d = 0; d < L; d += 0.6) if (!suGecer(W, a[0] + ((b[0] - a[0]) * d) / L, a[1] + ((b[1] - a[1]) * d) / L, d < 3 || L - d < 3 ? 1.1 : r)) return false;
+    return true;
+  };
+  T.forEach((a, t) => {
+    const b = T[(t + 1) % T.length];
+    if (duz(a, b)) return;
+    // Dijkstra
+    const D = new Float32Array(n * n).fill(1e9),
+      P = new Int32Array(n * n).fill(-1),
+      ix = q => Math.round(q[1] / h + 60) * n + Math.round(q[0] / h + 60),
+      s = ix(a),
+      e = ix(b),
+      Q = [s],
+      K = new Uint8Array(n * n);
+    D[s] = 0;
+    while (Q.length) {
+      let m = 0;
+      for (let q = 1; q < Q.length; q++) if (D[Q[q]] < D[Q[m]]) m = q;
+      const c = Q.splice(m, 1)[0];
+      if (K[c]) continue;
+      K[c] = 1;
+      if (c === e) break;
+      for (let dj = -1; dj < 2; dj++)
+        for (let di = -1; di < 2; di++) {
+          const i = (c % n) + di,
+            j = ((c / n) | 0) + dj,
+            k = j * n + i;
+          if ((!di && !dj) || i < 0 || j < 0 || i >= n || j >= n || (!A[k] && hyp(X(i) - b[0], X(j) - b[1]) > 3 && hyp(X(i) - a[0], X(j) - a[1]) > 3)) continue;
+          const d = D[c] + hyp(di, dj);
+          if (d < D[k]) {
+            D[k] = d;
+            P[k] = c;
+            Q.push(k);
+          }
+        }
+    }
+    const yol = [];
+    for (let c = e; c >= 0; c = P[c]) yol.unshift([X(c % n), X((c / n) | 0)]);
+    const o = [];
+    let p = a;
+    for (let g = 0; g < 6 && !duz(p, b); g++) {
+      let k = yol.length - 1;
+      while (k > 0 && !(hyp(yol[k][0] - p[0], yol[k][1] - p[1]) > 4 && duz(p, yol[k]))) k--;
+      if (!k) break;
+      o.push((p = yol[k]));
+      yol.splice(0, k);
+    }
+    out[t] = o;
+  });
+  W.dispose();
+  return out;
+};

@@ -12,7 +12,7 @@ import { S, SET, fl, set } from './state.js';
 import { stats } from './rules.js';
 import { eklenti, olay } from './eklenti.js';
 import { V, hyp, ses } from './mek.js';
-import { mlz, mlzVer, tarifBilir, tarifVer } from './toplama.js';
+import { enYakinBitki, mlz, mlzVer, tarifBilir, tarifVer } from './toplama.js';
 const sin = Math.sin,
   cos = Math.cos;
 /** Fener Taşının yanında kamp ocağına uygun, boş ve düz köşe */
@@ -42,7 +42,8 @@ export const kampKac = (W, st) => [
   ...(W.Z.exits || []).map(k => [k.x, k.z, k.r + 2.5]),
   ...Object.values(W.Z.entry || {}).map(k => [k.x, k.z, 2]),
 ];
-let O = null, // bölgedeki ocak: { x, z, y, kx, kz, m, ic }
+let F0 = null,
+  O = null, // bölgedeki ocak: { x, z, y, kx, kz, m, ic }
   oy = null; // süren pişirme oyunu
 // ---------------- pişirme oyunu ----------------
 /** 1 malzemeleri at, 2 ateşi ortada tut, 3 tam kıvamında indir. Döner: 1-3 yıldız */
@@ -347,6 +348,7 @@ export const ocakBasi = async F => {
 eklenti({
   kur(F) {
     const W = F.W;
+    F0 = F;
     O = null;
     oy = null;
     const ic = OCAK_IC[F.zone];
@@ -497,7 +499,15 @@ gorevEkle({
           : (S.n.pisir || 0) <= (S.pis0 || 0)
             ? 'Fener Taşının yanındaki kamp ocağında tarhana pişir.'
             : "Otacı Safiye'ye dön.",
-  hedef: () => ({ z: 'koy', x: OT.x, y: OT.z }),
+  hedef: () => {
+    const q =
+      fl('g_ot_a') && !fl('g_ot_t') && (S.n.topla || 0) - (S.ot0 || 0) < 3
+        ? enYakinBitki('koy')
+        : fl('g_ot_t') && (S.n.pisir || 0) <= (S.pis0 || 0) && O && !O.ic && F0?.zone === 'koy'
+          ? O
+          : null;
+    return { z: 'koy', x: q ? q.x : OT.x, y: q ? q.z : OT.z };
+  },
   ileri: () => (fl('g_ot_a') && !fl('g_ot_t') ? [Math.min(3, (S.n.topla || 0) - (S.ot0 || 0)), 3] : null),
   acik: () => fl('t_aras0'),
   odul: 'Tarif defteri, kamp ocakları',

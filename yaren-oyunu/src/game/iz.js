@@ -159,13 +159,7 @@ const izSayfa = (pg, F) => {
     }
     const y0 = L.querySelector('.mizg')?.scrollTop || 0;
     L.replaceChildren(
-      h(
-        'div',
-        'ph',
-        h('h2', '', 'Kahramanlık İzleri'),
-        h('small', '', `${top} / ${A.length * 3}`),
-        al ? btn('gold sm', `Hepsini Al (${al})`, () => (izAl(F), ciz())) : '',
-      ),
+      h('div', 'ph', h('h2', '', 'İzler'), h('small', '', `${top} / ${A.length * 3} basamak`), al ? btn('gold sm', `Hepsini Al (${al})`, () => (izAl(F), ciz())) : ''),
       g,
     );
     g.scrollTop = y0;

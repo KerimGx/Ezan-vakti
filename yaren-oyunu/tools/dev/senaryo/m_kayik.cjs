@@ -129,11 +129,10 @@ module.exports = async (p, shot) => {
     for (const t of ['pointerdown', 'pointerup']) b?.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: 5, clientY: 5 }));
   });
   await p.adv(1);
-  const L = await S(() => window.F.acikTur);
+  const L = await S(() => window.F.acikYol);
   const t0 = await S(() => window.G.t);
   let g = true;
-  const ara = { 6: [29, 51], 10: [-23, 15] };
-  for (const k of [...L.slice(1), L[0]].flatMap((q, i) => (ara[i] ? [ara[i], q] : [q]))) {
+  for (const k of L) {
     const v = await git(...k, 40, { stop: 'window.__yuru()' });
     if (!v)
       console.log(

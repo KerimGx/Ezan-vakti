@@ -805,7 +805,20 @@ gorevEkle({
 // ================= açık deniz: şamandıra yarışı =================
 /** yol_ada'da başlangıç şamandırası: dokununca süreli tur */
 let acikSam = [];
-const ADA_ARA = { 6: [29, 51], 10: [-23, 15] }; // adacıkların çevresinden dolaştıran ara halkalar
+/** adacıkların ve kayaların çevresinden dolaştıran ara halkalar (tools/dev/mek.cjs turayak yol_ada) */
+const ADA_ARA = {
+  2: [[4.5, -10.5]],
+  6: [
+    [36, 45],
+    [33, 49.5],
+  ],
+  9: [[-16.5, 18]],
+  10: [
+    [-39, -4.5],
+    [-34.5, -10.5],
+  ],
+  11: [[-6, -40.5]],
+};
 eklenti({
   kur(F) {
     const L = F.W.Z.deniz && YER2[F.zone]?.tur;
@@ -813,6 +826,7 @@ eklenti({
     if (!L) return;
     acikSam = L.map(([x, z], i) => ({ m: F.W.mesh(samandira(i ? '#f0a428' : '#e8443a'), x, F.W.Z.water.y + 0.05, z), x, z }));
     F.acikTur = L;
+    F.acikYol = [...L.slice(1), L[0]].flatMap((q, i) => [...(ADA_ARA[i] || []), q]);
   },
   sil(F) {
     F.acikTur = null;
@@ -837,7 +851,7 @@ eklenti({
             ses('basla', 'unlem');
             const s0 = 120;
             parkurKur(F, {
-              no: [...L.slice(1), L[0]].flatMap((q, i) => (ADA_ARA[i] ? [ADA_ARA[i], q] : [q])),
+              no: F.acikYol,
               r: 3.4,
               sure: s0,
               renk: '#7fe0ff',

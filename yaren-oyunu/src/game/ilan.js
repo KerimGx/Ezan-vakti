@@ -468,8 +468,8 @@ const teslimEt = async (F, e) => {
   } else if (e.t === 'ulak') return ulak(F, e);
   bitir(F, e);
 };
-/** Kaf Dağında yollar dolanır, süre iki katı */
-export const ulakSure = (z, L) => Math.round((L / 5.2) * (z === 'kaf' ? 2 : 1) + 14);
+/** Kaf Dağında yollar dolanır, süre de ona göre uzar */
+export const ulakSure = (z, L) => Math.round((L / 5.2) * (z === 'kaf' ? 2.7 : 1) + 14);
 const ulak = (F, e) => {
   const Y = TOPLA_YER[e.z],
     no = e.p.map(i => [Y[i][0], Y[i][1]]);
@@ -615,7 +615,7 @@ eklenti({
           z = n ? n.z : e.y;
         const d = hyp(x - px, z - pz);
         if (d < 2.4)
-          ek(0.3 + d * 0.05, 2.4, 'Teslim Et', 'paket', async () => {
+          ek(d * 0.05 - 1, 2.4, 'Teslim Et', 'paket', async () => {
             F.face({ x, z });
             if (n)
               await say(

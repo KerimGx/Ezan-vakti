@@ -86,8 +86,10 @@ export const F = {
     const e = typeof at === 'string' ? Z.entry[at] : at || Z.spawn;
     this.ry = e.ry ?? 0;
     this.p = V(e.x, W.height(e.x, e.z), e.z);
+    let sonra = 0;
     if (at && typeof at === 'object' && !Z.deniz && this.dar()) {
       const q = Z.shrine || Z.spawn;
+      sonra = 1;
       this.p.set(q.x, W.height(q.x, q.z + 2.4), q.z + 2.4);
     }
     if ((typeof at === 'string' && !kp) || o.push) for (let q = 0; q < 30; q++) W.move(this.p, Math.sin(this.ry) * 0.22, Math.cos(this.ry) * 0.22);
@@ -136,6 +138,16 @@ export const F = {
       for (let i = 0; i < g.n; i++) balikDog(this, q, true);
     }
     her('kur', this);
+    if (sonra) {
+      // eklentinin kurduğu iskelede ya da köprüde kaydedilmişse oraya dönülür
+      const y = this.p.clone();
+      this.p.set(e.x, W.height(e.x, e.z), e.z);
+      if (this.dar()) this.p.copy(y);
+      else {
+        this.hero.position.copy(this.p);
+        if (this.follow) this.setPosFollow();
+      }
+    }
     W.apply();
     G.scene = sc;
     G.update = dt => this.update(dt);

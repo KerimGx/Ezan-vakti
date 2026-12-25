@@ -27,7 +27,8 @@ export const tarifVer = id => {
   olay('tarif', { id });
   return true;
 };
-let L = [], // bu bölgedeki bitkiler
+let F0 = null,
+  L = [], // bu bölgedeki bitkiler
   sayfa = null,
   T = null, // süren toplama
   hava = 'acik';
@@ -119,6 +120,7 @@ const al = (F, q) => {
     add: false,
   });
   olay('topla', { k: q.k, n: q.n });
+  if (fl('g_ot_a') && !fl('g_ot')) F.refresh(); // görev oku sıradaki ota dönsün
 };
 const birak = F => {
   if (!T) return;
@@ -128,6 +130,7 @@ const birak = F => {
 };
 eklenti({
   kur(F) {
+    F0 = F;
     L = [];
     T = null;
     sayfa = null;
@@ -224,3 +227,6 @@ eklenti({
   },
 });
 export const bitkiler = () => L;
+/** bölgedeyken görünen en yakın bitki */
+export const enYakinBitki = z =>
+  F0?.zone === z ? L.filter(q => gorunur(F0, q)).sort((a, b) => hyp(a.x - F0.p.x, a.z - F0.p.z) - hyp(b.x - F0.p.x, b.z - F0.p.z))[0] : null;
