@@ -35,9 +35,52 @@ const sayfa = () => {
     if (/^\d+\. geceye geç/.test(t)) return S.tower >= 5 ? 1 : 0;
     return G.cev[t] || 0;
   };
+  // sahne içi küçük oyunlar ve gezintiler: gezintide de ekrandaki yol izlenir, uyarı yanınca durulur
+  let mini = null,
+    mt = 0,
+    gz = null,
+    gt = 0,
+    en = 1e9,
+    dur = 0,
+    sap = 0;
+  const ufak = () => {
+    const m = window.__mini,
+      g = window.__gez;
+    if (m) {
+      if (m !== mini) [mini, mt] = [m, 0];
+      mt++;
+      if (m.ad === 'ezgi') m.sira() >= 0 && mt % 8 === 0 && m.vur(m.sira());
+      else if (m.ad === 'uyanik') mt % 24 === 0 && m.bas();
+      else if (mt === 14) m.coz();
+      return;
+    }
+    if (!g || !F.serbest || document.querySelector('.opts .btn')) return;
+    if (g !== gz) [gz, gt, en, dur, sap] = [g, 0, 1e9, 0, 0];
+    gt++;
+    const h = g.K.hedef(),
+      t = (h && [h.x, h.y]) || g.iz?.();
+    B.IN.x = B.IN.y = 0;
+    if (g.K.yakin() && gt > 6 && F.near) return F.action();
+    if (!t || document.querySelector('.kvb.uy,.kvb.es')) return;
+    const d = hyp(t[0] - F.p.x, t[1] - F.p.z),
+      n = d > 2 && F.yon && hyp(F.yon.x - t[0], F.yon.z - t[1]) < 1 && F.ilk ? F.ilk : t;
+    if (F.kalanYol != null ? F.kalanYol < en - 0.8 : d < en - 0.8) [en, dur, sap] = [F.kalanYol ?? d, 0, 0];
+    else if (++dur > B.f * 4) {
+      [dur, en] = [0, 1e9];
+      sap = sap > 0 ? -1.1 : 1.1;
+      if (++G.kac % 8 === 0) {
+        G.uyar(`GEZİNTİDE TAKILDI → ${g.o.t} (${t.map(v => v.toFixed(1))})`);
+        F.p.set(t[0] + 1, F.W.height(t[0] + 1, t[1]), t[1]);
+      }
+    }
+    const a = Math.atan2(n[0] - F.p.x, n[1] - F.p.z) + sap - F.cam.yaw;
+    B.IN.x = Math.sin(a);
+    B.IN.y = Math.cos(a);
+  };
   const adimla = window.STEP;
   window.STEP = (...a) => {
     adimla(...a);
+    ufak();
     const o = window.__olta;
     if (o?.hal === 'vur') o.dokun();
     else if (o?.hal === 'cek') o.tut(o.ge < 0.55 && !o.as ? 1 : 0);
