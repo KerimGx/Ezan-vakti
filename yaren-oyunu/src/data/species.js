@@ -1,4 +1,5 @@
 import { YENI } from './species2.js';
+import { USTA } from './moves.js';
 // Yaren Defteri: türler. b: [can, güç, savunma, hız]. r: bağ kolaylığı. ev: [seviye, tür]
 const S = {};
 let no = 0;
@@ -258,6 +259,22 @@ sp('anka', 'Zümrüdüanka', 'koz isik', [108, 104, 94, 100], 0.1, {
 });
 // Yeni türler (tools/yarenler.mjs → species2.js)
 for (const [id, n, el, b, r, o, m, d] of YENI) sp(id, n, el, b, r, { ...o, L: L(m), d });
+/** usta hareketleri: her tür, elementine göre 50 ile 72 arasında öğrenir (tek elementliler ikisini, çift elementliler dördünü) */
+for (const k in S) {
+  const [a, b] = S[k].el,
+    ek = b
+      ? [
+          [50, USTA[a][0]],
+          [56, USTA[b][0]],
+          [64, USTA[a][1]],
+          [70, USTA[b][1]],
+        ]
+      : [
+          [52, USTA[a][0]],
+          [64, USTA[a][1]],
+        ];
+  S[k].L = [...S[k].L, ...ek];
+}
 Object.assign(S.hamsik, { h: 'su' });
 Object.assign(S.hamsikral, { h: 'su' });
 S.karetta.h = 'kiyi';
