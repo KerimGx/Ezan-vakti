@@ -22,7 +22,7 @@ export function yerBul(e, x, y) {
     W = K.width,
     Y = K.height,
     L = [];
-  for (const q of document.querySelectorAll('.num,.grade,.bt .say:not(.no),.bt .card:not(.hide)')) {
+  for (const q of document.querySelectorAll('.num,.grade,.bt .say:not(.no),.bt .card:not(.hide),.bt:not(.busy) .cmds .mv')) {
     if (q === e) continue;
     if (q.classList.contains('num') || q.classList.contains('grade')) {
       const a = parseFloat(q.style.left),

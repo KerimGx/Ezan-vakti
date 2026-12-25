@@ -80,10 +80,11 @@ export class BattleScene {
         c.l.set(p.x * 0.34 - 0.14, 0.72 + Math.max(0, H - 1.2) * 0.3, p.z * 0.3);
       }
     }
-    this.kadraj(n === 'idle' ? null : s);
+    this.kadraj(n === 'yakin' ? s : null, n === 'yan' ? s : null);
   }
-  /** uzun yarenler de kadraja sığar: baş ya da ayak taşıyorsa bakış kaydırılır, yetmezse kamera geri çekilir. Sığan sahneye dokunmaz */
-  kadraj(s) {
+  /** uzun yarenler de kadraja sığar: baş ya da ayak taşıyorsa bakış kaydırılır, yetmezse kamera geri çekilir. Sığan sahneye dokunmaz.
+   *  s: yalnız o savaşçıya bakılır; y: yanlara taşma yalnız onun için sayılır */
+  kadraj(s, y) {
     const c = this.cT,
       f = Math.tan((G.cam.fov * Math.PI) / 360) || 0.27,
       L = [];
@@ -121,7 +122,7 @@ export class BattleScene {
             v = (y * cs - ile * sn) / (z * f);
           if (q && v > ust) ((ust = v), (der = z));
           if (!q && v < alt) alt = v;
-          yan = Math.max(yan, en / (z * f * oran));
+          if (y == null || a === this.A[y]) yan = Math.max(yan, en / (z * f * oran));
         }
       }
       if (!i) sin -= Math.min(0.36, Math.max(0, ust - 0.94) * 1.5);

@@ -89,7 +89,7 @@ export class MeydanSahne extends BattleScene {
       c.p.set(-1.9 + (r ? 0.35 : -0.3), 2.45, 7.9 + Math.max(0, H - 1.2) * 1.05);
       c.l.set(p.x * 0.42 - 0.1, 0.72 + Math.max(0, H - 1.2) * 0.3, p.z * 0.32);
     }
-    this.kadraj(s);
+    this.kadraj(n === 'yakin' ? s : null, n === 'yan' ? s : null);
   }
   // --- kurulum ---
   async run() {
