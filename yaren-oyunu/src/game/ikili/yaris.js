@@ -4,7 +4,7 @@ import { S } from '../state.js';
 import { F } from '../field.js';
 import { eklenti } from '../eklenti.js';
 import { IN } from '../../ui/hud.js';
-import { h, icon, pic } from '../../ui/dom.js';
+import { h, icon, pic, root } from '../../ui/dom.js';
 import { music, sfx, sfxYa } from '../../audio.js';
 import { rng } from '../../world/kit.js';
 import { ZONES } from '../../world/zones.js';
@@ -420,7 +420,30 @@ async function foto(O, kaz, fark) {
   yerles(bx, bz, ba);
   O.A.sabit = { x: ex, z: ez, ry: ea, pose: null };
   const uz = 5.2 + ger * 0.55;
-  F.camFix = { p: V(cx - a.tz * uz, cy + 1.7, cz + a.tx * uz), l: V(cx, cy + 1, cz), k: 60 };
+  /* önü açık taraftan çek */
+  let en = null;
+  for (const [yn, il] of [
+    [1, 0],
+    [-1, 0],
+    [1, 0.7],
+    [-1, 0.7],
+    [0, 1],
+  ]) {
+    const n = hyp(yn, il),
+      dx = (-a.tz * yn + a.tx * il) / n,
+      dz = (a.tx * yn + a.tz * il) / n;
+    let kot = il * 0.5;
+    for (let u = 1.6; u <= uz + 0.6; u += 0.5) {
+      const px = cx + dx * u,
+        pz = cz + dz * u;
+      if (F.W.cols.some(c => hyp(c.x - px, c.z - pz) < c.r + 0.35)) kot += 1;
+      if (F.W.height(px, pz) > cy + 1) kot += 1;
+    }
+    if (!en || kot < en.kot) en = { kot, dx, dz };
+  }
+  F.camFix = { p: V(cx + en.dx * uz, Math.max(cy, F.W.height(cx + en.dx * uz, cz + en.dz * uz)) + 1.7, cz + en.dz * uz), l: V(cx, cy + 1, cz), k: 60 };
+  root().classList.add('fotoda');
+  O.sil(() => root().classList.remove('fotoda'));
   O.ust.el.style.display = y.cu.style.display = y.sr.style.display = 'none';
   const e = h('div', 'ftf', h('b', '', icon('goz'), 'Fotoğraf finiş'), h('span', '', kaz < 0 ? 'Göz göze!' : `${fark.toFixed(2)} saniye`));
   O.el.append(e);
@@ -432,6 +455,7 @@ async function foto(O, kaz, fark) {
   await wait(2.6);
   O.A.sabit = null;
   F.camFix = null;
+  root().classList.remove('fotoda');
 }
 /** deneme araçları */
 globalThis.__ik = Object.assign(globalThis.__ik || {}, { PARKUR, hat, dizilis });
