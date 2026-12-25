@@ -49,7 +49,7 @@ export class Terrain {
       pts.push(q[q.length - 1]);
       let hs = pts.map(a => base(a[0], a[1]));
       for (let it = 0; it < 6; it++) hs = hs.map((h, i) => (hs[Math.max(0, i - 1)] + h * 2 + hs[Math.min(hs.length - 1, i + 1)]) / 4);
-      return { w: p.w || 1.7, pts, hs, soft: p.soft ?? 3.5, vis: p.vis !== false, min: p.min };
+      return { w: p.w || 1.7, pts, hs, soft: p.soft ?? 3.5, vis: p.vis !== false, min: p.min, max: p.max };
     });
     this.paths = paths;
     for (let j = 0; j <= N; j++)
@@ -76,6 +76,7 @@ export class Terrain {
             }
           }
           if (p.min !== undefined) bh = Math.max(bh, p.min);
+          if (p.max !== undefined) bh = Math.min(bh, p.max);
           h = lerp(h, bh, 1 - ss(p.w, p.w + p.soft, bd));
           if (p.vis) this.PD[k] = Math.min(this.PD[k], bd - p.w);
         }
@@ -125,7 +126,8 @@ export class Terrain {
       sd = col(P.sand || P.path),
       rk = col(P.rock),
       rk2 = col(P.rock2 || P.rock),
-      wl = Z.water?.y ?? -99;
+      wl0 = Z.water?.y ?? -99,
+      wa = Z.water?.at;
     const hf = THREE.DataUtils.toHalfFloat;
     for (let j = 0; j < W; j++)
       for (let i = 0; i < W; i++) {
@@ -143,6 +145,7 @@ export class Terrain {
           ny = 2 / ln;
         pos.set([x, h, z], k * 3);
         nor.set([nx / ln, ny, nz / ln], k * 3);
+        const wl = wa && Math.hypot(x - wa[0], z - wa[1]) > wa[2] ? -99 : wl0;
         const n = fbm(x * 0.07 + 3, z * 0.07 + 8, 3),
           n2 = noise(x * 0.4, z * 0.4);
         let q = mixc(mixc(g1, g2, ss(0.35, 0.65, n)), g3, ss(0.55, 0.85, noise(x * 0.11 + 40, z * 0.11)) * 0.7),

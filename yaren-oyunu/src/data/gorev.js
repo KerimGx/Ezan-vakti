@@ -22,3 +22,28 @@ export const gorevEkle = (...g) => {
 };
 export const gBitti = q => (q.bitti ? !!q.bitti() : fl(q.id));
 export const gAlindi = q => (q.alindi ? !!q.alindi() : fl(q.id + '_a'));
+/** görevin şu anki cümlesi */
+export const gMetin = q => (typeof q.t === 'function' ? q.t() : q.t) || '';
+/** alınmamış ama kulağa gelen görev mi */
+export const gAcik = q => !gAlindi(q) && !!q.acik?.();
+/** görev izlenebilir mi: bitmemiş ve ya alınmış ya da duyulmuş */
+export const gCanli = q => !gBitti(q) && (gAlindi(q) || gAcik(q));
+export const gBul = id => GOREV.find(q => q.id === id);
+/** izlenen görevin adımı: HUD ve oklar bunu gösterir ({t, s, z, x, y, k, id}) */
+export function gAdim(q) {
+  const h = q.hedef?.() || null,
+    o = { t: gMetin(q), s: q.n, z: null, x: 0, y: 0, id: q.id };
+  if (h) {
+    o.z = h.z;
+    o.x = h.x;
+    o.y = h.y;
+    o.r = h.r;
+  }
+  const k = q.ileri?.();
+  if (k && k[1] > 1) o.k = k;
+  return o;
+}
+/** hikâyenin özeti: [{ t, if }] ("Şimdiye dek"); data/gorevler.js doldurur */
+export const OZET = [];
+/** SIDE'a yazılıp kayda geçmemiş görevleri de deftere katar (gövdesi data/gorevler.js'te) */
+export const eski = { tamamla() {} };

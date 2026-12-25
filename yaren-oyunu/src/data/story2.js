@@ -328,9 +328,9 @@ Object.assign(STORY, {
         x: 2.9,
         z: -0.1,
         ry: -0.3,
-        mark: () => (fl('telli_bugun') ? null : 'konus'),
+        mark: () => (S.fl.telli_bugun === S.gun ? null : 'konus'),
         talk: async A => {
-          set('telli_bugun');
+          S.fl.telli_bugun = S.gun; // her gün yeni bir haberi olur
           await A.say(P.telli, 'Sazım var, sözüm var; gezdiğim yerden haber var.');
           A.sfx('nota' + ((r() * 4) | 0));
           await A.say(P.telli, ipucu(0));
@@ -373,6 +373,7 @@ Object.assign(STORY, {
           if (!fl('q_pazar_a')) {
             set('q_pazar_a');
             A.quest('Yetmiş santimden büyük bir balık tut.');
+            A.save();
           }
         },
       },
@@ -392,6 +393,11 @@ Object.assign(STORY, {
             await A.say(P.usta, 'Limana gelip oltasız gezmek mi? Olmaz! Al bakalım, ilk olta bendendir.');
             A.olta(1);
             await A.say(P.usta, 'Suyun kenarına git, denize dön, at. Mantar dalınca çek. Gerisi sabır.');
+            if (!fl('q_olta_a')) {
+              await A.say(P.usta, "Çınaraltı'ndaki Can da oltaya pek meraklıdır. Üç balık tut, ona anlat; sevinir.");
+              set('q_olta_a');
+              A.quest("Üç balık tut, köydeki Can'a haber ver.");
+            }
             A.save();
             return;
           }
@@ -439,6 +445,7 @@ Object.assign(STORY, {
             await A.say(P.selin, 'Senin tuttuğun türler de tanklara gelir. Kaç tür tanırsan o kadar armağan!');
             set('selin');
             A.quest("Farklı balık türleri tut, Selin'e anlat.");
+            A.save();
           }
           const k = akvSira(),
             n = balikTur();
@@ -667,11 +674,11 @@ STORY.orman = {
         await A.say(P.aras, 'Fidanlardan birini uyandırırken seni izledim. Ninni söylerken yüzün gülüyordu.');
         await A.say(P.aras, 'Neyse, duygusallık bitti! Düello!');
       },
-      post: async A => {
-        await A.say(P.aras, 'Tamam, sen yine öndesin. Ama ben de epey yol aldım, değil mi?');
-        A.give('altin_yag', 2);
-        A.give('cay', 1);
-      },
+      odul: [
+        ['altin_yag', 2],
+        ['cay', 1],
+      ],
+      post: A => A.say(P.aras, 'Tamam, sen yine öndesin. Ama ben de epey yol aldım, değil mi?'),
     },
     keeper('yaprak', [2.8, 38.4, 0.3], 'yaprak', {
       f: 'f_orman',
@@ -751,6 +758,7 @@ STORY.orman = {
         A.sfx('hazine');
         await A.say(null, 'Devrilmiş kütüğün yanında tahta saplı bir düdük buldun!');
         A.refresh();
+        A.save();
       },
     },
   ],
@@ -806,6 +814,7 @@ Object.assign(STORY, {
             await A.say(P.mese, 'Kulübenin kuzeydoğusunda devrilmiş bir kütük var, en son orada oturmuştum.');
             set('q_mese_a');
             A.quest("Ormancı Meşe'nin kuş düdüğünü bul.");
+            A.save();
           }
         },
       },
@@ -829,6 +838,7 @@ STORY.bozkir = {
   },
   npc: [
     duel('pehlivan', -21.5, 25, 0.8, {
+      mark: () => (fl('can0') ? null : fl('t_pehlivan') ? 'yildiz' : 'duel'),
       after: async A => {
         if (!fl('can0')) {
           set('can0');
@@ -1421,7 +1431,7 @@ STORY.koy.npc.push({
   z: -11.6,
   ry: 2.4,
   if: () => fl('starter'),
-  mark: () => (!fl('t_aras0') ? null : !S.olta ? 'unlem' : !fl('q_olta') && (S.n.tut || 0) >= 3 ? 'yildiz' : null),
+  mark: () => (!fl('t_aras0') || fl('q_olta') ? null : !S.olta ? 'unlem' : (S.n.tut || 0) >= 3 ? 'yildiz' : null),
   talk: async A => {
     if (!fl('t_aras0')) {
       await A.say(P.can, 'Şşş, balıkları ürkütme! Nuri Dede seni bekliyormuş, sonra yine gel.');
@@ -1559,45 +1569,54 @@ SIDE.push(
   { f: 'q_marangoz', n: 'Dişli usta', t: "Marangoz Rüstem'e bir Kunduzan göster." },
   { f: 'q_ciftlik', n: 'Çiftliğin saati', t: "Çiftçi Emine'ye bir Civcan ya da Horozan göster." },
 );
+/** kayıp fenerlerin sıradaki adımı: { t, z, x, y, k } (henüz gidilmediyse diyarın girişi) */
+export const KAYIPLAR = {
+  f_liman: {
+    n: 'Yakamoz',
+    z: 'liman',
+    ilk: "Çınaraltı'nın güneyindeki limanda kayıp bir fener var.",
+    adim: () =>
+      !S.olta && tut('liman') < 3
+        ? { t: "Limandaki Oltacı Usta'dan bir olta al.", z: 'o_olta', x: 0, y: -2.45 }
+        : tut('liman') < 3
+          ? { t: 'İskeleden üç balık tut.', x: 5, y: 15, r: 4.4, k: [tut('liman'), 3] }
+          : { t: 'Mendireğin ucundaki Piraye Kaptan ile konuş.', x: 38.8, y: 32.2 },
+  },
+  f_orman: {
+    n: 'Fısıltı',
+    z: 'orman',
+    ilk: 'Ovanın güneyindeki ormanda kayıp bir fener var.',
+    adim: () => {
+      const i = [0, 1, 2].find(i => !fl('fidan' + i));
+      return i === undefined
+        ? { t: 'Taşların arasındaki Yaprak Ana ile konuş.', x: 2.8, y: 38.4 }
+        : { t: 'Uykudaki fısıltı fidanlarını uyandır.', x: FID[i][0], y: FID[i][1], k: [fidan(), 3] };
+    },
+  },
+  f_bozkir: {
+    n: 'Gökayna',
+    z: 'bozkir',
+    ilk: 'Vadinin güneyindeki bozkırda kayıp bir fener var.',
+    adim: () => {
+      const k = [can(), 3];
+      return !fl('can1')
+        ? { t: "Kaşif Defne'nin bilmecesini çöz, kervan çanını al.", z: 'o_kazi', x: 0.4, y: -0.5, k }
+        : !fl('can0')
+          ? { t: fl('t_pehlivan') ? 'Koca Pehlivan ile konuş, kervan çanını al.' : 'Koca Pehlivan ile düello yap, kervan çanını kazan.', x: -21.5, y: 25, k }
+          : !fl('can2')
+            ? { t: 'Tuzun kıyısındaki parıltıya bak, son çanı al.', x: 17.3, y: 21, k }
+            : { t: 'Kuzeydeki Yörük Elvan ile konuş.', x: 5.2, y: 38.6 };
+    },
+  },
+};
+export const kayipAdim = f => {
+  const K = KAYIPLAR[f];
+  return fl(K.z + '_giris') ? { z: K.z, ...K.adim() } : { t: K.ilk, z: K.z, x: 0, y: 0 };
+};
 /** ana hikâye bitince gösterilecek hedefler */
-export function sonra(g) {
-  const L = [
-    [
-      'f_liman',
-      'liman',
-      "Çınaraltı'nın güneyindeki limanda kayıp bir fener var.",
-      () =>
-        tut('liman') < 3
-          ? [S.olta ? `Limanda üç balık tut. (${tut('liman')}/3)` : "Limandaki Oltacı Usta'dan bir olta al.", ...(S.olta ? [2.5, 15] : [-5.9, -1])]
-          : ['Mendireğin ucundaki Piraye Kaptan ile konuş.', 38.8, 32.2],
-    ],
-    [
-      'f_orman',
-      'orman',
-      'Ovanın güneyindeki ormanda kayıp bir fener var.',
-      () => {
-        const i = [0, 1, 2].find(i => !fl('fidan' + i));
-        return i === undefined ? ['Taşların arasındaki Yaprak Ana ile konuş.', 2.8, 38.4] : [`Fısıltı fidanlarını uyandır. (${fidan()}/3)`, ...FID[i]];
-      },
-    ],
-    [
-      'f_bozkir',
-      'bozkir',
-      'Vadinin güneyindeki bozkırda kayıp bir fener var.',
-      () =>
-        !fl('can1')
-          ? [`Kaşif Defne\'nin bilmecesini çöz. (Çan ${can()}/3)`, 27.4, -37.8]
-          : !fl('can0')
-            ? [`Koca Pehlivan ile düello yap. (Çan ${can()}/3)`, -21.5, 25]
-            : !fl('can2')
-              ? [`Tuzun kıyısındaki parıltıya bak. (Çan ${can()}/3)`, 17.3, 21]
-              : ['Kuzeydeki Yörük Elvan ile konuş.', 5.2, 38.6],
-    ],
-  ];
-  const K = L.find(k => !fl(k[0]) && fl(k[1] + '_giris')) || L.find(k => !fl(k[0]));
-  if (!K) return null;
-  const [t, x, z] = fl(K[1] + '_giris') ? K[3]() : [K[2], 0, 0];
-  return g(t, K[1], x, z, `Kayıp Fenerler (${kayip()}/3)`);
+export function sonra() {
+  const f = KAYIP.find(k => !fl(k) && fl(KAYIPLAR[k].z + '_giris')) || KAYIP.find(k => !fl(k));
+  return f ? { ...kayipAdim(f), s: `Kayıp Fenerler · ${kayip() + 1}. fener` } : null;
 }
 export const EFSANE = [
   ['anka', "Sis Kalesi'nin avlusu gün doğumu gibi aydınlık.", 'kale', 0, -17],

@@ -94,6 +94,8 @@ export function sfx(n, o = {}) {
   const i = k > 1 ? 1 + ((Math.random() * k) | 0) : '';
   play(n + i, (o.r || 1) * (n === 'adim' || n === 'adim_kar' || n === 'konus' ? 0.92 + Math.random() * 0.16 : 1), o.g || 1);
 }
+/** ses paketinde varsa n, yoksa yedek çalar */
+export const sfxYa = (n, yedek) => sfx(man?.fx?.[n] || man?.v?.[n] ? n : yedek);
 const BIG = {
   karabasan: 0.55,
   sahmeran: 0.8,
@@ -106,6 +108,11 @@ const BIG = {
   nemrutan: 0.5,
   vangol: 0.55,
   evrencik: 1.5,
+  yedibas: 0.52,
+  imbathan: 0.72,
+  zumrutay: 0.95,
+  unutus: 0.66,
+  vefakus: 1.3,
 };
 export function cry(sp, p = 1, g = 1) {
   const s = SPECIES[sp];
@@ -243,6 +250,18 @@ export async function amb(z) {
       liman: 'dalga_ses',
       orman: 'kus',
       bozkir: 'ruzgar',
+      ada: 'dalga_ses',
+      yol_ada: 'dalga_ses',
+      acikdeniz: 'dalga_ses',
+      derin: 'damla',
+      yol_derin: 'ruzgar',
+      yayla: 'ruzgar',
+      yol_yayla: 'kus',
+      kaf: 'ruzgar',
+      yol_kaf: 'ruzgar',
+      gz_sarnic: 'damla',
+      gz_kovuk: 'damla',
+      gz_ayna: 'damla',
       ic: 'ocak',
     }[z] || z;
   if (amb0?.k === k) return;

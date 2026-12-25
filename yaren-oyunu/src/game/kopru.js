@@ -23,6 +23,7 @@ export const paketle = (c, tam) => [
   tam ? 0 : c.stT || 0,
   c.mist ? 1 : 0,
   c.boss || 0,
+  c.basi || 0,
 ];
 /** kısa dizi → savaş kopyası. Ağdan geldiği için her alan süzülür; lo-hi: seviye eşitleme */
 export function coz(d, o = {}) {
@@ -38,6 +39,7 @@ export function coz(d, o = {}) {
   if (d[6]) c.sh = 1;
   if (d[10]) c.mist = 1;
   if (+d[11] > 0) c.boss = cl(+d[11], 0.5, 8);
+  if (d[12]) c.basi = d[12] === 2 ? 2 : 1;
   const k = cl(+d[7] || 0, 0, 1);
   c.hp = k <= 0 ? 0 : Math.max(1, Math.round(stats(c).can * k));
   if (c.hp && STATUS[d[8]]) {
