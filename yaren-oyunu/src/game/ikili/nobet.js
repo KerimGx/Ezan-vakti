@@ -1,6 +1,6 @@
 // Sis Nöbeti: dereceler, her hafta değişen kural, dalgaların kurulması
 import { S } from '../state.js';
-import { evAt } from '../../data/yasam.js';
+import { BALIK, evAt } from '../../data/yasam.js';
 import { MAX_LV, heal, make, stats } from '../rules.js';
 import { SPECIES } from '../../data/species.js';
 import { REIS } from '../../data/reisler.js';
@@ -42,6 +42,16 @@ const reisler = () => {
   const y = Object.keys(REIS).filter(k => SPECIES[k] && S.seen?.[k]);
   return y.length >= 3 ? y : [];
 };
+/** balık yarenler karaya çıkmaz: nöbette görünmezler */
+let denizde = null;
+const balikMi = id => {
+  if (!denizde) {
+    denizde = new Set();
+    for (const b of Object.values(BALIK))
+      for (const q of [...(b.t || []), ...(b.dip || [])]) for (let k = q[0]; k && !denizde.has(k); k = SPECIES[k]?.ev?.[1]) denizde.add(k);
+  }
+  return denizde.has(id);
+};
 let gece = null; // bu nöbetin reisleri
 /** dalganın sislileri → { f: [yaren], rs: reis kuralı } */
 export function dalgaKur(z, i, L, kr) {
@@ -57,8 +67,8 @@ export function dalgaKur(z, i, L, kr) {
       return { f: [can(c, K)], rs: k };
     }
   }
-  const uy = Object.values(SPECIES).filter(s => !s.leg && s.id !== 'karabasan' && (!K.el || s.el[0] === K.el) && (lv > 26 ? !s.ev : !s.su || K.el === 'su')),
-    al = uy.length > 2 ? uy : Object.values(SPECIES).filter(s => !s.leg && (!K.el || s.el[0] === K.el)),
+  const uy = Object.values(SPECIES).filter(s => !s.leg && !balikMi(s.id) && (!K.el || s.el[0] === K.el)),
+    al = lv > 26 && uy.filter(s => !s.ev).length > 2 ? uy.filter(s => !s.ev) : uy,
     bir = o => {
       let sp;
       for (let k = 0; k < 20; k++) {
