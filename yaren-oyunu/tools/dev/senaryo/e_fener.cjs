@@ -9,7 +9,7 @@ module.exports = async t => {
     yazi = (p, r) => p.bekle(r => new RegExp(r).test(document.body.textContent), 12, r).then(() => 1).catch(() => 0),
     sinav = () => a.evaluate(() => ({ on: !!window.__sinav, dv: !!document.querySelector('.dvt'), sure: window.__sinav?.sure || 0, et: !!window.ARK.et }));
   // b başka bölgede bekler, a sınava başlar
-  await b.evaluate(() => window.F.load('koy'));
+  await b.evaluate(() => { window.S.fl.k2_koy = window.S.fl.k2_koy_a = 1; window.F.load('koy'); }); // İkinci Kitap'ın açılış sahnesi görülmüş olsun
   await b.bekle(() => window.F.zone === 'koy' && !window.F.busy, 30);
   await a.addScriptTag({ content: fs.readFileSync(path.join(__dirname, '../sinavbot.js'), 'utf8') });
   await a.evaluate(q => {

@@ -130,7 +130,7 @@ eklenti({
   yenile: kur,
   sil: () => (D = null),
   kare(_, dt) {
-    if (!D || F.busy || F.auto || F.serbest || F.gec || !F.hud) return;
+    if (!D || F.gecici || window.ARK?.et || F.busy || F.auto || F.serbest || F.gec || !F.hud) return;
     if ((D.t -= dt) > 0) return;
     D.t = 0.2;
     for (const q of AN) {
