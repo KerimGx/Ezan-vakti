@@ -564,14 +564,14 @@ export const F = {
       who = { n: t.n, m: t.m, pt: t.m === 'golge' ? 0.75 : t.m.startsWith('cocuk') ? 1.4 : 1 };
     if (fl('t_' + d.tr)) {
       if (d.after) await d.after(this.A);
-      else await say(who, t.post || t.win);
+      else await F.A.say(who, t.post || t.win);
       return;
     }
     if (d.pre) await d.pre(this.A);
-    else if (t.pre) await say(who, t.pre);
+    else if (t.pre) await F.A.say(who, t.pre);
     if (await this.A.duel(d.tr)) {
       if (d.post) await d.post(this.A);
-      else if (t.win) await say(who, t.win);
+      else if (t.win) await F.A.say(who, t.win);
       if (d.block) {
         const a = n.a,
           x0 = n.x;

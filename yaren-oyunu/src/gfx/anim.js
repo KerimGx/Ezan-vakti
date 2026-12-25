@@ -1,11 +1,12 @@
 // Hareket çekirdeği: her kare bütün kemiklerin duruşunu hesaplar, tek seferde yazar.
 // Yürüyüşler insan.js ve yaratik.js'te, duruşlar poz.js ve durus.js'te, bir kerelik hareketler eylem.js'te, bekleme huyları huy.js'te
 import { POZ } from './poz.js';
-import { bagla, r, mv, sc, oku, S, C, PI, P2, cl, ease } from './kemik.js';
+import { bagla, r, mv, sc, oku, S, C, PI, P2, cl, ease, ss } from './kemik.js';
 import { insanKur, insanAdim, insanYuru, insanDur, kumas, fener } from './insan.js';
 import { yaratikKur, yaratikAdim, yaratik } from './yaratik.js';
 import { ACT, eylem, savasDur } from './eylem.js';
 import { g, sifirla, govde } from './govde.js';
+import { jest, jestBas, jestKur, agizBul, anaDuygu } from './jest.js';
 import { BEKLE, SURE, SAKALLI, huy } from './huy.js';
 export const HANIM = /^(hero[24]|hanim|hacK|mkzehra|beste|gokce|nurana|yr_\w+_k$|\w+li_k$|\w+ci_k$)/;
 export { ACT };
@@ -52,6 +53,9 @@ export class Animator {
     /** savas: savaş duruşu. yara: ağır yaralı (0 ya da 1) */
     this.savas = this.yara = 0;
     this.sv = this.yr = 0;
+    /** jest: süren konuşma (jestKur), jt: başlayalı geçen süre */
+    this.jest = null;
+    this.jt = this.yum = 0;
     this.boy = 1;
     // kemik dizileri: K o kare, K0 dinlenme, prev son yazılan, off eriyen geçiş farkı
     this.ix = Object.create(null);
@@ -79,7 +83,6 @@ export class Animator {
     this.sp0 = 0;
     this.yl = this.ylv = this.pl = this.plv = this.dl = this.dlv = this.fs = this.fsv = this.ku = 0;
     this.ky0 = 0;
-    this.kn = 0;
     /** seyrek: uzaktakiler kaç karede bir hesaplansın */
     this.seyrek = 1;
     this.sn = (Math.random() * 6) | 0;
@@ -200,7 +203,6 @@ export class Animator {
     if (this.yw > 0) this.phase += (insan ? insanAdim(this, v) * PI : yaratikAdim(this, v)) * dt * this.yon * (this.yw > 0.3 ? 1 : this.yw * 3.3);
     this.ot += ((this.otur && (P === 'quad' || P === 'hop') && this.yw < 0.1 && !this.act ? 1 : 0) - this.ot) * (1 - Math.exp(-5 * dt));
     this.sl += (this.selam - this.sl) * (1 - Math.exp(-4.5 * dt));
-    this.kn += ((this.talking > 0 && insan && !this.act ? 1 : 0) - this.kn) * (1 - Math.exp(-9 * dt));
     // --- soluk ve bakış ---
     if (!tam) {
       sc('chest', 1 + br * 0.014, 1 + br * 0.02, 1 + br * 0.014);
@@ -222,7 +224,6 @@ export class Animator {
         kumas(this, t, w);
         if (poz) poz(r, mv, sc, t, this);
         else this.tut(t, w);
-        if (this.kn > 0.01 && !poz) this.konus(t, this.kn * (1 - w * 0.6));
         if ((poz && !poz.fener) || this.hold === 'olta') sc('lamp', 0.01, 0.01, 0.01);
         else fener(this, t);
       }
@@ -233,7 +234,7 @@ export class Animator {
     // --- beklerken küçük huylar ---
     sifirla();
     const L = this.huylar;
-    if (L && this.bekle && !poz && !this.act && !this.sleep && this.yw < 0.1 && sp < 0.03 && !this.hold && this.talking <= 0 && this.ot < 0.1) {
+    if (L && this.bekle && !poz && !this.act && !this.sleep && this.yw < 0.1 && sp < 0.03 && !this.hold && this.talking <= 0 && !this.jest && this.ot < 0.1) {
       if (this.act2) {
         this.a2 += dt;
         const q = this.a2 / SURE[this.act2];
@@ -254,6 +255,7 @@ export class Animator {
       this.no++;
       this.bt = 3 + Math.random() * 5;
     }
+    if (this.jest || this.talking > 0) this.konus(dt, w, tam ? 1 : poz ? 1 : 0);
     // --- savaş duruşu ve bir kerelik hareketler: önce gövde diline yazılır, sonra iskelete uygulanır ---
     const e6 = 1 - Math.exp(-6 * dt);
     this.sv += ((this.savas && !this.sleep && this.yw < 0.1 && !poz ? 1 : 0) - this.sv) * e6;
@@ -352,15 +354,56 @@ export class Animator {
       r('hips', -0.05 * g);
     }
   }
-  konus(t, k) {
-    const q = S(t * 2.6),
-      e = S(t * 1.7 + 1);
-    r('armR', (-0.35 - Math.max(0, q) * 0.4) * k, 0, 0.1 * k);
-    r('armR2', (-0.6 - Math.max(0, q) * 0.35) * k);
-    r('armL', (-0.2 - Math.max(0, e) * 0.3) * k, 0, -0.08 * k);
-    r('armL2', (-0.35 - Math.max(0, e) * 0.4) * k);
-    r('head', S(t * 5.2) * 0.035 * k, e * 0.05 * k);
-    r('chest', 0, q * 0.04 * k);
+  /** konuşur: jestler ve ağız metinden çıkar. duygu: elle seçim ('gul' ya da 'sas,gul'); sure: ağzın oynayacağı süre. En belirgin duyguyu döndürür */
+  soyle(metin, duygu, sure) {
+    const J = (this.jest = jestKur(metin, duygu, sure));
+    this.jt = 0;
+    this.talking = J.K;
+    this.jestGec();
+    return anaDuygu(J);
+  }
+  /** söylenene karşılık verir (gec: kaç saniye sonra). Konuşan ya da bir iş yapan karışmaz */
+  tepki(d, gec = 0.3, sure = 1.5) {
+    if (this.act || (this.jest && this.talking > 0) || this.sleep) return;
+    this.jest = { L: [{ d, a: gec, b: gec + sure, v: 0 }], T: gec + sure, K: 0, M: '', i: 0 };
+    this.jt = 0;
+  }
+  /** sözü biter: eller yavaşça iner */
+  sus() {
+    this.talking = 0;
+    if (this.jest) {
+      this.jest.K = 0;
+      this.jest.T = Math.min(this.jest.T, this.jt + 0.5);
+    }
+  }
+  jestGec() {
+    this.no++;
+    this.yum = 0.26;
+  }
+  /** sıradaki jest: birinden ötekine yumuşak geçer */
+  konus(dt, w, poz) {
+    const J = this.jest;
+    if (!J) {
+      // yalnız talking verilmişse sade anlatım
+      if (this.talking > 0 && !this.act) this.soyle('', 'anlat', this.talking);
+      return;
+    }
+    const u = (this.jt += dt);
+    if (u >= J.T + 0.35 || this.act) {
+      this.jest = null;
+      return;
+    }
+    while (J.i < J.L.length - 1 && u >= J.L[J.i + 1].a) {
+      J.i++;
+      this.jestGec();
+    }
+    const q = J.L[J.i],
+      s = u - q.a;
+    if (s < 0) return;
+    const k = (J.i ? 1 : ss(0, 0.24, s)) * (1 - ss(J.T - 0.15, J.T + 0.35, u)) * (1 - w * 0.6);
+    // oturan ya da bir iş yapan yalnız başı ve yüzüyle konuşur
+    if (poz) jestBas(this, q.d, s, k);
+    else jest(this, q.d, s, q.b - q.a, k, q.v);
   }
   yuz(dt, poz) {
     let eye = g.goz,
@@ -373,7 +416,7 @@ export class Animator {
       mo = this.mood === 'happy' ? 3 : this.mood === 'hurt' ? 2 : 0;
       if (this.talking > 0) {
         this.talking -= dt;
-        mo = S(this.t * 19) > 0 ? 3 : 0;
+        mo = this.jest ? agizBul(this.jest, this.jt) : S(this.t * 19) > 0 ? 3 : 0;
       }
     }
     this.a.setFace(eye, mo);
@@ -405,7 +448,8 @@ export class Animator {
       o = this.off,
       n = K.length;
     if (this.no !== this.kNo || this.hold !== this.kHold || this.sleep !== this.kUyku || this.pose !== this.kPoz) {
-      this.bd = this.pose !== this.kPoz ? 0.42 : this.act ? (GEC[this.act] ?? 0.16) : 0.2;
+      this.bd = this.pose !== this.kPoz ? 0.42 : this.act ? (GEC[this.act] ?? 0.16) : this.yum || 0.2;
+      this.yum = 0;
       this.kNo = this.no;
       this.kHold = this.hold;
       this.kUyku = this.sleep;

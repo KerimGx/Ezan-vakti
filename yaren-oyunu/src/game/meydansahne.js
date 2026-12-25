@@ -283,7 +283,7 @@ export class MeydanSahne extends BattleScene {
     const k = this.scr(n, 1.25);
     e.style.left = k.x + 'px';
     e.style.top = k.y + 'px';
-    if (this.es && n === this.esN) this.es.anim.talking = 1.2;
+    if (this.es && n === this.esN) this.es.anim.soyle(t, null, 1.4);
     setTimeout(() => {
       e.remove();
       if (this.blE === e) this.blE = null;

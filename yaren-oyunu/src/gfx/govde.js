@@ -65,7 +65,7 @@ function basili(A, y, z, x, ph, pc, on, arka, rz) {
       pit = ph;
     }
     const k = q.on ? on : arka;
-    if (k > 0.001) bacak(q, jy, jz, pit, taban(q, q.a * 0.5), q.fz, k, -rz * 0.8 - (x / Math.max(q.boy, 0.1)) * 0.9, 0);
+    if (k > 0.001) bacak(q, jy, jz, pit, taban(q, q.a * 0.5), q.fz, k, -rz * 0.8 - (cl(x, -0.1, 0.1) / Math.max(q.boy, 0.1)) * 0.9, 0);
     else q.a = 0;
   }
 }
@@ -73,7 +73,8 @@ export function govde(A) {
   const P = A.plan,
     insan = P === 'human',
     b = insan ? 1 : 0.55 + A.uzun * 0.45,
-    y = g.y * b,
+    // kısa bacaklılar çömelirken yere gömülmesin
+    y = (P === 'biped' || P === 'bird') && A.act !== 'faint' && !A.sleep ? Math.max(g.y * b, -0.6 * A.BL) : g.y * b,
     z = g.z * b,
     x = g.x * b;
   mv('root', x, y, z);
@@ -123,7 +124,7 @@ export function govde(A) {
         const k = 1 - g.hv;
         sil(q.ad);
         sil(q.ad2);
-        if (k > 0.001) bacak(q, q.hy + y + oku('root', 4) - y, q.hz + z, ph, taban(q, q.a * 0.6), q.fz, k, -g.yat - (oku('root', 3) / q.boy) * 0.9, 0);
+        if (k > 0.001) bacak(q, q.hy + oku('root', 4), q.hz + z, ph, taban(q, q.a * 0.6), q.fz, k, -g.yat - (cl(oku('root', 3), -0.1, 0.1) / q.boy) * 0.9, 0);
         r(q.ad, (-0.5 - q.yan * 0.25) * g.hv);
         r(q.ad2, (0.95 + q.yan * 0.2) * g.hv);
       }
