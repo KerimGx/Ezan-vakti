@@ -214,13 +214,14 @@ window.topla = (id, n = 44) => {
     W = new World(id),
     e = Z.spawn || Object.values(Z.entry)[0],
     F = sel(W, e.x, e.z),
-    D = dolu(id),
+    D = [...dolu(id), ...(HUNER[id] || []).flatMap(([t, x, z, , o]) => [[x, z, 3.4, 1], ...(o.b ? [[o.b[0], o.b[1], 2.6, 1]] : [])])],
     r = rng(id.length * 57 + 3),
     C = F.L.filter(
       ([x, z]) =>
         W.free(x, z, 0.7) &&
-        D.every(q => hyp(q[0] - x, q[1] - z) > Math.min(q[2], 3)) &&
+        D.every(q => hyp(q[0] - x, q[1] - z) > (q[3] ? q[2] : Math.min(q[2], 3))) &&
         W.T.pd(x, z) > 0.4 &&
+        (!Z.shrine || hyp(Z.shrine.x - x, Z.shrine.z - z) > 6) &&
         W.T.slope(x, z) < 0.55 &&
         (!Z.water || W.height(x, z) > Z.water.y + 0.05),
     ),
@@ -504,4 +505,24 @@ window.hunerdenet = id => {
   W1.dispose();
   W2.dispose();
   return { n: L1.length, yutulan: yut, sorun: out };
+};
+import { kampYer, kampKac } from '../../src/game/ocak.js';
+window.kamp = id => {
+  const W = new World(id),
+    k = kampYer(W, kampKac(W, STORY[id])),
+    e = W.Z.spawn || Object.values(W.Z.entry)[0],
+    d = k && sel(W, e.x, e.z).d(k.x, k.z, 3);
+  W.dispose();
+  return k ? [k.x, k.z, k.y, k.c, d].map(v => +v.toFixed(1)).join() + (W.Z.shrine ? ' taş ' + W.Z.shrine.x + ',' + W.Z.shrine.z : '') : 'YOK';
+};
+window.bosluk = (id, x, z, R = 5) => {
+  const W = new World(id),
+    D = dolu(id),
+    o = [];
+  for (let i = -R; i <= R; i += 0.7)
+    for (let j = -R; j <= R; j += 0.7)
+      if (W.free(x + i, z + j, 0.75) && D.every(q => hyp(q[0] - x - i, q[1] - z - j) > 2.2))
+        o.push([(x + i).toFixed(1), (z + j).toFixed(1), W.T.pd(x + i, z + j).toFixed(1)].join());
+  W.dispose();
+  return o.join(' ');
 };

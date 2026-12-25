@@ -14,6 +14,7 @@ import { gosterge } from '../ui/hudek.js';
 import * as X from '../world/engelg.js';
 import { well } from '../world/props.js';
 import { S, SET, avgLv, fl, healAll, set } from './state.js';
+import { tarifVer } from './toplama.js';
 import { eklenti, olay } from './eklenti.js';
 import { V, gunN, hyp, karis, ses, tohum } from './mek.js';
 const PI = Math.PI,
@@ -1173,6 +1174,7 @@ const odul = async (F, e) => {
     e.k = null;
   }
   if (o.es) F.A.give(o.es[0], o.es[1]);
+  if (o.tarif) tarifVer(o.tarif);
   F.A.money(25 + ((avgLv() * 4) | 0));
   olay('hazine', { id: e.id });
   F.save();

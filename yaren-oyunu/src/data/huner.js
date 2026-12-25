@@ -11,7 +11,7 @@ export const HUNER = {
   ],
   ova: [
     ['diken', 26, -5.5, 0.5, { es: ['ezme', 2] }],
-    ['toz', -29, 18.5, 0.8, { es: ['yag', 4] }],
+    ['toz', -29, 18.5, 0.8, { es: ['yag', 4], tarif: 'kabak' }],
     ['kapi', 20.5, 24, 3.9, { es: ['altin_yag', 2] }],
     ['kuyu', 32.5, 45.5, 5.2, { es: ['ayran', 3], yaren: 'kuyucuk' }],
     ['golge', 18, -41, 0, { b: [-39, -10.5, 1.3] }],
@@ -75,7 +75,7 @@ export const HUNER = {
     ],
   ],
   magara: [
-    ['catlak', 13, -17, 2.4, { es: ['icli', 2], yaren: 'yankil' }],
+    ['catlak', 13, -17, 2.4, { es: ['icli', 2], tarif: 'guvec', yaren: 'yankil' }],
     ['duzenek', -12, -15.5, 3.7, { es: ['gok_yag', 1], n: 5 }],
     ['ayna', 15, 9, 0.8, { es: ['gok_yag', 2] }],
   ],
@@ -108,7 +108,7 @@ export const HUNER = {
       -19.5,
       -32.5,
       1.3,
-      { b: [34, 28, 3.7], es: ['gok_yag', 2], soz: 'Sisten önce burada bir gül bahçesi vardı. Bahçıvan küreğini doğu surunun dibine bıraktı.' },
+      { b: [34, 28, 3.7], es: ['gok_yag', 2], tarif: 'recel', soz: 'Sisten önce burada bir gül bahçesi vardı. Bahçıvan küreğini doğu surunun dibine bıraktı.' },
     ],
     ['catlak', -17.5, -13, 1.3, { es: ['baklava', 2] }],
   ],
@@ -139,7 +139,7 @@ export const HUNER = {
   ],
   yol_vadi: [
     ['toz', -36, -21.5, 1.6, { es: ['altin_yag', 2] }],
-    ['semaver', 39.5, -12, 2.1, { es: ['cay', 2], yaren: 'semavur' }],
+    ['semaver', 39.5, -12, 2.1, { es: ['cay', 2], tarif: 'asure', yaren: 'semavur' }],
     ['yazi', -32, 36.5, 2.4, { b: [-3.5, 53, 3.9], es: ['gok_yag', 1], soz: 'Dut ağacına bakan yolcu acıkmaz. Kuzeyde, yolun bittiği yerde bir hatıra var.' }],
   ],
   yol_magara: [
