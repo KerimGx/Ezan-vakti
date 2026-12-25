@@ -37,7 +37,7 @@ export const Kamera = {
       if (s < 2.5) c.yaw += d * dt * 0.55 * Math.min(1, this.spd / 5) * (s < 0.1 ? 0 : 1);
     }
     const tx = this.p.x,
-      ty = this.p.y + 1.15,
+      ty = this.p.y + 1.15 + (c.h || 0),
       tz = this.p.z,
       Y = Math.sin(c.yaw),
       C = Math.cos(c.yaw);

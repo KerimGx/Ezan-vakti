@@ -70,6 +70,7 @@ export const F = {
       at = null;
     }
     this.busy++;
+    this.gidis = 1; // bölge değişiyor (binek inmesin)
     vakitKur();
     const onceki = this.W ? outer(this.zone) : null;
     if (!o.nofade) await fade(1);
@@ -85,8 +86,10 @@ export const F = {
     const e = typeof at === 'string' ? Z.entry[at] : at || Z.spawn;
     this.ry = e.ry ?? 0;
     this.p = V(e.x, W.height(e.x, e.z), e.z);
-    if (at && typeof at === 'object' && this.dar()) {
+    let sonra = 0;
+    if (at && typeof at === 'object' && !Z.deniz && this.dar()) {
       const q = Z.shrine || Z.spawn;
+      sonra = 1;
       this.p.set(q.x, W.height(q.x, q.z + 2.4), q.z + 2.4);
     }
     if ((typeof at === 'string' && !kp) || o.push) for (let q = 0; q < 30; q++) W.move(this.p, Math.sin(this.ry) * 0.22, Math.cos(this.ry) * 0.22);
@@ -135,6 +138,16 @@ export const F = {
       for (let i = 0; i < g.n; i++) balikDog(this, q, true);
     }
     her('kur', this);
+    if (sonra) {
+      // eklentinin kurduğu iskelede ya da köprüde kaydedilmişse oraya dönülür
+      const y = this.p.clone();
+      this.p.set(e.x, W.height(e.x, e.z), e.z);
+      if (this.dar()) this.p.copy(y);
+      else {
+        this.hero.position.copy(this.p);
+        if (this.follow) this.setPosFollow();
+      }
+    }
     W.apply();
     G.scene = sc;
     G.update = dt => this.update(dt);
@@ -174,6 +187,7 @@ export const F = {
       }
     }
     this.busy--;
+    this.gidis = 0;
     if (!o.noenter && this.story.enter) {
       this.run(() => this.story.enter(this.A));
     }
@@ -188,7 +202,7 @@ export const F = {
     this.hac = null;
     this.kul?.sil();
     this.kul = null;
-    this.sabitY = null;
+    this.sabitY = this.kiyi = this.yc = null;
     for (const x of [...this.npcs, ...this.wild, ...this.objs, ...(this.balik || []), ...(this.sakin || []), ...(this.yuzen ? [this.yuzen] : [])]) this.drop(x);
     this.balik = [];
     this.sakin = [];
@@ -321,7 +335,8 @@ export const F = {
     return e.kapi ? false : ihramYol(e) ? true : this.zone === 'koy' ? !fl('t_aras0') : eksik(e.need);
   },
   save() {
-    S.pos = { x: +this.p.x.toFixed(2), z: +this.p.z.toFixed(2), ry: +this.ry.toFixed(2) };
+    const p = this.kiyi || this.p; // sudayken son basılan kıyı
+    S.pos = { x: +p.x.toFixed(2), z: +p.z.toFixed(2), ry: +this.ry.toFixed(2) };
     save();
   },
   // ---------- etkileşim ----------
@@ -398,6 +413,7 @@ export const F = {
     const a = this.near;
     if (!a || this.busy) return;
     if (a.ark) G.ark.panel();
+    else if (a.ek?.hizli) a.ek.hizli(this.A);
     else if (a.ek)
       this.run(async () => {
         await a.ek.do(this.A);
@@ -679,7 +695,7 @@ export const F = {
     if (this.spd > 0.08) {
       const x0 = p.x,
         z0 = p.z;
-      W.move(p, Math.sin(this.ry) * this.spd * dt, Math.cos(this.ry) * this.spd * dt, 0.32);
+      W.move(p, Math.sin(this.ry) * this.spd * dt, Math.cos(this.ry) * this.spd * dt, this.yc || 0.32);
       const re = hyp(p.x - x0, p.z - z0);
       if (re < this.spd * dt * 0.3) this.spd *= 0.8;
       const ad = Math.floor((this.hero.anim.phase + 0.25) / Math.PI);
@@ -953,6 +969,7 @@ export const F = {
     const su = suYeri(this),
       k = await vakitPanel({ su, ic: ic || (this.W.Z.indoor && this.W.Z.cami) });
     if (k === 'yol') this.camiyeYol();
+    else if (k && this.kayik) await say(null, 'Suyun üstünde olmaz. Önce bir kıyıya yanaş.');
     else if (k === 'abdest') await abdestAl(this, this.A);
     else if (k === 'seccade') await acikNamaz(this, this.A);
   },

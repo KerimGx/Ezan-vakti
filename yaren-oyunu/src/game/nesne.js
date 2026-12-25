@@ -35,7 +35,7 @@ export const Nesne = {
         }
       }
     }
-    if (!ic) {
+    if (!ic && !q.sy) {
       let m = -99;
       for (const [u, v] of [
         [-0.5, -0.35],
