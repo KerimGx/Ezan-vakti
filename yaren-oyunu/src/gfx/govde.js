@@ -6,7 +6,32 @@ import { kanatAc } from './yaratik.js';
  *  kol, yan, dir: kolların kalkması, açılması, dirsek; sagKol, sagYan, sagDir: yalnız sağ kol. on: sağ ön pençe. kan: kanat açısı. kuy, kuyS: kuyruk
  *  hv: havada olma (ayaklar toplanır). ark: arka ayakları öne uzatma. tit: titreme */
 export const g = { goz: null, agiz: null };
-const AD = ['x', 'y', 'z', 'pit', 'don', 'yat', 'ez', 'bas', 'by', 'bz', 'kol', 'yan', 'dir', 'sagKol', 'sagYan', 'sagDir', 'on', 'kan', 'kuy', 'kuyS', 'hv', 'ark', 'gog', 'kulak'];
+const AD = [
+  'x',
+  'y',
+  'z',
+  'pit',
+  'don',
+  'yat',
+  'ez',
+  'bas',
+  'by',
+  'bz',
+  'kol',
+  'yan',
+  'dir',
+  'sagKol',
+  'sagYan',
+  'sagDir',
+  'on',
+  'kan',
+  'kuy',
+  'kuyS',
+  'hv',
+  'ark',
+  'gog',
+  'kulak',
+];
 export const sifirla = () => {
   for (let i = 0; i < AD.length; i++) g[AD[i]] = 0;
   g.goz = g.agiz = null;

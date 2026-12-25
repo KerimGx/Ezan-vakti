@@ -549,6 +549,10 @@ const PAGES = {
           [1, 'Açık'],
           [0, 'Kapalı'],
         ]),
+        seg('Savaş kamerası', 'kamera', [
+          [1, 'Canlı'],
+          [0, 'Sakin'],
+        ]),
       ),
       sheet(
         '1.250',

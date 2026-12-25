@@ -18,6 +18,7 @@ export const ACT = {
   kalkan: 1.0,
   lanet: 1.15,
   toz: 1.05,
+  girdap: 0.62,
   hurt: 0.75,
   faint: 1.25,
   happy: 1.3,
@@ -32,17 +33,9 @@ export const ACT = {
   selamla: 1.2,
   kaldir: 1.4,
   wave: 1.6,
-  talk: 1.1,
   lift: 1.2,
   scared: 1.5,
   nod: 0.8,
-  shake: 0.9,
-  stretch: 1.9,
-  sniff: 1.6,
-  scratch: 1.6,
-  look: 2.4,
-  hop2: 0.7,
-  shift: 2.6,
 };
 /** vuruşun rakibe değdiği an (saniye) */
 export const DEGME = { attack: 0.42, at: 0.24, isin: 0.45, halka: 0.28, yer: 0.3, dalga: 0.36, gok: 0.55, nefes: 0.75 };
@@ -143,6 +136,23 @@ const VUR = {
     g.pit = -0.25 * u + 0.2 * h;
     g.ez = 0.5 * c - 0.2 * u + 0.4 * h;
     g.y = 0.05 * u;
+  },
+  /** art arda üç kesik: gövde bir sağa bir sola savrulur */
+  kes(A, at, c, u, h) {
+    const k = nb(at, 0.34, 0.39, 0.56, 0.68),
+      s = S((at - 0.36) * 36.9 + 1.57) * k;
+    g.don = -0.35 * c + 0.42 * s;
+    g.yat = -0.16 * s;
+    g.pit = -0.12 * c - 0.2 * u + 0.18 * k;
+    g.on = 0.7 * u + (0.7 + s * 0.5) * k;
+    g.sagKol = -0.6 * c + 1.2 * u + (0.9 + s * 0.8) * k;
+    g.sagYan = 0.7 * c + (0.2 - s * 0.9) * k;
+    g.kol = 0.4 * u + (0.8 - s * 0.7) * k;
+    g.kan = 0.6 * u + (0.4 + s * 0.7) * k;
+    g.kuyS = -0.9 * s;
+    g.ez = 0.4 * c - 0.4 * u;
+    g.goz = 1;
+    g.agiz = k > 0.3 ? 1 : 0;
   },
   /** topaç gibi dönerek çarpma */
   firil(A, at, c, u, h) {
@@ -389,6 +399,20 @@ const HAREKET = {
     g.kuyS = S(at * 14) * 0.25 * h;
     g.agiz = h > 0.15 ? 1 : 0;
     g.goz = c > 0.5 ? 2 : 0;
+  },
+  /** girdaba kapılma: ayakları kesilir, fırıl fırıl döner */
+  girdap(A, q, at) {
+    const h = nb(q, 0, 0.3, 0.8, 1);
+    g.y = 0.3 * h * (A.agir ? 0.4 : 1);
+    g.hv = h;
+    g.don = P2 * 2 * ease(q);
+    g.yat = S(at * 16) * 0.22 * h;
+    g.kol = 1.2 * h;
+    g.yan = 1.0 * h;
+    g.kan = 0.8 * h;
+    g.kulak = -0.5 * h;
+    g.goz = 4;
+    g.agiz = 2;
   },
   /** sarsılma. o.g: darbenin ağırlığı (0..1): hafifse irkilir, ağırsa yerden kesilip savrulur */
   hurt(A, q, at, o) {

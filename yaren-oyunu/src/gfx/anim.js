@@ -4,44 +4,14 @@ import { POZ } from './poz.js';
 import { bagla, r, mv, sc, oku, S, C, PI, P2, cl, ease } from './kemik.js';
 import { insanKur, insanAdim, insanYuru, insanDur, kumas, fener } from './insan.js';
 import { yaratikKur, yaratikAdim, yaratik } from './yaratik.js';
-import { eylem } from './eylem.js';
-import { huy } from './huy.js';
+import { ACT, eylem, savasDur } from './eylem.js';
+import { g, sifirla, govde } from './govde.js';
+import { BEKLE, SURE, SAKALLI, huy } from './huy.js';
 export const HANIM = /^(hero[24]|hanim|hacK|mkzehra|beste|gokce|nurana|yr_\w+_k$|\w+li_k$|\w+ci_k$)/;
-export const ACT = {
-  attack: 0.75,
-  cast: 1.05,
-  hurt: 0.6,
-  faint: 1.2,
-  happy: 1.3,
-  roar: 1.1,
-  dodge: 0.5,
-  guard: 0.7,
-  spawn: 0.6,
-  wave: 1.6,
-  talk: 1.1,
-  lift: 1.6,
-  scared: 1.5,
-  nod: 0.8,
-  shake: 0.9,
-  stretch: 1.7,
-  sniff: 1.6,
-  scratch: 1.5,
-  look: 2.2,
-  hop2: 0.7,
-  shift: 2.4,
-};
+export { ACT };
 /** geçiş süresi: darbe hızlı, duruşlar yavaş */
-const GEC = { hurt: 0.06, attack: 0.08, dodge: 0.06, guard: 0.1, faint: 0.16, spawn: 0 };
-/** beklerken kendiliğinden yapılan küçük hareketler */
-const BEKLE = {
-  human: ['look', 'shift', 'stretch', 'look'],
-  quad: ['look', 'shake', 'sniff', 'scratch', 'stretch'],
-  hop: ['look', 'shake', 'sniff', 'hop2'],
-  biped: ['look', 'shake', 'stretch', 'hop2'],
-  bird: ['look', 'shake', 'sniff', 'hop2'],
-  frog: ['look', 'hop2'],
-  crab: ['look', 'hop2'],
-};
+const GEC = { hurt: 0.05, attack: 0.08, dodge: 0.05, guard: 0.08, faint: 0.12, spawn: 0 },
+  YOK = {};
 const YURUR = /^(quad|hop|biped|bird|human)$/;
 export class Animator {
   constructor(a) {
@@ -78,6 +48,11 @@ export class Animator {
     this.bt = 3 + Math.random() * 6;
     this.act2 = null;
     this.a2 = 0;
+    this.ek = YOK;
+    /** savas: savaş duruşu. yara: ağır yaralı (0 ya da 1) */
+    this.savas = this.yara = 0;
+    this.sv = this.yr = 0;
+    this.boy = 1;
     // kemik dizileri: K o kare, K0 dinlenme, prev son yazılan, off eriyen geçiş farkı
     this.ix = Object.create(null);
     this.K0 = new Float32Array(n * 9);
@@ -114,12 +89,21 @@ export class Animator {
     this.REF = insan ? 5 : 4.6;
     if (insan) insanKur(this, a.ent);
     else yaratikKur(this, a.ent);
+    /** bakY: yareninin ya da arkadaşının kahramana göre yönü (varsa beklerken ona bakar) */
+    this.bakY = null;
+    this.huylar = BEKLE[insan ? this.stil : this.plan];
+    if (insan) {
+      if (this.ix.lamp !== undefined) this.huylar = [...this.huylar, 'fener', 'yaren', 'yaren', 'fener'];
+      if (SAKALLI.test(a.modelName)) this.huylar = [...this.huylar, 'sakal', 'sakal'];
+    }
   }
-  play(n, cb) {
+  /** bir kerelik hareket. o: hareketin ayarı (attack: {tur}, hurt: {g}, guard: {tam}, dodge: {yon}) */
+  play(n, cb, o) {
     this.act = n;
+    this.ek = o || YOK;
     this.at = 0;
     this.cb = cb;
-    this.dur = ACT[n] || 1;
+    this.dur = ACT[n] || SURE[n] || 1;
     this.no++;
     this.act2 = null;
     this.bt = 5 + Math.random() * 6;
@@ -247,17 +231,22 @@ export class Animator {
       if (this.ot > 0.004) this.cok(this.ot, t);
     }
     // --- beklerken küçük huylar ---
-    const L = BEKLE[P];
+    sifirla();
+    const L = this.huylar;
     if (L && this.bekle && !poz && !this.act && !this.sleep && this.yw < 0.1 && sp < 0.03 && !this.hold && this.talking <= 0 && this.ot < 0.1) {
       if (this.act2) {
         this.a2 += dt;
-        const q = this.a2 / ACT[this.act2];
+        const q = this.a2 / SURE[this.act2];
         if (q >= 1) {
           this.act2 = null;
           this.bt = 4 + Math.random() * 7;
         } else huy(this, this.act2, q, this.a2);
       } else if ((this.bt -= dt) < 0) {
-        this.act2 = L[(Math.random() * L.length) | 0];
+        // aynı huy art arda gelmez
+        let i = (Math.random() * L.length) | 0;
+        if (L[i] === this.sonHuy) i = (i + 1) % L.length;
+        this.act2 = this.sonHuy = L[i];
+        if (this.act2 === 'yaren' && this.bakY == null) this.act2 = 'look';
         this.a2 = 0;
       }
     } else if (this.act2) {
@@ -265,12 +254,17 @@ export class Animator {
       this.no++;
       this.bt = 3 + Math.random() * 5;
     }
-    // --- bir kerelik hareketler ---
-    this.goz = this.agiz = null;
+    // --- savaş duruşu ve bir kerelik hareketler: önce gövde diline yazılır, sonra iskelete uygulanır ---
+    const e6 = 1 - Math.exp(-6 * dt);
+    this.sv += ((this.savas && !this.sleep && this.yw < 0.1 && !poz ? 1 : 0) - this.sv) * e6;
+    this.yr += (this.yara - this.yr) * e6;
+    if (this.sv > 0.01) savasDur(this, t, this.sv * (this.act ? 0.25 : 1), this.yr);
     if (this.act) {
       this.at += dt;
       const n = this.act;
-      eylem(this, n, cl(this.at / this.dur), this.at);
+      this.boy = 1;
+      eylem(this, n, cl(this.at / this.dur), this.at, this.ek);
+      if (this.boy !== 1) sc('root', this.boy, this.boy, this.boy);
       if (this.at >= this.dur) {
         const cb = this.cb;
         this.cb = null;
@@ -279,23 +273,45 @@ export class Animator {
           this.act = null;
           this.no++;
         }
-        cb && cb();
-        bagla(K, this.ix);
+        if (cb) this.son = cb;
       }
     }
+    if (this.sleep) this.uyu(t, dt);
+    else this.uy = 0;
+    if (g.var) govde(this);
     this.yuz(dt, poz, t);
-    if (this.sleep) {
-      r('head', 0.35 + S(t * 1.1) * 0.04);
-      mv('root', 0, -0.03, 0);
-      const k = 1 + S(t * 1.1) * 0.03;
-      sc('chest', k, k, k);
-    }
     // sarkan parçalar için gövdenin düşey hızı (bir sonraki kare kullanır)
     const y = oku('root', 4);
     this.dy0 = dt > 0 && this.hazir ? cl((y - this.ky0) / dt, -3, 3) : 0;
     this.ky0 = y;
     this.gecis(dt);
     this.yaz();
+    if (this.son) {
+      const f = this.son;
+      this.son = null;
+      f();
+    }
+  }
+  /** uyku: yere çöker, başını indirir, derin derin soluklanır */
+  uyu(t, dt) {
+    this.uy += ((this.act ? 0 : 1) - this.uy) * (1 - Math.exp(-4 * dt));
+    const k = this.uy,
+      b = S(t * 1.15),
+      bc = (this.BL || 0.2) / (0.55 + this.uzun * 0.45);
+    g.var = 1;
+    g.bas += (0.42 + b * 0.035) * k;
+    g.bz += 0.16 * k;
+    g.gog += (0.03 + b * 0.035) * k;
+    g.kulak -= 0.35 * k;
+    if (this.plan === 'human') return;
+    if (this.L.length) {
+      g.y -= bc * 0.66 * k;
+      g.pit += 0.06 * k;
+    } else g.y -= 0.05 * k;
+    g.ez += (0.14 + b * 0.05) * k;
+    g.kan -= 0.15 * k;
+    g.kuyS += 0.5 * k;
+    g.goz = 2;
   }
   /** kulak ve kuyruk gövdeyi geriden izler */
   kulakKuyruk(t, w) {
@@ -347,8 +363,8 @@ export class Animator {
     r('chest', 0, q * 0.04 * k);
   }
   yuz(dt, poz) {
-    let eye = this.goz,
-      mo = this.agiz;
+    let eye = g.goz,
+      mo = g.agiz;
     this.blink -= dt;
     if (this.blink < -0.13) this.blink = Math.random() < 0.18 ? 0.12 : 1.6 + Math.random() * 3.6;
     if (poz && poz.goz != null && eye === null) eye = poz.goz;

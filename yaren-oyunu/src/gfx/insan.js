@@ -22,6 +22,11 @@ export function insanKur(A, E) {
   A.st = STIL[st];
   A.asa = ASA.test(ad);
   A.fat = A.a.meta.fat || 0;
+  A.L = [];
+  A.kd = null;
+  A.huyNo = A.agir = 0;
+  A.uzun = E.h.bb[1];
+  A.genis = E.h.bb[2];
   A.etek = !!A.a.B.etek;
   A.bl = bacakKur(E, 'legL', 0);
   A.br = bacakKur(E, 'legR', 0.5);
