@@ -1610,14 +1610,20 @@ async function buyukFinal(A, F) {
   // Vefa
   koy(F, x + 0.3, fz + 5.6, Math.PI);
   const v = A.bul('vefa') || A.kisi('vefa', x, fz + 3, { ry: 0, poz: 'otur' });
-  if (!(await vefayiBul(A, v))) return false;
+  const birak = () => {
+    // yerini bölgenin kendi Vefa'sına bırakır
+    if (v.sahne) A.sil(v);
+    F.refresh();
+    return false;
+  };
+  if (!(await vefayiBul(A, v))) return birak();
   if (
     !(await yak(A, 'f_kaf', 'Vefa Mührü', v, [
       'vefa: Olsun. Ben bu kapıda elli yıl bekledim. Sen gelince beklemek de kısaldı.',
       'vefa: Dinlen. Ateş bende. İkimiz de buradayız.',
     ]))
   )
-    return false;
+    return birak();
   // on dört fener: güneş batar, ufuk belirir
   const h0 = Math.min(S.saat, 20.6);
   await A.gecis(2.4, k => {
