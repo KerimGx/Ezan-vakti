@@ -11,7 +11,7 @@ const S = Math.sin,
   L90 = PI / 2,
   R90 = -PI / 2;
 /** eşya listesi: [parça, x, z, dönüş, çarpışma (yarıçap ya da [en, boy]), ek] */
-const K = (W, L) => {
+export const K = (W, L) => {
   for (const [g, x, z, ry = 0, b = 0, o] of L) W.put(g, x, z, { y: 0, ry, ...(Array.isArray(b) ? { box: b } : b ? { col: b } : {}), ...o });
 };
 const ISIK = {
@@ -27,16 +27,16 @@ const ISIK = {
 /** kapı: [bina x, z, dönüş, yerel x, yerel z] */
 const ev = (x, z, ry, w = 4.4, dy) => [x, z, ry, -w * 0.22, dy];
 const ODA = {};
-const oda = (id, par, n, kapi, room, isik, build, o = {}) => {
+export const oda = (id, par, n, kapi, room, isik, build, o = {}) => {
   ODA[id] = { id, par, n, kapi, room, isik, build, ...o };
 };
-const duvar = (W, w, d, L) => {
+export const duvar = (W, w, d, L) => {
   for (const [g, s, u, y = 0] of L) {
     const [x, z, ry] = s === 'a' ? [u, -d / 2 + 0.06, 0] : s === 'l' ? [-w / 2 + 0.06, u, L90] : [w / 2 - 0.06, u, R90];
     W.put(g, x, z, { y, ry });
   }
 };
-const tavan = (W, L, h = 2.75) => {
+export const tavan = (W, L, h = 2.75) => {
   for (const [g, x, z, y = h, c] of L) {
     W.put(g, x, z, { y });
     if (c !== 0) W.glow(x, y - 0.3, z, c || '#ffd98a', 1.7, 0.6);
@@ -893,7 +893,7 @@ oda('o_kazi', 'bozkir', 'Kazı Çadırı', [28.5, -40, -0.55, 0, 3.12], { w: 7.6
   tavan(W, [[M.lamba(), 0, -0.2, 2.5]]);
 });
 // ---------------------------------------------------------------- fener odaları
-const FENER = {
+export const FENER = {
   koy: ['#fff4e2', '#d9654a', 0, 1.7, 'son'],
   ova: ['#fff4e2', '#d9654a', 2, 1.7],
   teras: ['#fbfdff', '#3f9fc0', 3, 1.7],
@@ -908,9 +908,9 @@ const fenerOda = (par, [c1, c2, k, r, need], tw) =>
     'o_f' + par,
     par,
     'Fener Odası',
-    [tw.x, tw.z, Math.atan2(-tw.x, -tw.z + 3), 0, r * 1.6 + 0.5],
+    [tw.x, tw.z, tw.ry ?? Math.atan2(-tw.x, -tw.z + 3), 0, r * 1.6 + 0.5],
     { w: 8.4, d: 8.4, R: 4.2 },
-    par === 'doruk' ? 'buz' : par === 'teras' || par === 'liman' ? 'deniz' : 'ev',
+    par === 'doruk' ? 'buz' : par === 'teras' || par === 'liman' || par === 'ada' ? 'deniz' : 'ev',
     W => {
       W.put(M.round({ R: 4.2, h: 3.7, wall: c1, wall2: c2, floor: '#c08d5c', trim: '#7a4f38' }), 0, 0, { y: 0 });
       K(W, [

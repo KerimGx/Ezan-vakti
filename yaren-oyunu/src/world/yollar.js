@@ -4,12 +4,13 @@ import * as X from './props2.js';
 import { noise, fbm, ss, lerp, rng, mixc } from './kit.js';
 import { doseme, namazTasi, abdestTasi, KIBLE } from './cami.js';
 import { mikat, hurma, deve } from './mekke.js';
+import { Q2, YOL2_IDS } from './yeni/yollar2.js';
 const S = Math.sin,
   C = Math.cos,
   PI = Math.PI,
   T = P.trees,
   sq = Math.sqrt;
-export const YOL_IDS = ['yol_ova', 'yol_teras', 'yol_vadi', 'yol_magara', 'yol_doruk', 'yol_kale', 'yol_liman', 'yol_orman', 'yol_bozkir', 'yol_mekke'];
+export const YOL_IDS = ['yol_ova', 'yol_teras', 'yol_vadi', 'yol_magara', 'yol_doruk', 'yol_kale', 'yol_liman', 'yol_orman', 'yol_bozkir', 'yol_mekke', ...YOL2_IDS];
 const YON = {
   e: { b: PI / 2, p: (u, v) => [u, v], t: (x, z) => [x, z] },
   n: { b: PI, p: (u, v) => [v, -u], t: (x, z) => [-z, x] },
@@ -128,6 +129,8 @@ function kur(id, q) {
       mount: q.dag || null,
       water: q.su,
       seaSize: q.deniz,
+      deniz: q.acik,
+      ucurum: q.ucurum,
       lvA: q.lvA,
       aydin: q.aydin,
       kible: q.kible,
@@ -145,7 +148,7 @@ function kur(id, q) {
       },
       rivers: q.dere && [{ pts: q.dere.pts.map(pt), w: q.dere.w, bed: q.dere.bed }],
       flats: (q.duz || []).map(yer),
-      paths: [{ pts: q.ana.map(pt), w: q.gen || 2.1, soft: q.yum ?? 4, min: q.min }, ...(q.ara || []).map(l => ({ pts: l.map(pt), w: 1.25, min: q.min }))],
+      paths: [{ pts: q.ana.map(pt), w: q.gen || 2.1, soft: q.yum ?? 4, min: q.min, vis: !q.acik }, ...(q.ara || []).map(l => ({ pts: l.map(pt), w: 1.25, min: q.min }))],
       paint:
         q.boya &&
         ((x, z, h, ny, c, e2) => {
@@ -184,7 +187,7 @@ function kur(id, q) {
       return [x, z];
     };
     Y.K = K;
-    for (const s of [-1, 1]) {
+    for (const s of q.acik ? [] : [-1, 1]) {
       const u = s * (o - 9.5);
       K(P.arch(q.kemer?.[0] || '#e6dcc8', q.kemer?.[1] || '#e2574c'), u, 0, 0);
       for (const k of [-2, 2]) W.collide(...D.p(u, k), 0.7);
@@ -202,7 +205,7 @@ function kur(id, q) {
       W.alan = Z.alan;
     }
     q.kurul(W, K, Y);
-    const n = q.fener || 13;
+    const n = q.acik ? 0 : q.fener || 13;
     for (let i = 0; i < n; i++) {
       const t = (i + 0.6) / n,
         [u, v, a] = Y.at(t, i % 2 ? 3 : -3),
@@ -226,7 +229,7 @@ function kur(id, q) {
   return Z;
 }
 /** yol namazgâhı: taş döşeme, kıble taşı ve abdest musluğu */
-function namazgah(W, { x, z }) {
+export function namazgah(W, { x, z }) {
   const KIB = W.Z.kible ?? KIBLE,
     y = W.height(x, z),
     s = S(KIB),
@@ -1506,7 +1509,7 @@ const Q = {
 /** yolları bölgelere ekler, şehirlerin çıkışlarını yollara bağlar */
 export function yollar(Z) {
   for (const id of YOL_IDS) {
-    const q = Q[id],
+    const q = Q[id] || Q2[id],
       y = (Z[id] = kur(id, q)),
       ea = Z[q.a].exits.find(e => e.to === q.b),
       eb = Z[q.b].exits.find(e => e.to === q.a);
