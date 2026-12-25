@@ -25,7 +25,19 @@ export const sinavEkle = (f, t) => (SINAV[f] = { f, ara: 3, sure: 120, hata: 2, 
 /** kayıt: { y yıldız, t en iyi süre, h en az hata, n deneme, k üst üste yenilgi } */
 export const sinavKayit = f => S.sinav?.[f] || { y: 0, n: 0, k: 0 };
 export const sinavYildiz = () => Object.values(S.sinav || {}).reduce((a, q) => a + (q.y || 0), 0);
-const YEDEK = { geri3: 'tik', basla: 'iyi', bitis: 'gorev', alev: 's_koz', ruzgar_es: 'yel', cark: 'gurle', topla: 'boncuk' };
+const YEDEK = {
+  geri3: 'tik',
+  basla: 'iyi',
+  bitis: 'gorev',
+  alev: 's_koz',
+  ruzgar_es: 'yel',
+  cark: 'gurle',
+  topla: 'boncuk',
+  buz_kir: 'kir',
+  duduk: 'gurle',
+  islik: 'selam',
+  koyun: 'gel',
+};
 export const sureYaz = t => `${(t / 60) | 0}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 let AKT = null;
 export const sinavda = () => AKT;

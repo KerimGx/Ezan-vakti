@@ -547,6 +547,55 @@
     }
     git(E, hx, hz, 0.15, P.hiz);
   };
+  BOT.f_kaf = (E, P) => {
+    const d = E.d;
+    IN.x = IN.y = 0;
+    if (d.zp || d.gos) return void (E.basili && bas(E, 0));
+    // bellek: bölüm başında hangi sıraların unutulduğu belli olur (ortalama insan 5-6 adımlık diziyi hatasız tutar)
+    const an = d.B;
+    if (P.an !== an) {
+      P.an = an;
+      P.un = d.dog.map((_, i) => r() < P.hata * [1.45, 1.4, 1.5, 1.1][d.n] * (0.55 + i * 0.16));
+      P.at = E.zaman + P.tep;
+      P.te = 0;
+      P.j = -2;
+    }
+    if (d.te) {
+      if (!P.te) {
+        P.te = 1;
+        P.tr = E.zaman + P.tep * 1.15 + (r() < P.hata * 0.6 ? 0.5 : 0);
+      }
+      if (E.zaman > P.tr) {
+        if (d.te === 1) bas(E, 1);
+        P.at = E.zaman + P.tep * 0.6;
+        return;
+      }
+      if (d.te === 1) return void (E.basili && bas(E, 0));
+    } else {
+      if (P.te && E.basili) bas(E, 0);
+      P.te = 0;
+    }
+    if (E.basili) bas(E, 0);
+    const j = d.i + 1;
+    if (P.j !== j) {
+      P.j = j;
+      P.at = E.zaman + P.tep * (d.n === 3 ? 2.2 : d.n ? 1.5 : 1.1);
+      P.se = null;
+    }
+    if (P.se == null || d.B[j][P.se + 1].yok) {
+      if (P.se != null) P.at = E.zaman + P.tep * 1.6;
+      const K = [-1, 0, 1].filter(k => !d.B[j][k + 1].yok);
+      P.se = P.un[j] ? K[(r() * K.length) | 0] : d.dog[j];
+    }
+    if (d.sec !== P.se) {
+      if (P.se) IN.x = P.se;
+      else IN.y = -1;
+    }
+    if (E.zaman > P.at && d.sec === P.se) {
+      bas(E, 1);
+      P.at = E.zaman + 0.5;
+    }
+  };
   // ---- hazırlık adımları ----
   BOT.h_mesale = (E, P) => {
     const d = E.d;

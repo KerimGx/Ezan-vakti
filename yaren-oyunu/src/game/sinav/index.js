@@ -12,6 +12,7 @@ import './bozkir.js';
 import './ada.js';
 import './derin.js';
 import './yayla.js';
+import './kaf.js';
 import './tas.js';
 export * from './cekirdek.js';
 export { hazirlik } from './hazirlik.js';
