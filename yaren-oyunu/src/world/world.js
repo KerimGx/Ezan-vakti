@@ -452,6 +452,11 @@ export class World {
     this.snowU = m.uniforms;
   }
   // --- fizik ---
+  /** noktadaki su yüzünün kotu; su yoksa çok aşağısı (göl bölgenin yalnız bir köşesinde olabilir) */
+  suKotu(x, z) {
+    const w = this.Z.water;
+    return w && suIci(w, x, z) ? w.y : -1e9;
+  }
   /** su derinliği (kara için eksi) */
   depth(x, z) {
     const w = this.Z.water;
@@ -507,7 +512,8 @@ export class World {
       const L = Math.hypot(x - p.x, z - p.z),
         h = this.height(x, z) - p.y;
       const e = h / (L + 1e-6);
-      if (h <= 0) return !(this.Z.ucurum && h < -0.12 && e < -1.8); // uçurum kenarı: aşağı adım da engel
+      // uçurum kenarı: aşağı adım da engel; duvar dibindeki alçak set değil (0,7 m önde ne kadar aşağı iniyor)
+      if (h <= 0) return !(this.Z.ucurum && h < -0.12 && e < -1.8 && this.height(p.x + ((x - p.x) / L) * 0.7, p.z + ((z - p.z) / L) * 0.7) - p.y < -0.95);
       if (e < 1.35 || (this.rampa && h < 0.35) || (e < 1.9 && !this.Z.room && this.T.pd(x, z) < 1)) return true; // geçit yolları dik olsa da çıkılır
       // alçak basamak: önü düzse üstüne çıkılır (dik yamaçta takılmaya devam eder)
       return h < 0.4 && L > 1e-4 && this.height(p.x + ((x - p.x) / L) * 0.4, p.z + ((z - p.z) / L) * 0.4) - p.y < 0.4;
@@ -519,6 +525,8 @@ export class World {
       else if (tryM(p.x, p.z + dz)) x = p.x;
       else return false;
     }
+    const x0 = x,
+      z0 = z;
     for (let k = 0; k < 2; k++) {
       for (const c of this.cols) {
         const ex = x - c.x,
@@ -550,6 +558,8 @@ export class World {
       }
     }
     if (!this.walkable(x, z, p.y + 0.2)) return false;
+    const up = this.height(x, z) - p.y; // engelin ittiği yer dik yamaçsa oraya çıkılmaz
+    if (up > 0.3 && (x !== x0 || z !== z0) && !this.rampa && up > Math.hypot(x - p.x, z - p.z) * 1.9) return false;
     p.x = x;
     p.z = z;
     p.y = this.height(x, z);
