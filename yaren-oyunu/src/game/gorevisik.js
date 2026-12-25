@@ -97,7 +97,7 @@ function isaret(y, d) {
     R = Math.min(H * 0.0365, W * 0.0195),
     x = hedefN ? hedefN.x : y.x,
     z = hedefN ? hedefN.z : y.z,
-    ust = y.tip === 'cikis' ? (d < 13 ? 4.5 : 3) : y.tip === 'kapi' ? (d < 5.2 ? 3.7 : 2.7) : hedefN ? (d < 4.5 ? 2.6 : 2.2) : 1.9;
+    ust = F.W.Z.indoor && !hedefN ? 0.9 : y.tip === 'cikis' ? (d < 13 ? 4.5 : 3) : y.tip === 'kapi' ? (d < 5.2 ? 3.7 : 2.7) : hedefN ? (d < 4.5 ? 2.6 : 2.2) : 1.9;
   V.set(x, hedefY + ust + Math.sin(G.t * 3) * 0.09, z).applyMatrix4(G.cam.matrixWorldInverse);
   const arka = V.z > -0.3;
   P.copy(V).applyMatrix4(G.cam.projectionMatrix);
