@@ -1,10 +1,23 @@
 // Savaş kuralları: görselden bağımsız. io ile konuşur (io.choose, io.timing, io.guard, io.ev, io.bond)
+// Reis kuralları reis.js, rakip zekâsı zeka.js dosyasındadır; ikisini çok kişilik savaş (meydan.js) da kullanır.
 import { SPECIES } from '../data/species.js';
 import { MOVES, ULT } from '../data/moves.js';
 import { eff, STATUS, HUY } from '../data/elements.js';
 import { ITEMS } from '../data/items.js';
-export const MAX_LV = 60,
-  MAX_EN = 6;
+import { Reis, unuttu } from './reis.js';
+import { aiSev, degisSec, hamleSec, ikramSec, siradaki } from './zeka.js';
+export const MAX_LV = 80,
+  MAX_EN = 6,
+  KOL = 0.5;
+/** zorluk: 0 Masal, 1 Yolcu, 2 Usta. gelen: rakibin hasar çarpanı, odul: akçe ve tecrübe çarpanı */
+export const ZOR = [
+  { n: 'Masal', gelen: 0.72, odul: 1, d: 'Rahat bir yolculuk. Rakipler yumuşak vurur, yaren değiştirmez.' },
+  { n: 'Yolcu', gelen: 1.1, odul: 1, d: 'Dengeli. Ustalar düşünür, reisler kendi oyununu oynar.' },
+  { n: 'Usta', gelen: 1.25, odul: 1.25, d: 'Zorlu. Her hoca akıllı oynar; akçe ve tecrübe dörtte bir fazladır.' },
+];
+/** yol uzadıkça rakipler de ustalaşır: takım beş kişi olunca (sv 16-32) vuruşları kademe kademe ağırlaşır. Masal'da yoktur */
+export const kademe = (lv, zor) => (zor ? 1 + 0.35 * Math.max(0, Math.min(1, (lv - 16) / 16)) : 1);
+export const zorluk = z => ZOR[z] || ZOR[1];
 let uid = 1;
 export const setUid = n => {
   uid = Math.max(uid, n);
@@ -23,16 +36,24 @@ export function stats(c) {
   };
 }
 export const learnable = (sp, lv) => SPECIES[sp].L.filter(([l]) => l <= lv).map(x => x[1]);
-/** tek element vuruşuna saplanmayan, dengeli 4'lü */
+/** dengeli 4'lü: temel vuruş, ucuz ve güçlü bir hareket, ağır ya da başka elementten bir hareket, bir destek */
 export function defaultMoves(sp, lv) {
-  const all = learnable(sp, lv);
-  const at = all.filter(m => MOVES[m].pow),
-    su = all.filter(m => !MOVES[m].pow);
-  const out = [at[0]],
-    rest = at.slice(1).sort((a, b) => MOVES[b].pow * (SPECIES[sp].el.includes(MOVES[b].el) ? 1.2 : 1) - MOVES[a].pow * (SPECIES[sp].el.includes(MOVES[a].el) ? 1.2 : 1));
-  const top = rest.slice(0, su.length ? 2 : 3).sort((a, b) => MOVES[a].cost - MOVES[b].cost);
-  out.push(...top);
+  const all = learnable(sp, lv),
+    at = all.filter(m => MOVES[m].pow),
+    su = all.filter(m => !MOVES[m].pow),
+    el = SPECIES[sp].el,
+    deg = m => MOVES[m].pow * (el.includes(MOVES[m].el) ? 1.2 : 1),
+    out = [at[0]],
+    al = L => {
+      const m = L.filter(x => !out.includes(x)).sort((a, b) => deg(b) - deg(a))[0];
+      if (m) out.push(m);
+      return m;
+    };
+  const o = al(at.filter(m => MOVES[m].cost && MOVES[m].cost < 3)),
+    baska = m => !o || MOVES[m].el !== MOVES[o].el;
+  if (!al(at.filter(m => MOVES[m].cost > 2))) al(at.filter(m => MOVES[m].cost && baska(m))) || al(at.filter(m => MOVES[m].cost));
   if (su.length) out.push(su[su.length - 1]);
+  else al(at.filter(m => MOVES[m].cost && baska(m)));
   for (const m of all) if (out.length < 4 && !out.includes(m)) out.push(m);
   return out.slice(0, 4);
 }
@@ -42,6 +63,7 @@ export function make(sp, lv, o = {}) {
   if (o.shiny) c.sh = 1;
   if (o.mist) c.mist = 1;
   if (o.boss) c.boss = o.boss;
+  if (o.basi) c.basi = 1;
   if (o.nick) c.nick = o.nick;
   c.hp = stats(c).can;
   return c;
@@ -88,7 +110,10 @@ export function evolve(c, to) {
 export const xpFor = (foe, c, trainer) => {
   const s = SPECIES[foe.sp],
     tot = (s.b[0] + s.b[1] + s.b[2] + s.b[3]) / 4;
-  return (need(foe.lv) / 2.9) * Math.max(0.3, Math.min(2.2, (foe.lv / c.lv) ** 1.8)) * (trainer ? 1.35 : 1) * (0.85 + tot / 330);
+  // 48'den sonra yol uzar; rakibini geçen yaren yavaşlar, geride kalan çabuk yetişir
+  const uzun = 1 + 0.7 * Math.max(0, Math.min(1, (foe.lv - 46) / 8)),
+    fazla = Math.max(0.2, 1 - 0.13 * Math.max(0, c.lv - foe.lv - 1));
+  return (need(foe.lv) / (2.9 * uzun)) * Math.max(0.3, Math.min(2.2, (foe.lv / c.lv) ** 1.8)) * fazla * (trainer ? 1.35 : 1) * (0.85 + tot / 330);
 };
 export function bondChance(foe, oil, q, extra = 0) {
   const h = foe.hp / stats(foe).can,
@@ -96,14 +121,39 @@ export function bondChance(foe, oil, q, extra = 0) {
   return Math.max(0.01, Math.min(1, s.r * (1.18 - 0.88 * h) * ITEMS[oil].k * (foe.st ? 1.3 : 1) * q + extra));
 }
 
+/** Ahenk: art arda farklı elementle vurdukça küçük ek (en çok üç basamak) */
+export const UZUN = 20;
+export const AHENK = 0.06;
+export const ahenk = (S, m) => (S.zin?.el && S.zin.el !== m.el ? Math.min(3, S.zin.n + 1) : 0);
+export const ahenkIsle = (S, m) => {
+  S.zin = { el: m.el, n: ahenk(S, m) };
+};
+/** hareketin duruma bağlı ek gücü: fir = rakipte durum etkisi varken */
+export const ekGuc = (m, d) => (m.fir && d.st ? m.fir : 1);
+const sifir = () => ({ guc: 0, sav: 0, hiz: 0 });
+
 export class Battle {
-  /** o: {team, foes, wild, boss, ai(0-3), io, rnd, easy, first(+ışık), uyum, noflee, ult} */
+  /**
+   * o: {team, foes, wild, boss, ai(0-3), io, rnd, easy, first(+ışık), uyum, noflee, ult,
+   *     zor (0-2), reis (reis kitabındaki ad), canta (rakibin yiyecekleri), saha (meydan kuralı), yab: 'kacar'|'kizar'}
+   * saha: {n, el, k, isik, sifa, hepsi, ters, kalkan} · el+k: o element k kat güçlü
+   */
   constructor(o) {
-    Object.assign(this, { rnd: Math.random, ai: 0, easy: 1, uyum: 0, inv: {}, round: 0, bondX: 0 }, o);
+    Object.assign(this, { rnd: Math.random, ai: 0, easy: 1, uyum: 0, inv: {}, round: 0, bondX: 0, zor: 1, reis: null, saha: null, yab: null }, o);
+    this.aiS = aiSev(this.ai, this.zor);
+    this.canta = this.zor ? [...(o.canta || [])] : [];
+    const yuva = (side, team, i, en) => ({ side, team, i, en, sg: sifir(), sh: 0, kol: 0, zin: null, unut: null, degis: 0, taze: 0 });
     this.S = [
-      { side: 0, team: o.team, i: o.team.findIndex(c => c.hp > 0), en: 2 + (o.first || 0), sg: { guc: 0, sav: 0, hiz: 0 }, sh: 0 },
-      { side: 1, team: o.foes, i: 0, en: 2, sg: { guc: 0, sav: 0, hiz: 0 }, sh: 0 },
+      yuva(
+        0,
+        o.team,
+        o.team.findIndex(c => c.hp > 0),
+        2 + (o.first || 0),
+      ),
+      yuva(1, o.foes, 0, 2),
     ];
+    this.rs = null;
+    this.niy = null;
     this.part = new Set([this.me.id]);
     this.ups = [];
     this.log = [];
@@ -120,42 +170,127 @@ export class Battle {
   ev(t, d = {}) {
     return this.io.ev ? this.io.ev(t, d, this) : null;
   }
+  // ---------- reis ----------
+  /** sahneye reis çıktıysa kitabını aç */
+  async reisGir() {
+    const c = this.foe;
+    if (!c.boss || c.basi || this.rs) return;
+    this.rs = new Reis(this.reis || c.sp, {
+      zor: this.zor,
+      y: this.S[1],
+      r: () => this.rnd(),
+      c: () => this.foe,
+      K: () => (this.me.hp > 0 ? [{ c: this.me, S: this.S[0], n: 0 }] : []),
+      T: () => [this.S[0].team],
+      ev: (t, d) => this.ev(t, { s: 1, ...d }),
+      buff: b => this.buff(1, b),
+      can: n => this.ev('heal', { s: 1, n }),
+      durum: (h, st) => this.durum(0, st),
+    });
+    await this.rs.gir();
+  }
+  async durum(s, st) {
+    const d = this.cur(s);
+    d.st = st;
+    d.stT = STATUS[st].turns + (this.rnd() < 0.5 ? 1 : 0);
+    await this.ev('status', { s, st });
+  }
   spd(s) {
     const c = this.cur(s);
     return stats(c).hiz * stage(this.S[s].sg.hiz) * (c.st === 'donuk' ? 0.5 : 1);
+  }
+  /** uzayan savaşta yorgunluk: 20. turdan sonra vuruşlar ağırlaşır, şifa azalır (savaş kilitlenmez) */
+  get yor() {
+    return Math.max(0, this.round - UZUN);
   }
   /** beklenen hasar (zamanlama hariç) */
   dmg(s, m, o = {}) {
     const a = this.cur(s),
       d = this.cur(1 - s),
-      A = stats(a).guc * stage(this.S[s].sg.guc) * (a.st === 'yanik' ? 0.85 : 1),
+      S = this.S[s],
+      sil = S.unut?.t === 'element',
+      A = stats(a).guc * stage(S.sg.guc) * (a.st === 'yanik' ? 0.85 : 1),
       D = stats(d).sav * stage(this.S[1 - s].sg.sav),
-      k = eff(m.el, SPECIES[d.sp].el);
+      k = sil ? 1 : eff(m.el, SPECIES[d.sp].el),
+      sh = this.saha;
     return {
       k,
       n:
         (((m.pow / 50) * A * A) / (A + D)) *
         0.92 *
-        (SPECIES[a.sp].el.includes(m.el) ? 1.2 : 1) *
+        (!sil && SPECIES[a.sp].el.includes(m.el) ? 1.2 : 1) *
         k *
         (a.st === 'urkek' ? 0.72 : 1) *
-        (s === 1 ? this.easy : 1) *
+        (s === 1 ? this.easy * kademe(a.lv, this.zor) : 1) *
+        ekGuc(m, d) *
+        (s === 0 || this.zor > 1 ? 1 + AHENK * ahenk(S, m) : 1) *
+        (sh ? (sh.el === m.el ? sh.k : 1) * (sh.hepsi || 1) : 1) *
+        (this.rs ? (s === 0 ? this.rs.al(m) : this.rs.ver(m, this.S[0], d)) : 1) *
+        (1 + this.yor * 0.08) *
         (o.t || 1),
     };
   }
   addUyum(n) {
+    if (this.S[0].unut?.t === 'uyum') return;
     this.uyum = Math.min(100, this.uyum + n * (this.me.huy === 'sicak' ? 1.3 : 1));
+  }
+  /** Yaren Nefesi hazır mı (Unutuş uyumu sildiyse değil) */
+  get nefes() {
+    return this.uyum >= 100 && this.S[0].unut?.t !== 'uyum';
+  }
+  /** rakibin bu turki işi. Reisinki oyuncu seçmeden önce bellidir ve ekranda niyet olarak görünür */
+  async turBasi() {
+    for (const x of this.S) x.kol = 0;
+    this.niy = null;
+    if (this.rs) {
+      let p = await this.rs.tur();
+      if (!p) {
+        p = this.foeAct();
+        this.rs.niyet(p);
+      }
+      this.niy = this.rs.nt;
+      await this.ev('niyet', { s: 1, R: this.rs, nt: this.niy });
+      return p;
+    }
+    return this.wild && this.yab && !this.foe.mist && !this.noflee ? this.yaban() : null;
+  }
+  /** yabaninin huyu: ürkek olan önce kaçacağını belli eder, öfkeli olan bir kez coşar */
+  async yaban() {
+    const c = this.foe,
+      h = c.hp / stats(c).can;
+    if (this.kacar) {
+      this.kacar = 0;
+      return { t: 'kac' };
+    }
+    if (this.yab === 'kacar' && this.zor && h < 0.4 && !this.kacti && this.rnd() < 0.45) {
+      this.kacar = this.kacti = 1;
+      this.niy = { t: 'kacacak' };
+      await this.ev('niyet', { s: 1, nt: this.niy });
+    } else if (this.yab === 'kizar' && h < 0.55 && !this.kizdi && this.rnd() < 0.55) {
+      this.kizdi = 1;
+      await this.ev('kizdi', { s: 1 });
+      await this.buff(1, { guc: 1 });
+    }
+    return null;
   }
   async run() {
     await this.ev('start');
+    if (this.saha?.kalkan) for (const s of [0, 1]) this.S[s].sh = Math.round(stats(this.cur(s)).can * this.saha.kalkan);
+    if (this.saha) await this.ev('saha', { saha: this.saha });
+    await this.reisGir();
     for (;;) {
       this.round++;
-      const p = await this.io.choose(this);
+      const plan = await this.turBasi(),
+        p = await this.io.choose(this);
       if (p.t === 'flee') {
         if (await this.flee()) return this.end('flee');
       }
-      const f = this.foeAct();
+      const f = plan || this.foeAct();
       const q = [];
+      if (p.t === 'kolla') await this.kolla(0);
+      if (f.t === 'kolla') await this.kolla(1);
+      else if (f.t === 'swap') await this.swap(1, f.i);
+      else if (f.t === 'ikram') await this.ikram(f.id);
       if (p.t === 'move' || p.t === 'ult') q.push([0, p]);
       else if (p.t === 'swap') {
         await this.swap(0, p.i);
@@ -163,11 +298,11 @@ export class Battle {
       else if (p.t === 'bond') {
         if (await this.bond(p.oil)) return this.end('bond');
       }
-      q.push([1, f]);
+      if (['move', 'ult', 'buyuk', 'topla', 'bos'].includes(f.t)) q.push([1, f]);
       if (q.length === 2) {
         const pr = a => (a.t === 'move' ? MOVES[a.id].prio || 0 : 0),
           x = pr(p) - pr(f),
-          sp = this.spd(0) - this.spd(1);
+          sp = (this.spd(0) - this.spd(1)) * (this.saha?.ters ? -1 : 1);
         if (x < 0 || (x === 0 && (sp < 0 || (sp === 0 && this.rnd() < 0.5)))) q.reverse();
       }
       let stop = null;
@@ -177,10 +312,19 @@ export class Battle {
         stop = await this.faints();
         if (stop) return this.end(stop);
       }
+      if (f.t === 'kac' && this.foe.hp > 0) {
+        const ok = !['uyku', 'donuk', 'uyusuk', 'sarmasik'].includes(this.foe.st);
+        await this.ev('kacti', { s: 1, ok });
+        if (ok) return this.end('flee');
+      }
       for (const s of [0, 1]) await this.tick(s);
       stop = await this.faints();
       if (stop) return this.end(stop);
-      for (const x of this.S) x.en = Math.min(MAX_EN, x.en + 1);
+      if (this.rs) await this.rs.tick();
+      for (const x of this.S) {
+        x.taze = Math.max(0, x.taze - 1);
+        if (x.side || !this.rs || this.rs.isikVar) x.en = Math.min(MAX_EN, x.en + 1 + (this.saha?.isik || 0));
+      }
       await this.ev('round');
     }
   }
@@ -201,15 +345,28 @@ export class Battle {
     await this.ev('flee', { ok });
     return ok;
   }
+  /** Kolla: o tur gelen hasar yarıya iner, bir Işık fazladan dolar */
+  async kolla(s) {
+    this.S[s].kol = 1;
+    this.S[s].en = Math.min(MAX_EN, this.S[s].en + 1);
+    await this.ev('kolla', { s });
+  }
   async swap(s, i, forced) {
     const S = this.S[s];
     await this.ev('recall', { s, forced });
     S.i = i;
-    S.sg = { guc: 0, sav: 0, hiz: 0 };
+    S.sg = sifir();
     S.sh = 0;
+    S.f2 = 0;
+    if (S.unut && S.unut.t !== 'uyum') S.unut = null;
     if (forced) S.en = Math.max(S.en, 2);
+    else if (s === 1) {
+      S.degis++;
+      S.taze = 3;
+    }
     if (s === 0) this.part.add(this.me.id);
     await this.ev('enter', { s, forced });
+    if (s === 1) await this.reisGir();
   }
   async item(id, i) {
     const it = ITEMS[id],
@@ -218,6 +375,16 @@ export class Battle {
     if (it.en) this.S[0].en = Math.min(MAX_EN, this.S[0].en + it.en);
     const r = applyItem(it, c, this.S[0].team);
     await this.ev('item', { id, c, r });
+  }
+  /** rakip hoca cebinden yarenine bir şey yedirir */
+  async ikram(id) {
+    const c = this.foe,
+      M = stats(c).can;
+    this.canta.splice(this.canta.indexOf(id), 1);
+    const n = Math.min(M - c.hp, Math.max(Math.round(M * 0.3), Math.min(Math.round(M * 0.5), ITEMS[id].heal || 0)));
+    c.hp += n;
+    if (ITEMS[id].cure) c.st = null;
+    await this.ev('ikram', { s: 1, id, n });
   }
   async bond(oil) {
     this.inv[oil]--;
@@ -232,43 +399,62 @@ export class Battle {
     const c = this.cur(s),
       S = this.S[s],
       T = this.S[1 - s],
-      d = this.cur(1 - s);
+      d = this.cur(1 - s),
+      R = this.rs;
     if (c.st === 'uyku') {
       await this.ev('skip', { s, st: 'uyku' });
+      return;
+    }
+    if (s === 1 && R && a.t !== 'bos' && R.d.x > 0) {
+      R.d.x = 0;
+      R.d.sr = 1;
+      if (a.t === 'topla') R.d.tp = 0;
+      await this.ev('bos', { s, R, nt: { t: 'sersem' } });
       return;
     }
     if ((c.st === 'uyusuk' || c.st === 'donuk') && this.rnd() < 0.27) {
       await this.ev('skip', { s, st: c.st });
       return;
     }
+    if (a.t === 'bos') return this.ev('bos', { s, R, nt: R.nt });
+    if (a.t === 'topla') return this.ev('topla', { s, R });
+    let b = a.t === 'buyuk';
+    if (b && !R.gecerli) {
+      b = false;
+      await this.ev('kural', { s, R, yaz: `${nameOf(c)} dengesini kaybetti, büyük vuruş boşa gitti!`, iyi: 1, ne: 'kir' });
+      a = { t: 'move', id: c.mv.find(x => MOVES[x].pow && !MOVES[x].cost) || c.mv[0] };
+    }
     const u = a.t === 'ult',
-      m = u ? { id: 'ult', n: ULT[SPECIES[c.sp].el[0]], el: SPECIES[c.sp].el[0], pow: 165, cost: 0, an: 'nefes' } : MOVES[a.id];
+      m = b ? R.buyuk : u ? { id: 'ult', n: ULT[SPECIES[c.sp].el[0]], el: SPECIES[c.sp].el[0], pow: 165, cost: 0, an: 'nefes' } : MOVES[a.id];
     if (u) {
       if (s === 0) this.uyum = 0;
       else S.ulted = true;
     }
-    S.en -= m.cost;
-    if (!m.cost && m.pow && !u) S.en = Math.min(MAX_EN, S.en + 1);
-    await this.ev('use', { s, m, u });
+    S.en = Math.max(0, S.en - m.cost);
+    if (!m.cost && m.pow && !u && !b) S.en = Math.min(MAX_EN, S.en + 1);
+    await this.ev('use', { s, m, u, b });
     if (m.pow) {
       let g = 1;
       if (s === 0) g = await this.io.timing(this, m);
       else g = await this.io.guard(this, m);
       const tm = s === 0 ? [0, 1, 1.15, 1.35][g] : [0, 1, 0.82, 0.62][g];
       const cr = this.rnd() < 0.06 + (m.crit || 0) + (c.huy === 'kismetli' ? 0.08 : 0) && !(s === 1 && g === 3),
-        e = this.dmg(s, m, { t: tm });
+        ah = s === 0 || this.zor > 1 ? ahenk(S, m) : 0,
+        e = this.dmg(s, m, { t: tm * (T.kol ? KOL : 1) });
+      ahenkIsle(S, m);
       let n = Math.max(1, Math.round(e.n * (cr ? 1.5 : 1) * (0.93 + this.rnd() * 0.14)));
       let ab = 0;
       if (T.sh > 0) {
         ab = Math.min(T.sh, n);
-        T.sh -= ab;
-        n -= ab;
+        T.sh = m.kir ? 0 : T.sh - ab;
+        if (!m.kir) n -= ab;
       }
-      n = Math.min(n, d.hp);
+      n = Math.min(n, d.hp - (s === 0 && R ? Math.min(d.hp, R.taban()) : 0));
       d.hp -= n;
       if (s === 0) this.addUyum((g === 3 ? 13 : g === 2 ? 8 : 5) + (e.k > 1 ? 3 : 0));
-      else this.addUyum((g === 3 ? 9 : g === 2 ? 5 : 2) + 3);
-      await this.ev('hit', { s, m, n, ab, k: e.k, cr, g, u });
+      else this.addUyum((g === 3 ? 9 : g === 2 ? 5 : 2) + 3 + (b && T.kol ? 10 : 0));
+      const sav = s === 1 && (!!T.kol || g >= (this.zor ? 3 : 2) || (ab > 0 && !n));
+      await this.ev('hit', { s, m, n, ab, k: e.k, cr, g, u, b, ah, kol: T.kol, sav });
       if (m.drain && n) {
         const h = Math.min(stats(c).can - c.hp, Math.round(n * m.drain));
         if (h > 0) {
@@ -280,10 +466,20 @@ export class Battle {
         d.st = null;
         await this.ev('cure', { s: 1 - s, st: 'uyku' });
       }
+      if (R) {
+        await R.zaman({ c: this.me, S: this.S[0], n: 0 }, g);
+        if (s === 0) {
+          await R.vuruldu({ m, k: e.k, g, n, c, S });
+          await R.evre();
+        } else {
+          await R.vurdu({ m, S: T, c: d, n: 0, sav });
+          if (b) await R.buyukSon();
+        }
+      }
     } else await this.ev('support', { s, m });
     if (m.heal) {
       const M = stats(c).can,
-        h = Math.min(M - c.hp, Math.round((M * m.heal) / (c.boss || 1)));
+        h = Math.min(M - c.hp, Math.round(((M * m.heal) / (c.boss || 1)) * (this.saha?.sifa ?? 1) * Math.max(0.2, 1 - this.yor * 0.08)));
       c.hp += h;
       await this.ev('heal', { s, n: h });
     }
@@ -293,7 +489,7 @@ export class Battle {
       await this.ev('cure', { s, st });
     }
     if (m.shield) {
-      S.sh = Math.round((stats(c).can * m.shield) / (c.boss || 1));
+      S.sh = Math.max(S.sh, Math.round((stats(c).can * m.shield) / (c.boss || 1)));
       await this.ev('shield', { s, n: S.sh });
     }
     if (m.en) {
@@ -302,12 +498,13 @@ export class Battle {
     }
     if (m.self) await this.buff(s, m.self);
     if (d.hp > 0) {
+      if (m.temiz && Object.values(T.sg).some(x => x > 0)) {
+        for (const k in T.sg) T.sg[k] = Math.min(0, T.sg[k]);
+        await this.ev('temiz', { s: 1 - s });
+      }
       if (m.foe) await this.buff(1 - s, m.foe);
-      if (m.st && !d.st && this.rnd() < m.st[1] * (d.boss ? 0.5 : 1)) {
-        d.st = m.st[0];
-        d.stT = STATUS[d.st].turns + (this.rnd() < 0.5 ? 1 : 0);
-        await this.ev('status', { s: 1 - s, st: d.st });
-      } else if (m.st && !m.pow) await this.ev('nope', { s: 1 - s });
+      if (m.st && !d.st && this.rnd() < m.st[1] * (d.boss ? 0.5 : 1)) await this.durum(1 - s, m.st[0]);
+      else if (m.st && !m.pow) await this.ev('nope', { s: 1 - s });
     }
   }
   async buff(s, b) {
@@ -323,7 +520,8 @@ export class Battle {
       o = this.cur(1 - s);
     if (c.hp <= 0 || !c.st) return;
     if (c.st === 'yanik' || c.st === 'sarmasik') {
-      const n = Math.min(c.hp, Math.max(1, Math.round((stats(c).can / (c.boss || 1)) * (c.st === 'yanik' ? 0.065 : 0.06))));
+      const tb = s === 1 && this.rs ? this.rs.taban() : 0,
+        n = Math.max(0, Math.min(c.hp - tb, Math.max(1, Math.round((stats(c).can / (c.boss || 1)) * (c.st === 'yanik' ? 0.065 : 0.06)))));
       c.hp -= n;
       await this.ev('dot', { s, n, st: c.st });
       if (c.st === 'sarmasik' && o.hp > 0) {
@@ -331,28 +529,37 @@ export class Battle {
         o.hp += h;
         if (h) await this.ev('heal', { s: 1 - s, n: h });
       }
+      if (s === 1 && this.rs) await this.rs.evre();
     }
-    if (--c.stT <= 0 && c.hp > 0) {
+    if (c.st && --c.stT <= 0 && c.hp > 0) {
       const st = c.st;
       c.st = null;
       await this.ev('cure', { s, st });
     }
   }
   async faints() {
-    if (this.foe.hp <= 0 && !this.foe.gone) {
+    if (this.foe.hp <= 0 && !this.foe.gone && !(this.rs && (await this.rs.dus()))) {
       const f = this.foe;
       f.gone = true;
       f.st = null;
+      this.rs = null;
+      this.S[0].unut = null;
       await this.ev('faint', { s: 1 });
       const gain = [];
       for (const c of this.S[0].team) {
-        const n = Math.round(xpFor(f, c, !this.wild) * (this.xpk || 1) * (c.hp <= 0 ? 0.5 : this.part.has(c.id) ? 1 : 0.65));
+        const n = Math.round(
+          xpFor(f, c, !this.wild) *
+            (this.xpk || 1) *
+            zorluk(this.zor).odul *
+            (f.basi === 1 ? 1.5 : f.basi ? 1.15 : 1) *
+            (c.hp <= 0 ? 0.5 : this.part.has(c.id) ? 1 : 0.65),
+        );
         const from = { lv: c.lv, xp: c.xp };
         gain.push({ c, n, from, ups: addXp(c, n) });
       }
       await this.ev('xp', { gain });
       this.part = new Set(this.me.hp > 0 ? [this.me.id] : []);
-      const nx = this.S[1].team.findIndex(c => c.hp > 0);
+      const nx = siradaki({ ai: this.aiS }, this.S[1], this.me.hp > 0 ? [this.me] : []);
       if (nx < 0) return 'win';
       if (this.me.hp > 0) await this.swap(1, nx, true);
       else this.pend = nx;
@@ -371,46 +578,37 @@ export class Battle {
     }
     return null;
   }
+  /** rakibin seçimi: değişme, ikram, siper ya da hareket (zeka.js) */
   foeAct() {
     const S = this.S[1],
       c = this.foe,
-      d = this.me,
-      r = this.rnd,
-      M = stats(c),
-      h = c.hp / M.can;
-    if (this.ult && c.boss && !S.ulted && h < 0.5) return { t: 'ult' };
-    const L = c.mv.map(id => MOVES[id]).filter(m => m.cost <= S.en);
-    if (!this.ai) {
-      const w = L.map(m => (m.pow ? 1 + m.cost * 0.6 : 0.5)),
-        T = w.reduce((a, b) => a + b, 0);
-      let x = r() * T;
-      for (let i = 0; i < L.length; i++) if ((x -= w[i]) <= 0) return { t: 'move', id: L[i].id };
-      return { t: 'move', id: L[0].id };
+      me = this.me,
+      b = {
+        ai: this.aiS,
+        r: () => this.rnd(),
+        dmg: m => this.dmg(1, m),
+        gelir: () => {
+          let n = 0;
+          for (const id of me.mv) if (MOVES[id].pow && MOVES[id].cost <= this.S[0].en) n = Math.max(n, this.dmg(0, MOVES[id]).n);
+          return n;
+        },
+      };
+    if (this.ult && c.boss && !this.rs && !S.ulted && c.hp / stats(c).can < 0.5) return { t: 'ult' };
+    if (this.aiS > 1 && !this.wild) {
+      const i = this.zor ? degisSec(b, S, [me]) : -1;
+      if (i >= 0) return { t: 'swap', i };
+      const id = ikramSec(b, S, this.canta);
+      if (id) return { t: 'ikram', id };
     }
-    let best = null,
-      bs = -1;
-    for (const m of L) {
-      let s;
-      if (m.pow) {
-        const n = this.dmg(1, m).n;
-        s = Math.min(1.25, n / d.hp) * 1.1 + (n >= d.hp ? 0.8 : 0) - m.cost * 0.05 + (m.st && !d.st ? m.st[1] * 0.15 : 0);
-      } else {
-        s = 0;
-        if (m.heal) s += h < 0.45 ? 0.95 : 0;
-        if (m.shield) s += S.sh ? 0 : 0.42;
-        if (m.self) s += (m.self.guc ? (S.sg.guc < 2 ? 0.4 : 0) : 0.12) * (h > 0.5 ? 1 : 0.4);
-        if (m.en) s += S.en < 3 ? 0.42 : 0;
-        if (m.st) s += d.st ? 0 : 0.5 * m.st[1];
-        if (m.foe) s += S.f2 ? 0.05 : 0.32;
-      }
-      s *= 1 + (r() - 0.5) * (this.ai === 1 ? 0.9 : this.ai === 2 ? 0.5 : 0.25);
-      if (s > bs) {
-        bs = s;
-        best = m;
-      }
+    if (this.aiS > 3 && this.nefes && !S.kold && this.rnd() < 0.6) {
+      S.kold = 1;
+      return { t: 'kolla' };
     }
-    if (best.foe && !best.pow) S.f2 = true;
-    return { t: 'move', id: best.id };
+    return hamleSec(b, S, [{ c: me, S: { ...this.S[0], uy: this.uyum }, n: 0 }]);
+  }
+  /** oyuncu bu hareketi seçebilir mi */
+  olur(id) {
+    return MOVES[id].cost <= this.S[0].en && !unuttu(this.S[0], id);
   }
 }
 export function applyItem(it, c, team) {

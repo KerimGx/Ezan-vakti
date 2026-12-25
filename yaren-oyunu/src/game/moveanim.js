@@ -328,6 +328,36 @@ export async function strike(B, s, m) {
     F.shock(ground, L.col, 4);
     return;
   }
+  if (m.an === 'yagmur') {
+    // gökten art arda beş damla: her biri ayrı yere düşer, sonuncusu hedefi bulur
+    a.anim.play('cast');
+    sfx('dol');
+    F.emit({ kind: 'ring', p: V(D.x, D.y + 3.4, D.z), c: L.col, s: 0.4, s1: 4.4, life: 0.9, fin: 0.5, spin: 1.5 });
+    charge(F, muzzle(), el, 0.35, 1);
+    await wait(0.4);
+    const P = [0, 1, 2, 3, 4].map(i => (i < 4 ? V(ground.x + Math.sin(i * 2.4 + 0.6) * 1.05, ground.y, ground.z + Math.cos(i * 2.4 + 0.6) * 0.8) : ground));
+    await Promise.all(
+      P.map(async (q, i) => {
+        await wait(i * 0.1);
+        const o = V(0, 0, 0),
+          y0 = D.y + 6;
+        await tween(
+          0.24,
+          k => {
+            o.set(q.x + dir.x * -1.4 * (1 - k), y0 + (q.y - y0) * k, q.z + dir.z * -1.4 * (1 - k));
+            F.emit({ kind: 'glow', p: o, c: L.col, s: 0.75, s1: 0.1, life: 0.22, fin: 0.02 });
+            F.emit({ kind: L.k, p: o, r: 0.12, c: L.c, s: [0.2, 0.42], s1: 0.05, life: 0.35, add: L.add });
+          },
+          E.lin,
+        );
+        if (i % 2 === 0) sfx(snd);
+        G.shake = Math.max(G.shake, i === 4 ? 0.26 : 0.12);
+        burst(F, i === 4 ? D : V(q.x, q.y + 0.25, q.z), el, i === 4 ? 1.5 : 0.6);
+        F.shock(q, L.col, i === 4 ? 3.2 : 1.4);
+      }),
+    );
+    return;
+  }
   if (m.an === 'nefes') {
     a.anim.play('roar');
     sfx('nefes');
