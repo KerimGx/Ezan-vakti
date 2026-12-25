@@ -8,20 +8,10 @@ import { SPECIES } from '../data/species.js';
 import { make } from '../game/rules.js';
 import { sfx } from '../audio.js';
 import { kodDuzelt, kodYaz } from '../net/oda.js';
-import { SOZ, DURUM, NOBET } from '../game/arkadas.js';
-const seg = (L, v, f) => {
-  const e = h(
-    'div',
-    'seg',
-    L.map(([k, t]) =>
-      tap(h('button', k === v ? 'on' : '', t), x => {
-        [...e.children].forEach((b, i) => b.classList.toggle('on', L[i][0] === k));
-        f(k);
-      }),
-    ),
-  );
-  return e;
-};
+import { DURUM, NOBET } from '../game/arkadas.js';
+import { sozler } from '../game/ikili/soz.js';
+import { birlikteSayfa, dostRozet, dostSayfa, etSayfa, seg } from './ikipanel.js';
+import { SAYFA } from './ikisayfa.js';
 const kutucuk = (ic, t, s, f, c = '') => tap(h('button', 'akt ' + c, icon(ic), h('div', '', t, h('small', '', s))), f);
 /** kod yazma kutusu */
 export function kodKutu(f) {
@@ -100,7 +90,7 @@ export function panelAc(A) {
           : d === 'dolu'
             ? 'Bu odada zaten iki kişi var. Kodu kontrol et ya da yeni oda kur.'
             : d === 'surum'
-              ? 'Arkadaşının oyunu farklı bir sürümde. İkiniz de en yeni sürümü açın.'
+              ? A.surumYazi()
               : d === 'ayrildi'
                 ? 'Arkadaşın odadan ayrıldı. Dönerse yeniden buluşursunuz.'
                 : !ag
@@ -140,12 +130,16 @@ export function panelAc(A) {
           'arkb',
           pic(e.hr.slice(0, 5), 'disc'),
           h('div', '', h('h2', '', e.ad), h('small', '', nerede)),
+          dostRozet(() => ac('dost')),
           h(
             'span',
             'ms' + (A.oda.durum !== 'bagli' ? ' kop' : ms > 350 ? ' orta' : ''),
             h('i'),
             A.oda.durum !== 'bagli' ? 'Bağlantı aranıyor' : ms > 5000 ? 'Bağlı' : ms + ' ms',
           ),
+        ),
+        tap(h('button', 'brl', icon('dost'), h('div', '', 'Birlikte', h('small', '', 'Yarış, takas, sınav, saklambaç, kamp ve daha fazlası')), icon('ileri')), () =>
+          ac('birlikte'),
         ),
         h(
           'div',
@@ -161,7 +155,7 @@ export function panelAc(A) {
         h(
           'div',
           'sozl',
-          SOZ.map((t, i) =>
+          sozler().map(([i, t]) =>
             tap(h('button', 'sozb', t), () => {
               A.soyle(i);
               kapat();
@@ -267,6 +261,16 @@ export function panelAc(A) {
         btn('soft', 'Geri', () => ac(null), 'geri'),
       ),
     ];
+    const sayfa = g =>
+      g === 'birlikte'
+        ? birlikteSayfa(A, ac)
+        : g === 'dost'
+          ? dostSayfa(A, ac)
+          : g.startsWith('et:')
+            ? etSayfa(A, g.slice(3), ac)
+            : SAYFA[g]
+              ? SAYFA[g](A, ac, () => ciz(1))
+              : bagli();
     const ac = g => {
       gor = g;
       ciz(1);
@@ -283,7 +287,9 @@ export function panelAc(A) {
       if ((gor || !o) && !zor && k === im) return;
       im = k;
       pn.classList.toggle('gen', !!es || !o);
-      pn.replaceChildren(X(), ...(!o ? giris() : !es ? bekle() : gor === 'duel' ? duel() : gor === 'nobet' ? nobet() : bagli()));
+      pn.classList.toggle('brl2', !!gor && gor !== 'duel' && gor !== 'nobet');
+      pn.scrollTop = 0;
+      pn.replaceChildren(X(), ...(!o ? giris() : !es ? bekle() : gor === 'duel' ? duel() : gor === 'nobet' ? nobet() : gor ? sayfa(gor) : bagli()));
     };
     A.P = { ciz, kapat };
     ciz(1);
@@ -301,7 +307,7 @@ export function panelAc(A) {
   });
 }
 /** gelen davet: geri sayımlı pencere. {soz: Promise<bool>, kapat()} */
-export function davetAc({ b, y, e, h: hy, sn, hr }) {
+export function davetAc({ b, y, e, h: hy, sn, hr, ic }) {
   let bit;
   const soz = new Promise(r => {
       bit = r;
@@ -322,7 +328,7 @@ export function davetAc({ b, y, e, h: hy, sn, hr }) {
     h(
       'div',
       'panel modal dvt',
-      hr && pic(hr.slice(0, 5), 'disc'),
+      hr && h('div', 'dvp', pic(hr.slice(0, 5), 'disc'), ic && icon(ic)),
       h('h2', '', b),
       h('p', '', y),
       h('div', 'bar', c),

@@ -7,9 +7,9 @@ import { F } from './field.js';
 import { runBattle } from './battle.js';
 import { MeydanSahne } from './meydansahne.js';
 import { Kopru, paketle, cozL, adTemiz } from './kopru.js';
-import { Oda, yeniKod, kodDuzelt, kodYaz } from '../net/oda.js';
+import { Oda, SURUM, yeniKod, kodDuzelt, kodYaz } from '../net/oda.js';
 import { Actor, modelInfo } from '../gfx/models.js';
-import { ZONES, outer } from '../world/zones.js';
+import { ZONES, DIYAR, outer } from '../world/zones.js';
 import { SPECIES } from '../data/species.js';
 import { evAt } from '../data/yasam.js';
 import { MAX_LV, heal, make, stats, zorluk } from './rules.js';
@@ -19,13 +19,18 @@ import { fade, ask, toast, closeDialog, cine } from '../ui/hud.js';
 import { panelAc, davetAc, takimSec, duelSonuc } from '../ui/arkpanel.js';
 import { ITEMS } from '../data/items.js';
 import { sfx } from '../audio.js';
+import { SOZ } from './ikili/soz.js';
+import { cagir as etCagir, davetGeldi } from './ikili/cekirdek.js';
+import { FENER, KILIK, UNVAN, dostVer, duzey, fenerRenk, susKare, susTemiz } from './ikili/dostluk.js';
+import { TK, takasDinle } from './ikili/takas.js';
+import './ikili/index.js';
+const sayi = (v, a, b) => (Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : a);
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
   hyp = Math.hypot,
   cl = (v, a, b) => Math.max(a, Math.min(b, v)),
   rid = () => Math.random().toString(36).slice(2, 10);
-export const SOZ = ['Selam!', 'Gel benimle!', 'Buraya bak!', 'Bekle beni!', 'Hadi savaşalım!', 'Harikasın!', 'Teşekkürler!', 'Az sonra dönerim.'];
 const ADRES = 'https://kerimgx.github.io/Ezan-vakti/yaren/';
-export const DURUM = [null, 'Savaşta', 'Menüde', 'Meşgul', 'Namazda', 'Uzakta'];
+export const DURUM = [null, 'Savaşta', 'Menüde', 'Meşgul', 'Namazda', 'Uzakta', 'Etkinlikte'];
 export const NOBET = [
   { ad: 'Alacakaranlık', d: 'Yarenlerinizden biraz zayıf sisliler.', k: -5, ai: 0, para: 140, b: 2.8 },
   { ad: 'Gece Yarısı', d: 'Sizinle denk sisliler.', k: -2, ai: 2, para: 260, b: 3.6 },
@@ -65,6 +70,11 @@ export const Ark = {
   eskiG: new Map(),
   bek: null,
   kop: 0,
+  et: null,
+  teklif: null,
+  sabit: null,
+  gizli: 0,
+  rid,
   topla: { davet: 0 },
   on() {
     return (S.on = S.on || {});
@@ -97,7 +107,7 @@ export const Ark = {
       window.YAREN_AG || {},
     );
     this.oda.ac();
-    if (!this.iv) this.iv = setInterval(() => this.tik(), 125);
+    if (!this.iv) this.iv = setInterval(() => this.tik(), 100);
     this.hud();
     return kod;
   },
@@ -118,6 +128,7 @@ export const Ark = {
   },
   /** kayıt açıldıktan sonra: davet bağlantısı, başlıkta seçilen oda ya da az önceki oda */
   basla() {
+    TK.yukle();
     const o = this.on(),
       s = this.sonra;
     this.sonra = null;
@@ -151,13 +162,17 @@ export const Ark = {
       this.kop = Date.now();
       toast('Bağlantı koptu, yeniden deneniyor...', icon('dost'), 'hayir');
     } else if (d === 'ayrildi') {
-      toast(`${this.ad} odadan ayrıldı.`, icon('dost'), null);
+      if (!this.et) toast(`${this.ad} odadan ayrıldı.`, icon('dost'), null);
       this.dagit();
       this.E = null;
     } else if (d === 'dolu') toast('Bu odada zaten iki kişi var.', icon('kilit'), 'hayir');
-    else if (d === 'surum') toast('Arkadaşının oyunu farklı sürümde. İkiniz de güncelleyin.', icon('kilit'), 'hayir');
+    else if (d === 'surum') toast(this.surumYazi(), icon('kilit'), 'hayir');
     this.hud();
     this.P?.ciz();
+  },
+  /** protokol uyuşmazlığı: kimin oyunu eski */
+  surumYazi() {
+    return this.oda?.esV > SURUM ? 'Senin oyunun eski sürüm. Güncelleyince arkadaşınla buluşursunuz.' : 'Arkadaşının oyunu eski sürüm, güncellemesi gerekiyor.';
   },
   es(e, yeni) {
     if (yeni) {
@@ -168,6 +183,8 @@ export const Ark = {
       toast(`${this.E.ad} ile buluştun!`, icon('dost'), 'gorev');
       const o = this.on();
       o.ot = Date.now();
+      o.bul = (o.bul || 0) + 1;
+      TK.bulus(this);
     }
     this.hud();
     this.P?.ciz();
@@ -181,6 +198,17 @@ export const Ark = {
     this.erken.clear();
     this.eskiG.clear();
     this.davet?.kapat();
+    this.adSon = this.ad;
+    this.et?.kes('ayrildi', true);
+  },
+  /** bekleyen kendi davetimizi geri al (karşı davet geçerli) */
+  teklifBoz() {
+    const q = this.teklif,
+      k = q && q.id + q.h,
+      f = k && this.isler.get(k);
+    if (!f) return;
+    this.isler.delete(k);
+    f({ t: q.h + '-', s: 'karsi' });
   },
   yolla(m) {
     return this.oda?.yolla(m);
@@ -189,7 +217,22 @@ export const Ark = {
   kim(zorla) {
     if (!this.oda?.es) return;
     const f = F.follow?.c,
-      m = { t: 'ben', ad: adTemiz(S.name), hr: kilik(), lv: S.team.length ? Math.round(avgLv()) : 0, fo: f ? [f.sp, f.sh ? 1 : 0] : null, n: S.team.length },
+      o = this.on(),
+      b = F.binek,
+      ky = F.kayik,
+      m = {
+        t: 'ben',
+        ad: adTemiz(S.name),
+        hr: kilik(),
+        lv: S.team.length ? Math.round(avgLv()) : 0,
+        fo: f ? [f.sp, f.sh ? 1 : 0] : null,
+        n: S.team.length,
+        ac: DIYAR.filter(z => S.fl['v_' + z]).join(),
+        sus: [o.ft || 0, o.un || 0, o.yk || 0, duzey().i],
+        bn: b?.sp ? [b.sp, b.c?.sh ? 1 : 0] : 0,
+        ky: ky ? [typeof ky.tur === 'string' ? ky.tur.slice(0, 12) : 'kayik', ky.sp || 0] : 0,
+        hd: this.hedefim?.() || 0,
+      },
       k = JSON.stringify(m);
     if (!zorla && k === this.kimS) return;
     this.kimS = k;
@@ -200,26 +243,30 @@ export const Ark = {
     return this.P ? 1 : 0;
   },
   get mesgul() {
-    return !F.W || !!this.kilit || !!this.kopru || G.paused || document.hidden || F.busy - this.panelde > 0;
+    return !F.W || !!this.kilit || !!this.et || !!this.kopru || G.paused || document.hidden || F.busy - this.panelde > 0;
   },
   hal() {
     return document.hidden
       ? 5
       : this.kopru || (F.W && G.scene !== F.W.scene)
         ? 1
-        : F.busy && F.hero?.anim.pose && !OYNA.test(F.hero.anim.pose)
-          ? 4
-          : G.paused
-            ? 2
-            : F.busy - this.panelde > 0 || this.kilit
-              ? 3
-              : 0;
+        : this.et
+          ? 6
+          : F.busy && F.hero?.anim.pose && !OYNA.test(F.hero.anim.pose)
+            ? 4
+            : G.paused
+              ? 2
+              : F.busy - this.panelde > 0 || this.kilit
+                ? 3
+                : 0;
   },
   tik() {
     const o = this.oda;
     if (!o) return;
     this.n = (this.n || 0) + 1;
-    if (this.n % 16 === 0) {
+    this.et?.gozle();
+    if (this.n % 20 === 0 || (this.n % 5 === 0 && !!F.binek + 2 * !!F.kayik !== this.bnS)) {
+      this.bnS = !!F.binek + 2 * !!F.kayik;
       this.kim();
       if (this.bagli) this.on().ot = Date.now();
     }
@@ -237,12 +284,14 @@ export const Ark = {
         this.hal(),
         H?.anim.pose || 0,
         this.ikili && alive() && S.team.length ? 1 : 0,
-        F.sabitY != null ? +F.sabitY.toFixed(2) : null,
+        F.sabitY != null || F.binek || F.kayik ? +p.y.toFixed(2) : null,
       ],
-      k = s.join(),
-      ara = o.dogrudan ? 1 : 2;
-    if (k === this.sonS ? this.n % 8 === 0 : this.n % ara === 0) {
+      ek = this.et?.durum || 0,
+      k = s.join() + JSON.stringify(ek),
+      ara = o.dogrudan || this.et ? 1 : 3;
+    if (k === this.sonS ? this.n % (this.et ? 5 : 10) === 0 : this.n % ara === 0) {
       this.sonS = k;
+      s.push(Date.now() % 1e8, ek);
       o.ani(s);
     }
     if (!w) return;
@@ -250,11 +299,12 @@ export const Ark = {
   ani(s) {
     const E = this.E;
     if (!E || !Array.isArray(s) || !ZONES[s[0]]) return;
-    const [z, x, zz, ry, sp, dur, poz, j, y] = s;
+    const [z, x, zz, ry, sp, dur, poz, j, y, ts, ek] = s;
     if (![x, zz, ry].every(Number.isFinite)) return;
     if (E.zone !== z) {
       E.zone = z;
       E.buf = [];
+      E.ta = null;
       this.P?.ciz();
     }
     const d0 = E.dur;
@@ -264,8 +314,25 @@ export const Ark = {
     E.x = x;
     E.z = zz;
     E.ry = ry;
-    E.buf.push({ t: performance.now(), x, z: zz, ry, y: Number.isFinite(y) ? y : null });
-    if (E.buf.length > 12) E.buf.shift();
+    /* gönderenin saatiyle dizilir: ağdaki dalgalanma yürüyüşe yansımaz */ const nw = performance.now();
+    let t = nw;
+    if (Number.isFinite(ts)) {
+      const f = nw - ts;
+      if (E.ta == null || Math.abs(f - E.ta) > 4000) {
+        E.ta = f;
+        E.ge = 120;
+      }
+      E.ta = f < E.ta ? f : E.ta + Math.min(2, (f - E.ta) * 0.01);
+      const g = f - E.ta;
+      E.ge = g > E.ge ? g : E.ge + (g - E.ge) * 0.03;
+      t = ts + E.ta;
+    }
+    const sn = E.buf[E.buf.length - 1];
+    if (sn && t <= sn.t) t = sn.t + 1;
+    E.ar = sn ? cl((E.ar || 150) * 0.9 + (t - sn.t) * 0.1, 90, 400) : 150;
+    E.buf.push({ t, x, z: zz, ry, y: Number.isFinite(y) ? y : null, v: sayi(sp, 0, 16) });
+    if (E.buf.length > 16) E.buf.shift();
+    if (ek && this.et) this.et.e.anlik?.(this.et, ek);
     if (d0 !== E.dur) {
       this.hud();
       this.P?.ciz();
@@ -278,6 +345,9 @@ export const Ark = {
   },
   // ---------- dünyada görünme (F.update çağırır) ----------
   kare(dt) {
+    this.et?.her(dt);
+    susKare(F, this, dt);
+    this.kareEk?.(dt);
     const E = this.E,
       W = F.W;
     if (!E || E.zone !== F.zone || !E.buf.length || this.oda?.durum !== 'bagli') {
@@ -292,57 +362,65 @@ export const Ark = {
     if (!q) {
       const a = new Actor(E.hr);
       W.scene.add(a);
-      q = this.gor = { W, a, hr: E.hr, p: V(E.x, 0, E.z), v: 0, el: h('div', 'mark ark', h('span', 'ad', E.ad), h('small', '')) };
+      q = this.gor = { W, a, hr: E.hr, p: V(E.x, 0, E.z), v: 0, el: h('div', 'mark ark' + (E.sus?.[3] >= 9 ? ' alt' : ''), h('span', 'ad', E.ad), h('small', '')) };
       root().append(q.el);
       q.p.y = W.height(E.x, E.z);
       a.position.copy(q.p);
       F.fx.emit({ kind: 'star', n: 18, p: V(E.x, q.p.y + 0.8, E.z), r: 0.5, sp: [0.6, 1.6], v: [0, 1, 0], c: ['#ffe9a0', '#8ff0e0'], s: [0.2, 0.4], life: 1 });
     }
     const B = E.buf,
-      T = performance.now() - (this.oda.dogrudan ? 190 : 420);
+      T = performance.now() - cl((E.ge || 200) + (E.ar || 150) + 40, 130, 900);
     while (B.length > 2 && B[1].t <= T) B.shift();
     const a = B[0],
       b = B[1] || a,
-      k = b === a ? 1 : cl((T - a.t) / Math.max(1, b.t - a.t), 0, 1),
+      /* paket gecikirse kısa süre aynı yönde yürümeye devam eder */ k =
+        b === a ? 1 : cl((T - a.t) / Math.max(1, b.t - a.t), 0, B.length > 2 ? 1 : 1 + 250 / Math.max(60, b.t - a.t)),
       x = a.x + (b.x - a.x) * k,
       z = a.z + (b.z - a.z) * k,
       d = hyp(x - q.p.x, z - q.p.z);
-    if (d > 7) q.p.set(x, W.height(x, z), z);
+    if (d > 9) q.p.set(x, W.height(x, z), z);
     else {
       q.p.x = damp(q.p.x, x, 16, dt);
       q.p.z = damp(q.p.z, z, 16, dt);
     }
     const v = hyp(b.x - a.x, b.z - a.z) / Math.max(0.06, (b.t - a.t) / 1000);
-    q.v = damp(q.v, k < 1 || d > 0.06 ? Math.min(6, v) : 0, 9, dt);
+    q.v = damp(q.v, k < 1 || d > 0.06 ? Math.min(12, v) : 0, 9, dt);
     const ix = q.p.x - F.p.x,
       iz = q.p.z - F.p.z,
       il = hyp(ix, iz);
-    if (il < 0.8 && !E.poz) {
+    if (il < 0.8 && !E.poz && !this.et?.e.icice) {
       const a = il > 0.05 ? Math.atan2(ix, iz) : F.cam.yaw + 1.57,
         u = Math.min(1, dt * 8) * (0.8 - il);
       q.p.x += Math.sin(a) * u;
       q.p.z += Math.cos(a) * u;
     }
     /* iç içe durmasınlar */ q.p.y = damp(q.p.y, b.y ?? W.height(q.p.x, q.p.z), 14, dt);
+    if (this.sabit) {
+      /* etkinlik arkadaşı belli bir yere koyar (düet, kamp) */ q.p.set(this.sabit.x, this.sabit.y ?? W.height(this.sabit.x, this.sabit.z), this.sabit.z);
+      q.v = 0;
+    }
     const A = q.a,
       uz = A.position.distanceTo(G.cam.position);
     A.position.copy(q.p);
-    A.rotation.y = dampA(A.rotation.y, b.ry, 12, dt);
+    A.rotation.y = this.sabit ? this.sabit.ry : dampA(A.rotation.y, b.ry, 12, dt);
     A.anim.speed = q.v / 5;
-    if (A.anim.pose !== E.poz) A.anim.pose = E.poz || null;
-    A.anim.hold = !E.poz && (!W.lit || (W.Z.dark && !W.Z.indoor) || F.geceMi()) ? 'lamp' : null;
-    A.visible = uz < 60 && uz > 1.1;
+    const pz = this.sabit?.pose ?? E.poz;
+    if (A.anim.pose !== pz) A.anim.pose = pz || null;
+    A.anim.hold = !pz && (!W.lit || (W.Z.dark && !W.Z.indoor) || F.geceMi()) ? 'lamp' : null;
+    fenerRenk(q, E.sus?.[0], G.t);
+    A.visible = uz < 60 && uz > 1.1 && !this.gizli;
     if (A.visible) {
       A.ayrinti(uz);
       A.update(dt);
     }
     this.yoldas(q, dt);
+    this.binekKare?.(q, dt);
     const s = toScreen(V(q.p.x, q.p.y + (E.poz ? 1.35 : 1.85), q.p.z)),
       uzk = hyp(q.p.x - F.p.x, q.p.z - F.p.z);
-    q.el.style.display = s.v && !F.camFix && (!F.busy || this.panelde) ? '' : 'none';
+    q.el.style.display = s.v && !this.gizli && (!F.camFix || this.et) && (!F.busy || this.panelde || (this.et && !this.et.sonda)) ? '' : 'none';
     q.el.style.left = s.x + 'px';
     q.el.style.top = s.y + 'px';
-    const y = DURUM[E.dur] || (uzk > 25 ? Math.round(uzk) + ' m' : '');
+    const y = (this.et ? '' : DURUM[E.dur]) || (uzk > 25 ? Math.round(uzk) + ' m' : UNVAN[E.sus?.[1]]?.n || '');
     if (q.yz !== y) {
       q.yz = y;
       q.el.lastChild.textContent = y;
@@ -354,7 +432,7 @@ export const Ark = {
   yoldas(q, dt) {
     const fo = this.E.fo,
       W = q.W,
-      key = fo && !(W.Z.indoor && (W.Z.cami || modelInfo(fo[0]).bb[2] > 0.95)) && !this.E.poz ? fo.join() : null;
+      key = fo && !(W.Z.indoor && (W.Z.cami || modelInfo(fo[0]).bb[2] > 0.95)) && !this.E.poz && !(this.et && !this.et.e.yoldas) ? fo.join() + this.E.sus?.[2] : null;
     if (q.fk !== key) {
       q.fk = key;
       if (q.f) {
@@ -364,7 +442,7 @@ export const Ark = {
       }
       if (key) {
         q.f = new Actor(fo[0]);
-        if (fo[1]) q.f.u.uHue.value = 1.35;
+        q.f.u.uHue.value = KILIK[this.E.sus?.[2]]?.h || (fo[1] ? 1.35 : 0);
         q.f.position.copy(q.p);
         q.f.position.x += 1.2;
         W.scene.add(q.f);
@@ -472,6 +550,10 @@ export const Ark = {
     k.dataset.d = d === 'bagli' ? 'bagli' : d === 'koptu' ? 'koptu' : d ? 'bekle' : '';
   },
   async panel() {
+    if (this.et) {
+      if (F.hud && !this.et.sonda) this.et.sozler();
+      return;
+    }
     if (this.P || !F.W || F.busy) return;
     F.busy++;
     F.hud.stop();
@@ -487,6 +569,12 @@ export const Ark = {
   mesaj(m) {
     if (!m || typeof m !== 'object') return;
     const t = m.t;
+    if (typeof t !== 'string') return;
+    if (t === 'e') {
+      if (this.et?.id === m.i) this.et.al(m);
+      else if (typeof m.i === 'string' && m.k === 'hz') this.yolla({ t: 'e', i: m.i, k: 'cik' });
+      return;
+    }
     if (t === 'g' || t === 'dv') {
       const K = this.kopru;
       if (K && K.id === m.b) {
@@ -509,6 +597,12 @@ export const Ark = {
       E.lv = cl(m.lv | 0, 0, MAX_LV);
       E.n = cl(m.n | 0, 0, 5);
       E.fo = Array.isArray(m.fo) && SPECIES[m.fo[0]] ? [m.fo[0], m.fo[1] ? 1 : 0] : null;
+      E.ac = typeof m.ac === 'string' ? new Set(m.ac.slice(0, 600).split(',')) : null;
+      const u = Array.isArray(m.sus) ? m.sus : [];
+      E.sus = [susTemiz(FENER, u[0]), susTemiz(UNVAN, u[1]), susTemiz(KILIK, u[2]), cl(u[3] | 0, 0, 9)];
+      E.bn = Array.isArray(m.bn) && SPECIES[m.bn[0]] ? [m.bn[0], m.bn[1] ? 1 : 0] : null;
+      E.ky = Array.isArray(m.ky) ? [String(m.ky[0]).slice(0, 12), SPECIES[m.ky[1]] ? m.ky[1] : null] : null;
+      E.hd = m.hd && ZONES[m.hd.z] && typeof m.hd.t === 'string' ? { z: m.hd.z, x: +m.hd.x || 0, y: +m.hd.y || 0, t: m.hd.t.slice(0, 120) } : null;
       if (a0 !== E.ad && this.gor) this.kaldir();
       this.P?.ciz();
       return;
@@ -519,6 +613,22 @@ export const Ark = {
       sfx('konus', { r: 1.2 });
       if (this.gor && F.W?.scene === G.scene) this.E.soz = [y, Date.now() + 3400];
       else toast(`${this.ad}: ${y}`, icon('konus'), null);
+      return;
+    }
+    if (t === 'e+' && !this.isler.has(m.id + 'e')) {
+      /* biz vazgeçtikten sonra gelen kabul */ this.yolla({ t: 'e', i: m.id, k: 'cik' });
+      return;
+    }
+    if (t === 'x' && this.et?.id === m.id) {
+      this.et.kes('vazgecti', true);
+      return;
+    }
+    if (t === 'e?') {
+      davetGeldi(this, m);
+      return;
+    }
+    if (this.dinle?.[t]) {
+      this.dinle[t](m);
       return;
     }
     if (typeof m.id === 'string' && this.isler.has(m.id + t[0])) {
@@ -561,6 +671,11 @@ export const Ark = {
       this.isler.set(k, f);
     });
   },
+  /** birlikte etkinlik başlat */
+  etkinlik(id, a) {
+    return etCagir(this, id, a);
+  },
+  dostVer,
   async panelKapat() {
     if (!this.P) return;
     this.P.kapat();
@@ -610,6 +725,7 @@ export const Ark = {
   // ---------- yanına gitme ----------
   gidebilir(z) {
     const o = outer(z);
+    if (ZONES[z]?.ikili) return `${this.ad} şimdi bir etkinlikte.`;
     return ihramda()
       ? 'İhramdasın. Umreni tamamlamadan başka diyara geçilmez.'
       : !fl('starter') && o !== 'koy'
@@ -1177,7 +1293,7 @@ export const Ark = {
     if (F.busy) return;
     F.busy++;
     this.kilit = 1;
-    this.teklif = { id };
+    this.teklif = { id, h: 'd' };
     let m = null;
     try {
       this.yolla({ t: 'd?', id, a, sd, ar });
@@ -1209,10 +1325,8 @@ export const Ark = {
     if (this.erken.delete(m.id + 'x')) return;
     if (this.teklif && this.bagli) {
       if (this.oda.o < this.oda.es.o) return;
-      const f = this.isler.get(this.teklif.id + 'd');
-      this.isler.delete(this.teklif.id + 'd');
-      /* ikimiz de aynı anda çağırdık: küçük olanın daveti geçerli */ this.karsi = 1;
-      f?.({ t: 'd-', s: 'karsi' });
+      /* ikimiz de aynı anda çağırdık: küçük olanın daveti geçerli */ this.karsi = this.teklif.h === 'd' ? 1 : 0;
+      this.teklifBoz();
       await new Promise(r => setTimeout(r, 60));
     }
     if (this.mesgul) return no('mesgul');
@@ -1347,6 +1461,7 @@ export const Ark = {
     toast(ok ? 'Davet kopyalandı. Arkadaşına yapıştır.' : 'Kopyalanamadı. Kodu arkadaşına söyle.', icon('ok'), null);
   },
 };
+takasDinle(Ark);
 G.ark = Ark;
 window.ARK = Ark;
 document.addEventListener('visibilitychange', () => {

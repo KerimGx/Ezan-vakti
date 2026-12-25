@@ -179,7 +179,7 @@ export class Oturum {
         if (this.bitti) break;
         await this.sifir;
         if (this.bitti) break;
-        const r = await this.e.oyna(this);
+        const r = await Promise.race([this.e.oyna(this), this.son]);
         if (this.bitti || !r) break;
         const y = await this.sonuc(r);
         if (y !== 'yine' || this.bitti) break;
@@ -219,7 +219,7 @@ export class Oturum {
     }
     const o = this.A.oda;
     if (!this.ben) {
-      const T = Date.now() + 3450 / this.hiz + Math.min(1500, o?.gecikme || 300);
+      const T = Date.now() + (this.e.saysiz ? 100 : 3450 / this.hiz) + Math.min(1500, o?.gecikme || 300);
       this.yolla('t0', T);
       this.T0 = T;
     } else {
@@ -241,15 +241,17 @@ export class Oturum {
     if (this.T0 != null && !this.dur && !this.sonda) {
       if (t < 0) {
         const n = Math.ceil(-t);
-        if (n < this.sayi && n <= 3) {
+        if (n < this.sayi && n <= 3 && !this.e.saysiz) {
           this.sayi = n;
           this.buyuk(n, 0.8);
           sfx('sira', { r: 0.9 });
         }
       } else if (!this.ilk) {
         this.ilk = 1;
-        this.buyuk(this.e.basYazi || 'Başla!', 0.9);
-        sfx('unlem');
+        if (!this.e.saysiz) {
+          this.buyuk(this.e.basYazi || 'Başla!', 0.9);
+          sfx('unlem');
+        }
         this.yur = this.e.yuru ? 1 : 0;
         this.sifirR();
       }
