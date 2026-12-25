@@ -2,14 +2,18 @@ package com.yaren.oyun;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
@@ -28,6 +32,7 @@ import android.widget.Toast;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -166,6 +171,29 @@ public class MainActivity extends Activity {
             int n = Math.max(1, Math.min(200, ms));
             if (Build.VERSION.SDK_INT >= 26) t.vibrate(VibrationEffect.createOneShot(n, VibrationEffect.DEFAULT_AMPLITUDE));
             else t.vibrate(n);
+        }
+
+        /** birlikte çekilen fotoğrafı galeriye yazar (Android 10 ve üstünde izin gerekmez) */
+        @JavascriptInterface
+        public boolean resim(String b64, String ad) {
+            if (b64 == null || b64.length() > 8000000 || Build.VERSION.SDK_INT < 29) return false;
+            try {
+                byte[] v = Base64.decode(b64, Base64.DEFAULT);
+                if (v.length < 3 || (v[0] & 0xff) != 0xff || (v[1] & 0xff) != 0xd8) return false;
+                ContentValues c = new ContentValues();
+                c.put(MediaStore.Images.Media.DISPLAY_NAME, "yaren-" + System.currentTimeMillis() + ".jpg");
+                c.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                c.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Yaren");
+                Uri u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, c);
+                if (u == null) return false;
+                try (OutputStream o = getContentResolver().openOutputStream(u)) {
+                    if (o == null) return false;
+                    o.write(v);
+                }
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
         }
 
         @JavascriptInterface

@@ -300,6 +300,8 @@ let PMAP = null;
 export const setPortraits = m => {
   PMAP = m;
 };
+/** portre sayfasındaki yeri (tuvale çizmek için) */
+export const portre = n => PMAP?.at[n] && { url: PMAP.url, cols: PMAP.cols, rows: PMAP.rows, x: PMAP.at[n][0], y: PMAP.at[n][1] };
 /** portre: yaratık ya da kişi */
 export function pic(name, c = '', o = {}) {
   const s = h('div', 'pic ' + c),

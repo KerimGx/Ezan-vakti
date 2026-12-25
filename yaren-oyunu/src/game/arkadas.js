@@ -24,6 +24,7 @@ import { cagir as etCagir, davetGeldi } from './ikili/cekirdek.js';
 import { FENER, KILIK, UNVAN, dostVer, duzey, fenerRenk, susKare, susTemiz } from './ikili/dostluk.js';
 import { TK, takasDinle } from './ikili/takas.js';
 import { dunyaKur } from './ikili/dunya.js';
+import { durusKur } from './ikili/durus.js';
 import './ikili/index.js';
 const sayi = (v, a, b) => (Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : a);
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
@@ -434,7 +435,10 @@ export const Ark = {
   yoldas(q, dt) {
     const fo = this.E.fo,
       W = q.W,
-      key = fo && !(W.Z.indoor && (W.Z.cami || modelInfo(fo[0]).bb[2] > 0.95)) && !this.E.poz && !(this.et && !this.et.e.yoldas) ? fo.join() + this.E.sus?.[2] : null;
+      key =
+        fo && !(W.Z.indoor && (W.Z.cami || modelInfo(fo[0]).bb[2] > 0.95)) && (!this.E.poz || this.drsS) && !(this.et && !this.et.e.yoldas)
+          ? fo.join() + this.E.sus?.[2]
+          : null;
     if (q.fk !== key) {
       q.fk = key;
       if (q.f) {
@@ -455,8 +459,9 @@ export const Ark = {
     if (!f) return;
     const g = 1.15 + f.radius * 0.75,
       ry = q.a.rotation.y,
-      tx = q.p.x - Math.sin(ry) * g * 0.8 + Math.cos(ry) * 0.8,
-      tz = q.p.z - Math.cos(ry) * g * 0.8 - Math.sin(ry) * 0.8,
+      fy = this.sabit?.fol, // duruşta yaren yana çekilir
+      tx = fy ? fy.x : q.p.x - Math.sin(ry) * g * 0.8 + Math.cos(ry) * 0.8,
+      tz = fy ? fy.z : q.p.z - Math.cos(ry) * g * 0.8 - Math.sin(ry) * 0.8,
       dx = tx - f.position.x,
       dz = tz - f.position.z,
       d = hyp(dx, dz);
@@ -467,7 +472,7 @@ export const Ark = {
       f.position.x += (dx / d) * Math.min(d, v * dt);
       f.position.z += (dz / d) * Math.min(d, v * dt);
       f.rotation.y = dampA(f.rotation.y, Math.atan2(dx, dz), 9, dt);
-    }
+    } else if (fy) f.rotation.y = dampA(f.rotation.y, fy.ry, 7, dt);
     f.position.y = damp(f.position.y, W.height(f.position.x, f.position.z), 14, dt);
     f.anim.speed = q.fv / 4.6;
     const u = f.position.distanceTo(G.cam.position);
@@ -1469,6 +1474,7 @@ export const Ark = {
 };
 takasDinle(Ark);
 dunyaKur(Ark);
+durusKur(Ark);
 G.ark = Ark;
 window.ARK = Ark;
 document.addEventListener('visibilitychange', () => {
