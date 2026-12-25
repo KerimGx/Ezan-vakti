@@ -7,3 +7,4 @@ import './kartopu.js';
 import './saklambac.js';
 import './olta.js';
 import './halay.js';
+import './define.js';
