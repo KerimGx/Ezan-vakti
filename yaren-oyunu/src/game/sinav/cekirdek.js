@@ -144,7 +144,8 @@ export class Sinav extends Arac {
       y = p.y + this.yz + 1.25;
     a.position.set(p.x + Math.sin(F.ry) * 0.42 - Math.cos(F.ry) * 0.3, y, p.z + Math.cos(F.ry) * 0.42 + Math.sin(F.ry) * 0.3);
     a.scale.setScalar((0.7 + this.can * 1.3) * (0.92 + Math.sin(this.zaman * 17) * 0.08));
-    if (Math.random() < dt * (6 + this.can * 16)) this.fx({ kind: 'flame', p: a.position, r: 0.05, v: [0, 0.9, 0], c: ['#fff0b0', c, '#ff7a4a'], s: 0.2 + this.can * 0.16, s1: 0.04, life: 0.45 });
+    if (Math.random() < dt * (6 + this.can * 16))
+      this.fx({ kind: 'flame', p: a.position, r: 0.05, v: [0, 0.9, 0], c: ['#fff0b0', c, '#ff7a4a'], s: 0.2 + this.can * 0.16, s1: 0.04, life: 0.45 });
   }
   /** kamera yolun ileri yönüne bakar */
   kamYol(u, on = 7) {
@@ -463,7 +464,12 @@ export class Sinav extends Arac {
     this.ses('basla');
   }
 }
-const yildizlar = (n, c = '') => h('div', 'ysr ' + c, [0, 1, 2].map(i => icon('yildiz', i < n ? 'on' : '')));
+const yildizlar = (n, c = '') =>
+  h(
+    'div',
+    'ysr ' + c,
+    [0, 1, 2].map(i => icon('yildiz', i < n ? 'on' : '')),
+  );
 /** başlangıç kartı → true başla */
 function kart(t, E, tekrar) {
   const k = sinavKayit(t.f),
@@ -481,7 +487,13 @@ function kart(t, E, tekrar) {
       h(
         'div',
         'panel modal snk',
-        h('div', 'sb', icon(t.ic, 'bk'), h('div', '', h('small', '', tekrar ? 'Fener sınavı · yeniden' : 'Fener sınavı'), h('h2', '', t.ad)), k.y ? yildizlar(k.y, 'kc') : null),
+        h(
+          'div',
+          'sb',
+          icon(t.ic, 'bk'),
+          h('div', '', h('small', '', tekrar ? 'Fener sınavı · yeniden' : 'Fener sınavı'), h('h2', '', t.ad)),
+          k.y ? yildizlar(k.y, 'kc') : null,
+        ),
         h(
           'div',
           'sl',
@@ -495,7 +507,13 @@ function kart(t, E, tekrar) {
               h('span', '', y ? `${y.ad || SPECIES[y.sp].n} yanında: ${t.yar.iyi}.` : `Takımında ${el.map(e => ELEM[e].n).join(' ya da ')} yareni olursa ${t.yar.iyi}.`),
             )
           : null,
-        h('div', 'shd', h('span', '', icon('yildiz'), 'Bitir'), h('span', '', icon('yildiz'), sureYaz(t.sure) + ' içinde'), h('span', '', icon('yildiz'), t.hata ? `En çok ${t.hata} hata` : 'Hatasız')),
+        h(
+          'div',
+          'shd',
+          h('span', '', icon('yildiz'), 'Bitir'),
+          h('span', '', icon('yildiz'), sureYaz(t.sure) + ' içinde'),
+          h('span', '', icon('yildiz'), t.hata ? `En çok ${t.hata} hata` : 'Hatasız'),
+        ),
         h(
           'div',
           'row',
@@ -604,7 +622,7 @@ const kayipYaz = (f, E) => {
 /** sınavı oynat → { ok, y } . Bu bayrağın sınavı yoksa hemen { ok: true, yok: 1 } */
 export async function sinavOyna(f, o = {}) {
   const t = SINAV[f];
-  if (!t || AKT || (t.z && t.z !== F.zone) || window.__sinavAtla) return { ok: true, yok: 1 };
+  if (!t || AKT || (t.z && t.z !== F.zone) || window.__sinavGec) return { ok: true, yok: 1 };
   closeDialog();
   cine(false);
   if (o.kim && !o.tekrar && !sinavKayit(f).n) for (const l of t.soz || []) await say(o.kim, l);
@@ -701,4 +719,5 @@ eklenti({
 export const TAS = { konus: null };
 const tasKonus = t => TAS.konus(t);
 window.__sinavDur = () => AKT?.duraklat();
+window.__sinavlar = { Sinav, SINAV, kayit: sinavKayit };
 export { ELEM, kis };

@@ -49,8 +49,8 @@ const SAYFA = [
   ['Cemaatle kılınan namaz, tek başına kılınan namazdan yirmi yedi derece daha üstündür.', 'Hadis, Tirmizî'],
   ['Yol üstünde insanlara zarar veren bir dal vardı. Bir adam o dalı yoldan uzaklaştırdı ve bundan dolayı cennete girdi.', 'Hadis, İbn Mâce'],
 ];
-const KIDS = Object.keys(IMAM),
-  gezilen = () => KIDS.filter(k => fl('v_' + camiId(k))).length;
+export const KIDS = Object.keys(IMAM);
+const gezilen = () => KIDS.filter(k => fl('v_' + camiId(k))).length;
 for (const k of KIDS) P['im_' + k] = { n: IMAM[k][0], m: IMAM[k][1], pt: k.length % 2 ? 0.78 : 0.84 };
 SIDE.push(
   { f: 'q_vakit', n: 'Beş vaktin ışığı', t: 'Bir günde beş vakit namazın hepsini kıl. Şehirlerin camilerinde ya da yolda seccadenle.', open: () => fl('imam0') },
@@ -71,8 +71,8 @@ const git = async (F, A) => {
     null,
     'Namazdan önce abdest almalısın.' + (Z.indoor && Z.cami ? ' Şadırvan avluda, kapıdan çıkınca hemen solda.' : ' Bir şadırvan ya da temiz bir su bul.'),
   );
-  if (Z.sad) F.hedefKoy({ z: F.zone, x: Z.sad.x + 3, y: Z.sad.z, t: 'Meydandaki şadırvanda abdest al.' });
-  if (kapi && ZONES[kapi].cami) F.hedefKoy({ z: kapi, x: ZONES[kapi].cami.sad[0], y: ZONES[kapi].cami.sad[1], t: 'Şadırvanda abdest al.' });
+  if (Z.sad) F.hedefKoy({ z: F.zone, x: Z.sad.x + 3, y: Z.sad.z, t: 'Meydandaki şadırvanda abdest al.', bit: abdestli });
+  if (kapi && ZONES[kapi].cami) F.hedefKoy({ z: kapi, x: ZONES[kapi].cami.sad[0], y: ZONES[kapi].cami.sad[1], t: 'Şadırvanda abdest al.', bit: abdestli });
 };
 /** hangi namaz? → {v, kaza, sunnet} | {bekle: v} | null */
 export async function sec(F, A, cami) {
@@ -213,14 +213,19 @@ async function imamla(F, A, k) {
   } else if (!fl('imam_' + k)) {
     set('imam_' + k);
     await A.say(I, `Hoş geldin {ad}. Ben ${I.n}. ${soz}`);
-    if (gezilen() >= 10 && !fl('q_cami')) {
-      set('q_cami');
-      await A.say(I, 'Demek on şehrin onuna da uğradın! Ayağına toz değmiş, kalbine nur.');
-      A.money(1500);
-      A.give('gok_yag', 3);
-      A.give('ceviz', 2);
-      save();
-    }
+  }
+  // hangi imamla konuşulursa konuşulsun: on caminin onu da görüldüyse
+  if (gezilen() >= KIDS.length && !fl('q_cami')) {
+    set('q_cami');
+    const g = A.odul(
+      [
+        ['gok_yag', 3],
+        ['ceviz', 2],
+      ],
+      1500,
+    );
+    await A.say(I, 'Demek on şehrin onuna da uğradın! Ayağına toz değmiş, kalbine nur.');
+    g();
   }
   for (;;) {
     const v = simdiki(),
@@ -382,17 +387,20 @@ async function sadaka(A) {
   await A.say(null, 'Bir avuç akçe aldın. Bolluğa erince sen de bırakırsın.');
   save();
 }
-// yol namazgâhları
-for (const z in ZONES)
-  if (ZONES[z].namaz && STORY[z]) {
+/** yol namazgâhları: namaz yeri ve çeşme. main.js bütün hikâye yüklendikten sonra çağırır (yoksa sonradan kurulan diyar bunları siler) */
+export function namazgahlar() {
+  for (const z in ZONES) {
     const n = ZONES[z].namaz,
       c = ZONES[z].cesme;
-    STORY[z].obj = [
-      ...(STORY[z].obj || []),
+    if (!n || STORY[z]?.obj?.some(o => o.id === 'namazgah')) continue;
+    const st = (STORY[z] ||= { npc: [] });
+    st.obj = [
+      ...(st.obj || []),
       { id: 'namazgah', x: n.x, z: n.z, r: 2.1, t: 'Namaz', ic: 'seccade', do: A => acikNamaz(A.F, A, 1) },
       { id: 'cesme', x: c[0], z: c[1], r: 1.8, t: 'Abdest', ic: 'su', dead: () => abdestli(), do: A => abdestAl(A.F, A) },
     ];
   }
+}
 // ---------- cemaat ----------
 const SAF1 = [-0.5, 1.5, -1.5, 2.5, -2.5, 3.5, -3.5],
   BEK = [2.5, -1.5, 3.5, -2.5, 4.5, -3.5, 5.4],

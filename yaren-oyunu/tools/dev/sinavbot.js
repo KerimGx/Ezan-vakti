@@ -1,0 +1,172 @@
+// Sınav botları: tepki süresi ve hata oranı ayarlanabilir oyuncular. Sayfaya addScriptTag ile eklenir.
+// window.SB.oyna(E, P, dt) her adımda; window.SB.olc(f, profil, n) görüntüsüz ölçüm
+(() => {
+  const IN = window.__dev.IN,
+    hyp = Math.hypot,
+    S = Math.sin,
+    C = Math.cos,
+    PI = Math.PI;
+  const PROF = {
+    acemi: { tep: 0.62, hata: 0.2, sap: 0.34, hiz: 0.9 },
+    orta: { tep: 0.4, hata: 0.09, sap: 0.17, hiz: 1 },
+    usta: { tep: 0.24, hata: 0.025, sap: 0.07, hiz: 1 },
+    tam: { tep: 0.05, hata: 0, sap: 0, hiz: 1 },
+  };
+  const fark = (a, b) => ((((a - b + PI) % (2 * PI)) + 2 * PI) % (2 * PI)) - PI;
+  /** dünya yönüne it */
+  const yon = (a, m = 1) => {
+    const q = a - F.cam.yaw;
+    IN.x = S(q) * m;
+    IN.y = C(q) * m;
+  };
+  const dur = () => {
+    IN.x = IN.y = 0;
+  };
+  /** noktaya yürü; varınca true */
+  const git = (E, x, z, r = 0.4, m = 1) => {
+    const dx = x - E.p.x,
+      dz = z - E.p.z,
+      d = hyp(dx, dz);
+    if (d < r) {
+      dur();
+      return true;
+    }
+    yon(Math.atan2(dx, dz), Math.min(m, 0.3 + d));
+    return false;
+  };
+  const yolda = (L, d) => {
+    let i = 1;
+    while (i < L.length - 1 && L[i][2] < d) i++;
+    const a = L[i - 1],
+      b = L[i] || a,
+      k = Math.max(0, Math.min(1, (d - a[2]) / (b[2] - a[2] || 1)));
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  };
+  const bas = (E, v) => (v ? E.bas() : E.birak());
+  const r = Math.random,
+    g = () => (r() + r() + r() - 1.5) / 1.5;
+  const BOT = {};
+  /** olay k değişince yeni karar: tepki süresi dolunca geçerli olur */
+  const karar = (P, E, k) => {
+    if (P.k0 !== k) {
+      P.k0 = k;
+      P.kt = E.zaman + P.tep * (0.7 + r() * 0.8);
+      P.kh = r() < P.hata;
+      P.ks = g() * P.sap;
+    }
+    return E.zaman >= P.kt;
+  };
+  BOT.f_ova = (E, P) => {
+    const d = E.d,
+      L = d.l,
+      teh = d.e !== 'sakin',
+      hazir = karar(P, E, d.e + d.sayi + ':' + d.k);
+    if (teh && (hazir || P.sip)) {
+      P.sip = 1;
+      if (P.kh && d.e === 'uyari') {
+        bas(E, 0); // dalgın: uyarıyı kaçırdı
+        const q = yolda(L, d.u + 2.5);
+        git(E, q[0], q[1], 0.2);
+        return;
+      }
+      bas(E, 1);
+      yon(d.yon + P.ks * 1.6);
+      return;
+    }
+    if (!teh) P.sip = 0;
+    if (!teh && E.basili && !hazir) return dur();
+    bas(E, 0);
+    // hortum yolun üstündeyse bekle
+    for (const h of d.H) {
+      const u = hyp(h.X - E.p.x, h.Z - E.p.z);
+      if (u < 2.6 && P.hata < r() * 40 && !(h.bek > E.zaman)) {
+        const q = yolda(L, d.u + 1);
+        if (hyp(h.X - q[0], h.Z - q[1]) < u) {
+          const w = yolda(L, Math.max(0, d.u - 2));
+          return void (u < 1.7 ? git(E, w[0], w[1], 0.2) : dur());
+        }
+      }
+    }
+    const q = yolda(L, d.u + 2.5);
+    git(E, q[0], q[1], 0.2, P.hiz);
+  };
+  window.SB = { BOT, PROF, git, yon, dur, bas, karar, yolda, fark, g, IN };
+  SB.oyna = (E, P, dt) => BOT[E.t.f]?.(E, P, dt);
+  /** görüntüsüz n deneme: { ilk: ilk denemede geçme oranı, uc: üç denemede geçme, sure, hata, yildiz } */
+  SB.olc = (f, prof, n, o = {}) => {
+    const { Sinav, SINAV } = window.__sinavlar,
+      t = SINAV[f],
+      p0 = F.p.clone(),
+      ry = F.ry,
+      yaw = F.cam.yaw,
+      R = { ilk: 0, uc: 0, son: 0, sure: 0, hata: 0, y3: 0, takil: 0, bol: Array(t.ara).fill(0), neden: {} },
+      dt = 1 / 30;
+    for (let i = 0; i < n; i++) {
+      const E = new Sinav(t, { hizli: 1, zor: o.zor ?? 1, kay: { k: 0 }, yar: o.yar ? { sp: 'x' } : null, tohum: (o.tohum || 1) * 977 + i * 31 });
+      E.once = { x: p0.x, z: p0.z, ry };
+      t.kur(E);
+      let den = 1;
+      const P = { ...PROF[prof] };
+      for (;;) {
+        E.can = 1;
+        E.kilit = 0;
+        E.vk = 1;
+        E.yalnizDon = false;
+        E.basili = E.basildi = false;
+        t.basla(E, E.nokta);
+        E.on = true;
+        E.son = null;
+        P.k0 = null;
+        P.bas = 1;
+        const T = E.sure + (o.sinir || 420);
+        while (E.on && E.sure < T) {
+          SB.oyna(E, P, dt);
+          E.adim(dt);
+        }
+        if (E.son === 'basar') break;
+        if (E.on) {
+          R.takil++;
+          R.yer = [E.nokta, +E.p.x.toFixed(1), +E.p.z.toFixed(1)];
+          break;
+        }
+        R.bol[E.nokta]++;
+        R.neden[E.neden] = (R.neden[E.neden] || 0) + 1;
+        E.yen++;
+        E.hata++;
+        if (++den > 8) break;
+      }
+      if (E.son === 'basar') {
+        R.son++;
+        if (den === 1) R.ilk++;
+        if (den <= 3) R.uc++;
+        R.sure += E.sure;
+        R.hata += E.hata;
+        if (E.sure <= t.sure && E.hata <= t.hata) R.y3++;
+      }
+      t.sil?.(E);
+      E.temizle();
+      dur();
+    }
+    F.p.copy(p0);
+    F.ry = ry;
+    F.cam.yaw = yaw;
+    const k = R.son || 1;
+    return {
+      f,
+      prof,
+      n,
+      ilk: +(R.ilk / n).toFixed(2),
+      uc: +(R.uc / n).toFixed(2),
+      gec: +(R.son / n).toFixed(2),
+      sure: Math.round(R.sure / k),
+      hata: +(R.hata / k).toFixed(1),
+      y3: +(R.y3 / n).toFixed(2),
+      takil: R.takil,
+      yer: R.yer,
+      bol: R.bol,
+      neden: R.neden,
+    };
+  };
+  SB.yaz = q =>
+    `${q.f} ${q.prof.padEnd(6)} ilk ${(q.ilk * 100).toFixed(0)}% üç ${(q.uc * 100).toFixed(0)}% süre ${q.sure}s hata ${q.hata} y3 ${(q.y3 * 100).toFixed(0)}% ${q.takil ? 'TAKILDI ' + q.takil + ' ' + q.yer : ''} düşüş ${q.bol}`;
+})();

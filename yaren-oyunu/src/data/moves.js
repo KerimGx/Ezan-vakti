@@ -1,4 +1,6 @@
 // Hareketler. an: görsel tür. st: [durum, olasılık]. self/foe: kademe değişimi (guc, sav, hiz)
+// drain: verdiği hasarın ne kadarı can olur · prio: önce vurur · fir: rakipte durum etkisi varsa çarpan · kir: kalkanı deler
+// temiz: rakibin güçlenmelerini siler
 const M = {};
 const mv = (id, n, el, pow, cost, an, d, o = {}) => {
   M[id] = { id, n, el, pow, cost, an, d, ...o };
@@ -82,7 +84,38 @@ mv('pusu', 'Pusu', 'golge', 76, 2, 'kes', 'Gölgeden fırlar: hep önce vurur.',
 mv('ninni', 'Ninni', 'golge', 0, 2, 'toz', 'Usulca söylenen bir ninni uyutur.', { st: ['uyku', 0.8] });
 mv('renk_cumbusu', 'Renk Cümbüşü', 'isik', 76, 2, 'halka', 'Göz alan renkler bazen ürkütür.', { st: ['urkek', 0.35] });
 mv('dilek', 'Dilek', 'isik', 0, 1, 'guc', 'Güç ve Savunma birer kademe artar.', { self: { guc: 1, sav: 1 } });
+// Usta hareketleri: seviye 50 ve sonrası (USTA tablosu türün elementine göre dağıtır)
+mv('kor_firtinasi', 'Kor Fırtınası', 'koz', 104, 3, 'halka', 'Dönen korlar çoğu zaman yakar.', { st: ['yanik', 0.5] });
+mv('kullerin_atesi', 'Küllerin Ateşi', 'koz', 138, 5, 'gok', 'Gökten inen köz; hasarın dörtte biri can olur.', { drain: 0.25 });
+mv('dip_dalgasi', 'Dip Dalgası', 'su', 100, 3, 'dalga', 'Derinden gelir, rakibi yavaşlatır.', { foe: { hiz: -1 } });
+mv('yedi_dalga', 'Yedi Dalga', 'su', 140, 5, 'dalga', 'Yedincisi hepsinden büyük: rakibin güçlenmelerini yıkar.', { temiz: 1 });
+mv('bin_yaprak', 'Bin Yaprak', 'yaprak', 96, 3, 'halka', 'Yapraklar döner; hasarın üçte biri can olur.', { drain: 0.33 });
+mv('ulu_kok', 'Ulu Kök', 'yaprak', 134, 5, 'yer', 'Asırlık kökler rakibi sarar, canını emer.', { st: ['sarmasik', 1] });
+mv('kaya_yagmuru', 'Kaya Yağmuru', 'tas', 102, 3, 'yagmur', 'Üst üste düşen kayalar kalkanı deler.', { kir: 1 });
+mv('dag_yumrugu', 'Dağ Yumruğu', 'tas', 142, 5, 'yer', 'Dağ gibi vurur; Savunma bir kademe artar.', { self: { sav: 1 } });
+mv('goc_kanadi', 'Göç Kanadı', 'yel', 92, 3, 'kes', 'Bütün sürü bir olur: hep önce, çoğu zaman can alıcı.', { prio: 1, crit: 0.2 });
+mv('kasirga', 'Kasırga', 'yel', 136, 5, 'dalga', 'Ne varsa savurur, rakibin Savunması düşer.', { foe: { sav: -1 } });
+mv('cifte_cakim', 'Çifte Çakım', 'simsek', 98, 3, 'yagmur', 'Durum etkisindeki rakibe yarı yarıya daha güçlü.', { fir: 1.5 });
+mv('firtina_yuregi', 'Fırtına Yüreği', 'simsek', 138, 5, 'gok', 'Yıldırım yağar, çoğu zaman uyuşturur.', { st: ['uyusuk', 0.6] });
+mv('ayna_buzu', 'Ayna Buzu', 'buz', 94, 3, 'isin', "Vururken buzdan ayna kurar: canın %18'i kalkan.", { shield: 0.18 });
+mv('kara_kis', 'Kara Kış', 'buz', 136, 5, 'dalga', 'Kışın en uzun gecesi. Çoğu zaman dondurur.', { st: ['donuk', 0.55] });
+mv('gece_yarisi', 'Gece Yarısı', 'golge', 98, 3, 'isin', 'Durum etkisindeki rakibe yarı yarıya daha güçlü.', { fir: 1.5 });
+mv('karanlik_kuyu', 'Karanlık Kuyu', 'golge', 134, 5, 'gok', 'Işığı bile yutar; hasarın üçte biri can olur.', { drain: 0.33 });
+mv('gokkusagi', 'Gökkuşağı', 'isik', 96, 3, 'halka', 'Yağmurdan sonra gelir: derdini alır, rakibin Gücünü düşürür.', { cure: 1, foe: { guc: -1 } });
+mv('fener_yagmuru', 'Fener Yağmuru', 'isik', 134, 5, 'yagmur', "Gökten küçük fenerler yağar, canın %15'i dolar.", { heal: 0.15 });
 export const MOVES = M;
+/** element → [birinci usta hareketi, ikincisi] */
+export const USTA = {
+  koz: ['kor_firtinasi', 'kullerin_atesi'],
+  su: ['dip_dalgasi', 'yedi_dalga'],
+  yaprak: ['bin_yaprak', 'ulu_kok'],
+  tas: ['kaya_yagmuru', 'dag_yumrugu'],
+  yel: ['goc_kanadi', 'kasirga'],
+  simsek: ['cifte_cakim', 'firtina_yuregi'],
+  buz: ['ayna_buzu', 'kara_kis'],
+  golge: ['gece_yarisi', 'karanlik_kuyu'],
+  isik: ['gokkusagi', 'fener_yagmuru'],
+};
 // Yaren Nefesi: Uyum dolunca elemente göre
 export const ULT = {
   koz: 'Bin Yıllık Köz',

@@ -1022,6 +1022,431 @@ export const VAHSI = {
       ['sazende', 1.5],
     ]),
   ],
+  // ---------- İkinci Kitap ----------
+  ada: [
+    g(
+      19,
+      25,
+      9,
+      4,
+      [50, 52],
+      [
+        ['zeybocek', 4],
+        ['enginik', 3],
+        ['singirik', 2],
+        ['zeytinik', 1.5],
+      ],
+    ),
+    g(
+      -25,
+      33,
+      8,
+      4,
+      [50, 52],
+      [
+        ['enginik', 4],
+        ['zeybocek', 2],
+        ['nazarcik', 1.5],
+        ['yelkenik', 1],
+      ],
+    ),
+    g(
+      -37,
+      -15,
+      8,
+      4,
+      [51, 53],
+      [
+        ['badanak', 4],
+        ['singirik', 3],
+        ['martinaz', 2],
+      ],
+    ),
+    g(
+      -38,
+      13,
+      7,
+      3,
+      [51, 54],
+      [
+        ['yelkenik', 3],
+        ['badanak', 3],
+        ['singirik', 2],
+      ],
+    ),
+  ],
+  yol_derin: [
+    yE(
+      -47,
+      14,
+      7,
+      3,
+      [50, 53],
+      [
+        ['tespicik', 3],
+        ['akrebik', 2],
+        ['kertik', 2],
+      ],
+    ),
+    yE(
+      -28,
+      33,
+      7,
+      3,
+      [50, 53],
+      [
+        ['tekercik', 3],
+        ['tespicik', 3],
+        ['bacacik', 2],
+      ],
+    ),
+    yE(
+      -14,
+      -33,
+      7,
+      3,
+      [51, 54],
+      [
+        ['tekercik', 4],
+        ['sahvan', 1],
+        ['tespicik', 2],
+      ],
+    ),
+    yE(
+      17,
+      -8,
+      7,
+      3,
+      [52, 55],
+      [
+        ['tespicik', 3],
+        ['gergedik', 2],
+        ['keklin', 2],
+      ],
+    ),
+    yE(
+      40,
+      -25,
+      8,
+      3,
+      [53, 56],
+      [
+        ['tekercik', 3],
+        ['akrebik', 2],
+        ['kuyucuk', 1.5],
+      ],
+    ),
+    yE(
+      46,
+      28,
+      7,
+      3,
+      [53, 56],
+      [
+        ['tespicik', 3],
+        ['tekercik', 2],
+        ['mumyacik', 1.2],
+      ],
+    ),
+  ],
+  derin: [
+    g(
+      -49,
+      -22,
+      6,
+      3,
+      [54, 55],
+      [
+        ['tekercik', 3],
+        ['tespicik', 3],
+        ['yarasis', 2],
+      ],
+    ),
+    g(
+      4,
+      -36,
+      6,
+      3,
+      [55, 56],
+      [
+        ['mumyacik', 4],
+        ['kuyucuk', 2],
+        ['yankil', 1.5],
+      ],
+    ),
+    g(
+      43.6,
+      23,
+      6,
+      4,
+      [56, 58],
+      [
+        ['kuyucuk', 4],
+        ['tespicik', 2],
+        ['mumyacik', 2],
+      ],
+    ),
+    g(
+      -22,
+      -42,
+      5,
+      3,
+      [55, 57],
+      [
+        ['yankil', 3],
+        ['mumyacik', 2],
+        ['tekercik', 2],
+      ],
+    ),
+  ],
+  yol_yayla: [
+    yE(
+      -52,
+      -2,
+      7,
+      3,
+      [54, 57],
+      [
+        ['egreltik', 4],
+        ['mantaras', 2],
+        ['semsik', 2],
+      ],
+    ),
+    yE(
+      -33,
+      -33,
+      8,
+      3,
+      [54, 57],
+      [
+        ['semsik', 3],
+        ['egreltik', 3],
+        ['findikfare', 2],
+      ],
+    ),
+    yE(
+      -19,
+      29,
+      7,
+      3,
+      [55, 58],
+      [
+        ['egreltik', 3],
+        ['semsik', 2],
+        ['kirpik', 2],
+      ],
+    ),
+    yE(
+      25,
+      14,
+      7,
+      3,
+      [56, 59],
+      [
+        ['tulumcan', 3],
+        ['semsik', 3],
+        ['egreltik', 2],
+      ],
+    ),
+    yE(
+      33,
+      29,
+      7,
+      3,
+      [56, 59],
+      [
+        ['egreltik', 3],
+        ['danacan', 2],
+        ['tulumcan', 2],
+      ],
+    ),
+    yE(
+      43,
+      -19,
+      6,
+      2,
+      [57, 60],
+      [
+        ['danacan', 3],
+        ['tulumcan', 2],
+        ['serendev', 0.8],
+      ],
+    ),
+  ],
+  yayla: [
+    g(
+      -30,
+      -20,
+      8,
+      4,
+      [58, 60],
+      [
+        ['danacan', 4],
+        ['tulumcan', 3],
+        ['egreltik', 2],
+      ],
+    ),
+    g(
+      28,
+      -28,
+      9,
+      4,
+      [59, 61],
+      [
+        ['tulumcan', 4],
+        ['danacan', 2],
+        ['muhlamik', 1.5],
+        ['semsik', 2],
+      ],
+    ),
+    g(
+      6,
+      37,
+      8,
+      4,
+      [59, 61],
+      [
+        ['egreltik', 3],
+        ['semsik', 3],
+        ['serendev', 1.5],
+      ],
+    ),
+    g(
+      32,
+      5,
+      6,
+      3,
+      [60, 62],
+      [
+        ['muhlamik', 3],
+        ['serendev', 2],
+        ['danacan', 2],
+      ],
+    ),
+  ],
+  yol_kaf: [
+    yN(
+      -52,
+      19,
+      7,
+      3,
+      [60, 63],
+      [
+        ['tulumcan', 2],
+        ['basamik', 3],
+        ['bulutcuk', 2],
+      ],
+    ),
+    yN(
+      -44,
+      34,
+      6,
+      3,
+      [60, 63],
+      [
+        ['basamik', 3],
+        ['masalik', 2],
+        ['leylim', 1],
+      ],
+    ),
+    yN(
+      5,
+      -7,
+      6,
+      2,
+      [62, 64],
+      [
+        ['kartaslik', 2],
+        ['basamik', 3],
+      ],
+    ),
+    yN(
+      26,
+      17,
+      7,
+      3,
+      [62, 65],
+      [
+        ['masalik', 3],
+        ['kartaslik', 2],
+        ['hilalik', 2],
+      ],
+    ),
+    yN(
+      49,
+      -20,
+      6,
+      3,
+      [63, 66],
+      [
+        ['basamik', 3],
+        ['aynacik', 1.5],
+        ['kartaslik', 2],
+      ],
+    ),
+    yN(
+      54,
+      -35,
+      6,
+      3,
+      [63, 66],
+      [
+        ['masalik', 3],
+        ['aynacik', 1.5],
+        ['yildizik', 2],
+      ],
+    ),
+  ],
+  kaf: [
+    g(
+      -33,
+      18,
+      8,
+      4,
+      [62, 64],
+      [
+        ['masalik', 4],
+        ['aynacik', 2],
+        ['basamik', 2],
+      ],
+    ),
+    g(
+      33,
+      19,
+      8,
+      4,
+      [62, 64],
+      [
+        ['basamik', 4],
+        ['kartaslik', 2],
+        ['masalik', 2],
+      ],
+    ),
+    g(
+      -14,
+      -20,
+      5,
+      3,
+      [64, 66],
+      [
+        ['aynacik', 3],
+        ['masalik', 2],
+        ['yildizik', 1.5],
+      ],
+    ),
+    g(
+      17,
+      -33,
+      8,
+      4,
+      [65, 68],
+      [
+        ['kartaslik', 4],
+        ['aynacik', 2],
+        ['basamik', 2],
+      ],
+    ),
+  ],
 };
 /** su grupları: yalnızca suda yüzer. dip: derin oltayla gelenler */
 export const BALIK = {
@@ -1171,15 +1596,85 @@ export const BALIK = {
       ['vangol', 0.5],
     ],
   },
+  // ---------- İkinci Kitap ----------
+  yol_ada: {
+    lv: [48, 54],
+    t: [
+      ['firlanat', 4],
+      ['orkay', 3],
+      ['sisecik', 3],
+      ['dolunaz', 2.5],
+      ['burgubal', 1.5],
+      ['yunucan', 2],
+      ['palamik', 2],
+      ['vatozcuk', 1.5],
+    ],
+    g: [yS(-48, -6, 9, 3), yS(-24, 12, 9, 4), yS(-4, -10, 9, 4), yS(18, 16, 9, 4), yS(34, -4, 8, 3), yS(54, 12, 9, 4)],
+    dip: [
+      ['burgubal', 2],
+      ['yildizan', 1],
+    ],
+  },
+  ada: {
+    lv: [50, 54],
+    t: [
+      ['firlanat', 4],
+      ['sisecik', 3],
+      ['hamsik', 2],
+      ['orkay', 2],
+      ['dolunaz', 1.5],
+      ['sekizik', 1.5],
+    ],
+    g: [g(-14, -43, 7, 4), g(26, -42, 8, 4), g(-52, 8, 7, 3), g(-11, 53, 6, 3)],
+    dip: [
+      ['istakor', 2],
+      ['burgubal', 1],
+    ],
+  },
+  derin: {
+    lv: [55, 58],
+    t: [
+      ['fenerik', 3],
+      ['nurazan', 2],
+      ['cizirik', 2],
+      ['murekka', 1.5],
+    ],
+    g: [g(39, -45, 5, 4)],
+  },
+  yayla: {
+    lv: [58, 62],
+    t: [
+      ['alabal', 4],
+      ['karidik', 3],
+      ['atnil', 1.5],
+      ['sisecik', 1],
+    ],
+    g: [g(17, 3, 6, 4)],
+  },
+  kaf: {
+    lv: [62, 67],
+    t: [
+      ['dolunaz', 3],
+      ['firlanat', 2.5],
+      ['nurazan', 2],
+      ['sisecik', 2],
+      ['burgubal', 1],
+    ],
+    g: [g(0, 14, 11, 5)],
+    dip: [
+      ['vangol', 1],
+      ['yildizan', 2],
+    ],
+  },
 };
 /** saldırgan ve ürkek türler */
 export const AGR = new Set(
-  'cakcakal yarasis golpar karayaras akrebik simcakal karapars nazarhan kurtay ayulu vasik vasakar gulyabani kaplanur sirtik karakulik cayan porsun porsukaga gergedik gergehan kertik kertenkor domdom yabandom gakgak kargabey yengiz yengebas sandukkan cakmakik yildiray komuruk karaelmas'.split(
+  'cakcakal yarasis golpar karayaras akrebik simcakal karapars nazarhan kurtay ayulu vasik vasakar gulyabani kaplanur sirtik karakulik cayan porsun porsukaga gergedik gergehan kertik kertenkor domdom yabandom gakgak kargabey yengiz yengebas sandukkan cakmakik yildiray komuruk karaelmas tekercik devrantas enginarslan zeybeyi tulumbey kartaslik kartaslan'.split(
     ' ',
   ),
 );
 export const SHY = new Set(
-  'gelincik leylim kardelik nazarcik kardelen leyleka cikcik sincir alacan alaguz lalecik keklin badik pofuduk tiftik kelaynik bukalim marasik taklacik lokumik ipekcik martinaz tavusnaz puhucuk karincik hilalik'.split(
+  'gelincik leylim kardelik nazarcik kardelen leyleka cikcik sincir alacan alaguz lalecik keklin badik pofuduk tiftik kelaynik bukalim marasik taklacik lokumik ipekcik martinaz tavusnaz puhucuk karincik hilalik enginik singirik kuyucuk mumyacik egreltik semsik masalik aynacik'.split(
     ' ',
   ),
 );

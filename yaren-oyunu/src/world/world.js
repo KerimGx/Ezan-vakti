@@ -490,7 +490,11 @@ export class World {
       if (!this.walkable(x, z, p.y)) return false;
       const L = Math.hypot(x - p.x, z - p.z),
         h = this.height(x, z) - p.y;
-      return !(h > 0 && h / (L + 1e-6) > 1.35);
+      if (h <= 0) return true;
+      const e = h / (L + 1e-6);
+      if (e < 1.35 || (e < 1.9 && !this.Z.room && this.T.pd(x, z) < 1)) return true; // geçit yolları dik olsa da çıkılır
+      // alçak basamak: önü düzse üstüne çıkılır (dik yamaçta takılmaya devam eder)
+      return h < 0.4 && L > 1e-4 && this.height(p.x + ((x - p.x) / L) * 0.4, p.z + ((z - p.z) / L) * 0.4) - p.y < 0.4;
     };
     let x = p.x + dx,
       z = p.z + dz;

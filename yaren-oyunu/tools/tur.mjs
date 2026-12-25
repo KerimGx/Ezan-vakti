@@ -162,3 +162,30 @@ export function kiskac(m, o) { const q = o.q || 1, y = (o.y || .26) * q, [a, b, 
 export function etek(m, o) { const n = o.n || 8, y = o.y, R = o.R; for (let i = 0; i < 4; i++) m.bone('skirt' + i, 'hips', [S(i * PI / 2) * R * .7, y, C(i * PI / 2) * R * .7]); sub(m, o.part || 'etek', o.cell || .021, () => { for (let i = 0; i < n; i++) { const a = i / n * T2 + (o.a || 0), b = 'skirt' + (Math.round(a / (PI / 2)) % 4 + 4) % 4, p = [S(a) * R, y, C(a) * R], L = o.L * (o.degis ? .8 + (i % 2) * .35 : 1); if (o.t === 'dokunac') { const p1 = v.add(p, [S(a) * L * .3, -L * .45, C(a) * L * .3]), p2 = v.add(p1, [S(a) * L * .35, -L * .3, C(a) * L * .35]), p3 = v.add(p2, [S(a) * L * .22, L * .16, C(a) * L * .22]); m.chain(b, [p, p1, p2, p3], [o.r, o.r * .8, o.r * .55, o.r * .25], o.c, { k: .03, em: o.em }); if (o.c2) for (const [q, k] of [[.3, .5], [.7, .42]]) m.paint('ball', [v.add(v.lerp(p1, p2, q), [-S(a) * o.r * .7, -o.r * .2, -C(a) * o.r * .7]), o.r * k], o.c2, { soft: .004 }); } else petal(m, b, p, [S(a) * (o.ac ?? .3), -1, C(a) * (o.ac ?? .3)], L, o.w || .1, .3, i % 2 && o.c2 ? o.c2 : o.c, { up: [S(a), .2, C(a)], cf: o.uc ? t => t > .7 ? o.uc : i % 2 && o.c2 ? o.c2 : o.c : null, em: o.em, k: .03, tip: o.tip }); } }); }
 /** taş/kristal dev */
 export function dev(m, o) { const q = o.q || 1, k = ayakta(m, { y: .34, bh: .36, r: .27, hr: .22, lr: .12, ar: .1, al: .36, lw: .15, boyun: .55, hs: [1.05, .9, .95], ...o }); m.meta.heavy = 1; if (o.kaya) sub(m, 'kaya', o.kcell || .024, () => { const R = seed(o.s || 7); mir((s, n) => { kaya(m, 'arm' + n, [s * k.r * 1.12, k.y + k.bh * .86, 0], [.13 * q, .11 * q, .13 * q], o.kaya, { rot: [R() * 40, R() * 60, s * 20], em: o.kem }); kaya(m, 'arm' + n + '2', v.add(k.el(s), [0, .02 * q, 0]), [.1 * q, .11 * q, .1 * q], o.kaya, { rot: [10, R() * 60, s * 10] }); }); for (let i = 0; i < (o.nk || 5); i++) { const a = PI + (i / ((o.nk || 5) - 1) - .5) * 2.6; kaya(m, 'chest', [S(a) * k.r * .72, k.y + k.bh * (.55 + (i % 2) * .4), C(a) * k.r * .72], [.1 * q, (.1 + (i % 3) * .03) * q, .1 * q], i % 2 ? (o.kaya2 || o.kaya) : o.kaya, { rot: [-20 + R() * 30, a / D, R() * 30] }); } }); return k; }
+/** iki ucu düz koni/silindir: kova, mantar tıpa, kavanoz gibi eşyalar için */
+export function koni(m, b, p0, p1, r0, r1, c, o = {}) {
+  const d = v.sub(p1, p0),
+    L = v.len(d),
+    u = v.mul(d, 1 / L),
+    e = o.yum ?? 0.008,
+    k = (r1 - r0) / L,
+    f = 1 / Math.hypot(1, k),
+    orta = v.lerp(p0, p1, 0.5);
+  return m._add(
+    b,
+    (x, y, z) => {
+      const a = x - p0[0],
+        g = y - p0[1],
+        h = z - p0[2],
+        t = a * u[0] + g * u[1] + h * u[2],
+        r = Math.sqrt(Math.max(0, a * a + g * g + h * h - t * t)),
+        A = (r - r0 - k * Math.max(0, Math.min(L, t))) * f + e,
+        B = Math.abs(t - L / 2) - L / 2 + e;
+      return Math.min(Math.max(A, B), 0) + Math.hypot(Math.max(A, 0), Math.max(B, 0)) - e;
+    },
+    orta,
+    Math.hypot(L / 2, Math.max(r0, r1)) + 0.004,
+    c,
+    { k: 0, cs: 0.004, ...o },
+  );
+}

@@ -25,7 +25,10 @@ sinavEkle('f_ova', {
   ara: 3,
   sure: 105,
   hata: 1,
-  soz: ['Fenerin ateşi ovanın öbür ucunda yanıyor. Onu üç değirmenin arasından kuleye sen taşıyacaksın.', 'Rüzgâr kötü değildir, yalnızca acelecidir. Çizgilerini gör, sırtını dön, alevini koru.'],
+  soz: [
+    'Fenerin ateşi ovanın öbür ucunda yanıyor. Onu üç değirmenin arasından kuleye sen taşıyacaksın.',
+    'Rüzgâr kötü değildir, yalnızca acelecidir. Çizgilerini gör, sırtını dön, alevini koru.',
+  ],
   nasil: [
     ['fener', 'Yerdeki okları izle, alevi kuleye ulaştır.'],
     ['yel', 'Çizgiler belirince SİPER düğmesini basılı tut ve rüzgârın estiği yöne dön: sırtın rüzgâra gelsin.'],
@@ -70,9 +73,9 @@ sinavEkle('f_ova', {
     const d = E.d,
       L = (d.l = d.L[n]),
       q = yolda(L, 0);
-    E.izKur1 ? 0 : E.izKur(L);
-    E.izKur1 = 1;
+    if (!E.izler) E.izKur(L);
     E.izL = L;
+    for (const o of E.izler) o.du = null;
     E.vmax = 3.9;
     E.yer(q[0], q[1], q[2]);
     d.u = 0;
@@ -93,7 +96,10 @@ sinavEkle('f_ova', {
     E.kk.pitch = 0.56;
     E.kamYol(0);
     E.tus('Siper', 'kalkan');
-    E.yaz(n === 0 ? 'Okları izle. Rüzgâr çizgilerini görünce siper al!' : n === 1 ? 'Rüzgâr artık çift eser. Toz hortumlarına da dikkat!' : 'Son düzlük! Kule tam karşında.', 5);
+    E.yaz(
+      n === 0 ? 'Okları izle. Rüzgâr çizgilerini görünce siper al!' : n === 1 ? 'Rüzgâr artık çift eser. Toz hortumlarına da dikkat!' : 'Son düzlük! Kule tam karşında.',
+      5,
+    );
   },
   kare(E, dt) {
     const d = E.d,
@@ -186,8 +192,18 @@ sinavEkle('f_ova', {
       const q = V(x, E.W.height(x, z), z);
       for (let i = 0; i < 2 && !E.hizli; i++) {
         const t = E.zaman * 9 + i * 3.1,
-          r = 0.25 + E.zaman * 1.7 % 1 * 0.6;
-        E.fx({ kind: 'smoke', p: V(x + S(t) * r, q.y + r * 2.6, z + C(t) * r), v: [0, 1.2, 0], c: ['#e8c890', '#cfa868'], s: 0.35, s1: 0.8, life: 0.55, a: 0.55, add: false });
+          r = 0.25 + ((E.zaman * 1.7) % 1) * 0.6;
+        E.fx({
+          kind: 'smoke',
+          p: V(x + S(t) * r, q.y + r * 2.6, z + C(t) * r),
+          v: [0, 1.2, 0],
+          c: ['#e8c890', '#cfa868'],
+          s: 0.35,
+          s1: 0.8,
+          life: 0.55,
+          a: 0.55,
+          add: false,
+        });
       }
       if (hyp(x - p.x, z - p.z) < 1.05 && !(h.bek > E.zaman)) {
         h.bek = E.zaman + 1.6;
