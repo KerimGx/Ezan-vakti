@@ -230,9 +230,16 @@ export const huzme = (W, x, y, z, h, r0, r1, c = '#ffe9b8', a = 0.16) => {
   m.position.set(x, y, z);
   m.renderOrder = 4;
   W.scene.add(m);
+  // kamera içine girince söner, yoksa ekranı ağartır
+  let parlak = a * 0.55;
   W.anim.push(t => {
-    m.material.opacity = a * 0.55 * (1 + S(t * 0.7 + x) * 0.16);
+    parlak = a * 0.55 * (1 + S(t * 0.7 + x) * 0.16);
   });
+  m.onBeforeRender = (_, __, cam) => {
+    const e = cam.matrixWorld.elements,
+      u = Math.hypot(e[12] - x, e[14] - z) - r1;
+    m.material.opacity = parlak * Math.max(0, Math.min(1, u / 5));
+  };
   return m;
 };
 /** duman ya da buğu: yükselip kaybolan öbekler */

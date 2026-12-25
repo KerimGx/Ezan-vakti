@@ -236,9 +236,9 @@ export const yaylaYol = (W, K, Y) => {
   cay(-30, 34, 2, 4, 0.2);
   cay(50, -18, 1, 4, -0.3);
   // cep: çay ocağı, serender, sepetler
-  K(Y2.cayOcagi(4, 0), -37, -46.6, 0.3, [4.2, 1.4]);
-  K(Y2.serender(), -25.6, -48.6, 0.4, 1.7);
-  K(Y2.serender(), 25, 40.4, 2.6, 1.7);
+  K(Y2.cayOcagi(4, 0), -28.4, -47.6, 0, [4.2, 1.4]);
+  K(Y2.serender(), -23, -44, 0.4, 1.7);
+  K(Y2.serender(), 23.4, 33, 1.2, 1.7);
   K(Y2.sofra(0), -34.6, -39, 0.4, 0.8);
   for (const [u, v] of [
     [33.4, 31.6],
@@ -355,7 +355,7 @@ export const kafYol = (W, K, Y) => {
   ])
     K(dilekIp(i), u, v, a + PI / 2, [3.6, 0.3]);
   for (const [u, v, i, a] of [
-    [32.4, 13.4, 3, 2.4],
+    [37, 17, 3, 2.4],
     [-50.4, 34, 1, 0.8],
     [58, -36, 0, -1],
   ])
