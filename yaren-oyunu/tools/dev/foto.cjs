@@ -58,7 +58,7 @@ const { chromium } = require('playwright'),
     else isler.push([x, saatler]);
   for (const [x, saatler] of isler) {
     const [z, yer] = x.split('@'),
-      y = !yer ? null : /^[ABS]/.test(yer) ? yer : yer.split(';').map(Number);
+      y = !yer ? null : /^[ABSG]/.test(yer) ? yer : yer.split(';').map(Number);
     await p.evaluate(
       async ([z, bul, ui, ilkSaat]) => {
         const F = window.F;
@@ -96,7 +96,7 @@ const { chromium } = require('playwright'),
             await new Promise(r => setTimeout(r, 2));
           }
           document.querySelectorAll('.zone').forEach(e => e.remove());
-          if (bul && !F.W.Z.indoor) F.W.setLit(false);
+          if (!F.W.Z.indoor) F.W.setLit(!bul);
           if (!ui) document.getElementById('ui').style.visibility = 'hidden';
         }
       },
@@ -108,7 +108,7 @@ const { chromium } = require('playwright'),
           const F = window.F,
             W = savas ? window.__bt.W : F.W;
           window.S.saat = h;
-          window.HAVA?.zorla?.(hv || 'acik', 1);
+          window.HAVA?.zorla?.(hv || 'acik', 1, true);
           if (!savas) {
             F.busy = 0;
             F.grace = 999;
@@ -139,7 +139,23 @@ const { chromium } = require('playwright'),
                 k = Math.max(0, k - 0.03);
                 q = yon({ x: s.x + (b.x - s.x) * k, z: s.z + (b.z - s.z) * k }, b, 0.26);
               }
+            } else if (/^G\d*$/.test(y)) {
+              // geniş görünüm: meydanın üstünden, G0-G7 sekiz yöne; ufuk, dağ ve gök kadrajda
+              const s = Z.shrine || Z.spawn,
+                t = Z.tower || { x: 0, z: 0 },
+                a = Math.atan2(t.x - s.x, t.z - s.z) + ((+y.slice(1) || 0) * Math.PI) / 4,
+                k = 13;
+              let gx = s.x - Math.sin(a) * k,
+                gz = s.z - Math.cos(a) * k;
+              const L = W.T.off - 3;
+              gx = Math.max(-L, Math.min(L, gx));
+              gz = Math.max(-L, Math.min(L, gz));
+              const gy = Math.max(W.height(s.x, s.z), W.T.h(gx, gz)) + 5.4;
+              q = [s.x, s.z + 2.4];
+              F.genis = { p: { x: gx, y: gy, z: gz }, l: { x: gx + Math.sin(a) * 20, y: gy - 2.6, z: gz + Math.cos(a) * 20 }, k: 99 };
             }
+            if (!/^G/.test(y || '')) F.genis = null;
+            F.camFix = F.genis;
             if (q.length) y = q;
             if (!isNaN(q[0])) F.p.set(q[0], W.height(q[0], q[1]), q[1]);
             F.hero.position.copy(F.p);
@@ -151,11 +167,13 @@ const { chromium } = require('playwright'),
           for (let i = 0; i < 70; i++) {
             if (!savas) F.busy = i < 4 ? 0 : 1;
             if (!savas) F.cam.d = y?.[4] ?? 7.4;
+            if (F.genis) F.camFix = F.genis;
             window.STEP(1 / 30, false);
           }
           if (!savas) F.snap();
           for (let i = 0; i < 3; i++) window.STEP(1 / 60, true);
           if (!savas) F.busy = 0;
+          F.camFix = null;
         },
         [h, y, process.env.HAVA, z.startsWith('savas:')],
       );

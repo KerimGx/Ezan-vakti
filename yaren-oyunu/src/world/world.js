@@ -9,6 +9,7 @@ import { PLACES } from '../data/places.js';
 import { glowSprite } from '../gfx/fx.js';
 import { GUN, gunUygula, gunK } from './gun.js';
 import { temasKur, haleKur } from './temas.js';
+import { havaKare, HAVA } from './hava.js';
 const S = Math.sin,
   C = Math.cos;
 const statMat = () => toon({ attr: 'acol', sway: 'aux', key: 'stat', extraF: YAKIN });
@@ -161,6 +162,7 @@ const suIci = (w, x, z) => !w.at || Math.sqrt((x - w.at[0]) * (x - w.at[0]) + (z
 const DEPO = new Map(),
   EN_COK = 5;
 const MERKEZ = new THREE.Vector3(),
+  G0 = new THREE.Object3D(), // kamera henüz yokken
   HUC = 4, // çarpışma ızgarasının hücresi (m)
   PAY = 1.5; // bundan ince gövdeler ızgaradan sorulur
 export class World {
@@ -326,8 +328,9 @@ export class World {
   }
   /** kurulduğu andaki hâli: bölge yeniden kullanılırken buraya döner */
   damga() {
-    const k = a => a.map(o => ({ o, d: { ...o } }));
-    this.ilk = { cocuk: [...this.scene.children], anim: this.anim.length, cols: k(this.cols), boxes: k(this.boxes), decks: [...this.decks], ad: null };
+    const k = a => a.map(o => ({ o, d: { ...o } })),
+      dizi = Object.entries(this).filter(([a, v]) => Array.isArray(v) && !['izg', 'cols', 'boxes', 'anim'].includes(a));
+    this.ilk = { cocuk: [...this.scene.children], anim: this.anim.length, cols: k(this.cols), boxes: k(this.boxes), dizi: dizi.map(([, v]) => [v, [...v]]), ad: null };
     this.ilk.ad = Object.fromEntries(Object.entries(this).filter(([a]) => !['ilk', 'izg'].includes(a)));
   }
   /** çizimden önce: uzaktaki hücrelerin küçük eşyası atlanır, çim yaması bakılan yöne kayar */
@@ -763,6 +766,8 @@ export class World {
     U.uFogA.value.set(f.a);
     U.uFogB.value.set(f.b);
     this.uzakK = Q.far;
+    HAVA.simdi = true;
+    havaKare(this, 0, U.uTime.value, this.odak, G0, Q.grass);
     U.uFogP.value.set(f.near * Q.far, f.far * Q.far, f.y, f.h);
     U.uRim.value.set(l.c);
     U.uRimP.value = Z.dark ? 0.7 : 0.42;
@@ -811,6 +816,7 @@ export class World {
     this.setLit(false);
   }
   update(dt, t, focus, cam) {
+    havaKare(this, dt, t, focus, cam, Q.grass);
     if (Math.abs(GUN.h - (this.gh ?? 99)) > 0.012) {
       this.gh = GUN.h;
       gunUygula(this);
@@ -879,8 +885,7 @@ export class World {
         L.push(Object.assign(o, d));
       }
     }
-    this.decks.length = 0;
-    this.decks.push(...I.decks);
+    for (const [v, k] of I.dizi) v.splice(0, v.length, ...k);
     for (const k of Object.keys(this)) if (!(k in I.ad) && k !== 'ilk') delete this[k];
     Object.assign(this, I.ad);
     this.izg = [];
@@ -901,6 +906,7 @@ export class World {
 }
 const sok = k =>
   k.traverse(o => {
+    if (o.userData.hava) return;
     if (o.isMesh || o.isPoints || o.isSprite) {
       if (o.geometry && !o.isSprite && !o.userData.keep && !o.isSkinnedMesh) o.geometry.dispose();
       if (o.material && o.material !== SM && !Array.isArray(o.material)) o.material.dispose();

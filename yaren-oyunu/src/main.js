@@ -12,6 +12,8 @@ import { F } from './game/field.js';
 import './game/betik.js';
 import './game/sevme.js';
 import './game/gorevisik.js';
+import './game/iklim.js';
+import { HAVA } from './world/hava.js';
 import './ui/hudek.js';
 import './game/binek.js';
 import './game/kayik.js';
@@ -69,6 +71,7 @@ window.__dev = {
   Q,
   World,
 };
+window.HAVA = HAVA;
 window.G = G;
 window.F = F;
 window.S = S;
