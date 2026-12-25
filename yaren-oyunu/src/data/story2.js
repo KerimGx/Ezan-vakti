@@ -38,6 +38,9 @@ Object.assign(P, {
   dondu: { n: 'Döndü Nine', m: 'nine', pt: 0.85 },
 });
 export const tut = z => S.tut?.[z] || 0,
+  /** o sularda tutulan ayrı tür sayısı (eski kayıtlarda bilinmez, yeterli sayılır) */
+  tutTur = z => (S.tutTur?.[z] ? S.tutTur[z].length : tut(z) ? 9 : 0),
+  limanTamam = () => tut('liman') >= 3 && tutTur('liman') >= 2,
   KAYIP = ['f_liman', 'f_orman', 'f_bozkir'];
 const kayip = () => KAYIP.filter(fl).length,
   balikTur = () => Object.keys(S.balik || {}).length,
@@ -232,11 +235,13 @@ STORY.liman = {
     duel('dalgic', 24.4, -16, -1.2),
     keeper('piri', [38.8, 32.2, -2.5], 'piri', {
       f: 'f_liman',
-      ready: () => tut('liman') >= 3,
+      ready: limanTamam,
       get wait() {
         return [
           'Bu mendirekte otuz yıl bekledim. Deniz, acele edeni sevmez evlat.',
-          `Limanda üç balık tut, ellerin suyu tanısın. (${Math.min(3, tut('liman'))}/3) Sonra konuşuruz.`,
+          tut('liman') < 3
+            ? `Limanda üç balık tut, hepsi de aynı soydan olmasın; ellerin suyu tanısın. (${tut('liman')}/3) Sonra konuşuruz.`
+            : 'Üçü de aynı soydan! Deniz bir tek ses değildir evlat. Bir de başka tür tut, sonra konuşuruz.',
         ];
       },
       pre: [
@@ -632,8 +637,14 @@ const fidanO = (i, sp, l) => ({
   look: 'parilti',
   if: () => fl('orman_giris') && !fl('fidan' + i),
   do: async A => {
-    await A.say(null, 'Bir fısıltı fidanı. Yaprakları kapanmış, üstüne sis çökmüş. İçinde biri kıpırdıyor!');
-    if (!(await A.wild(evAt(sp, lv(-1, 9, 50)), lv(-1, 9, 50), { mist: 1, ai: 1, noflee: 1 }))) return;
+    if (!fl('fidan' + i + '_s')) {
+      await A.say(null, 'Bir fısıltı fidanı. Yaprakları kapanmış, üstüne sis çökmüş. İçinde biri kıpırdıyor!');
+      if (!(await A.wild(evAt(sp, lv(-1, 9, 50)), lv(-1, 9, 50), { mist: 1, ai: 1, noflee: 1 }))) return;
+      set('fidan' + i + '_s');
+      A.save();
+    }
+    await A.say(null, 'Fidanın toprağı kupkuru. Kaynaktan bir kova su getirmeli, ama yolda dökmeden!');
+    if (!(await A.hazirlik('kova', fidan(), { yer: FID[i], kaynak: i }))) return;
     await A.say(null, 'Şimdi ona usulca bir ninni... Halkaları yakala!');
     const k = await A.ritim(FID[i], 3, '#9fe07a');
     set('fidan' + i);
@@ -841,8 +852,10 @@ STORY.bozkir = {
       mark: () => (fl('can0') ? null : fl('t_pehlivan') ? 'yildiz' : 'duel'),
       after: async A => {
         if (!fl('can0')) {
+          await A.say({ n: 'Koca Pehlivan', m: 'pehlivan', pt: 0.7 }, 'Söz sözdür, çan senindir. Ama yıllardır sustu; tokmağını bir uyandır bakalım.');
+          if (!(await A.hazirlik('can', can()))) return;
           set('can0');
-          await A.say({ n: 'Koca Pehlivan', m: 'pehlivan', pt: 0.7 }, 'Söz sözdür. Al kervan çanını, omzunda değil yüreğinde taşı.');
+          await A.say({ n: 'Koca Pehlivan', m: 'pehlivan', pt: 0.7 }, 'Al kervan çanını, omzunda değil yüreğinde taşı.');
           A.sfx('hazine');
           A.refresh();
           A.save();
@@ -851,8 +864,13 @@ STORY.bozkir = {
         await A.say({ n: 'Koca Pehlivan', m: 'pehlivan', pt: 0.7 }, 'Er meydanında yenen de yenilen de kazanır. Çünkü ikisi de meydana çıkmıştır.');
       },
       post: async A => {
+        await A.say(
+          { n: 'Koca Pehlivan', m: 'pehlivan', pt: 0.7 },
+          'Maşallah! Sırtım ilk kez toprak gördü. Çan senindir; yıllardır sustu, tokmağını uyandır da sesini duyalım!',
+        );
+        if (!(await A.hazirlik('can', can()))) return;
         set('can0');
-        await A.say({ n: 'Koca Pehlivan', m: 'pehlivan', pt: 0.7 }, 'Maşallah! Sırtım ilk kez toprak gördü. Çan senindir, helal olsun!');
+        await A.say({ n: 'Koca Pehlivan', m: 'pehlivan', pt: 0.7 }, 'İşte bu ses! Helal olsun!');
         A.sfx('hazine');
         await A.say(null, `Kervan çanı buldun! (${can()}/3)`);
         A.refresh();
@@ -910,8 +928,14 @@ STORY.bozkir = {
       look: 'parilti',
       if: () => fl('bozkir_giris') && !fl('can2'),
       do: async A => {
-        await A.say(null, 'Tuz kristallerinin arasında bir çan parlıyor. Uzanınca kristaller kıpırdadı!');
-        if (await A.wild(evAt('tuzcuk', lv(0, 18, 52)), lv(0, 18, 52), { mist: 1, ai: 2, noflee: 1 })) {
+        if (!fl('can2_s')) {
+          await A.say(null, 'Tuz kristallerinin arasında bir çan parlıyor. Uzanınca kristaller kıpırdadı!');
+          if (!(await A.wild(evAt('tuzcuk', lv(0, 18, 52)), lv(0, 18, 52), { mist: 1, ai: 2, noflee: 1 }))) return;
+          set('can2_s');
+          A.save();
+        }
+        await A.say(null, 'Çanın içi tuz dolmuş, sesi çıkmıyor. Tokmağını doğru anda vurursan tuz dökülür.');
+        if (await A.hazirlik('can', can())) {
           set('can2');
           A.sfx('hazine');
           await A.say(null, `Kervan çanı buldun! (${can()}/3)`);
@@ -1030,9 +1054,14 @@ Object.assign(STORY, {
             }
             A.sfx('iyi');
           }
+          await A.say(P.defne, 'Üçte üç! Şimdi çanı toprağın uykusundan uyandıralım, tokmağı sen vur.');
+          if (!(await A.hazirlik('can', can()))) {
+            await A.say(P.defne, 'Olsun, acelesi yok. Hazır olunca yine gel.');
+            return;
+          }
           set('can1');
           A.sfx('hazine');
-          await A.say(P.defne, 'Üçte üç! Çan senindir. Bir gün benimle kazıya da gel.');
+          await A.say(P.defne, 'Bin yıl sonra ilk ses! Çan senindir. Bir gün benimle kazıya da gel.');
           await A.say(null, `Kervan çanı buldun! (${can()}/3)`);
           A.refresh();
           A.save();
@@ -1503,7 +1532,11 @@ SIDE.push(
     f: 'f_liman',
     n: 'Kayıp fener: Yakamoz',
     get t() {
-      return tut('liman') < 3 ? `Limanda üç balık tut. (${tut('liman')}/3)` : 'Mendireğin ucundaki Piraye Kaptan ile konuş.';
+      return !limanTamam()
+        ? tut('liman') < 3
+          ? `Limanda en az iki ayrı türden üç balık tut. (${tut('liman')}/3)`
+          : 'Limanda başka türden bir balık daha tut.'
+        : 'Mendireğin ucundaki Piraye Kaptan ile konuş.';
     },
     open: () => fl('liman_giris'),
   },
@@ -1578,8 +1611,14 @@ export const KAYIPLAR = {
     adim: () =>
       !S.olta && tut('liman') < 3
         ? { t: "Limandaki Oltacı Usta'dan bir olta al.", z: 'o_olta', x: 0, y: -2.45 }
-        : tut('liman') < 3
-          ? { t: 'İskeleden üç balık tut.', x: 5, y: 15, r: 4.4, k: [tut('liman'), 3] }
+        : !limanTamam()
+          ? {
+              t: tut('liman') < 3 ? 'İskeleden iki ayrı türden üç balık tut.' : 'İskeleden başka türden bir balık tut.',
+              x: 5,
+              y: 15,
+              r: 4.4,
+              k: [Math.min(tut('liman'), 3), 3],
+            }
           : { t: 'Mendireğin ucundaki Piraye Kaptan ile konuş.', x: 38.8, y: 32.2 },
   },
   f_orman: {
