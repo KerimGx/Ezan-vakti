@@ -49,7 +49,9 @@ const sayfa = () => {
     gt = 0,
     en = 1e9,
     dur = 0,
-    sap = 0;
+    sap = 0,
+    gh = null,
+    gk = 0;
   const ufak = () => {
     const m = window.__mini,
       g = window.__gez;
@@ -63,7 +65,7 @@ const sayfa = () => {
       return;
     }
     if (!g || !F.serbest || document.querySelector('.opts .btn')) return;
-    if (g !== gz) [gz, gt, en, dur, sap] = [g, 0, 1e9, 0, 0];
+    if (g !== gz) [gz, gt, en, dur, sap, gh] = [g, 0, 1e9, 0, 0, null];
     gt++;
     const h = g.K.hedef(),
       t = (h && [h.x, h.y]) || g.iz?.();
@@ -73,11 +75,14 @@ const sayfa = () => {
     if (!t || document.querySelector('.kvb.uy,.kvb.es')) return;
     const d = hyp(t[0] - F.p.x, t[1] - F.p.z),
       n = d > 2 && F.yon && hyp(F.yon.x - t[0], F.yon.z - t[1]) < 1 && F.ilk ? F.ilk : t;
+    // hedef değişince kalan yol baştan ölçülür (yakındaki bitince uzaktakine dönmek takılma değildir)
+    if (!gh || hyp(gh[0] - t[0], gh[1] - t[1]) > 1) [gh, en, dur, sap, gk] = [[t[0], t[1]], 1e9, 0, 0, 0];
     if (F.kalanYol != null ? F.kalanYol < en - 0.8 : d < en - 0.8) [en, dur, sap] = [F.kalanYol ?? d, 0, 0];
     else if (++dur > B.f * 4) {
       [dur, en] = [0, 1e9];
       sap = sap > 0 ? -1.1 : 1.1;
-      if (++G.kac % 8 === 0) {
+      G.kac++;
+      if (++gk % 8 === 0) {
         G.uyar(`GEZİNTİDE TAKILDI → ${g.o.t} (${t.map(v => v.toFixed(1))})`);
         F.p.set(t[0] + 1, F.W.height(t[0] + 1, t[1]), t[1]);
       }
