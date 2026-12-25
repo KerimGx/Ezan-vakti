@@ -223,7 +223,8 @@ export function toon(o = {}) {
         ${esya && o.sway ? '{ float yap=smoothstep(.03,.22,vAux.z)*(1.-vCol.a); if(yap>0.){ float ar=pow(max(dot(-V,uSun),0.),3.)*.75+max(dot(-N,uSun),0.)*.3; outgoingLight+=base*vec3(1.05,1.12,.45)*uSunCol*ar*yap*mix(.3,1.,gGol)*.85; } }' : ''}
         ${esya || o.zemin ? 'if(uTemP.y>0.) outgoingLight+=base*tm.rgb*uTemP.y*' + (esya ? 'exp(-vYer*.33)*(.55+.45*max(0.,1.-abs(N.y)))' : '1.') + ';' : ''}
         ${kosede ? 'outgoingLight+=base*vIsik.rgb;' : ''}
-        outgoingLight+=lampLight(base,vWP,N);
+        /* el feneri, pencere ışığının üstüne binince yer yanmasın */
+        outgoingLight+=lampLight(base,vWP,N)${o.zemin ? '*(1.-.55*min(1.,dot(tm.rgb,vec3(.45))*uTemP.y))' : o.dik ? '*(1.-.55*min(1.,dot(vIsik.rgb,vec3(.45))))' : ''};
         ${o.noRim ? '' : 'float rim=pow(1.-max(dot(N,V),0.),2.8), yon=smoothstep(-.4,.7,dot(N,uSun)); outgoingLight+=(mix(uGokM*.55,uRim,yon)*rim*uRimP*smoothstep(-.5,.5,N.y+yon*.6))*(base*.75+.25)*ao*mix(.55,1.,gGol);'}
         ${o.attr ? 'outgoingLight=mix(outgoingLight,base*1.35+base*base*.5,vCol.a*uGlow);' + (canli || o.zemin ? '' : ' if(vAux.w>.01) outgoingLight=mix(outgoingLight,mix(base*1.15,vec3(1.,.56,.16),.66)*1.25,vAux.w*uGece);') : ''}
         ${
