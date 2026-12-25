@@ -134,7 +134,7 @@ const Ek = {
     this.nefesTut(s, 1);
     this.shot('yakin', s);
     this.say(`<b>${nameOf(this.ct(s))}</b> ${R.q.b.yaz || 'nefesini topluyor!'}`, 1.9);
-    this.A[s].anim.play('cast');
+    this.A[s].anim.play('guc');
     sfx('dol');
     charge(this.F, this.mid(s), R.buyuk.el, 1, 2);
     G.shake = Math.max(G.shake, 0.12);
