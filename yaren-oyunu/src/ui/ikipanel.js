@@ -266,7 +266,7 @@ export function sonucAc(O, r, cevap) {
             [0, 1, 2].map(i => icon('yildiz', i < r.yildiz ? 'dolu' : '')),
           ),
         h('div', 'skr', pic(S.hero, 'disc'), h('b', '', r.skor || (is ? '' : `${r.K.kaz}/${r.K.oyn}`)), pic((A.E?.hr || 'hero1').slice(0, 5), 'disc')),
-        r.L?.length &&
+        r.L?.length > 0 &&
           h(
             'table',
             'etl',

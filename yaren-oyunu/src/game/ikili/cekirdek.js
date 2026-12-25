@@ -2,7 +2,7 @@
 // Her etkinlik `etkinlik({...})` ile yazılır; bir oturum (Oturum) iki cihazda birlikte yürür. Çağıranın saati ortak saattir.
 import * as THREE from 'three';
 import { G } from '../../core.js';
-import { S, save, ihramda } from '../state.js';
+import { S, save, ihramda, give } from '../state.js';
 import { F } from '../field.js';
 import { eklenti } from '../eklenti.js';
 import { ZONES, outer } from '../../world/zones.js';
@@ -20,7 +20,7 @@ export const V = (x, y, z) => new THREE.Vector3(x, y, z),
   cl = (v, a, b) => Math.max(a, Math.min(b, v)),
   sayi = (v, a, b, y = a) => (Number.isFinite(v) ? cl(v, a, b) : y),
   dk = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`,
-  sn = t => (t >= 60 ? `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}` : t.toFixed(2)) + ' sn';
+  sn = t => (t >= 60 ? `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}` : t.toFixed(2) + ' sn');
 /**
  * e: {
  *   id, n (ad), ic (simge), renk, ozet (kart yazısı), uzun (açıklama), sure ('2 dk'), yer ('Kar meydanı')
@@ -391,6 +391,7 @@ export class Oturum {
         S.money += pay;
       }
       dost = dostVer(r.dost ?? 12, e.id);
+      for (const [k, n] of r.ek || []) give(k, n);
       r.odul?.();
       gorevIleri();
       save();

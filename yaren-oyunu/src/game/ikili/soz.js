@@ -28,6 +28,22 @@ export const SOZ = [
   'Burayı kazalım.',
   'Çay koyayım mı?',
   'Fotoğraf çekelim!',
+  // 24: motif tarifi (data/sinav.js, MOTIF sırası)
+  'Koç boynuzuna benziyor.',
+  'İnsana benziyor.',
+  'Göze benziyor.',
+  'Dalgaya benziyor.',
+  'Ağaca benziyor.',
+  'Yıldıza benziyor.',
+  'Kuşa benziyor.',
+  'Tarağa benziyor.',
+  'Kum saatine benziyor.',
+  // 33: yol gösterme
+  'Sağa!',
+  'Sola!',
+  'İleri!',
+  'Dur!',
+  'Sıra sende!',
 ];
 /** panelde ve etkinlikte görünenler: [[no, yazı]]; ek: etkinliğe özel numaralar */
 export const sozler = ek => (ek || (duzey().i >= 1 ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] : [0, 1, 2, 3, 4, 5, 6, 7])).map(i => [i, SOZ[i]]);
