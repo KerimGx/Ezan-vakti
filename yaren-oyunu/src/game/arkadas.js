@@ -33,7 +33,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z),
   hyp = Math.hypot,
   cl = (v, a, b) => Math.max(a, Math.min(b, v)),
   rid = () => Math.random().toString(36).slice(2, 10);
-const ADRES = 'https://kerimgx.github.io/Ezan-vakti/yaren/';
+const ADRES = 'https://kerimgx.github.io/Ezan-vakti/ottomon/';
 export const DURUM = [null, 'Savaşta', 'Menüde', 'Meşgul', 'Namazda', 'Uzakta', 'Etkinlikte', 'Fener sınavında'];
 const OYNA = /^(t_|halay|horon|zeybek|kasik|karsilama|bar|reyhani|mehter|yogur|cekic|dokuma|carkta)/;
 const AR = ['cayir', 'kiyi', 'kanyon', 'magara', 'kar', 'sis'];
