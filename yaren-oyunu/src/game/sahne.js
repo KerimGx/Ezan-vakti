@@ -227,6 +227,20 @@ export const Sahne = {
     F.camFix = { p: V(b.cx, b.cy, b.cz), l: V(mx, ly, mz), k: o.k || 3.2 };
     return b.bad;
   },
+  /** sn boyunca f(0→1) */
+  gecis: (sn, f) => tween(GEC.v ? 0.05 : sn, f),
+  /** gökte ya da uzakta parlayan nokta: p = [x, z, y]; kalk() ile söner */
+  isikNokta(p, c = '#fff2c0', b = 3) {
+    const gl = glowSprite(c, b),
+      m = F.W.mesh(HE.zarre(c), p[0], p[2], p[1]);
+    m.add(gl);
+    konan.add(m);
+    m.kalk = m.userData.kalk = () => {
+      konan.delete(m);
+      m.parent?.remove(m);
+    };
+    return m;
+  },
   /** ışık tozu */
   parla(x, z, o = {}) {
     const y = (o.y ?? F.W.height(x, z)) + (o.h ?? 1);
@@ -307,7 +321,7 @@ export const Sahne = {
     return new Promise(res => {
       const N = o.nokta || [],
         hedef = () => (typeof o.hedef === 'function' ? o.hedef() : o.hedef),
-        g = (q = N.find(k => !k.bit && (!k.if || k.if()))) => hedef() || (q && [q.x, q.z]);
+        g = (q = N.reduce((a, k) => (k.bit || (k.if && !k.if()) || (a && (a.v || 0) <= (k.v || 0)) ? a : k), null)) => hedef() || (q && [q.x, q.z]);
       let bit = false,
         eylem = false;
       const kur = () => {
@@ -361,6 +375,7 @@ export const Sahne = {
             closeDialog();
             F.camFix = null;
             eylem = false;
+            q.v = (q.v || 0) + 1;
             if (!q.tekrar) q.bit = 1;
             if (q.son || GEC.v > 1 || o.bitti?.() || (!o.hedef && !o.bitti && N.every(k => k.bit))) return son();
             cine(false);

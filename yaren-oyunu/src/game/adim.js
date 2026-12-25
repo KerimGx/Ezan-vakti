@@ -3,7 +3,7 @@
 import { S, fl, set } from './state.js';
 import { GUN } from '../world/gun.js';
 import { STORY } from '../data/story.js';
-import { gorevEkle } from '../data/gorev.js';
+import { GOREV, gorevEkle } from '../data/gorev.js';
 import { olay } from './eklenti.js';
 import { icon } from '../ui/dom.js';
 import { fade, toast } from '../ui/hud.js';
@@ -93,11 +93,32 @@ export function zincir(q) {
     }
     if (s.kisi) {
       const { z, y, ...o } = s.kisi;
-      kisiEkle(z, { ...o, z: y, if: () => aktif(i), mark: () => (hazir() ? 'unlem' : null), talk: async A => (hazir() ? do_(A, F, F.npcs.find(n => n.d.who === o.who && n.x === o.x)) : void (await A.konus(...yazi(s.bekle)))) });
+      kisiEkle(z, {
+        ...o,
+        z: y,
+        if: () => aktif(i),
+        mark: () => (hazir() ? 'unlem' : null),
+        talk: async A =>
+          hazir()
+            ? do_(
+                A,
+                F,
+                F.npcs.find(n => n.d.who === o.who && n.x === o.x),
+              )
+            : void (await A.konus(...yazi(s.bekle))),
+      });
     }
     if (s.esya) {
       const { z, y, ...o } = s.esya;
-      esyaEkle(z, { r: 1.8, ic: 'el', id: `${q.id}_${i}`, ...o, z: y, if: () => aktif(i), do: async A => (hazir() ? do_(A, F) : void (await A.konus(...yazi(s.bekle)))) });
+      esyaEkle(z, {
+        r: 1.8,
+        ic: 'el',
+        id: `${q.id}_${i}`,
+        ...o,
+        z: y,
+        if: () => aktif(i),
+        do: async A => (hazir() ? do_(A, F) : void (await A.konus(...yazi(s.bekle)))),
+      });
     }
     if (s.topla) {
       const { yer, soz, esya, ne, ...o } = s.topla;
@@ -121,7 +142,7 @@ export function zincir(q) {
             if (soz?.[k]) await A.konus(...[].concat(soz[k]));
             if (n >= yer.length) await do_(A, F);
             else {
-              A.quest(`${yazi(s.t)}`);
+              toast(`${n} / ${yer.length}`, icon(o.ic || 'el'), null);
               F.save();
               F.refresh();
             }
@@ -129,7 +150,19 @@ export function zincir(q) {
         }),
       );
     }
-    if (s.yer) an({ id: `${q.id}_${i}`, z: s.yer[0], yer: [s.yer[1], s.yer[2]], r: s.yer[3] || 4, if: hazir, gor: s.gor, gizle: s.gizle, tekrar: 1, soguk: 1, do: async (A, F, K) => do_(A, F, K) });
+    if (s.yer)
+      an({
+        id: `${q.id}_${i}`,
+        z: s.yer[0],
+        yer: [s.yer[1], s.yer[2]],
+        r: s.yer[3] || 4,
+        if: hazir,
+        gor: s.gor,
+        gizle: s.gizle,
+        tekrar: 1,
+        soguk: 1,
+        do: async (A, F, K) => do_(A, F, K),
+      });
   });
   gorevEkle({
     id: q.id,
@@ -156,3 +189,5 @@ export function kisiYeri(z, kim) {
   const d = L.find(d => !d.if || d.if()) || L[0];
   return d && [z, d.x, d.z];
 }
+/** denemeler için */
+globalThis.__zincir = Object.assign(ZINCIR, { GOREV, olay });

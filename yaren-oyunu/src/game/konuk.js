@@ -139,4 +139,4 @@ eklenti({
 });
 /** deneme araçları ve defter için: bütün anların bayrakları */
 export const anListe = () => AN.map(q => ({ id: bay(q), z: q.z, yer: q.yer, r: q.r, acik: !fl(bay(q)) && q.if() }));
-globalThis.__an = { AN, anListe, sar };
+globalThis.__an = { AN, anListe, sar, tr: Object.keys(TR) };

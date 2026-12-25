@@ -23,11 +23,11 @@ export const eklenti = e => {
 export const her = (ad, ...a) => {
   for (const e of L)
     if (!uyur(e))
-    try {
-      e[ad]?.(...a);
-    } catch (x) {
-      console.error(x);
-    }
+      try {
+        e[ad]?.(...a);
+      } catch (x) {
+        console.error(x);
+      }
 };
 export const gecir = (ad, v, ...a) => {
   for (const e of L) if (e[ad] && !uyur(e)) v = e[ad](v, ...a);

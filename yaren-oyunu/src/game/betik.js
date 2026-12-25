@@ -30,7 +30,12 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z),
 export const A = (F.A = {
   say: (who, t) => {
     const n =
-      who && !who.anlat && (F.npcs.find(x => x.d.who && P[x.d.who] === who) || F.npcs.find(x => x.d.tr && TR[x.d.tr].n === who.n) || F.npcs.find(x => x.who && x.who.n === who.n && x.who.m === who.m) || (F.tmp && F.tmp.who === who ? F.tmp : null));
+      who &&
+      !who.anlat &&
+      (F.npcs.find(x => x.d.who && P[x.d.who] === who) ||
+        F.npcs.find(x => x.d.tr && TR[x.d.tr].n === who.n) ||
+        F.npcs.find(x => x.who && x.who.n === who.n && x.who.m === who.m) ||
+        (F.tmp && F.tmp.who === who ? F.tmp : null));
     const T = t.length * 0.03 * 0.5 + 0.2;
     if (n) n.a.anim.talking = T;
     return say(who, t, {

@@ -390,7 +390,15 @@ export const terlik = (dolu = 0, c = '#d9487a') =>
     g.blob(0, 0.1, 0.12, [0.15, 0.1, 0.17], c, { seg: 12, rows: 7 });
     g.blob(0, 0.21, 0.13, [0.05, 0.04, 0.05], '#fff2c0', { seg: 7, rows: 5 });
     if (dolu) {
-      for (let i = 0; i < 9; i++) g.rod([Math.sin(i * 0.7) * 0.1, 0.08, -0.12 + Math.cos(i * 0.7) * 0.1], [Math.sin(i * 0.7) * 0.2, 0.17, -0.12 + Math.cos(i * 0.7) * 0.2], 0.012, 0.006, 4, i % 2 ? '#c9b04a' : '#8aa04a');
+      for (let i = 0; i < 9; i++)
+        g.rod(
+          [Math.sin(i * 0.7) * 0.1, 0.08, -0.12 + Math.cos(i * 0.7) * 0.1],
+          [Math.sin(i * 0.7) * 0.2, 0.17, -0.12 + Math.cos(i * 0.7) * 0.2],
+          0.012,
+          0.006,
+          4,
+          i % 2 ? '#c9b04a' : '#8aa04a',
+        );
       for (let i = 0; i < 3; i++) {
         const x = (i - 1) * 0.085;
         g.blob(x, 0.15, -0.1, [0.055, 0.05, 0.055], ['#c98a54', '#e0b078', '#a8683a'][i], { seg: 8, rows: 6 });
@@ -454,7 +462,23 @@ export const usturlap = () =>
     const g = G();
     g.rod([0, 0, 0], [0, 1.05, 0], 0.06, 0.05, 7, W2);
     g.cyl(0, 1.08, 0, 0.2, 0.2, 0.03, 16, '#d9a23a', { gl: 0.7 });
-    for (let i = 0; i < 12; i++) g.rod([Math.sin(i * 0.524) * 0.22, 1.34 + Math.cos(i * 0.524) * 0.22, 0], [Math.sin((i + 1) * 0.524) * 0.22, 1.34 + Math.cos((i + 1) * 0.524) * 0.22, 0], 0.02, 0.02, 5, '#e8b84a', { gl: 0.7 });
+    for (let i = 0; i < 12; i++)
+      g.rod(
+        [Math.sin(i * 0.524) * 0.22, 1.34 + Math.cos(i * 0.524) * 0.22, 0],
+        [Math.sin((i + 1) * 0.524) * 0.22, 1.34 + Math.cos((i + 1) * 0.524) * 0.22, 0],
+        0.02,
+        0.02,
+        5,
+        '#e8b84a',
+        { gl: 0.7 },
+      );
     g.rod([-0.16, 1.2, 0], [0.16, 1.48, 0], 0.015, 0.015, 5, '#8a5a24');
+    return g;
+  });
+/** uzak ışığın çekirdeği */
+export const zarre = (c = '#fff2c0') =>
+  memo('h_zarre' + c, () => {
+    const g = G();
+    g.blob(0, 0, 0, [0.12, 0.12, 0.12], c, { seg: 7, rows: 5, em: 1 });
     return g;
   });
