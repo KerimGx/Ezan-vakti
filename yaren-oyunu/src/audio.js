@@ -185,8 +185,7 @@ export async function music(n, o = {}) {
   cur = { n, s, v, t0 };
 }
 /** bu ad pakette var mı? (yoksa çağıran yedek seçer) */
-export const muzikVar = n => !!man?.mus[n],
-  sesVar = n => !!(man?.fx[n] || man?.fx[n + '1']);
+export const muzikVar = n => !!man?.mus[n];
 const KEEP = new Set(['savas', 'zafer', 'bag_jingle']);
 export const bolgeMuzigi = m => !want || want === m || want === 'gece' || want === yo?.n;
 /** çalan parçanın kulağa ulaşan zamanı (sn); çalmıyorsa null */
