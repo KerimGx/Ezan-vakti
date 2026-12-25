@@ -15,6 +15,7 @@ import './game/ani.js';
 import './data/anlar.js';
 import './data/gonul.js';
 import './data/kitap2.js';
+import './data/yan2.js';
 import './ui/hatira.js';
 import { Ark } from './game/arkadas.js';
 import { kodYaz } from './net/oda.js';

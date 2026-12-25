@@ -85,7 +85,12 @@ eklenti({
   yenile: F => akSis(F || F_),
   kare(F, dt) {
     if (duvar) {
-      if (duvar.W !== F.W) duvar = null;
+      if (duvar.W !== F.W || !F.busy) {
+        // sahne bitti ya da oyuncu vazgeçti
+        duvar = null;
+        akSis(F);
+        if (F.W.akSis != null) F.W.apply();
+      }
       else if ((duvar.t = (duvar.t || 0) - dt) < 0) {
         duvar.t = 0.09;
         const q = (Math.random() * 2 - 1) * duvar.b,

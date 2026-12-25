@@ -208,4 +208,4 @@ export function kisiYeri(z, kim) {
   return d && [z, d.x, d.z];
 }
 /** denemeler için */
-globalThis.__zincir = Object.assign(ZINCIR, { GOREV, olay, objective });
+globalThis.__zincir = Object.assign(ZINCIR, { GOREV, olay, objective, STORY });
