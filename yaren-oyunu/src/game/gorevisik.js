@@ -5,8 +5,8 @@ import { S, fl, set } from './state.js';
 import { eklenti, olay } from './eklenti.js';
 import { YolBul } from './yolbul.js';
 import { F } from './field.js';
-import { GOREV, gBitti } from '../data/gorev.js';
-import { gorevTamamla } from '../data/gorevler.js';
+import { GOREV, eski, gBitti } from '../data/gorev.js';
+import '../data/gorevler.js';
 import { btn, h, html, icon, root } from '../ui/dom.js';
 import { odulRozet } from '../ui/gorev.js';
 import { toast } from '../ui/hud.js';
@@ -97,7 +97,7 @@ function isaret(y, d) {
     R = Math.min(H * 0.0365, W * 0.0195),
     x = hedefN ? hedefN.x : y.x,
     z = hedefN ? hedefN.z : y.z,
-    ust = y.tip === 'cikis' ? (d < 13 ? 4.5 : 3) : y.tip === 'kapi' ? (d < 5.2 ? 3.7 : 2.7) : hedefN ? (d < 4.5 ? 2.6 : 2.2) : 1.9;
+    ust = F.W.Z.indoor && !hedefN ? 0.9 : y.tip === 'cikis' ? (d < 13 ? 4.5 : 3) : y.tip === 'kapi' ? (d < 5.2 ? 3.7 : 2.7) : hedefN ? (d < 4.5 ? 2.6 : 2.2) : 1.9;
   V.set(x, hedefY + ust + Math.sin(G.t * 3) * 0.09, z).applyMatrix4(G.cam.matrixWorldInverse);
   const arka = V.z > -0.3;
   P.copy(V).applyMatrix4(G.cam.projectionMatrix);
@@ -224,7 +224,7 @@ function tersYon(dt) {
 }
 // ---------- görev tamamlandı ----------
 function bitenBak() {
-  gorevTamamla();
+  eski.tamamla();
   const L = GOREV.filter(gBitti);
   if (!biten) {
     biten = new Set(L.map(q => q.id));
@@ -341,7 +341,7 @@ eklenti({
     if (kare % 24 === 0) {
       hedefN = y?.tip === 'yer' ? F.npcs.find(n => hyp(n.x - y.x, n.z - y.z) < 1.2) || null : null;
       if (y) {
-        hedefY = hedefN ? hedefN.a.position.y : F.W.height(y.x, y.z);
+        hedefY = hedefN ? hedefN.a.position.y : Math.max(F.W.height(y.x, y.z), F.W.Z.indoor ? -99 : F.W.suKotu(y.x, y.z));
         alan ||= new YolBul(F.W);
         alan.iste(y.x, y.z, y.r, new Set(F.npcs.filter(n => n.d.gez && n.col).map(n => n.col)));
       }

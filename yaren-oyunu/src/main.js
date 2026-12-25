@@ -10,6 +10,7 @@ import { PORTRAITS } from './data/portraits.js';
 import { S, SET, loadSettings, newGame, loadGame, hasSave, save, fl, set } from './game/state.js';
 import { F } from './game/field.js';
 import './game/betik.js';
+import './game/sevme.js';
 import './game/gorevisik.js';
 import './ui/hudek.js';
 import './game/binek.js';
@@ -37,6 +38,7 @@ import { ZONES } from './world/zones.js';
 import { U } from './gfx/materials.js';
 import { P } from './data/story.js';
 import { efsaneYerlestir } from './data/efsane2.js';
+import { namazgahlar } from './game/camihayat.js';
 import { glowSprite } from './gfx/fx.js';
 import { IN } from './ui/hud.js';
 import { stats } from './game/rules.js';
@@ -413,4 +415,5 @@ async function intro() {
   Ark.basla();
 }
 efsaneYerlestir();
+namazgahlar();
 boot();

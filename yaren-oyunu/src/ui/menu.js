@@ -2,7 +2,7 @@
 import { OYUNAD, ZANAAT, Kl, kulN } from '../game/kultur.js';
 import { h, html, tap, btn, icon, elTag, elIcon, itIcon, pic, root, fmt } from './dom.js';
 import { S, SET, saveSettings, save, fl, inv, beadN, gotN, TEAM } from '../game/state.js';
-import { stats, nameOf, need, canUse, applyItem, MAX_LV, addXp, canEvolve, evolve, heal } from '../game/rules.js';
+import { ZOR, stats, nameOf, need, canUse, applyItem, MAX_LV, addXp, canEvolve, evolve, heal } from '../game/rules.js';
 import { SPECIES } from '../data/species.js';
 import { MOVES } from '../data/moves.js';
 import { ELEM, HUY, strongOf, weakOf } from '../data/elements.js';
@@ -504,7 +504,7 @@ const PAGES = {
         ep = es && pin(es.z, es.p);
       m.innerHTML = mapSvg(bu, sel, hd, pin(bu, F.p), ep && { x: ep[0] + (es.z === bu ? 34 : 0), y: ep[1] - 40, ad: es.ad }, igne);
       m.append(i);
-      i.classList.toggle('mil', (MP[sel]?.[0] > 640 && MP[sel][1] > 300) || sel === 'yol_mekke');
+      i.classList.toggle('mil', (MP[sel]?.[0] > 640 && MP[sel][1] > 300) || ['yol_mekke', 'yol_kaf', 'yol_yayla'].includes(sel));
       const s = fl('v_' + sel),
         L = sel === 'koy' ? fl('son') : fl(ZONES[sel].lit),
         M = ZONES[sel].aydin;
@@ -545,6 +545,7 @@ const PAGES = {
   },
   gorev: gorevSayfa,
   ayar(pg, F, go, close) {
+    const zorAc = h('p', 'zrac', (ZOR[SET.zor] || ZOR[1]).d);
     pg.append(
       sheet(
         '1',
@@ -564,15 +565,25 @@ const PAGES = {
           [1, 'Açık'],
           [0, 'Kapalı'],
         ]),
+        seg('Savaş kamerası', 'kamera', [
+          [1, 'Canlı'],
+          [0, 'Sakin'],
+        ]),
       ),
       sheet(
         '1.250',
         h('h2', '', 'Oyun'),
-        seg('Zorluk', 'zor', [
-          [0, 'Masal'],
-          [1, 'Yolcu'],
-          [2, 'Usta'],
-        ]),
+        seg(
+          'Zorluk',
+          'zor',
+          [
+            [0, 'Masal'],
+            [1, 'Yolcu'],
+            [2, 'Usta'],
+          ],
+          () => (zorAc.textContent = ZOR[SET.zor].d),
+        ),
+        zorAc,
         seg('Zamanlama', 'oto', [
           [0, 'Elle'],
           [1, 'Kendiliğinden'],

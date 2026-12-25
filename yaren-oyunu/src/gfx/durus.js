@@ -233,14 +233,12 @@ export const DURUS = {
     r('head', 0.12 + es * 0.02, 0.24 * yn, 0.04 * yn);
     elUzat(r, A, 'R', -0.05, 0.62, 0.23, -1.1, -0.7, -0.1);
     elUzat(r, A, 'L', 0.075, 0.68 + es * 0.008, 0.27, 1.2, -0.5, 0.1);
-    r('lamp', 0.95 + es * 0.05, 0, es * 0.04);
   },
   /** feneri yukarı kaldırıp bakınma (yürürken de olur) */
   fener(r, mv, sc, t, A) {
     r('chest', -0.03, -0.12);
     r('head', -0.06, S(t * 0.7) * 0.28);
     elUzat(r, A, 'R', -0.2, 0.86 + S(t * 1.6) * 0.008, 0.26, -1, -0.7, -0.2);
-    r('lamp', 1.75 + S(t * 2.4) * 0.09, 0, S(t * 1.9) * 0.09);
     r('armL', 0, 0, -0.03);
   },
   /** çömelip saklanma; arada bir başını uzatıp bakar */
@@ -457,5 +455,6 @@ function icim(r, mv, sc, t, A) {
   elUzat(r, A, 'L', 0.09 - al * 0.03, 0.54 + al * 0.12, 0.23 + al * 0.02, 1.1, -0.6, -0.3);
 }
 for (const k of ['tasi', 'siper', 'fener', 'denge', 'elele', 'cak', 'kolBagla', 'elBelde', 'usu', 'sessiz', 'mektup', 'tokalas']) DURUS[k].ust = 1;
+for (const k of ['siper', 'fener']) DURUS[k].fener = 1;
 for (const k of ['saril']) DURUS[k].goz = 3;
 for (const k of ['dans', 'oksa', 'oksaA']) DURUS[k].goz = 3;

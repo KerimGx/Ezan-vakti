@@ -1,18 +1,18 @@
 // Var olan bütün yan görevlerin kaydı: ne, kim, nerede, ne kadar kaldı, ne kazandırır
 import { S, fl, has, beadN, gotN } from '../game/state.js';
-import { SIDE, LEG, K5 } from './story.js';
+import { SIDE, LEG, K5, STORY } from './story.js';
 import { KAYIPLAR, KAYIP, EFSANE, KITAP, kayipAdim } from './story2.js';
-import { GOREV, gorevEkle, gBul } from './gorev.js';
+import { GOREV, OZET, eski, gorevEkle, gBul } from './gorev.js';
 import { VAHSI, BALIK } from './yasam.js';
 import { SPECIES } from './species.js';
-import { KYER } from '../world/kultur.js';
 import { KIDS } from '../game/camihayat.js';
 import { SEHIR, Kl, kulN } from '../game/kultur.js';
 import { camiId } from '../world/camiler.js';
-import { ZONES } from '../world/zones.js';
+import { ZONES, outer } from '../world/zones.js';
+import { PLACES } from './places.js';
 import { umreAdim } from '../game/umre.js';
 import { VAKIT, kildi } from '../game/vakit.js';
-const yer = (z, x, y) => ({ z, x, y }),
+const yer = (z, x, y, r) => ({ z, x, y, r }),
   uzak = z => globalThis.F?.durak?.(z) ?? 0,
   /** listeden gidilebilen en yakın yer (durak sayısına göre) */
   yakin = L => {
@@ -34,7 +34,12 @@ export const yuva = (...sp) => {
   return yakin(L);
 };
 /** olta atılacak kıyılar: liman iskelesi, köyün göleti, bozkırın tuz gölü */
-const KIYI = { koy: [-13.6, -11.6], liman: [2.5, 15], bozkir: [17.3, 21] };
+/** diyarda bulunmamış boncuk sayısı */
+const kalanBon = z => PLACES[z]?.bead?.filter((_, i) => !S.beads[`${z}_${i}`]).length || 0,
+  burada = () => outer(globalThis.F?.zone || 'koy');
+/** camide imamın yeri */
+const IMAM = [-2.5, -4.85];
+const KIYI = { koy: [-16.5, -18.5, 5.5], liman: [5, 15, 4.4], bozkir: [19.6, 20.6, 4.4] };
 const alindi = f => fl(f + '_a'),
   gor = z => () => fl('v_' + z);
 /** birine bir yaren göster */
@@ -82,7 +87,8 @@ const BON = [5, 12, 20, 35, 50],
     ['elvan', 'bozkir', 5.2, 38.6, 'Yörük Elvan'],
   ],
   rovN = () => bekci.filter(b => fl('t_' + b[0] + '2')).length,
-  rov = () => yakin(bekci.filter(b => !fl('t_' + b[0] + '2')).map(b => ({ z: b[1], x: b[2], y: b[3], n: b[4] })));
+  // yalnız feneri yanan bekçi yeniden düello eder
+  rov = () => yakin(bekci.filter(b => fl('f_' + b[1]) && !fl('t_' + b[0] + '2')).map(b => ({ z: b[1], x: b[2], y: b[3], n: b[4] })));
 gorevEkle(
   // ---------- kayıp fenerler
   ...KAYIP.map(f => ({
@@ -212,7 +218,7 @@ gorevEkle(
     bitti: () => rovN() >= bekci.length,
     t: () => {
       const b = rov();
-      return b ? `Bekçiler yeniden düello istiyor. Sırada ${b.n} var.` : '';
+      return b ? `Bekçiler yeniden düello istiyor. Sırada ${b.n} var.` : 'Kalan bekçiler önce kendi fenerlerinin yanmasını bekliyor.';
     },
     hedef: () => rov(),
     ileri: () => [rovN(), bekci.length],
@@ -231,9 +237,16 @@ gorevEkle(
         n = BON.find(n => n > beadN());
       return i >= 0
         ? 'Hatice Nine armağanını hazırladı. Boncukları ona götür.'
-        : `Diyarlara saçılan mavi nazar boncuklarını topla.${n ? ` ${n} olunca Hatice Nine'ye uğra.` : ''}`;
+        : `Mavi ışıldayan nazar boncuklarını topla.${n ? ` ${n} olunca Hatice Nine'ye uğra.` : ''} ${kalanBon(burada()) ? `Bu diyarda ${kalanBon(burada())} tane saklı.` : 'Bu diyardakiler tamam.'}`;
     },
-    hedef: () => (BON.some((n, i) => beadN() >= n && !fl('b_' + i)) ? yer('koy', -9.4, 9.2) : null),
+    hedef: () =>
+      BON.some((n, i) => beadN() >= n && !fl('b_' + i))
+        ? yer('koy', -9.4, 9.2)
+        : yakin(
+            Object.keys(PLACES)
+              .filter(kalanBon)
+              .map(z => ({ z })),
+          ),
     ileri: () => [Math.min(50, beadN()), 50],
     odul: '5, 12, 20, 35 ve 50 boncukta ayrı ayrı armağan',
   },
@@ -261,7 +274,10 @@ gorevEkle(
     kim: 'Eski bekçiler',
     grup: 'diyar',
     acik: () => KITAP.some(z => fl('v_o_f' + z)),
-    t: 'Yanan fenerlerin içine gir, defterdeki sayfayı oku.',
+    t: () =>
+      KITAP.some(z => !fl('ktp_' + z) && fl(z === 'koy' ? 'son' : 'f_' + z))
+        ? 'Yanan fenerlerin içine gir, defterdeki sayfayı oku.'
+        : 'Kalan sayfalar henüz yanmayan fenerlerin içinde.',
     hedef: () =>
       yakin(
         KITAP.filter(z => !fl('ktp_' + z) && fl(z === 'koy' ? 'son' : 'f_' + z)).map(z =>
@@ -297,7 +313,7 @@ gorevEkle(
     acik: () => fl('t_aras0'),
     t: () =>
       !S.olta ? "Göletin başındaki Can'ın sana bir teklifi var." : tut() < 3 ? 'Suya dön, "Olta At"a dokun. Üç balık tut.' : "Göletin başındaki Can'a haber ver.",
-    hedef: () => yer('koy', ...KIYI.koy),
+    hedef: () => (S.olta && tut() < 3 ? yer('koy', ...KIYI.koy) : yer('koy', -13.6, -11.6)),
     ileri: () => (S.olta ? [Math.min(3, tut()), 3] : null),
     odul: [
       ['kabuk', 6],
@@ -387,7 +403,7 @@ gorevEkle(
     alindi: () => fl('imam0'),
     acik: () => fl('t_aras0'),
     t: () => (fl('imam0') ? 'Bir günde beş vakit namazın hepsini kıl: camide ya da yolda seccadenle.' : 'Köyün camisine uğra, Harun Hoca ile tanış.'),
-    hedef: () => yakin(KIDS.map(z => yer(camiId(z), 0, 3))),
+    hedef: () => (fl('imam0') ? yakin(KIDS.map(z => yer(camiId(z), 0.5, STORY[camiId(z)].obj[0].z))) : yer(camiId('koy'), ...IMAM)),
     ileri: () => (S.nam ? [VAKIT.filter(kildi).length, 5] : null),
     odul: 'Huzur ve günün armağanı',
   },
@@ -400,7 +416,7 @@ gorevEkle(
     t: () => (KIDS.every(z => fl('v_' + camiId(z))) ? 'On camiyi de gördün! Herhangi bir caminin imamıyla konuş.' : 'Her şehrin camisine gir, imamıyla tanış.'),
     hedef: () => {
       const L = KIDS.filter(z => !fl('v_' + camiId(z)));
-      return yakin((L.length ? L : KIDS).map(z => yer(camiId(z), 0, 3)));
+      return yakin((L.length ? L : KIDS).map(z => yer(camiId(z), ...IMAM)));
     },
     ileri: () => [KIDS.filter(z => fl('v_' + camiId(z))).length, KIDS.length],
     odul: [
@@ -431,7 +447,14 @@ gorevEkle(
       }[k],
     ),
   ),
-  efsane('vangol', "Tuz Gölü'nün dibinde kadim bir gölge yüzüyor. Yakamoz Oltası ile derine at.", 'bozkir', ...KIYI.bozkir, () => S.olta === 3 && fl('v_bozkir')),
+  efsane(
+    'vangol',
+    "Tuz Gölü'nün dibinde kadim bir gölge yüzüyor. Yakamoz Oltası ile derine at.",
+    'bozkir',
+    KIYI.bozkir[0],
+    KIYI.bozkir[1],
+    () => S.olta === 3 && fl('v_bozkir'),
+  ),
   {
     ...efsane('karabasan', 'Gece Hanım\'ın "Bin Bir Gece" sınavında beş gece dayan.', 'kale', 4.5, -26, () => fl('son')),
     n: 'Bin Bir Gece',
@@ -474,17 +497,18 @@ function kulYer() {
     L = [];
   for (const z of SEHIR) {
     if (z === 'kale' && !fl('f_kale')) continue;
-    if (!K.o[z]) L.push({ z, x: KYER[z].oyun[0], y: KYER[z].oyun[1] });
-    else if (!K.z[z]) L.push({ z, x: KYER[z].usta[0], y: KYER[z].usta[1], usta: 1 });
+    const n = k => STORY[z]?.npc.find(n => n.who === k + z) || {};
+    if (!K.o[z]) L.push({ z, x: n('eb_').x, y: n('eb_').z });
+    else if (!K.z[z]) L.push({ z, x: n('us_').x, y: n('us_').z, usta: 1 });
   }
   return yakin(L);
 }
 /** SIDE'a yazılıp kayda geçmemiş görevler (eski düzen) de defterde görünür */
-export function gorevTamamla() {
+eski.tamamla = () => {
   for (const q of SIDE) if (!gBul(q.f)) GOREV.push({ id: q.f, n: q.n, grup: 'diyar', t: () => q.t, alindi: () => fl(q.f + '_a') || !!q.open?.() });
-}
+};
 // ---------- hikâyenin özeti: "Şimdiye dek" ----------
-export const OZET = [
+OZET.push(
   { t: "Bir gece Çınaraltı'nın feneri de söndü. Nuri Dede sana hiç sönmeyen el fenerini ve bir yaren emanet etti.", if: () => fl('starter') },
   { t: 'Çocukluk arkadaşın Aras da yola çıktı. İlk düellonuzu çınarın altında yaptınız.', if: () => fl('t_aras0') },
   { t: "Gelincik Ovası'nda üç değirmeni sisten kurtardın, Lale'nin fenerini yaktın. Gelincikler yeniden kızardı.", if: () => fl('f_ova') },
@@ -497,4 +521,4 @@ export const OZET = [
   { t: "Yakamoz Limanı'nın unutulmuş feneri yeniden denize bakıyor.", if: () => fl('f_liman') },
   { t: "Fısıltı Ormanı'nın fidanları uyandı, ağaçlar yine masal anlatıyor.", if: () => fl('f_orman') },
   { t: "Gökayna Feneri iki kere yanıyor: bir gökte, bir Tuz Gölü'nde.", if: () => fl('f_bozkir') },
-];
+);

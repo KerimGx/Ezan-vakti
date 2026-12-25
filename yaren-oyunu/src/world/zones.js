@@ -4,6 +4,7 @@ import { noise, fbm, ss, lerp, rng, mixc, col } from './kit.js';
 import { YENI, YENI_AR, suArena } from './zones2.js';
 import { VAHSI, BALIK } from '../data/yasam.js';
 import { odalar } from './rooms.js';
+import './odalar2.js';
 import { yollar, YOL_IDS } from './yollar.js';
 import { camiler } from './camiler.js';
 import { MEKKE } from './mekke.js';

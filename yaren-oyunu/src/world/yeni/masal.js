@@ -483,6 +483,17 @@ export const salonKapi = () =>
     const g = G(),
       H = 5.4;
     g.box(0, -0.8, -0.9, 7.6, H + 0.8, 1.9, TA, { top: AK });
+    // arka salon: kubbe yerine zümrüt tepelik
+    g.box(0, -1.4, -3.1, 7.2, H + 1.1, 2.7, TB, { top: AK });
+    for (const [x, z, h] of [
+      [0, -2.8, 3.4],
+      [-1.9, -3.2, 2.3],
+      [1.9, -3.2, 2.3],
+      [-3, -2.6, 1.4],
+      [3, -2.6, 1.4],
+    ])
+      sivri(g, x, H - 0.4, z, 0.4 + h * 0.14, h, { em: 0.3 });
+    for (const s of [-1, 1]) win(g, s * 3.62, 1.8, -3, 0.9, 1.8, (s * PI) / 2, { em: 0.7, fr: AL });
     g.box(0, H - 0.15, -0.8, 8.1, 0.4, 2.2, AK);
     for (const x of [-3.4, -1.55, 1.55, 3.4]) {
       g.cyl(x, 0, 0.16, 0.27, 0.22, H - 0.5, 8, Z2, { gl: 0.8 })

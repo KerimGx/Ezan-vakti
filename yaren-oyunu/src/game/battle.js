@@ -3,16 +3,18 @@ import * as THREE from 'three';
 import { G, wait, tween, damp, E, toScreen } from '../core.js';
 import { World } from '../world/world.js';
 import { Actor } from '../gfx/models.js';
+import { ACT } from '../gfx/eylem.js';
 import { Particles } from '../gfx/particles.js';
-import { Battle, stats, nameOf, need, bondChance, canUse, MAX_EN, canEvolve, evolve } from './rules.js';
+import { Battle, UZUN, zorluk, stats, nameOf, need, bondChance, canUse, MAX_EN, canEvolve, evolve } from './rules.js';
 import { MOVES } from '../data/moves.js';
 import { SPECIES, suda } from '../data/species.js';
 import { savasHavuz } from '../world/props2.js';
 import { ELEM, STATUS, eff } from '../data/elements.js';
 import { ITEMS } from '../data/items.js';
+import { reisEkle } from './reissahne.js';
 import { S, SET, buzz, see, addYaren, kilik } from './state.js';
 import { h, html, add, icon, elIcon, itIcon, pic, tap, btn, root, show } from '../ui/dom.js';
-import { ring } from '../ui/ring.js';
+import { ring, yerBul } from '../ui/ring.js';
 import { strike, aura, burst, LOOK, charge } from './moveanim.js';
 import { sfx, music, cry } from '../audio.js';
 import { pickYaren, learnDialog } from '../ui/pick.js';
@@ -78,8 +80,85 @@ export class BattleScene {
         c.l.set(p.x * 0.34 - 0.14, 0.72 + Math.max(0, H - 1.2) * 0.3, p.z * 0.3);
       }
     }
+    this.kadraj(n === 'yakin' ? s : null, n === 'yan' ? s : null);
+  }
+  /** uzun yarenler de kadraja sığar: baş ya da ayak taşıyorsa bakış kaydırılır, yetmezse kamera geri çekilir. Sığan sahneye dokunmaz.
+   *  s: yalnız o savaşçıya bakılır; y: yanlara taşma yalnız onun için sayılır */
+  kadraj(s, y) {
+    const c = this.cT,
+      f = Math.tan((G.cam.fov * Math.PI) / 360) || 0.27,
+      L = [];
+    for (const k of this.A.keys()) {
+      const a = this.A[k];
+      if (a && a.visible !== false && (s == null || k === s)) L.push(a);
+    }
+    if (!L.length) return;
+    const oran = G.cam.aspect || 2;
+    // başı ekrandan taşacak kadar uzunsa yazı ve kartların altında kalacak yere dek indirilir
+    let sin = 0.94;
+    for (let i = 0; i < 60; i++) {
+      const dx = c.l.x - c.p.x,
+        dy = c.l.y - c.p.y,
+        dz = c.l.z - c.p.z,
+        yt = Math.hypot(dx, dz),
+        d = Math.hypot(yt, dy),
+        sn = dy / d,
+        cs = yt / d,
+        ux = dx / yt,
+        uz = dz / yt;
+      let ust = 0,
+        alt = 0,
+        yan = 0,
+        der = 1;
+      for (const a of L) {
+        const H = a.height * a.scale.y,
+          px = a.position.x - c.p.x,
+          pz = a.position.z - c.p.z,
+          ile = px * ux + pz * uz,
+          en = Math.abs(px * uz - pz * ux) + a.radius * a.scale.x * 0.5;
+        for (let q = 0; q < 2; q++) {
+          const y = a.position.y + (q ? H * 1.05 : 0) - c.p.y,
+            z = Math.max(0.3, ile * cs + y * sn),
+            v = (y * cs - ile * sn) / (z * f);
+          if (q && v > ust) ((ust = v), (der = z));
+          if (!q && v < alt) alt = v;
+          if (y == null || a === this.A[y]) yan = Math.max(yan, en / (z * f * oran));
+        }
+      }
+      if (!i) sin -= Math.min(0.36, Math.max(0, ust - 0.94) * 1.5);
+      const tas = ust - sin;
+      if (tas <= 0 && yan < 1.02) {
+        // indirilen baş rakip kartının altında kalmasın: sahne azıcık sola alınır
+        if (s == null && i) ((c.p.x += (0.94 - sin) * 1.3), (c.l.x += (0.94 - sin) * 1.3));
+        break;
+      }
+      if (tas > 0 && alt - tas > -0.8) c.l.y += Math.max(0.01, tas * der * f * 0.7);
+      else {
+        // geri çekil: baktığı yönün tersine
+        c.p.x -= ux * d * 0.035;
+        c.p.z -= uz * d * 0.035;
+        c.p.y += d * 0.006;
+      }
+    }
+  }
+  /** vuruşta kısa bir yakınlaşma; ayarlardan kapatılabilir */
+  vurgu(k) {
+    if (SET.kamera !== 0) this.zm = Math.max(this.zm || 0, k);
+  }
+  /** kısa ağır çekim: hız kendine döner */
+  yavasla(k, ms) {
+    if (this.yvs || SET.kamera === 0) return;
+    const o = G.speed;
+    this.yvs = 1;
+    G.speed = o * k;
+    setTimeout(() => {
+      // savaş bu arada bittiyse hız çoktan geri verilmiştir
+      if (Math.abs(G.speed - o * k) < 1e-6) G.speed = o;
+      this.yvs = 0;
+    }, ms);
   }
   update(dt) {
+    this.nefesCiz(dt);
     this.t += dt;
     const c = this.cT,
       L = this.sh === 'idle' ? 2.6 : 5.5,
@@ -92,6 +171,12 @@ export class BattleScene {
     );
     this.cL.set(damp(this.cL.x, c.l.x, L, dt), damp(this.cL.y, c.l.y, L, dt), damp(this.cL.z, c.l.z, L, dt));
     cam.lookAt(this.cL);
+    if (this.zm || cam.zoom !== 1) {
+      this.zm = this.zm > 0.004 ? this.zm * Math.exp(-3.4 * dt) : 0;
+      this.zz = this.zm ? damp(this.zz || 0, this.zm, 20, dt) : 0;
+      cam.zoom = 1 + this.zz * 0.13;
+      cam.updateProjectionMatrix();
+    }
     for (const a of [...this.A, this.hero, this.tr, this.es]) a?.update(dt);
     this.F.update(dt);
     this.W.update(dt, G.t, V(0, 0.2, 0), cam);
@@ -131,7 +216,7 @@ export class BattleScene {
     G.cam.fov = 30;
     G.cam.updateProjectionMatrix();
     this.foeBase = this.foes[0];
-    const boss = this.foes.some(c => c.boss);
+    const boss = this.foes.some(c => c.boss && !c.basi);
     music(this.mus || (this.trainer?.boss || boss ? 'boss' : 'savas'));
     const io = {
       ev: (t, d) => this['e_' + t]?.(d),
@@ -148,7 +233,12 @@ export class BattleScene {
       boss,
       ai: this.trainer?.ai ?? (this.ai || 0),
       io,
-      easy: ([0.72, 1, 1.25][SET.zor] || 1) * (this.ease || 1),
+      easy: zorluk(SET.zor).gelen * (this.ease || 1),
+      zor: SET.zor ?? 1,
+      reis: this.reis || null,
+      canta: this.canta || this.trainer?.canta,
+      saha: this.saha || null,
+      yab: this.yab || null,
       uyum: S.uyum || 0,
       inv: S.inv,
       first: this.first || 0,
@@ -221,6 +311,7 @@ export class BattleScene {
     const key = (c, ic, t, f) => tap(h('div', 'key touch ' + c, icon(ic), t), f);
     this.k = {
       sw: key('', 'degis', 'Değiş', () => this.menu('swap')),
+      kl: key('', 'kalkan', 'Kolla', () => this.pickA?.({ t: 'kolla' })),
       it: key('', 'canta', 'Çanta', () => this.menu('item')),
       bd: this.wild && !this.nobond ? key('bond', 'fener', 'Bağ Kur', () => this.menu('bond')) : null,
       fl: this.wild && !this.noflee ? key('', 'kac', 'Kaç', () => this.pickA?.({ t: 'flee' })) : null,
@@ -246,7 +337,7 @@ export class BattleScene {
       B = this.B.S[s];
     if (o.c !== c) {
       o.c = c;
-      o.nm.textContent = (c.mist ? 'Sisli ' : '') + nameOf(c) + (c.sh ? ' ✦' : '');
+      o.nm.textContent = (c.basi === 1 ? 'Sürü Başı ' : c.mist ? 'Sisli ' : '') + nameOf(c) + (c.sh ? ' ✦' : '');
       o.els.replaceChildren(...SPECIES[c.sp].el.map(e => elIcon(e, 'sm')));
       quick = true;
       if (s) o.hp.replaceChildren(...(this.trainer ? this.foes.map(() => h('i')) : []));
@@ -256,6 +347,7 @@ export class BattleScene {
       o.fill.style.transition = 'none';
       requestAnimationFrame(() => (o.fill.style.transition = ''));
     }
+    if (this.A[s]) this.A[s].anim.yara = c.hp > 0 && k < 0.28 ? 1 : 0;
     o.fill.style.width = k * 100 + '%';
     o.bar.className = 'bar' + (k < 0.22 ? ' low' : k < 0.5 ? ' mid' : '');
     o.sh.style.width = Math.min(100, (B.sh / M.can) * 100) + '%';
@@ -272,6 +364,16 @@ export class BattleScene {
       x.style.setProperty('--c', STATUS[c.st].c);
       t.push(x);
     }
+    if (B.kol) {
+      const x = h('span', 'tag', 'Kolluyor');
+      x.style.setProperty('--c', '#2f86c0');
+      t.push(x);
+    }
+    if (B.unut && B.unut.t !== 'hamle') {
+      const x = h('span', 'tag', B.unut.t === 'uyum' ? 'Uyum silindi' : 'Element silindi');
+      x.style.setProperty('--c', '#8d9ab8');
+      t.push(x);
+    }
     for (const g in B.sg)
       if (B.sg[g]) {
         const x = h('span', 'tag', BN[g] + (B.sg[g] > 0 ? ' +' : ' ') + B.sg[g]);
@@ -284,9 +386,8 @@ export class BattleScene {
     const p = this.scr(s, 0.8),
       e = h('div', 'num ' + c, t);
     if (sub) e.append(h('small', '', sub));
-    e.style.left = p.x + (Math.random() - 0.5) * 30 + 'px';
-    e.style.top = p.y + 'px';
     this.el.append(e);
+    yerBul(e, p.x + (Math.random() - 0.5) * 24, p.y);
     setTimeout(() => e.remove(), 1100);
   }
   /** oyuncu seçimi */
@@ -297,8 +398,14 @@ export class BattleScene {
     const c = b.me,
       foe = b.foe,
       en = b.S[0].en;
-    const L = c.mv.map(id => this.mvBtn(id, en, MOVES[id].pow ? eff(MOVES[id].el, SPECIES[foe.sp].el) : 1, () => this.pickA?.({ t: 'move', id })));
-    const u = b.uyum >= 100 ? tap(h('button', 'mv ult', icon('yildiz'), 'Yaren Nefesi'), () => this.pickA?.({ t: 'ult' })) : null;
+    const L = c.mv.map(id =>
+      this.mvEk(
+        this.mvBtn(id, en, MOVES[id].pow ? eff(MOVES[id].el, SPECIES[foe.sp].el) : 1, () => this.pickA?.({ t: 'move', id })),
+        id,
+        b.S[0],
+      ),
+    );
+    const u = b.nefes ? tap(h('button', 'mv ult', icon('yildiz'), 'Yaren Nefesi'), () => this.pickA?.({ t: 'ult' })) : null;
     this.cm.replaceChildren(...[u, ...L].filter(Boolean));
     const ok = S.team.some(x => x !== c && x.hp > 0);
     this.k.sw.classList.toggle('off', !ok);
@@ -308,7 +415,7 @@ export class BattleScene {
     this.tut?.(this, b);
     return new Promise(r => {
       this.pickA = a => {
-        if (a.t === 'move' && MOVES[a.id].cost > b.S[0].en) return;
+        if (a.t === 'move' && !b.olur(a.id)) return;
         this.pickA = null;
         this.el.classList.add('busy');
         this.sayE.classList.add('no');
@@ -444,6 +551,8 @@ export class BattleScene {
     if (c.sh) a.u.uHue.value = 1.35;
     if (c.mist) a.u.uMist.value = 0.8;
     a.scale.setScalar(ol);
+    a.anim.savas = 1;
+    a.anim.yara = c.hp > 0 && c.hp < stats(c).can * 0.28 ? 1 : 0;
     this.W.scene.add(a);
     if (suda(c.sp)) this.suya(a, s);
     else if (this.W.depth(a.position.x, a.position.z) > 0.1) a.position.y = this.W.Z.water.y;
@@ -521,7 +630,7 @@ export class BattleScene {
       cry(f.sp);
       show(this.C[1].el, true);
       this.card(1, true);
-      this.say(`${f.mist ? 'Sisli' : 'Yabani'} <b>${SPECIES[f.sp].n}</b> belirdi!${f.sh ? ' <b>Işıltılı!</b>' : ''}`, 1.7);
+      this.say(`${f.basi === 1 ? 'Sürü başı' : f.mist ? 'Sisli' : 'Yabani'} <b>${SPECIES[f.sp].n}</b> belirdi!${f.sh ? ' <b>Işıltılı!</b>' : ''}`, 1.7);
       if (f.sh) sfx('isilti');
       if (this.foes.length === 1 && f.boss) G.shake = 0.3;
       await wait(1.15);
@@ -560,33 +669,43 @@ export class BattleScene {
       await wait(0.18);
     }
   }
-  async e_hit({ s, m, n, ab, k, cr, g }) {
+  async e_kolla({ s }) {
+    this.say(`<b>${nameOf(this.B.cur(s))}</b> kendini kolluyor!`, 1.1);
+    await this.kollaGor(s);
+  }
+  async e_hit({ s, m, n, ab, k, cr, g, b, ah, sav }) {
     const t = 1 - s;
+    if (b) this.nefesTut(s, 0);
     this.shot(m.an === 'nefes' ? 'idle' : 'yan', t);
     await strike(this, s, m);
     this.card(s);
-    await this.carpti(t, { m, n, ab, k, cr, g: s === 1 ? g : 1 });
+    if (!s) this.ahenkGor(t, ah);
+    await this.carpti(t, { m, n, ab, k, cr, g: s === 1 ? (sav && g < 2 ? 2 : g) : 1 });
+    if (b && sav) this.num(t, 'Karşıladın!', 'heal');
   }
   /** darbenin karşıdaki etkisi: g savunma derecesi */
   async carpti(t, { m, n, ab, k, cr, g }) {
-    const d = this.A[t];
-    if (g >= 2) {
-      d.anim.play('guard');
+    const d = this.A[t],
+      can = stats(this.ct(t)).can,
+      son = n > 0 && this.ct(t).hp <= 0,
+      agir = son ? 1 : Math.min(1, 0.14 + (n / can) * 1.3 + (cr ? 0.28 : 0) + (k > 1 ? 0.12 : 0) - (k < 1 ? 0.08 : 0));
+    // hafif darbede irkilir, ağırında yerden kesilip savrulur; son vuruşta kısa bir ağır çekim
+    if (g >= 2 && !son) {
+      d.anim.play('guard', null, { tam: g === 3 });
       this.dome(t, g === 3 ? '#fff2b8' : '#a8e4ff');
-    } else d.anim.play('hurt');
-    G.don = cr || k > 1 ? 0.085 : 0.04;
+    } else d.anim.play('hurt', null, { g: agir });
+    G.don = son ? 0.12 : cr || k > 1 ? 0.095 : 0.05;
+    this.vurgu(son ? 1 : 0.2 + agir * 0.65);
     sfx(k > 1 ? 'guclu' : k < 1 ? 'zayif' : 'vurus');
     if (cr) sfx('kritik');
-    G.shake = Math.max(G.shake, (k > 1 ? 0.2 : 0.1) + (cr ? 0.14 : 0) + Math.min(0.2, (n / stats(this.ct(t)).can) * 0.4));
+    G.shake = Math.max(G.shake, (k > 1 ? 0.2 : 0.1) + (cr ? 0.14 : 0) + Math.min(0.2, (n / can) * 0.4));
     if (SET.titre && (cr || k > 1 || m.cost > 2)) buzz(cr ? 60 : 30);
     if (ab) this.num(t, 'Kalkan −' + ab, 'wk');
     if (n) this.num(t, n, cr ? 'cr' : k > 1 ? 'big' : k < 1 ? 'wk' : '', cr ? 'Can alıcı!' : k > 1 ? 'Çok etkili!' : k < 1 ? 'Pek etkili değil' : '');
     this.card(t);
-    const o = G.speed;
-    if (cr || m.pow > 110) {
-      G.speed = o * 0.25;
-      setTimeout(() => (G.speed = o), 90);
-    }
+    if (son) this.yavasla(0.24, 330);
+    else if (cr || m.pow > 110) this.yavasla(0.25, 90);
+    if (SET.kamera === 0) G.shake *= 0.35;
     tween(0.24, q => d.flash(1, 1, 1, 0.85 * (1 - q)), E.lin);
     await wait(0.5);
   }
@@ -606,7 +725,7 @@ export class BattleScene {
   async e_support({ s, m }) {
     this.shot('yan', s);
     const a = this.A[s];
-    a.anim.play(m.an === 'lanet' || m.an === 'toz' ? 'cast' : 'happy');
+    a.anim.play(ACT[m.an] ? m.an : 'happy');
     sfx(m.an === 'sifa' ? 'sifa' : m.an === 'kalkan' ? 'kalkan' : m.an === 'guc' ? 'guc' : 'lanet');
     const p = a.position;
     if (m.an === 'lanet' || m.an === 'toz') {
@@ -696,14 +815,17 @@ export class BattleScene {
   async e_dot({ s, n, st }) {
     sfx(st === 'yanik' ? 's_koz' : 's_yaprak');
     burst(this.F, this.mid(s), st === 'yanik' ? 'koz' : 'yaprak', 0.5);
-    this.A[s].anim.play('hurt');
+    this.A[s].anim.play('hurt', null, { g: 0.12 });
     this.num(s, n, 'wk', STATUS[st].n);
     this.card(s);
     await wait(0.5);
   }
   async e_round() {
+    if (this.B.round === UZUN) this.say('Savaş uzadı! Artık vuruşlar ağırlaşıyor, şifa azalıyor.', 3.5);
     this.card(0);
     this.card(1);
+    if (this.B.rs) this.rsYaz(1);
+    this.nytYaz(1, null);
   }
   async e_faint({ s }) {
     const a = this.A[s],
@@ -769,7 +891,13 @@ export class BattleScene {
   }
   async e_enter({ s, forced }) {
     this.shot('idle');
-    if (!this.wild || s === 0) this.say(s ? `${this.trainer.n}: Sıra sende <b>${nameOf(this.B.cur(1))}</b>!` : `Hadi <b>${nameOf(this.B.cur(0))}</b>!`, 1.2);
+    if (!this.wild || s === 0)
+      this.say(
+        s
+          ? `${this.trainer.n}: ${this.ct(1).basi ? 'Hadi gözdem, göster kendini' : 'Sıra sende'} <b>${nameOf(this.B.cur(1))}</b>!`
+          : `Hadi <b>${nameOf(this.B.cur(0))}</b>!`,
+        1.2,
+      );
     await this.enter(s, true);
   }
   async e_item({ id, c, r }) {
@@ -867,6 +995,7 @@ export class BattleScene {
     if (res === 'flee') return;
     if (res === 'lose') {
       this.say('Yarenlerin çok yoruldu...', 2);
+      this.hero.anim.play('yenil');
       music(null);
       await wait(1.4);
       return;
@@ -874,8 +1003,9 @@ export class BattleScene {
     if (res === 'win') {
       music('zafer', { once: true });
       this.shot('yakin', 0);
-      this.A[0].anim.play('happy');
-      this.hero.anim.play('wave');
+      this.A[0].anim.play('zafer');
+      this.A[0].anim.savas = 0;
+      this.hero.anim.play('zafer');
       this.A[0].anim.mood = 'happy';
       await wait(0.7);
     }
@@ -888,7 +1018,7 @@ export class BattleScene {
       await this.newCard(c, w);
       return;
     }
-    await this.odul(this.trainer ? Math.round(this.trainer.pay || 100) : Math.round(6 + this.foes[0].lv * 2.2));
+    await this.odul(Math.round((this.trainer ? this.trainer.pay || 100 : 6 + this.foes[0].lv * 2.2) * zorluk(SET.zor).odul * (this.foes[0].basi === 1 ? 3 : 1)));
   }
   /** kazanç penceresi, yeni hareketler ve büyüme */
   async odul(pay, baslik = 'Kazandın!', ek = null) {
@@ -1022,14 +1152,30 @@ export class BattleScene {
         life: 1.1,
       };
     });
-    await tween(1.3, k => a.flash(1, 0.97, 0.85, k));
+    a.anim.play('evrim');
+    b.anim.act = null;
+    await tween(1.3, k => {
+      a.flash(1, 0.97, 0.85, k);
+      this.cT.p.z = 4.6 - k * 0.7;
+    });
     b.flash(1, 0.97, 0.85, 1);
+    // ışığın içinde iki siluet nefes alır gibi büyüyüp küçülerek yer değiştirir
+    const ks = a.scale.x;
     for (let i = 0; i < 9; i++) {
-      const v = i % 2 === 0;
+      const v = i % 2 === 0,
+        x = v ? b : a;
       a.visible = !v;
       b.visible = v;
-      await wait(0.2 - i * 0.013);
+      a.anim.act = null;
+      if (v) b.anim.play('evrim');
+      await tween(0.2 - i * 0.013, k =>
+        x.scale.set(ks * (1 - Math.sin(k * 3.14) * 0.07), ks * (1 + Math.sin(k * 3.14) * (0.08 + i * 0.012)), ks * (1 - Math.sin(k * 3.14) * 0.07)),
+      );
     }
+    a.scale.setScalar(ks);
+    b.scale.setScalar(ks);
+    this.cT.p.set(0.5, 1.5 + b.height * 0.1, 4.4 + Math.max(0, b.height - 1.2) * 1.9);
+    this.cT.l.set(0, b.height * 0.52, 0);
     a.visible = false;
     b.visible = true;
     G.shake = 0.25;
@@ -1045,7 +1191,7 @@ export class BattleScene {
       .filter(x => !c.mv.includes(x));
     this.say(`<b>${sn}</b> evrimleşip <b>${SPECIES[to].n}</b> oldu!`, 3);
     await wait(1.2);
-    b.anim.play('happy');
+    b.anim.play('zafer');
     await new Promise(r => {
       const sh = h('div', 'shade');
       sh.style.background = 'none';
@@ -1069,6 +1215,7 @@ export class BattleScene {
     this.hero.visible = true;
   }
 }
+reisEkle(BattleScene.prototype);
 export async function runBattle(o, Sahne = BattleScene) {
   await fade(1);
   const b = new Sahne(o);
@@ -1087,6 +1234,7 @@ export async function runBattle(o, Sahne = BattleScene) {
   G.scene = keep.scene;
   G.update = keep.update;
   G.cam.fov = keep.fov;
+  G.cam.zoom = 1;
   G.cam.updateProjectionMatrix();
   G.cam.position.copy(keep.p);
   G.cam.quaternion.copy(keep.q);

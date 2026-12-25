@@ -43,3 +43,7 @@ export function gAdim(q) {
   if (k && k[1] > 1) o.k = k;
   return o;
 }
+/** hikâyenin özeti: [{ t, if }] ("Şimdiye dek"); data/gorevler.js doldurur */
+export const OZET = [];
+/** SIDE'a yazılıp kayda geçmemiş görevleri de deftere katar (gövdesi data/gorevler.js'te) */
+export const eski = { tamamla() {} };

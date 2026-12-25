@@ -19,6 +19,17 @@ const AGIZ = [
   [-12.8, -32.8, 0.77, 4, 8, 7.4],
   [-15.6, 13.4, 2.4, 4, 8, 7.4],
 ];
+/** oyma cephesinde kapısı olan odalar: [x, z, ry] */
+const cep = (ad, a, pay) => {
+  const [cx, cz, R] = OYUK[ad];
+  return [cx + C(a) * (R + pay), cz + S(a) * (R + pay), Math.atan2(-C(a), -S(a))];
+};
+export const MUTFAK = cep('mutfak', (9.5 / 11) * 6.283, 0.6),
+  OKUMA = cep('kitap', 0.5, -0.4),
+  NOBET = (() => {
+    const [x, z, a] = sarmalP(2.06985, 0.94);
+    return [x, z, Math.atan2(-C(a), -S(a))];
+  })();
 const KAPI = [-35.4, -10.2];
 export const derinKur = W => {
   const h = W.T.h.bind(W.T),
@@ -41,9 +52,8 @@ export const derinKur = W => {
     let bos = H > 2.7;
     for (const [mx, mz] of AGIZ) if (ust && Math.hypot(mx - x, mz - z) < 6) bos = false;
     if (ust && Math.hypot(KAPI[0] + 14 - x, KAPI[1] - z) < 7.5) bos = false;
-    for (const d of W.Z.doors || []) if (Math.hypot(d.x - x, d.z - z) < 1.2) bos = true;
     if (bos) {
-      W.put(O.cephe(k % 15, H), x, z, { y: y - 0.04, ry, box: [3.7, 1.3] });
+      W.put(O.cephe(Math.hypot(x - NOBET[0], z - NOBET[1]) < 1.6 ? 0 : k % 15, H), x, z, { y: y - 0.04, ry, box: [3.7, 1.3] });
       if (k % 4 === 1) W.glow(x - C(a) * 0.9, y + 1.5, z - S(a) * 0.9, '#ffb04a', 2.2, 0.8);
       k++;
     }
@@ -224,12 +234,13 @@ export const derinKur = W => {
   {
     const [cx, cz, R] = OYUK.kiler;
     for (let i = 0; i < 8; i++) {
+      if (i === 4 || i === 5) continue; // geçidin ağzı açık kalsın
       const a = 1.9 + i * 0.46;
       W.put(Y.kup(i & 1, i % 3 ? '#c8754a' : '#a8694a'), cx + S(a + PI) * (R - 1.1), cz + C(a + PI) * (R - 1.1), { s: 1.5, col: 0.55 });
     }
-    W.put(O.mantarYatak(0), cx - 1.4, cz - 0.6, { ry: 0.4, box: [2.6, 0.9] });
-    W.put(O.mantarYatak(1), cx + 1.4, cz + 1.4, { ry: 0.4, box: [2.6, 0.9] });
-    W.glow(cx + 1.4, h(cx, cz) + 0.9, cz + 1.4, '#7fe8d8', 3.4, 0.8);
+    W.put(O.mantarYatak(0), cx - 1, cz + 4.6, { ry: 0.1, box: [2.6, 0.9] });
+    W.put(O.mantarYatak(1), cx + 4, cz - 2.6, { ry: 1.1, box: [2.6, 0.9] });
+    W.glow(cx + 4, h(cx, cz) + 0.9, cz - 2.6, '#7fe8d8', 3.4, 0.8);
   }
   // ---- kitap salonu ----
   {
@@ -238,6 +249,7 @@ export const derinKur = W => {
       const a = 1.45 + i * 0.52;
       W.put(O.kitapNis(i), cx + C(a) * (R - 0.4), cz + S(a) * (R - 0.4), { ry: Math.atan2(-C(a), -S(a)), box: [3.1, 0.9] });
     }
+    W.put(O.cephe(0, 5.5), OKUMA[0], OKUMA[1], { y: h(cx, cz) - 0.05, ry: OKUMA[2], box: [3.7, 1.3] });
     W.put(P.rug('#2f7f8a'), cx, cz, { s: 1.2, dy: 0.03 });
     W.put(O.rahle(), cx - 0.8, cz + 0.4, { ry: 0.5, col: 0.4 });
     W.put(Y.minder('#c8392f'), cx - 0.4, cz + 1.4, { ry: 0.5 });

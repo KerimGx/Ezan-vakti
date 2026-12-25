@@ -1579,7 +1579,7 @@ export const KAYIPLAR = {
       !S.olta && tut('liman') < 3
         ? { t: "Limandaki Oltacı Usta'dan bir olta al.", z: 'o_olta', x: 0, y: -2.45 }
         : tut('liman') < 3
-          ? { t: 'İskeleden üç balık tut.', x: 2.5, y: 15, k: [tut('liman'), 3] }
+          ? { t: 'İskeleden üç balık tut.', x: 5, y: 15, r: 4.4, k: [tut('liman'), 3] }
           : { t: 'Mendireğin ucundaki Piraye Kaptan ile konuş.', x: 38.8, y: 32.2 },
   },
   f_orman: {

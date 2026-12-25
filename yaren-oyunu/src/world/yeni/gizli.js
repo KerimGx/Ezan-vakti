@@ -1,5 +1,7 @@
 // Gizli yerler: Batık Sarnıç, Dev Çınar Kovuğu, Ayna Mağarası. Her biri iki eş yarıdan oluşur; iki yolcu birlikte çözebilsin diye
 import { noise, fbm, ss, lerp } from '../kit.js';
+import { kur } from './esya.js';
+import { sarnicKur, kovukKur, aynaKur } from './gizem.js';
 const PI = Math.PI,
   hyp = Math.hypot;
 export const GIZLI = {
@@ -41,7 +43,7 @@ export const GIZLI = {
     paths: [],
     exits: [{ x: 0, z: 24.4, r: 1.1, to: 'kale', at: 'gz', name: 'Sis Kalesi' }],
     entry: { a: { x: 0, z: 21.6, ry: PI } },
-    build() {},
+    build: kur('gz_sarnic', sarnicKur),
   },
   gz_kovuk: {
     name: 'Dev Çınar Kovuğu',
@@ -88,7 +90,7 @@ export const GIZLI = {
     ],
     exits: [{ x: 0, z: 22.6, r: 1.1, to: 'orman', at: 'gz', name: 'Fısıltı Ormanı' }],
     entry: { a: { x: 0, z: 19.2, ry: PI } },
-    build() {},
+    build: kur('gz_kovuk', kovukKur),
   },
   gz_ayna: {
     name: 'Ayna Mağarası',
@@ -136,6 +138,6 @@ export const GIZLI = {
     ],
     exits: [{ x: 0, z: 23.4, r: 1.1, to: 'magara', at: 'gz', name: 'Kristal Mağara' }],
     entry: { a: { x: 0, z: 19.8, ry: PI } },
-    build() {},
+    build: kur('gz_ayna', aynaKur),
   },
 };

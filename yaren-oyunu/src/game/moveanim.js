@@ -63,6 +63,41 @@ export function aura(F, p, h, el, up = 1, d = 0.7) {
     };
   });
 }
+/** yakın dövüş hareketinin gövdeyle nasıl yapıldığı */
+const VUR = {
+  koz_pati: 'pence',
+  damla: 'dal',
+  yaprak_tokat: 'kuyruk',
+  tas_kafa: 'kafa',
+  kanat: 'kanat',
+  citirti: 'isir',
+  kiragi: 'pence',
+  golge_pence: 'pence',
+  pirilti: 'firil',
+  ocak_carpmasi: 'kafa',
+};
+/** türün iskeleti o vuruşu yapamıyorsa kendine yakışanı seçer */
+export function vurusTuru(A, m) {
+  const P = A.plan,
+    t = VUR[m.id] || 'dal',
+    B = A.a.B,
+    kol = !!B.armL,
+    kuyruk = A.tails.length > 1;
+  if (P === 'bird') return t === 'kanat' || t === 'pence' ? 'kanat' : t === 'firil' ? 'firil' : 'gaga';
+  if (P === 'crab') return kol ? 'kiskac' : 'dal';
+  if (P === 'hop') return t === 'kafa' || t === 'isir' ? 'kafa' : t === 'firil' ? 'firil' : 'tekme';
+  if (P === 'fish') return t === 'pence' || t === 'kuyruk' || t === 'kanat' ? 'kuyruk' : t === 'isir' ? 'isir' : t === 'firil' ? 'firil' : 'dal';
+  if (P === 'serpent') return t === 'kuyruk' ? 'kuyruk' : 'isir';
+  if (P === 'snail' || P === 'frog') return t === 'firil' ? 'firil' : t === 'kafa' ? 'kafa' : 'dal';
+  if (P === 'float') return t === 'pence' || t === 'kuyruk' ? 'firil' : t === 'firil' ? 'firil' : 'dal';
+  if (P === 'fly') return t === 'kanat' ? 'kanat' : t === 'isir' ? 'isir' : t === 'firil' ? 'firil' : 'dal';
+  if (P === 'spirit') return t === 'pence' && kol ? 'pence' : t === 'kafa' ? 'dal' : 'firil';
+  if (P === 'swim') return t === 'pence' || t === 'kanat' ? 'kuyruk' : t === 'firil' ? 'dal' : t;
+  if (t === 'kanat' && !B.wingL) return kol ? 'pence' : 'kafa';
+  if (t === 'kuyruk' && !kuyruk) return 'pence';
+  if (t === 'isir' && P === 'biped') return 'pence';
+  return t;
+}
 /** B: {F, A:[aktörler], home, H(s)}; vuruş anında çözülür */
 export async function strike(B, s, m) {
   const F = B.F,
@@ -81,44 +116,59 @@ export async function strike(B, s, m) {
       .addScaledVector(dir, 0.45 * a.scale.x + a.radius * 0.4)
       .add(V(0, a.height * 0.12, 0));
   if (m.an === 'vur' || m.an === 'kes') {
-    const st = a.position.clone(),
-      to = d.position.clone().addScaledVector(dir, -(0.55 + d.radius * 0.7 + a.radius * 0.5));
-    a.anim.speed = 1.6;
+    // hazırlık (geriye toplanır) → atılma → vuruş → takip → sıçrayarak dönüş
+    const kes = m.an === 'kes',
+      st = a.position.clone(),
+      to = d.position.clone().addScaledVector(dir, -(0.5 + d.radius * 0.7 * d.scale.x + a.radius * 0.5 * a.scale.x));
+    a.anim.speed = 0;
+    a.anim.play('attack', null, { tur: kes ? 'kes' : vurusTuru(a.anim, m) });
+    await wait(0.19);
     sfx('atil');
-    const tr = F.stream(0.3, 60, () => ({ kind: m.an === 'kes' ? L.k2 : L.k, p: B.mid(s), r: 0.3, c: L.c, s: [0.15, 0.4], life: 0.35, add: L.add }));
+    const tr = F.stream(0.24, 70, () => ({ kind: kes ? L.k2 : L.k, p: B.mid(s), r: 0.3, c: L.c, s: [0.15, 0.4], life: 0.35, add: L.add }));
+    F.emit({
+      kind: 'smoke',
+      n: 5,
+      p: V(st.x, st.y + 0.06, st.z),
+      r: 0.25,
+      v: [-dir.x * 1.2, 0.35, -dir.z * 1.2],
+      c: '#e8dcc4',
+      s: 0.2,
+      s1: 0.6,
+      life: 0.45,
+      a: 0.5,
+      add: false,
+    });
     await tween(
-      m.an === 'kes' ? 0.16 : 0.24,
+      0.2,
       k => {
         a.position.lerpVectors(st, to, k);
-        a.position.y = st.y + Math.sin(k * Math.PI) * 0.35;
+        a.position.y = st.y + (to.y - st.y) * k + Math.sin(k * Math.PI) * 0.3;
       },
       E.in,
     );
-    a.anim.speed = 0;
-    a.anim.play('attack');
-    await wait(m.an === 'kes' ? 0.06 : 0.22);
-    const n = m.an === 'kes' ? 3 : 1;
+    const n = kes ? 3 : 1;
     for (let i = 0; i < n; i++) {
       F.emit({ kind: 'slash', p: D.clone().add(V(0, (i - 1) * 0.16, 0)), c: L.core, s: 2.1, s1: 2.9, rot: (i - 0.5) * 1.5 + (s ? 3 : 0), life: 0.28, fin: 0.05 });
       if (n > 1) {
         sfx('kes');
-        await wait(0.08);
+        if (i < n - 1) burst(F, D, el, 0.3);
+        await wait(0.085);
       }
     }
     sfx(snd);
     burst(F, D, el, 1);
     setTimeout(
       () =>
-        tween(0.3, k => {
+        tween(0.32, k => {
           a.position.lerpVectors(to, st, k);
-          a.position.y = st.y + Math.sin(k * Math.PI) * 0.5;
+          a.position.y = to.y + (st.y - to.y) * k + Math.sin(k * Math.PI) * 0.42;
         }),
-      160 / G.speed,
+      170 / G.speed,
     );
     return;
   }
   if (m.an === 'at') {
-    a.anim.play('cast');
+    a.anim.play('at');
     await wait(0.25);
     const n = el === 'tas' ? 1 : 4;
     const ps = [];
@@ -165,7 +215,7 @@ export async function strike(B, s, m) {
     return;
   }
   if (m.an === 'isin') {
-    a.anim.play('cast');
+    a.anim.play('isin');
     charge(F, muzzle(), el, 0.42);
     sfx('dol');
     await wait(0.45);
@@ -201,8 +251,10 @@ export async function strike(B, s, m) {
     return;
   }
   if (m.an === 'halka') {
-    a.anim.play('cast');
+    a.anim.play('halka');
     await wait(0.28);
+    // girdabın içindeki rakip de savrulup döner
+    d.anim.play('girdap');
     sfx(snd);
     const t0 = G.t;
     F.stream(0.75, 130, () => {
@@ -227,7 +279,7 @@ export async function strike(B, s, m) {
     return;
   }
   if (m.an === 'yer') {
-    a.anim.play('roar');
+    a.anim.play('yer');
     await wait(0.3);
     G.shake = 0.16;
     sfx('gurle');
@@ -276,9 +328,9 @@ export async function strike(B, s, m) {
     return;
   }
   if (m.an === 'dalga') {
-    a.anim.play('roar');
+    a.anim.play('dalga');
     charge(F, muzzle(), el, 0.3);
-    await wait(0.32);
+    await wait(0.36);
     sfx(snd);
     sfx('gurle');
     const w0 = a.position.clone().addScaledVector(dir, 0.4),
@@ -309,7 +361,7 @@ export async function strike(B, s, m) {
     return;
   }
   if (m.an === 'gok') {
-    a.anim.play('roar');
+    a.anim.play('gok');
     sfx('dol');
     const top = V(D.x, D.y + 7, D.z);
     if (el === 'golge') {
@@ -328,8 +380,38 @@ export async function strike(B, s, m) {
     F.shock(ground, L.col, 4);
     return;
   }
+  if (m.an === 'yagmur') {
+    // gökten art arda beş damla: her biri ayrı yere düşer, sonuncusu hedefi bulur
+    a.anim.play('gok');
+    sfx('dol');
+    F.emit({ kind: 'ring', p: V(D.x, D.y + 3.4, D.z), c: L.col, s: 0.4, s1: 4.4, life: 0.9, fin: 0.5, spin: 1.5 });
+    charge(F, muzzle(), el, 0.35, 1);
+    await wait(0.4);
+    const P = [0, 1, 2, 3, 4].map(i => (i < 4 ? V(ground.x + Math.sin(i * 2.4 + 0.6) * 1.05, ground.y, ground.z + Math.cos(i * 2.4 + 0.6) * 0.8) : ground));
+    await Promise.all(
+      P.map(async (q, i) => {
+        await wait(i * 0.1);
+        const o = V(0, 0, 0),
+          y0 = D.y + 6;
+        await tween(
+          0.24,
+          k => {
+            o.set(q.x + dir.x * -1.4 * (1 - k), y0 + (q.y - y0) * k, q.z + dir.z * -1.4 * (1 - k));
+            F.emit({ kind: 'glow', p: o, c: L.col, s: 0.75, s1: 0.1, life: 0.22, fin: 0.02 });
+            F.emit({ kind: L.k, p: o, r: 0.12, c: L.c, s: [0.2, 0.42], s1: 0.05, life: 0.35, add: L.add });
+          },
+          E.lin,
+        );
+        if (i % 2 === 0) sfx(snd);
+        G.shake = Math.max(G.shake, i === 4 ? 0.26 : 0.12);
+        burst(F, i === 4 ? D : V(q.x, q.y + 0.25, q.z), el, i === 4 ? 1.5 : 0.6);
+        F.shock(q, L.col, i === 4 ? 3.2 : 1.4);
+      }),
+    );
+    return;
+  }
   if (m.an === 'nefes') {
-    a.anim.play('roar');
+    a.anim.play('nefes');
     sfx('nefes');
     charge(F, muzzle(), el, 0.7, 2.2);
     F.shock(V(a.position.x, a.position.y + 0.05, a.position.z), L.col, 3, 0.6);

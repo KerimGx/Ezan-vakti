@@ -4,8 +4,7 @@ import { S, fl, beadN } from '../game/state.js';
 import { SPECIES, suda } from '../data/species.js';
 import { ZONES, outer } from '../world/zones.js';
 import { objective } from '../data/story.js';
-import { GOREV, gAcik, gAlindi, gBitti, gCanli, gMetin } from '../data/gorev.js';
-import { gorevTamamla, OZET } from '../data/gorevler.js';
+import { GOREV, OZET, eski, gAcik, gAlindi, gBitti, gCanli, gMetin } from '../data/gorev.js';
 import { ITEMS } from '../data/items.js';
 import { BONCUK } from '../data/places.js';
 import { balikN } from '../game/olta.js';
@@ -81,7 +80,7 @@ function sayaclar() {
   ];
 }
 export function gorevSayfa(pg, F, go, close) {
-  gorevTamamla();
+  eski.tamamla();
   const sol = h('div', 'gsek'),
     orta = h('div', 'sheet col gkar'),
     sag = h('div', 'sheet col gayr');
