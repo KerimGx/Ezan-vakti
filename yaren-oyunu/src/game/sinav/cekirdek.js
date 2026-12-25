@@ -197,6 +197,7 @@ export class Sinav extends Arac {
     return this.yalnizDon ? 0 : (m > 0.82 ? 1 : m * 0.8) * this.vmax * this.vk;
   }
   kare(dt) {
+    if (this.bitti) return;
     if (this.panel) {
       G.paused = true;
       return;
@@ -399,6 +400,7 @@ export class Sinav extends Arac {
     const W = this.W,
       o = this.once;
     this.on = false;
+    this.bitti = true;
     this.acikMi = 0;
     this.t.sil?.(this);
     this.alev = null;

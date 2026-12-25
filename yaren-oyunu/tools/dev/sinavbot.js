@@ -140,6 +140,41 @@
     IN.x = -Math.sign(f) * Math.max(0.3, Math.min(1, Math.abs(f) * 3.4));
     IN.y = 0;
   };
+  BOT.f_vadi = (E, P) => {
+    const d = E.d,
+      b = d.b,
+      h = d.R[E.nokta][d.i],
+      t = E.zaman;
+    if (!(P.ps > t)) {
+      P.ps = t + P.tep; // algı: tepki süresince eski bilgiyle uçar
+      let hy = h.y0 + S(t * 0.8 + d.i) * h.o,
+        a = Math.atan2(h.x - b.x, h.z - b.z) + g() * P.sap * 1.5;
+      const u = hyp(h.x - b.x, h.z - b.z);
+      P.m = u < 5 && hyp(b.vx, b.vz) > 1 && Math.abs(hy - b.y) > 2.2 ? 0 : P.hiz;
+      // bacaların çevresinden dolan
+      for (const k of d.K) {
+        const x = k.x - b.x,
+          z = k.z - b.z,
+          q = hyp(x, z),
+          f = fark(Math.atan2(x, z), a);
+        if (q < k.r + 6 && q < u && Math.abs(f) < 0.9 && b.y - 1.6 < k.h + 0.5 && r() > P.hata) a += (f > 0 ? -1 : 1) * (0.95 - Math.abs(f) * 0.5);
+      }
+      for (const k of d.Q) {
+        const q = hyp(k.X - b.x, k.Z - b.z);
+        if ((k.dal === 2 || (k.dal === 1 && k.t < 0.55)) && q < 12 && r() > P.hata * 3)
+          hy = b.y + (Math.abs(hy - b.y) > 1.5 ? Math.sign(hy - b.y) : k.Y > b.y && b.y > E.W.height(b.x, b.z) + 5 ? -1 : 1) * 3.5;
+      }
+      P.a = a;
+      P.hy = hy + g() * P.sap * 3;
+    }
+    yon2(E, P.a, P.m);
+    bas(E, b.y + b.vy * 0.75 < P.hy);
+  };
+  const yon2 = (E, a, m) => {
+    const q = a - E.d.cy;
+    IN.x = S(q) * m;
+    IN.y = C(q) * m;
+  };
   window.SB = { BOT, PROF, git, yon, dur, bas, karar, yolda, fark, g, IN };
   SB.oyna = (E, P, dt) => BOT[E.t.f]?.(E, P, dt);
   /** görüntüsüz n deneme: { ilk: ilk denemede geçme oranı, uc: üç denemede geçme, sure, hata, yildiz } */
