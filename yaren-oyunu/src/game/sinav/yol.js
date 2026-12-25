@@ -165,3 +165,27 @@ export function yolYer(L, x, z, i0 = -1) {
   }
   return { i: b, d, u: L[b][2] };
 }
+/** (x, z) çevresinde R yarıçaplı en açık ve düz alanın ortası */
+export function alanBul(W, x0, z0, R, cap = 10) {
+  let b = [x0, z0],
+    bs = -1e9;
+  for (let i = 0; i < 90; i++) {
+    const a = i * 2.4,
+      m = cap * Math.sqrt(i / 90),
+      x = x0 + Math.sin(a) * m,
+      z = z0 + Math.cos(a) * m,
+      y = W.height(x, z);
+    let s = -m * 0.25;
+    for (let k = 0; k < 48; k++) {
+      const q = R * Math.sqrt((k + 0.5) / 48),
+        X = x + Math.sin(k * 2.4) * q,
+        Z = z + Math.cos(k * 2.4) * q;
+      if (acik(W, X, Z, 0.4)) s += 1 - Math.min(1, Math.abs(W.height(X, Z) - y) * 0.4);
+    }
+    if (s > bs) {
+      bs = s;
+      b = [x, z];
+    }
+  }
+  return b;
+}

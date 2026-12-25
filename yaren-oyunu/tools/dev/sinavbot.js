@@ -175,6 +175,65 @@
     IN.x = S(q) * m;
     IN.y = C(q) * m;
   };
+  BOT.f_magara = (E, P) => {
+    const d = E.d;
+    if (E.basili) bas(E, 0);
+    if (d.f === 'dinle') {
+      P.az = null;
+      return dur();
+    }
+    const k = d.nh !== d.si || P.az !== d.ez ? null : P.hk;
+    if (!k) {
+      // hafıza: uzadıkça ve yankı varken karışır
+      d.nh = d.si;
+      P.az = d.ez;
+      const yk = d.ol.some(o => o.y) ? 1.3 : 1,
+        ya = r() < P.hata * 0.85 * Math.max(0.2, (d.ez.length - 2) / 3) * yk;
+      P.hk = d.K[ya ? (r() * 5) | 0 : d.ez[d.si]];
+      P.kt = null;
+    }
+    if (d.yak === P.hk && hyp(P.hk.x - E.p.x, P.hk.z - E.p.z) < 1.9) {
+      dur();
+      P.kt = P.kt ?? E.zaman + P.tep;
+      if (E.zaman >= P.kt) {
+        bas(E, 1);
+        P.kt = E.zaman + 0.5;
+      }
+      return;
+    }
+    if (d.yak && d.yak !== P.hk && hyp(P.hk.x - E.p.x, P.hk.z - E.p.z) < 1.2) return dur();
+    // kristallerin içinden dolaş
+    const a = Math.atan2(P.hk.x - E.p.x, P.hk.z - E.p.z);
+    if (P.kt == null) P.kt2 = P.kt2 ?? E.zaman + P.tep;
+    yon(a + P.sap * 0.3 * S(E.zaman * 2), P.hiz);
+  };
+  BOT.f_doruk = (E, P) => {
+    const d = E.d,
+      p = E.p;
+    if (E.basili) bas(E, 0);
+    const uz = f => hyp(f.x - p.x, f.z - p.z);
+    if (!(P.ps > E.zaman)) {
+      P.ps = E.zaman + P.tep;
+      const firt = d.e !== 'sakin' && r() > P.hata,
+        A = [...d.A].sort((a, b) => a.k - b.k),
+        yan = d.A.filter(f => f.k > 0.05).sort((a, b) => uz(a) - uz(b))[0],
+        cin = d.Q.find(q => hyp(q.x - q.h.x, q.z - q.h.z) < 5);
+      if (firt && yan && (E.can < 0.75 || d.e === 'es'))
+        P.h = d.odun && A[0].k < 0.55 && uz(A[0]) < 7 ? { x: A[0].x, z: A[0].z, r: 1.9, f: A[0] } : { x: yan.x, z: yan.z, r: 1.9, f: yan };
+      else if (cin && r() > P.hata) P.h = { x: cin.x, z: cin.z, r: 0.5 };
+      else if (E.can < 0.3 && yan) P.h = { x: yan.x, z: yan.z, r: 1.9, f: yan };
+      else if (!d.odun || (P.h?.odun && d.odun < 3)) P.h = { x: d.o[0], z: d.o[1], r: 1.2, odun: 1 };
+      else {
+        const f = r() < P.hata ? d.A[(r() * 3) | 0] : A[0];
+        P.h = { x: f.x, z: f.z, r: 1.9, f };
+      }
+    }
+    const h = P.h;
+    if (git(E, h.x, h.z, h.r, P.hiz) && h.f && d.yak === h.f && d.odun && h.f.k < 0.8 && !(P.bt > E.zaman)) {
+      bas(E, 1);
+      P.bt = E.zaman + 0.25 + P.tep;
+    }
+  };
   window.SB = { BOT, PROF, git, yon, dur, bas, karar, yolda, fark, g, IN };
   SB.oyna = (E, P, dt) => BOT[E.t.f]?.(E, P, dt);
   /** görüntüsüz n deneme: { ilk: ilk denemede geçme oranı, uc: üç denemede geçme, sure, hata, yildiz } */

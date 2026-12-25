@@ -153,6 +153,26 @@ export class Sinav extends Arac {
       q = yolda(this.izL, u + on, tmpY);
     this.kk.yaw = Math.atan2(q[0] - p.x, q[1] - p.z) + Math.PI;
   }
+  /** sabit meydan kamerası: o ortası, bütün alan ekranda; kahramanı hafifçe izler */
+  meydan(o, { d = 19, pitch = 0.92, yaw = 0, iz = 0.3, dy = 0 } = {}) {
+    this.kk = { yaw, pitch, d: 8 };
+    F.cam.yaw = yaw;
+    if (this.hizli) return;
+    this.md = { o, d, pitch, yaw, iz, y: this.W.height(o[0], o[1]) + dy };
+    F.camFix = { p: new THREE.Vector3(), l: new THREE.Vector3(), k: 5 };
+    this.mdKare();
+    F.camUp(1, true);
+  }
+  mdKare() {
+    const m = this.md,
+      f = F.camFix;
+    if (!m || !f) return;
+    const x = m.o[0] + (F.p.x - m.o[0]) * m.iz,
+      z = m.o[1] + (F.p.z - m.o[1]) * m.iz,
+      c = Math.cos(m.pitch) * m.d;
+    f.l.set(x, m.y + 0.5, z);
+    f.p.set(x + Math.sin(m.yaw) * c, m.y + Math.sin(m.pitch) * m.d, z + Math.cos(m.yaw) * c);
+  }
   zipla(v = 5.2) {
     if (this.yz > 0.02) return false;
     this.vy = v;
@@ -219,6 +239,7 @@ export class Sinav extends Arac {
     if (this.hizli) return;
     for (const a of this.A) a.update(dt);
     if (!this.W.lit && !this.W.wave) U.uWave.value.z = damp(U.uWave.value.z, this.renk ?? 4.5 + this.can * 6.5, 3, dt);
+    if (this.md) this.mdKare();
     const k = this.kk,
       c = F.cam;
     if (!F.camFix && k.yaw != null) {

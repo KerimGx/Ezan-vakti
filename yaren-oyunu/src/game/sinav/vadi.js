@@ -69,7 +69,7 @@ sinavEkle('f_vadi', {
   nasil: [
     ['koz', 'ATEŞ düğmesini basılı tut: balon yükselir. Bırakınca yavaşça alçalır.'],
     ['yildiz', 'Yön çubuğuyla süzül, sıradaki parlak halkadan geç: her halka ateşini tazeler.'],
-    ['sis', 'Sis kuşları süzülürken altlarına ya da üstlerine kaç; peri bacalarına çarpma.'],
+    ['golge', 'Sis kuşları süzülürken altlarına ya da üstlerine kaç; peri bacalarına çarpma.'],
   ],
   yar: { el: ['koz', 'yel'], iyi: 'balon ateşi daha uzun dayanır' },
   sonuk: 'Balonun ateşi bitti...',

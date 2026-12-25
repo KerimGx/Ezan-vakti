@@ -59,7 +59,7 @@ sinavEkle('f_teras', {
   ],
   nasil: [
     ['isik', 'Merceğe yaklaş, TUT düğmesine bas, yön çubuğuyla sağa sola çevir. Yeniden basınca bırakırsın.'],
-    ['nisan', 'Hüzmeyi mercekten merceğe sektir ve parlayan taşa ulaştır.'],
+    ['yildiz', 'Hüzmeyi mercekten merceğe sektir ve parlayan taşa ulaştır.'],
     ['su', 'Yükselen su merceği örter, ışığı keser ve merceği biraz oynatır. Taş dolana dek hüzmeyi üstünde tut.'],
   ],
   yar: { el: ['su', 'isik'], iyi: 'sular daha az yükselir' },

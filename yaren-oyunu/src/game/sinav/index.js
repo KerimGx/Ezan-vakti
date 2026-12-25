@@ -2,5 +2,7 @@
 import './ova.js';
 import './teras.js';
 import './vadi.js';
+import './magara.js';
+import './doruk.js';
 import './tas.js';
 export * from './cekirdek.js';
