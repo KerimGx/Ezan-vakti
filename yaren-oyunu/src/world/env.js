@@ -302,6 +302,7 @@ const ZEMIN = /* glsl */ `{
   c=mix(c,yr,yol*(1.-kaya)*step(vAux.z,.99));
   c*=1.-.16*smoothstep(.34,.02,e)*(1.-yol)*step(vAux.z,.99);
   float ky=vWP.y-uKiyi-(g2.g-.5)*.16; if(ky<.5){ c*=mix(.66,1.,smoothstep(.04,.34+.08*sin(uTime*.9+p.x*.3+p.y*.2),ky)); }
+  c*=1.-.13*smoothstep(.45,.95,dot(c,vec3(.3,.59,.11))); /* kar ve ak kum yanmasın */
   diffuseColor.rgb=c;
 }`;
 // ---- çimen + çiçek: oyuncunun çevresinde sarmalayan örnekler ----
@@ -527,7 +528,7 @@ export function makeSky() {
       float s=max(dot(d,uGunes.xyz),0.), gv=uGunes.w*uSP.w;
       /* güneşe bakan ufuk ısınır, karşısı serinler */
       float yan=dot(normalize(d.xz+1e-4),normalize(uGunes.xz+1e-4))*.5+.5; c=mix(c,uFogB,(yan*yan*.42)*exp(-max(y,0.)*7.)*gv);
-      c+=uSunCol*(pow(s,60.)*.26+pow(s,8.)*.15)*gv;
+      c+=uSunCol*(pow(s,60.)*.3+pow(s,8.)*.17)*gv*clamp(1.12-c,0.,1.);
       float kap=0.; vec3 bul=vec3(0.);
       if(y>.0){
         /* ince yüksek bulut: uzun fırça izleri */

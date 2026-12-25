@@ -1,6 +1,6 @@
-// Çizilen karenin ortak bilgisi: sayaç, bakan kamera ve görüş alanı. n 0 iken (araçlar, resim üreticileri) kısaltmalar devre dışıdır
+// Çizilen karenin ortak bilgisi: sayaç, her karede canlandırılan uzaklık (ince, m), bakan kamera ve görüş alanı. n 0 iken (araçlar, resim üreticileri) kısaltmalar devre dışıdır
 import * as THREE from 'three';
-export const KARE = { n: 0, p: new THREE.Vector3(), kesit: new THREE.Frustum() };
+export const KARE = { n: 0, ince: 13, p: new THREE.Vector3(), kesit: new THREE.Frustum() };
 const m = new THREE.Matrix4();
 /** her çizimden önce, kameranın matrisi güncelken */
 export function kareBas(cam) {

@@ -817,7 +817,7 @@ export class World {
   }
   /** 0 gündüz, 1 gece: parlamanın gücü buna bakar */
   get karanlik() {
-    return this.Z.indoor ? 0.18 : U.uGece.value;
+    return this.Z.indoor ? 0.18 : this.Z.dark && this.Z.sky?.cloud ? 0.3 : U.uGece.value;
   }
   update(dt, t, focus, cam) {
     havaKare(this, dt, t, focus, cam, Q.grass);

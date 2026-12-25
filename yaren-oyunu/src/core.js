@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Q } from './world/world.js';
 import { golgeKare, GOLGE } from './gfx/golge.js';
-import { kareBas } from './gfx/kare.js';
+import { kareBas, KARE } from './gfx/kare.js';
 import { parlat } from './gfx/parlama.js';
 import { SET } from './game/state.js';
 export const G = { t: 0, dt: 0, scene: null, cam: new THREE.PerspectiveCamera(44, 2, 0.1, 420), update: null, paused: false, speed: 1, shake: 0, don: 0 };
@@ -111,6 +111,7 @@ function ciz() {
   const s = G.scene,
     W = s.userData.W;
   G.cam.updateMatrixWorld();
+  KARE.ince = Q.grass < 2 ? 8 : 13;
   kareBas(G.cam);
   s.updateMatrixWorld();
   if (W) {
@@ -119,7 +120,7 @@ function ciz() {
   }
   s.matrixWorldAutoUpdate = false;
   G.r.render(s, G.cam);
-  if (Q.parla) parlat(G.r, W ? 0.1 + 0.48 * W.karanlik : 0.1);
+  if (Q.parla) parlat(G.r, W ? 0.05 + 0.33 * W.karanlik : 0.05);
   s.matrixWorldAutoUpdate = true;
 }
 /** dünya noktasını ekran pikseline çevirir */

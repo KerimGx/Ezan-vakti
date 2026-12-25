@@ -186,6 +186,12 @@ export function temasKur(L, I, B) {
 }
 /** kandil ve pencerelerin gece halesi: hepsi tek çizim */
 export function haleKur(L, U) {
+  // yan yana ampuller ve sık pencereler üst üste binip bembeyaz olmasın: yakınları birbirini kısar
+  const HU = 1.6,
+    say = new Map(),
+    an = l => Math.round(l[0] / HU) * 4096 + Math.round(l[2] / HU) + Math.round(l[1] / HU) * 1e7;
+  for (const l of L) say.set(an(l), (say.get(an(l)) || 0) + 1);
+  for (const l of L) l[6] /= Math.sqrt(say.get(an(l)));
   const n = L.length;
   if (!n) return null;
   const p = new Float32Array(n * 3),
@@ -203,9 +209,9 @@ export function haleKur(L, U) {
     blending: THREE.AdditiveBlending,
     uniforms: { uGece: U.uGece, uTime: U.uTime, uFogP: U.uFogP, uS: { value: 600 } },
     vertexShader: `attribute vec4 hc; uniform float uGece,uTime,uS; uniform vec4 uFogP; varying vec4 vC;
-    void main(){ vec4 v=viewMatrix*vec4(position,1.); v.z+=.35; float d=-v.z; gl_Position=projectionMatrix*v; gl_PointSize=min(uS*(.9+hc.w)/d,uS*.35);
+    void main(){ vec4 v=viewMatrix*vec4(position,1.); v.z+=.35; float d=-v.z; gl_Position=projectionMatrix*v; gl_PointSize=min(uS*(.55+hc.w*.75)/d,uS*.24);
       float t=.9+.1*sin(uTime*5.+position.x*7.+position.z*3.); vC=vec4(hc.rgb,uGece*hc.w*t*smoothstep(1.2,3.5,d)*(1.-smoothstep(uFogP.x,uFogP.y*.9,d))); if(vC.a<.01) gl_Position=vec4(2.,2.,2.,1.); }`,
-    fragmentShader: `varying vec4 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=max(0.,1.-r); a=a*a*(.35+.65*a); gl_FragColor=vec4(vC.rgb*vec3(1.,.82,.6)*a*vC.a*.62,1.);
+    fragmentShader: `varying vec4 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=max(0.,1.-r); a=a*a*(.35+.65*a); gl_FragColor=vec4(vC.rgb*mix(vec3(1.,.58,.24),vec3(1.),smoothstep(.75,.95,abs(vC.r-vC.b)))*a*vC.a*.42,1.);
       #include <colorspace_fragment>
     }`,
   });

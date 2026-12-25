@@ -133,6 +133,18 @@ function geos(name) {
   return r;
 }
 const kure = new THREE.Sphere();
+/** çizicinin nesne taramasına girmeyen kemik: üstüne bir ağ (fener, eyer) takılırsa kendisi ve üst kemikleri açılır */
+class Kemik extends THREE.Bone {
+  constructor() {
+    super();
+    this.visible = false;
+  }
+  add(...o) {
+    super.add(...o);
+    if (o.some(x => !x.isBone || x.visible)) for (let p = this; p?.isBone; p = p.parent) p.visible = true;
+    return this;
+  }
+}
 /** Canlı model: iskelet + gövde + yüz + animatör */
 export class Actor extends THREE.Group {
   constructor(name, o = {}) {
@@ -147,7 +159,7 @@ export class Actor extends THREE.Group {
     this.info = h;
     this.meta = h.meta;
     this.bones = h.bones.map(b => {
-      const x = new THREE.Bone();
+      const x = new Kemik();
       x.name = b[0];
       return x;
     });
@@ -204,7 +216,9 @@ export class Actor extends THREE.Group {
   }
   /** kameraya uzaklığa göre sade örgüye geçer (aynı iskelet, dörtte bir üçgen): hem gövde hem gölge hafifler */
   ayrinti(d) {
-    this.anim.seyrek = this.disarda ? (d < 6 ? 2 : 6) : d < 19 ? 1 : d < 32 ? 2 : 3;
+    // uzaktakinin duruşu iki üç karede bir hesaplanır; hafif kalitede daha yakından başlar
+    const y = KARE.ince;
+    this.anim.seyrek = this.disarda ? (d < 6 ? 2 : 6) : d < y ? 1 : d < y + 11 ? 2 : 3;
     const az = this.az ? d > 10 : d > 11.5;
     if (az === !!this.az || !this.ent || (!this.entS && (this.modelName.includes('@') || !HEAD.has(this.modelName + '@lo') || this.ent.h.n.includes('@')))) return;
     if (!this.entS) {
