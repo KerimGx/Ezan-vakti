@@ -36,8 +36,15 @@ let EK = { sonra: () => null, efsane: [] };
 export const ekle = o => {
   EK = o;
 };
-/** sıradaki ana görev: metin ve hedef */
-export function objective() {
+/** metindeki "(2/3)" sayacını ilerleme olarak da verir: k = [yapılan, toplam] */
+const ilerle = o => {
+  const m = !o.k && /(\d+)\s*\/\s*(\d+)/.exec(o.t);
+  if (m) o.k = [+m[1], +m[2]];
+  return o;
+};
+/** sıradaki ana görev: metin (t), bölüm adı (s), hedef (z, x, y) ve varsa ilerleme (k) */
+export const objective = () => ilerle(anaAdim());
+function anaAdim() {
   const g = (t, z, x, y, s) => ({ t, z, x, y, s });
   if (!fl('starter')) return g('Çınarın altındaki Nuri Dede ile konuş.', 'koy', 1.8, -0.8, 'Sönen Fener');
   if (!fl('t_aras0')) return g('Aras ile ilk düellonu yap. Nuri Dede sizi bekliyor.', 'koy', 1.8, -0.8, 'İlk Işık');
@@ -235,9 +242,12 @@ export const keeper = (id, pos, tr, o) => ({
         await A.say(P[id], o.again);
         if ((await A.ask(['Düelloya varım!', 'Sonra'])) === 0) {
           if (await A.duel(tr + '2')) {
+            const g = A.odul([
+              ['ceviz', 2],
+              ['gok_yag', 2],
+            ]);
             await A.say(P[id], 'Yine sen kazandın! Al, bunu hak ettin.');
-            A.give('ceviz', 2);
-            A.give('gok_yag', 2);
+            g();
           }
         }
         return;
@@ -249,17 +259,20 @@ export const keeper = (id, pos, tr, o) => ({
       for (const l of o.wait) await A.say(P[id], l);
       return;
     }
-    for (const l of o.pre) await A.say(P[id], l);
-    if ((await A.ask(['Hazırım!', 'Biraz daha hazırlanayım'])) !== 0) {
-      await A.say(P[id], "Acele yok. Fener Taşı'nda dinlenmeyi unutma.");
-      return;
+    // düello kazanılmış ama tören yarım kalmışsa yeniden düello istenmez
+    if (!fl('t_' + tr)) {
+      for (const l of o.pre) await A.say(P[id], l);
+      if ((await A.ask(['Hazırım!', 'Biraz daha hazırlanayım'])) !== 0) {
+        await A.say(P[id], "Acele yok. Fener Taşı'nda dinlenmeyi unutma.");
+        return;
+      }
+      if (!(await A.duel(tr))) return;
     }
-    if (!(await A.duel(tr))) return;
     for (const l of o.win) await A.say(P[id], l);
-    await A.ceremony(o.f, o.seal);
+    if ((await A.ceremony(o.f, o.seal)) === false) return;
+    const g = A.odul(o.gift);
     for (const l of o.next) await A.say(P[id], l);
-    for (const [k, n] of o.gift) A.give(k, n);
-    A.save();
+    g();
   },
 });
 export const shop = (z, who, x, zz, ry, l = 'Hoş geldin! Çantanı doldurmadan yola çıkma.') => ({
@@ -286,6 +299,8 @@ export const duel = (tr, x, z, ry, o = {}) => ({ tr, x, z, ry, ...o }),
     },
     ...o,
   });
+/** düellosu da görevi de olan kişinin işareti: önce düello, sonra görev, en son teslim */
+export const isaret = (tr, q, tamam) => (!fl('t_' + tr) ? 'duel' : fl(q) ? null : !fl(q + '_a') ? 'unlem' : tamam() ? 'yildiz' : null);
 /** görev kalıbı: istenen yareni göster */
 export const showQ = (who, x, z, ry, q) => ({
   who,
@@ -302,6 +317,7 @@ export const showQ = (who, x, z, ry, q) => ({
       for (const l of q.ask) await A.say(P[who], l);
       A.set(q.f + '_a');
       A.quest(q.t);
+      A.save();
       if (!q.ok()) return;
     }
     if (q.ok()) {
@@ -325,11 +341,11 @@ export const SIDE = [
   { f: 'q_asli', n: 'Kayıp Pamuk', t: "Aslı'nın kaybolan Kardelik'i Pamuk'u Ak Doruk'ta bul." },
 ];
 const kirik = () => S.fl.kirik || 0;
-const K5 = [
+export const K5 = [
   [-10, 28],
   [27.7, -3.1],
   [-27, -4],
-  [9, -33],
+  [8.5, -28.5],
   [-8, 20],
 ];
 export const STORY = {
@@ -340,7 +356,7 @@ export const STORY = {
         x: 1.8,
         z: -0.8,
         ry: 0.3,
-        mark: () => (!fl('starter') || (fl('f_kale') && !fl('son')) ? 'unlem' : null),
+        mark: () => (!fl('starter') || !fl('t_aras0') || (fl('f_kale') && !fl('son')) ? 'unlem' : null),
         talk: async A => {
           if (!fl('starter')) {
             await A.say(P.dede, 'Ah, geldin demek {ad}! Gördün mü, koca fener bir nefeste söndü.');
@@ -478,10 +494,17 @@ export const STORY = {
         if: () => fl('son'),
         mark: () => (fl('t_aras3') ? null : 'unlem'),
         talk: async A => {
-          await A.say(P.aras, 'Fenerler yandı, dünya kurtuldu... Ama bizim hesap kapanmadı!');
+          await A.say(
+            P.aras,
+            fl('t_aras3')
+              ? 'Bugünlük pes! Fenerlerin ışığında oturup köyü seyrediyorum. Sen de otur biraz.'
+              : 'Fenerler yandı, dünya kurtuldu... Ama bizim hesap kapanmadı!',
+          );
+          if (fl('t_aras3')) return;
           if ((await A.ask(['Son bir düello!', 'Sonra'])) === 0 && (await A.duel('aras3'))) {
+            const g = A.odul([['ceviz', 3]]);
             await A.say(P.aras, 'Tamam, tamam! Sen bir numarasın. Ama yarın yine soracağım!');
-            A.give('ceviz', 3);
+            g();
           }
         },
       },
@@ -596,6 +619,7 @@ export const STORY = {
     npc: [
       duel('temel', 26.5, 23.2, 1.5, {
         quest: 1,
+        mark: () => isaret('temel', 'q_temel', () => fl('olta')),
         after: async A => {
           if (fl('q_temel')) {
             await A.say(P.temel, 'Uğurlu oltamla bugün üç kilo tuttum! Yarısı senin sayılır.');
@@ -607,6 +631,7 @@ export const STORY = {
             A.set('q_temel_a');
             A.quest("Temel Reis'in oltasını kumsalda bul.");
             A.refresh();
+            A.save();
             return;
           }
           if (fl('olta')) {
@@ -632,11 +657,11 @@ export const STORY = {
           await A.say(P.aras, 'Siyah pelerinlilerden birini kovaladım ama havuzların orada elimden kaçtı. Kendilerine Sis Loncası diyorlar.');
           await A.say(P.aras, 'Her neyse! Yarenlerim epey büyüdü. Göster bakalım seninkileri!');
         },
-        post: async A => {
-          await A.say(P.aras, 'Bir dahaki sefere kesin kazanacağım. Al şunları, yolda lazım olur.');
-          A.give('borek', 2);
-          A.give('altin_yag', 2);
-        },
+        odul: [
+          ['borek', 2],
+          ['altin_yag', 2],
+        ],
+        post: A => A.say(P.aras, 'Bir dahaki sefere kesin kazanacağım. Al şunları, yolda lazım olur.'),
       },
       keeper('poyraz', [35.5, -30.5, -1.4], 'poyraz', {
         f: 'f_teras',
@@ -682,6 +707,7 @@ export const STORY = {
           A.sfx('hazine');
           await A.say(null, 'Kumların arasında kırmızı mantarlı bir olta buldun!');
           A.refresh();
+          A.save();
         },
       },
     ],
@@ -776,6 +802,7 @@ export const STORY = {
     npc: [
       duel('hasan', -14, 18, 1, {
         quest: 1,
+        mark: () => isaret('hasan', 'q_hasan', () => kirik() >= 5),
         after: async A => {
           if (fl('q_hasan')) {
             await A.say(P.hasan, 'Bu kırıklardan bir avize yaptım. Karanlıkta gökkuşağı gibi!');
@@ -786,6 +813,7 @@ export const STORY = {
             A.set('q_hasan_a');
             A.quest('Mağarada beş kristal kırığı topla.');
             A.refresh();
+            A.save();
             return;
           }
           if (kirik() >= 5) {
@@ -811,11 +839,11 @@ export const STORY = {
           await A.say(P.aras, 'Bağırmadı bile. "Işık olmazsa gölge de olmaz" dedi, sonra sisin içinde kayboldu.');
           await A.say(P.aras, 'İçim bir garip oldu. Bir düello iyi gelir, ne dersin?');
         },
-        post: async A => {
-          await A.say(P.aras, 'Kaleye giden yolu ben de arayacağım. Orada buluşalım, söz mü?');
-          A.give('baklava', 1);
-          A.give('altin_yag', 3);
-        },
+        odul: [
+          ['baklava', 1],
+          ['altin_yag', 3],
+        ],
+        post: A => A.say(P.aras, 'Kaleye giden yolu ben de arayacağım. Orada buluşalım, söz mü?'),
       },
       keeper('yildiz', [1.6, 1.8, 0], 'yildiz', {
         f: 'f_magara',
@@ -859,6 +887,7 @@ export const STORY = {
           A.sfx('hazine');
           await A.say(null, `Bir kristal kırığı buldun. (${kirik()}/5)`);
           A.refresh();
+          A.save();
         },
       })),
       {
@@ -894,6 +923,7 @@ export const STORY = {
     npc: [
       duel('kerem', 5, 38, 0.3, {
         quest: 1,
+        mark: () => isaret('kerem', 'q_asli', () => fl('pamuk')),
         after: async A => {
           if (fl('q_asli')) {
             await A.say(P.asli, 'Pamuk artık yanımdan ayrılmıyor. Kulakları da hep çınlıyor!');
@@ -904,6 +934,7 @@ export const STORY = {
             A.set('q_asli_a');
             A.quest("Aslı'nın Kardelik'i Pamuk'u bul.");
             A.refresh();
+            A.save();
             return;
           }
           if (fl('pamuk')) {
@@ -975,6 +1006,7 @@ export const STORY = {
           A.set('pamuk');
           await A.say(null, 'Küçük Kardelik seni görünce sevinçle zıpladı! Pamuk peşine takıldı.');
           A.refresh();
+          A.save();
         },
       },
       {

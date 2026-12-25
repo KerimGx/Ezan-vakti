@@ -142,6 +142,8 @@ export const F = {
         menu: t => this.menu(t),
         action: () => this.action(),
         dost: () => G.ark?.panel(),
+        gorev: () => this.menu('gorev'),
+        iz: () => this.izGoster(),
         busy: () => this.busy > 0,
         vakit: () => {
           if (!this.busy) this.run(() => this.namazPanel());
@@ -344,7 +346,9 @@ export const F = {
     const px = this.p.x + Math.sin(this.ry) * 0.5,
       pz = this.p.z + Math.cos(this.ry) * 0.5;
     for (const n of this.npcs) {
-      const d = hyp(n.x - px, n.z - pz);
+      // yan yana duran iki kişiden görevin kişisi öne geçer
+      const y = this.yon,
+        d = hyp(n.x - px, n.z - pz) - (y?.tip === 'yer' && hyp(y.x - n.x, y.z - n.z) < 1.2 ? 0.9 : 0);
       if (d < 1.9 && d < bd) {
         bd = d;
         b = { t: 'Konuş', ic: n.d.shop ? 'akce' : 'konus', n };
@@ -477,7 +481,7 @@ export const F = {
             k = n.mk.length > 1 ? 4.6 : 2.1;
           if (Math.abs(q) < 10 * R && s.y > y - k * R && s.y < y + 2.2 * R) s.y = y - k * R;
         }
-      e.style.display = s.v ? '' : 'none';
+      e.style.display = s.v && !(s.y < 8.4 * R && s.x < 33 * R) ? '' : 'none'; // görev kartının altında kalmasın
       e.style.left = s.x + 'px';
       e.style.top = s.y + 'px';
     }
@@ -569,8 +573,10 @@ export const F = {
     if (d.pre) await d.pre(this.A);
     else if (t.pre) await say(who, t.pre);
     if (await this.A.duel(d.tr)) {
+      const odul = d.odul && this.A.odul(d.odul);
       if (d.post) await d.post(this.A);
       else if (t.win) await say(who, t.win);
+      odul?.();
       if (d.block) {
         const a = n.a,
           x0 = n.x;
