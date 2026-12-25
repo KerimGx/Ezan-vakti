@@ -11,6 +11,9 @@ import { S, SET, loadSettings, newGame, loadGame, hasSave, save, fl, set } from 
 import { F } from './game/field.js';
 import './game/betik.js';
 import './game/sevme.js';
+import './game/gorevisik.js';
+import { YolBul } from './game/yolbul.js';
+import { GOREV } from './data/gorev.js';
 import { Ark } from './game/arkadas.js';
 import { kodYaz } from './net/oda.js';
 import { kodKutu } from './ui/arkpanel.js';
@@ -22,13 +25,14 @@ import { ZONES } from './world/zones.js';
 import { U } from './gfx/materials.js';
 import { P } from './data/story.js';
 import { efsaneYerlestir } from './data/efsane2.js';
+import { namazgahlar } from './game/camihayat.js';
 import { glowSprite } from './gfx/fx.js';
 import { IN } from './ui/hud.js';
 import { stats } from './game/rules.js';
 import { MOVES } from './data/moves.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 window.STEP = step;
-window.__dev = { IN, stats, MOVES, ZONES };
+window.__dev = { IN, stats, MOVES, ZONES, YolBul, GOREV };
 window.G = G;
 window.F = F;
 window.S = S;
@@ -398,4 +402,5 @@ async function intro() {
   Ark.basla();
 }
 efsaneYerlestir();
+namazgahlar();
 boot();

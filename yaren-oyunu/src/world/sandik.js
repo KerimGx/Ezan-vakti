@@ -30,6 +30,10 @@ export const SANDIK_R = {
   orman: ['#8a6a44', '#644a30', '#c9b04f', '#4f9f5a'],
   bozkir: ['#c98f55', '#a06a3c', '#f0c04a', '#c0603f'],
   mekke: ['#8f6440', '#6a472e', '#f3cf62', '#2f8f6a'],
+  ada: ['#e6ddcc', '#b9a88e', '#e9c65f', '#2f7fc0'],
+  derin: ['#a8774e', '#7a5238', '#f0b84a', '#3f9f98'],
+  yayla: ['#8a5f3f', '#65432c', '#d9b04a', '#b8443a'],
+  kaf: ['#4f9f8a', '#2f6f68', '#ffe08a', '#7a4fc0'],
 };
 /** gövde: bos → içi boşalmış, değilse kadife üstünde altınlar */
 export const sandikG = (id = 'koy', bos = 0, tas = 1) =>

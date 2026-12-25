@@ -75,6 +75,20 @@ export const A = (F.A = {
     S.money += n;
     toast(`${n} akçe`, icon('akce'), 'para');
   },
+  /** ödülü hemen yazıp kaydeder; dönen işlev bildirimleri gösterir (oyun arada kapansa da ödül kaybolmaz) */
+  odul: (L, para = 0) => {
+    for (const [k, n] of L) give(k, n);
+    S.money += para;
+    F.save();
+    return () => {
+      for (const [k, n] of L) {
+        itemToast(k, n);
+        olay('esya', { k, n });
+      }
+      if (para) toast(`${para} akçe`, icon('akce'), 'para');
+      F.hud.refresh();
+    };
+  },
   ring: (p, c) => {
     const y = F.W.height(p[0], p[1]);
     F.fx.shock(V(p[0], y + 0.15, p[1]), c, 5, 0.9);
@@ -136,9 +150,9 @@ export const A = (F.A = {
   },
   hediyeYaren: (sp, lv, sh) => {
     const c = make(sp, lv, { shiny: !!sh });
-    addYaren(c);
+    const yer = addYaren(c);
     music('bag_jingle', { once: true });
-    toast(`${SPECIES[sp].n} yarenin oldu!`, icon('can'), 'gorev');
+    toast(yeniYaren(SPECIES[sp].n, yer), icon('can'), 'gorev');
     F.setFollow();
     F.hud.refresh();
   },
@@ -426,27 +440,23 @@ export const A = (F.A = {
   },
   async aras0() {
     await A.walkIn(P.aras, F.p.x + 3, F.p.z + 2.4);
-    await A.say(P.aras, 'Durun durun! Ben de geldim!');
-    await A.say(P.aras, `Dede bana da bir yaren verdi: ${SPECIES[arasSp(S.st, 0)].n}! İki fenerci bir fenerciden iyidir.`);
-    await A.say(P.aras, 'Yola çıkmadan bir ısınalım mı {ad}? Hadi, ilk düellomuz!');
-    if (!(await A.duel('aras0'))) {
-      await A.say(P.aras, 'Olur böyle şeyler! Hazır olunca bana haber ver, yine deneriz.');
-      return A.aras0b();
+    if (S.yen?.aras0) await A.say(P.aras, 'Döndün demek! Yarenin de dinlenmiş. Haydi, bir daha!');
+    else {
+      await A.say(P.aras, 'Durun durun! Ben de geldim!');
+      await A.say(P.aras, `Dede bana da bir yaren verdi: ${SPECIES[arasSp(S.st, 0)].n}! İki fenerci bir fenerciden iyidir.`);
+      await A.say(P.aras, 'Yola çıkmadan bir ısınalım mı {ad}? Hadi, ilk düellomuz!');
     }
-    await A.after0();
-  },
-  async aras0b() {
-    await A.say(P.aras, 'Haydi, bir daha!');
     if (await A.duel('aras0')) await A.after0();
-    else await A.aras0b();
+    else await A.say(P.aras, 'Olur böyle şeyler! Nefeslen, etrafı gez. Hazır olunca Nuri Dede ile konuş, yine deneriz.');
   },
   async after0() {
+    const g = A.odul([['yag', 5]]);
     await A.say(P.aras, TR.aras0.win);
     await A.say(P.aras, 'Ben kuzeyden dolaşacağım, sen doğudan git. Yolda yine karşılaşırız!');
     const d = F.npcs.find(q => q.d.who === 'dede');
     F.two(d);
     await A.say(P.dede, 'İkiniz de yolunuzu bulacaksınız. Al evladım, şu yağları yanına al.');
-    A.give('yag', 5);
+    g();
     await A.say(P.dede, "Doğu kapısı Gelincik Ovası'na açılır. Fener Taşı görürsen mutlaka dokun; dinlenirsin.");
     F.save();
   },
@@ -547,10 +557,7 @@ export const A = (F.A = {
     F.refresh();
     F.save();
   },
-  async karabasan() {
-    const n = F.npcs.find(q => q.d.who === 'gece');
-    F.two(n);
-    cine(true);
+  async karabasanSavas(n, u) {
     music('gerilim');
     G.shake = 0.4;
     sfx('gurle');
@@ -561,7 +568,6 @@ export const A = (F.A = {
     k.position.set(kx, F.W.height(kx, kz) + 0.6, kz);
     k.scale.setScalar(0.01);
     F.W.scene.add(k);
-    const u = F.fx.update.bind(F.fx);
     F.fx.update = d => {
       u(d);
       k.update(d);
@@ -587,7 +593,7 @@ export const A = (F.A = {
     for (const l of [
       'Dinlemek mi? Sen beni hiç çağırmadın küçük kız. Ben hep buradaydım.',
       'Söylenmemiş her korkuda, yastığa gömülen her ağlamada büyüdüm.',
-      'Altı fener, bir avuç yaren... Gecenin kendisini nasıl yeneceksin?',
+      'Beş fener, bir avuç yaren... Gecenin kendisini nasıl yeneceksin?',
     ])
       await A.say(P.kara, l);
     await A.say(P.gece, '{ad}, kaç! Bu benim hatam...');
@@ -598,12 +604,25 @@ export const A = (F.A = {
     k.dispose();
     closeDialog();
     set('t_gece');
-    const ok = await A.wild('karabasan', 48, { boss: 3, ai: 3, ult: 1, nobond: 1, noflee: 1, mus: 'final' });
-    if (!ok) return;
+    if (!(await A.wild('karabasan', 48, { boss: 3, ai: 3, ult: 1, nobond: 1, noflee: 1, mus: 'final' }))) return false;
+    set('t_kara');
+    F.save();
     F.two(n);
     cine(true);
     music('huzur');
     await A.say(P.kara, 'Işık... Neden... küçülüyorum...');
+    return true;
+  },
+  async karabasan() {
+    const n = F.npcs.find(q => q.d.who === 'gece'),
+      u = F.fx.update.bind(F.fx);
+    F.two(n);
+    cine(true);
+    // savaş kazanılmış ama tören yarım kalmışsa Karabasan yeniden çıkmaz
+    if (!fl('t_kara') && !(await A.karabasanSavas(n, u))) return;
+    F.two(n);
+    cine(true);
+    music('huzur');
     await A.say(P.gece, 'Ne kadar da ufakmış. Bunca yıl... bundan mı korktum?');
     await A.say(P.gece, 'O gece uyuyakaldım. Fenerim söndü, yarenim karanlıkta kayboldu. Kimseye söyleyemedim.');
     await A.say(P.gece, 'Keşke biri bana "korkmak ayıp değil" deseydi.');
@@ -633,7 +652,12 @@ export const A = (F.A = {
     G.shake = 0.15;
     await A.say(P.anka, 'Yanan her fener benim bir tüyümdür. Yandım, söndüm; şimdi yeniden doğuyorum.');
     await A.say(P.anka, 'Küçük bekçi, senin fenerin hiç sönmedi. Yalnızca üstünü örttün. Haydi, birlikte yakalım.');
-    await A.ceremony('f_kale', 'Gece Mührü');
+    if ((await A.ceremony('f_kale', 'Gece Mührü')) === false) {
+      F.fx.update = u;
+      F.W.scene.remove(a);
+      a.dispose();
+      return;
+    }
     await A.say(P.gece, 'Yıldızlar... Unutmuşum, ne kadar çoklar.');
     await A.say(P.gece, 'Köyünün feneri kaldı. Hadi git {ad}. Ben de arkandan geleceğim. Söz.');
     F.fx.update = u;
@@ -646,18 +670,25 @@ export const A = (F.A = {
     await A.say(P.dede, 'Geldin... Altı fenerin ışığı ufukta göründü, bir bir saydım.');
     await A.say(P.dede, 'Ben bu feneri altmış yıl yaktım. Son kez yakmak bana değil, sana düşer.');
     await A.say(P.dede, 'Hadi {ad}. Kaldır fenerini, köyümüz renklerini özledi.');
+    // herkes törende olsun diye önce yazılır; tören yarım kalırsa geri alınır
     set('son');
     F.populate();
-    await A.ceremony('son', null);
-    const names = F.npcs;
+    if ((await A.ceremony('son', null)) === false) {
+      delete S.fl.son;
+      F.populate();
+      return;
+    }
+    const g = A.odul([
+      ['ceviz', 3],
+      ['gok_yag', 3],
+    ]);
     closeDialog();
     await A.say(P.nine, 'Ay benim aslan kuzum! Mis gibi oldu her yer!');
     await A.say(P.aras, 'Başardık! Yani sen başardın. Ama ben de çok bağırdım kenardan!');
     await A.say(P.gece, 'Burası... çocukluğumun kokusu.');
     await A.say(P.dede, 'Bir varmış, bir yokmuş diye başlar masallar. Ama bizimki "hâlâ varmış" diye biter.');
     await credits();
-    A.give('ceviz', 3);
-    A.give('gok_yag', 3);
+    g();
     await A.say(null, 'Yeni yolculuklar seni bekliyor: efsaneler uyandı, bekçiler yeniden düello istiyor!');
     F.save();
   },
@@ -669,11 +700,11 @@ export const A = (F.A = {
     if (!ok) return;
     set('leg_' + sp);
     if (!A.last.caught) {
-      const y = make(sp, lv);
-      addYaren(y);
+      const yer = addYaren(make(sp, lv));
+      F.save();
       music('bag_jingle', { once: true });
       await A.say(null, `${c.n} başını eğdi. Seni sınadı ve beğendi: artık o da senin yarenin!`);
-      toast(`${c.n} yarenin oldu!`, icon('can'), 'gorev');
+      toast(yeniYaren(c.n, yer), icon('can'), 'gorev');
       F.muzik();
     }
     F.save();
@@ -735,10 +766,10 @@ export const A = (F.A = {
     if (S.tower >= 5 && !fl('leg_karabasan')) {
       await A.say(P.gece, 'Beş gece... Sana birini emanet etmek istiyorum. Korkma, artık avucuma sığıyor.');
       await A.say(P.gece, 'Korkular sevilince küçülürmüş. Ona sen göz kulak ol, olur mu?');
-      addYaren(make('karabasan', 45));
+      const yer = addYaren(make('karabasan', 45));
       set('leg_karabasan');
       music('bag_jingle', { once: true });
-      toast('Karabasan yarenin oldu!', icon('can'), 'gorev');
+      toast(yeniYaren('Karabasan', yer), icon('can'), 'gorev');
       F.save();
     }
   },
@@ -755,6 +786,7 @@ const GECE = [
   ],
   GREIS = ['genel', 'yaprak', 'kaya', 'elvan', 'yildiz', 'ayaz', 'beste', 'gokce'];
 const KAYIP = ['f_liman', 'f_orman', 'f_bozkir'];
+const yeniYaren = (n, yer) => (yer === 'box' ? `${n} yarenin oldu! Takımın dolu, Bakımevi'nin bahçesinde bekliyor.` : `${n} yarenin oldu!`);
 const ease = k => 1 - 0.08 * Math.min(4, S.yen?.[k] || 0),
   lost = k => {
     S.yen = S.yen || {};
