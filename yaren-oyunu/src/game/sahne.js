@@ -313,6 +313,8 @@ export const Sahne = {
   },
   huyum,
   baskin,
+  /** sahne içi gezintide görev kartının yazısı */
+  kart: (t, ust) => F.hud.quest({ t, s: ust || (F.ani ? 'Hatıra' : 'Görev'), tur: 'yol', id: 'gezi' }),
   // ---------- sahne içinde gezinti ----------
   /**
    * Oyuncu yürür, sahne sürer. o: {
@@ -339,7 +341,7 @@ export const Sahne = {
           F.serbest = K;
           F.hud.visible(true);
           F.hud.el.classList.add('gezi');
-          F.hud.quest(o.t, o.ust || (F.ani ? 'Hatıra' : 'Görev'));
+          A.kart(o.t, o.ust);
         },
         kapat = () => {
           F.serbest = null;
@@ -348,6 +350,7 @@ export const Sahne = {
           F.hud.point(null);
           F.hud.el.classList.remove('gezi');
           F.hud.visible(false);
+          F.yon = F.yonBul(F.adim);
         },
         son = () => {
           if (bit) return;
@@ -591,7 +594,7 @@ export const Sahne = {
           if (i >= 0) {
             yak(i);
             if (i === o.dizi[k]) {
-              if (o.soz?.[k]) F.hud.quest(o.soz[k], o.ust || 'Ninni');
+              if (o.soz?.[k]) A.kart(o.soz[k], o.ust || 'Ninni');
               k++;
             }
           }

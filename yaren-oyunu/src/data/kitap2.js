@@ -14,6 +14,7 @@ import { KAF_EV } from '../world/yeni/kaf.js';
 import { NINNI } from './ani.js';
 import { TR } from './trainers.js';
 import { GUN } from '../world/gun.js';
+import { OZET, gorevEkle } from './gorev.js';
 import { ZINCIR, adimNo, zincir as kurZincir } from '../game/adim.js';
 import { esyaEkle, kisiEkle } from '../game/konuk.js';
 const { ada: AD, derin: DE, yayla: YA, kaf: KA } = YER2,
@@ -90,8 +91,7 @@ eklenti({
         duvar = null;
         akSis(F);
         if (F.W.akSis != null) F.W.apply();
-      }
-      else if ((duvar.t = (duvar.t || 0) - dt) < 0) {
+      } else if ((duvar.t = (duvar.t || 0) - dt) < 0) {
         duvar.t = 0.09;
         const q = (Math.random() * 2 - 1) * duvar.b,
           x = duvar.x + Math.sin(duvar.a) * q,
@@ -2057,7 +2057,10 @@ export function kitap2Adim(g) {
   const o = ONCE[id];
   if (o && !fl(o[0]) && q.no() >= o[1]) return null;
   const h = q.hedefi();
-  return h && g(q.metin(), h.z, h.x, h.y, AD_[id]);
+  const s = h && g(q.metin(), h.z, h.x, h.y, AD_[id]),
+    k = s && q.sayi();
+  if (k) s.k = k;
+  return s;
 }
 /** İkinci Kitap'ın neresindeyiz: 0-6 (bitince 6) */
 export const kitap2No = () => BOLUM.filter(fl).length;
@@ -2066,3 +2069,30 @@ ekle({
   sonra: g => kitap2Adim(g) || kayipFenerler(g),
   efsane: [...EFSANE.filter(e => !EFSANE2.includes(e)), ...EFSANE2],
 });
+// ---------- görev defteri: yeni efsaneler ve "Şimdiye dek" özeti
+gorevEkle(
+  ...EFSANE2.map(([k, t, z, x, y]) => ({
+    id: 'leg_' + k,
+    n: SPECIES[k].n,
+    kim: SPECIES[k].t,
+    grup: 'efsane',
+    alindi: () => fl({ ada: 'f_ada', derin: 'f_derin', kaf: 'f_kaf' }[z]),
+    t,
+    hedef: () => ({ z, x, y }),
+    odul: `${SPECIES[k].n} yarenin olur`,
+  })),
+);
+OZET.push(
+  {
+    t: "Yedi fener yanarken köye Ak Sis indi: kimse kızmıyor, kimse üzülmüyor, herkes birer birer unutuyordu. Nuri Dede'nin ikinci bardağının sahibini aramaya çıktın.",
+    if: () => fl('k2_koy'),
+  },
+  { t: "İmbat Adası'nda rüzgâr çanlarını uyandırdın. En eski çanın içinde ilk harfi buldun: V.", if: () => fl('f_ada') },
+  {
+    t: "Derin Şehir'de kaybolanları topladın, güneş ışığını avcunda taşıdın. İkinci harf: E. Çıkışta Aras seni korumak için Ak Sis'e girdi ve seni unuttu.",
+    if: () => fl('aras_unuttu'),
+  },
+  { t: "Bulut Yaylası'nda Aras'a kendi defterini okudun. Yenilgilerini hatırladı, sonra seni. Üçüncü harf: F.", if: () => fl('f_yayla') },
+  { t: "Kaf Dağı'nda, Unutuş'un karşısında son harfi dizdin ve adı söyledin: Vefa. On dört fener bir kere göz kırptı.", if: () => fl('f_kaf') },
+  { t: 'Vefa evine döndü. Çınarın altında iki bardak çay, ikisi de sıcak.', if: () => fl('son2') },
+);

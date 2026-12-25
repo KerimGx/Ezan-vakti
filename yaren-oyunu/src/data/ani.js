@@ -436,7 +436,7 @@ export const ANI = [
         sahteRenk: '#b0a48f',
         pusula: 1,
         goster: i =>
-          F.hud.quest(
+          A.kart(
             [
               '',
               'İzler küçük. Pabuçlarını ters bağlamış yine.',
@@ -447,7 +447,7 @@ export const ANI = [
             ][i] || 'İzler burada bitiyor.',
             'Karda iz',
           ),
-        yanildi: () => F.hud.quest('Bu bir tilkinin izi. Tilkiler vedalaşmaz.', 'Karda iz'),
+        yanildi: () => A.kart('Bu bir tilkinin izi. Tilkiler vedalaşmaz.', 'Karda iz'),
       });
       A.bak(kar, 'ben');
       A.bak('ben', kar);

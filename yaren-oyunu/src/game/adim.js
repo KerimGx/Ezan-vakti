@@ -185,6 +185,11 @@ export function zincir(q) {
       a = s.topla ? ` (${Object.keys(kay(q.id).k).length}/${s.topla.yer.length})` : '';
     return yazi(s.t) + a;
   };
+  /** toplanacak bir şey varsa [bulunan, toplam] */
+  q.sayi = () => {
+    const s = q.adim[Math.min(kay(q.id).a, N - 1)];
+    return s.topla ? [Object.keys(kay(q.id).k).length, s.topla.yer.length] : null;
+  };
   q.hedefi = () => hedefi(Math.min(kay(q.id).a, N - 1));
   q.no = () => Math.min(kay(q.id).a, N);
   if (!q.ana)

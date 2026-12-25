@@ -5,7 +5,7 @@ import { olay } from './eklenti.js';
 export const S = {};
 const KEY = 'yaren.kayit',
   SK = 'yaren.ayar';
-export const SET = { muz: 0.7, ses: 0.9, zor: 1, oto: 0, hiz: 1, grafik: 'oto', titre: 1, sol: 0 };
+export const SET = { muz: 0.7, ses: 0.9, zor: 1, oto: 0, hiz: 1, grafik: 'oto', titre: 1, kamera: 1, sol: 0 };
 const app = () => window.YarenApp;
 const put = (k, v) => {
   try {

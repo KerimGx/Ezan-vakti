@@ -610,7 +610,7 @@ an(
         ],
         pusula: 1,
         goster: i =>
-          F.hud.quest(
+          A.kart(
             [
               'İzler taze. Bir ayağı içe basıyor.',
               'Burada düşmüş. Kalkmış. Yine düşmüş.',

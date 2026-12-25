@@ -3,10 +3,12 @@ import * as THREE from 'three';
 import { G, damp, dampA } from '../core.js';
 import { Actor, modelInfo } from '../gfx/models.js';
 import { S, fl } from './state.js';
-import { suda } from '../data/species.js';
+import { SPECIES, suda } from '../data/species.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
   r = Math.random,
-  hyp = Math.hypot;
+  hyp = Math.hypot,
+  /** bu kadar saniye beklenirse yaren uyur */
+  UYKU = 32;
 export const Yoldas = {
   setFollow() {
     let c = S.team.find(q => q.hp > 0 && !suda(q.sp));
@@ -101,6 +103,19 @@ export const Yoldas = {
       R = f.a.radius;
     return t > -R && t < L + 0.5 && y < R + 0.35 + t * 0.3;
   },
+  /** kahraman suya girince kıyıda bekler; çok uzaklaşırsa cesaretini toplayıp geçer. Su, kuş, uçan ve süzülen yarenler aldırmaz */
+  suKiyi(f, d) {
+    const W = this.W;
+    if (!W.Z.water || W.Z.indoor) return false;
+    if (f.kuru === undefined) f.kuru = /quad|biped|hop|serpent|snail/.test(f.a.anim.plan) && !SPECIES[f.sp].el.includes('su');
+    if (!f.kuru || W.depth(this.p.x, this.p.z) < 0.17) {
+      f.gec = 0;
+      return false;
+    }
+    if (d > 6.2) f.gec = 1;
+    const a = Math.atan2(this.p.x - f.p.x, this.p.z - f.p.z);
+    return !f.gec && W.depth(f.p.x, f.p.z) < 0.17 && W.depth(f.p.x + Math.sin(a) * 0.55, f.p.z + Math.cos(a) * 0.55) > 0.12;
+  },
   fol(dt) {
     const f = this.follow;
     if (!f) return;
@@ -142,7 +157,8 @@ export const Yoldas = {
       f.p.copy(L[Math.max(0, L.length - 5)] || p);
       L.splice(0, L.length - 5);
     }
-    const Y = this.camFix || d > 14 ? null : this.yanYer(f, gap, dt);
+    const kiyi = this.suKiyi(f, d),
+      Y = kiyi ? { v: 0 } : this.camFix || d > 14 ? null : this.yanYer(f, gap, dt);
     if (Y) {
       if (L.length > 4) L.splice(0, L.length - 4);
       v = Y.v;
@@ -161,7 +177,7 @@ export const Yoldas = {
         f.p.x = m.x;
         f.p.z = m.z;
       }
-      if (v > 0.3 || this.spd < 0.3)
+      if (v > 0.3 || kiyi || this.spd < 0.3)
         f.a.rotation.y = dampA(
           f.a.rotation.y,
           v > 0.6 && this.spd > 0.5 ? Math.atan2(Math.sin(a) + Math.sin(this.ry) * 1.5, Math.cos(a) + Math.cos(this.ry) * 1.5) : a,
@@ -188,18 +204,21 @@ export const Yoldas = {
     this.dinle(f, dt);
     f.a.update(dt);
   },
-  /** yoldaş bir süre durunca oturur, keyfi yerindeyse sevinir */
+  /** yoldaş bir süre durunca oturur, keyfi yerindeyse sevinir, mola uzarsa kıvrılıp uyur */
   dinle(f, dt) {
     const a = f.a.anim;
     a.speed = f.sp0 / 4.6;
-    if (f.sp0 > 0.08 || this.camFix) f.bek = 0;
-    else {
+    if (f.sp0 > 0.08 || this.camFix || this.folYer) {
+      if (f.bek > UYKU && !this.folYer) a.play('stretch');
+      f.bek = 0;
+    } else {
       f.bek = (f.bek || 0) + dt;
-      if (f.bek > 14 && r() < dt * 0.05 && !a.act) {
+      if (f.bek > 14 && f.bek < UYKU && r() < dt * 0.05 && !a.act) {
         a.play('happy');
         f.bek = 2;
       }
     }
-    a.otur = f.bek > 3.2 ? 1 : 0;
+    a.otur = f.bek > 3.2 && f.bek < UYKU ? 1 : 0;
+    a.sleep = f.bek > UYKU ? 1 : 0;
   },
 };

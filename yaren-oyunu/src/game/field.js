@@ -97,6 +97,7 @@ export const F = {
     this.kapiT = 1.1;
     this.camFix = null;
     this.hero = new Actor(o.ani?.hero || kilik());
+    if (!ic) this.hero.anim.zemin = (x, z) => W.height(x, z);
     this.hizA = null;
     sc.add(this.hero);
     this.spd = 0;
@@ -147,6 +148,8 @@ export const F = {
         menu: t => this.menu(t),
         action: () => this.action(),
         dost: () => !this.serbest && G.ark?.panel(),
+        gorev: () => !this.serbest && this.menu('gorev'),
+        iz: () => !this.serbest && this.izGoster(),
         busy: () => this.busy > 0 && !this.serbest,
         vakit: () => {
           if (!this.busy) this.run(() => this.namazPanel());
@@ -351,7 +354,9 @@ export const F = {
     const px = this.p.x + Math.sin(this.ry) * 0.5,
       pz = this.p.z + Math.cos(this.ry) * 0.5;
     for (const n of this.npcs) {
-      const d = hyp(n.x - px, n.z - pz);
+      // yan yana duran iki kişiden görevin kişisi öne geçer
+      const y = this.yon,
+        d = hyp(n.x - px, n.z - pz) - (y?.tip === 'yer' && hyp(y.x - n.x, y.z - n.z) < 1.2 ? 0.9 : 0);
       if (d < 1.9 && d < bd) {
         bd = d;
         b = { t: 'Konuş', ic: n.d.shop ? 'akce' : 'konus', n };
@@ -485,7 +490,7 @@ export const F = {
             k = n.mk.length > 1 ? 4.6 : 2.1;
           if (Math.abs(q) < 10 * R && s.y > y - k * R && s.y < y + 2.2 * R) s.y = y - k * R;
         }
-      e.style.display = s.v ? '' : 'none';
+      e.style.display = s.v && !(s.y < 8.4 * R && s.x < 33 * R) ? '' : 'none'; // görev kartının altında kalmasın
       e.style.left = s.x + 'px';
       e.style.top = s.y + 'px';
     }
@@ -572,14 +577,16 @@ export const F = {
       who = { n: t.n, m: t.m, pt: t.m === 'golge' ? 0.75 : t.m.startsWith('cocuk') ? 1.4 : 1 };
     if (fl('t_' + d.tr)) {
       if (d.after) await d.after(this.A);
-      else await say(who, t.post || t.win);
+      else await F.A.say(who, t.post || t.win);
       return;
     }
     if (d.pre) await d.pre(this.A);
-    else if (t.pre) await say(who, t.pre);
+    else if (t.pre) await F.A.say(who, t.pre);
     if (await this.A.duel(d.tr)) {
+      const odul = d.odul && this.A.odul(d.odul);
       if (d.post) await d.post(this.A);
-      else if (t.win) await say(who, t.win);
+      else if (t.win) await F.A.say(who, t.win);
+      odul?.();
       if (d.block) {
         const a = n.a,
           x0 = n.x;
@@ -972,6 +979,7 @@ export const F = {
     this.W.scene.remove(o);
     o.dispose();
     this.W.scene.add(a);
+    a.anim.zemin = o.anim.zemin;
     this.hero = a;
   },
   /** yolda gidip gelen yolcu: oyuncu yaklaşınca durup selam verir */

@@ -187,7 +187,7 @@ oda('o_dkahve', 'ada', 'Denizci Kahvesi', kapi(ADA_EV[1], -0.35, 2.78), { w: 10,
   K(W, [
     [M.tezgah(3, '#2f6f9f'), -2.7, -2, 0, [3.1, 0.85]],
     [M.raf(2.4, 1), -2.9, -3.4, 0, [2.5, 0.5]],
-    [Y.semaver(), -3.7, -2, 0.4, 0, { y: 0.95 }],
+    [Y.semaver(), -4.4, -1.6, 0.9, 0.42],
     [E.kahveTakim('#2f7fc0'), 1.2, -0.3, 0.4, 0.75],
     [E.kahveTakim('#e2874c'), 3.3, 1.5, -0.4, 0.75],
     [E.kahveTakim('#2f8f86'), -2.4, 1.2, 0.2, 0.75],
@@ -209,7 +209,7 @@ oda('o_dkahve', 'ada', 'Denizci Kahvesi', kapi(ADA_EV[1], -0.35, 2.78), { w: 10,
     [M.lamba('#ffd0b0'), -2.4, 1.0],
     [M.lamba(), 3.3, 1.3],
   ]);
-  E.duman(W, -3.7, 1.6, -2, '#ffffff', 0.35);
+  E.duman(W, -4.4, 1.9, -1.6, '#ffffff', 0.35);
 });
 // ---------------------------------------------------------------- Derin Şehir
 oda('o_mutfak', 'derin', 'Ortak Mutfak', kapi(MUTFAK, -0.8, 1.3), { w: 10.4, d: 8 }, 'tas', W => {
