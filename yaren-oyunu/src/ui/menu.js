@@ -70,7 +70,7 @@ export function openMenu(tab, F) {
       'menu',
       h(
         'div',
-        'tabs',
+        'tabs' + (TABS.filter(q => !q[3] || q[3]()).length > 7 ? ' cok' : ''),
         TABS.filter(q => !q[3] || q[3]()).map(([k, i, n]) => (tb[k] = tap(h('button', 'tab', icon(i), n), () => go(k)))),
       ),
       pg,
