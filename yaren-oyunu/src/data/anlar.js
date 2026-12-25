@@ -355,7 +355,7 @@ an({
       '* Rüzgâr sesini sana kadar getirdi. Kızgın değildi. Uykusuzdu.',
       'gece: Işık ne kadar çoksa, söndüğü gece o kadar karanlık olur. Bunu kimse çocuklara söylemiyor.',
     );
-    A.sfx('dalga');
+    A.sfx('su');
     await A.dagil(g, ['#4a3a6a', '#6a5a8a']);
     await A.konus('* Bir dalga geldi. Dalga çekildiğinde o da gitmişti.');
   },

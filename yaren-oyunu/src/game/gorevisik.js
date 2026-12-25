@@ -240,6 +240,8 @@ function bitenBak() {
     }
 }
 function seritBak() {
+  // konuşma başlarsa yazının üstünü kapatmaz
+  if (serit) serit.style.visibility = F.busy && !F.serbest ? 'hidden' : '';
   if (serit || !sira.length || F.busy) return;
   const q = sira.shift();
   serit = h('div', 'gbt', h('div', 'gbi', icon('ok')), h('div', '', h('small', '', 'Görev Tamamlandı'), h('b', '', q.n), h('div', 'odl', odulRozet(q.odul))));

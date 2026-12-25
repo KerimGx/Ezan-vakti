@@ -16,6 +16,7 @@ import './data/anlar.js';
 import './data/gonul.js';
 import './data/kitap2.js';
 import './data/yan2.js';
+import './data/posta.js';
 import './ui/hatira.js';
 import './game/sevme.js';
 import './game/gorevisik.js';

@@ -64,11 +64,8 @@ export function zincir(q) {
       set(q.id);
       for (const [k, n] of q.ver || []) A.give(k, n);
       if (q.akce) A.money(q.akce);
-      if (!q.ana) {
-        sfx('gorev');
-        toast(`${q.n} tamamlandı!`, icon('can'), null);
-      }
-      olay('gorev', { id: q.id });
+      // yan görevlerin kutlaması ve olayı game/gorevisik.js'te
+      if (q.ana) olay('gorev', { id: q.id });
       await q.bitince?.(A, F);
     },
     calis = i => async (A, F, n) => {
@@ -84,7 +81,8 @@ export function zincir(q) {
       if (i + 1 >= N) await bitir();
       else {
         const t = yazi(q.adim[i + 1].t);
-        if (t) A.quest(t);
+        // ana hikâye ve izlenen görev zaten görev kartında değişir
+        if (t && !q.ana && S.izle !== q.id) i ? toast(t, icon('gorev'), 'gorev') : A.quest(t);
       }
       F.save();
       F.refresh();

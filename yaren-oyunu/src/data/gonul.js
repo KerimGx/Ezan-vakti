@@ -341,7 +341,7 @@ zincir({
         await A.sirala({ baslik: "Usta Kaya'nın dört sözü", ipucu: 'Taş ustası önce ne yapar?', parca: ['Önce dinle,', 'sonra çiz,', 'sonra vur,', 'en son üfle.'] });
         for (let i = 0; i < 3; i++) {
           const g = await A.halka([34.6, -23.4, 1], '#ffd9a0', 0.95 - i * 0.12);
-          A.sfx(g > 1 ? 'celik' : 'hayir');
+          A.sfx(g > 1 ? 's_tas' : 'hayir');
           F.fx.emit({ kind: 'dust', n: 8, p: A.nokta(34.6, -23.2, 1), r: 0.3, sp: [0.4, 1.2], c: ['#e6c49c', '#c49a70'], s: [0.08, 0.2], life: 0.8, g: 2, add: false });
           await A.es(0.35);
         }
