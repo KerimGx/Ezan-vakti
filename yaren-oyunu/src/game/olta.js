@@ -608,6 +608,10 @@ export async function oltaAt(F, A, q) {
     S.seen[sp] = 1;
     S.n.tut = (S.n.tut || 0) + 1;
     S.tut = S.tut || {};
+    if (!S.tut[z] || S.tutTur?.[z]) {
+      const T = ((S.tutTur = S.tutTur || {})[z] = S.tutTur[z] || []);
+      if (!T.includes(sp)) T.push(sp);
+    }
     S.tut[z] = (S.tut[z] || 0) + 1;
     const kb = 1 + (SPECIES[sp].r < 0.6 ? 1 : 0) + (SPECIES[sp].b.reduce((x, y) => x + y) > 280 ? 2 : 0) + (ilk ? 3 : 0) + (rek ? 1 : 0);
     const sc = await kart(sp, sh, lv, cm, ilk, rek, kb);

@@ -70,6 +70,7 @@ window.yarenBack = () => {
   return 0;
 };
 window.yarenPause = on => {
+  if (on) window.__sinavDur?.();
   G.paused = !!on;
   duck(on);
   if (on && F.W && S.v && !F.busy) F.save();

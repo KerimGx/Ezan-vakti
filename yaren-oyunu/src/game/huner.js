@@ -1204,7 +1204,10 @@ export const hunerKur = (F, evre) => {
   return (HUNER[F.zone] || []).map(([t, x, z, ry, o], i) => {
     const id = F.zone + i,
       e = { id, t, x, z, ry, o, W, ev: evre != null ? Math.min(evre, bitis(t)) : H()[id] || 0, hafif: evre != null };
+    const n = [W.cols.length, W.boxes.length, W.scene.children.length];
     T[t].kur(F, e);
+    // engelin bütün parçaları: fener sınavı sürerken geçici olarak kenara alınır (sinav/arac.js)
+    e.par = [W.cols.slice(n[0]), W.boxes.slice(n[1]), W.scene.children.slice(n[2])];
     return e;
   });
 };
