@@ -1,13 +1,13 @@
 // Görüntü kalitesi: seçilen ya da ölçülen hıza göre
-import { Q } from './world/world.js';
+import { Q, World } from './world/world.js';
 import { SET, saveSettings } from './game/state.js';
 import { G } from './core.js';
 const L = [
-    { grass: 1100, shadow: 0, dpr: 0.75 },
-    { grass: 2200, shadow: 0, dpr: 1 },
-    { grass: 4000, shadow: 1024, dpr: 1.25 },
-    { grass: 6500, shadow: 1024, dpr: 1.6 },
-    { grass: 9000, shadow: 1536, dpr: 2 },
+    { grass: 0, shadow: 0, dpr: 0.75, far: 0.85, golgeR: 20, depo: 1 },
+    { grass: 1, shadow: 0, dpr: 1, far: 1, golgeR: 20, depo: 2 },
+    { grass: 2, shadow: 1024, dpr: 1.25, far: 1, golgeR: 22, depo: 3 },
+    { grass: 2, shadow: 1024, dpr: 1.6, far: 1, golgeR: 24, depo: 4 },
+    { grass: 3, shadow: 1536, dpr: 2, far: 1, golgeR: 26, depo: 4 },
   ],
   TOP = L.length - 1;
 let lv = 3,
@@ -19,7 +19,6 @@ const put = i => {
   lv = i;
   Object.assign(Q, L[i]);
   if (G.r) {
-    G.r.shadowMap.enabled = Q.shadow > 0;
     G.resize?.();
     G.onq?.();
   }

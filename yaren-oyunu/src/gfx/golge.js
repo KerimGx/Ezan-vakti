@@ -49,7 +49,13 @@ function kurHedef(n) {
     const d = new THREE.DepthTexture(n, n, THREE.UnsignedShortType);
     d.compareFunction = THREE.LessEqualCompare;
     d.minFilter = d.magFilter = THREE.LinearFilter;
-    return new THREE.WebGLRenderTarget(n, n, { format: THREE.RedFormat, depthTexture: d, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false });
+    return new THREE.WebGLRenderTarget(n, n, {
+      format: THREE.RedFormat,
+      depthTexture: d,
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter,
+      generateMipmaps: false,
+    });
   });
   boy = n;
   D.on = D.yap = null;
@@ -79,6 +85,7 @@ function vekil(o) {
 const kure = new THREE.Sphere();
 /** ışık uzayında alanın içinde mi */
 function icinde(m, o, geo, c, R) {
+  if (m.isInstancedMesh) return true;
   const s = m.boundingSphere || geo.boundingSphere;
   if (!s) return true;
   kure.copy(s).applyMatrix4(o.matrixWorld);

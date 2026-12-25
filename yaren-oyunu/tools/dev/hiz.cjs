@@ -5,7 +5,7 @@
 const path = require('path'),
   fs = require('fs'),
   http = require('http');
-const SEHIR = 'koy,ova,liman,orman,vadi,teras,magara,doruk,kale,bozkir,mekke,yol_teras,yol_bozkir,yol_kale,r_koy_1,savas:cayir,savas:kar';
+const SEHIR = 'koy,ova,liman,orman,vadi,teras,magara,doruk,kale,bozkir,mekke,ada,derin,yayla,kaf,yol_teras,yol_bozkir,yol_kale,o_dede,o_saray,savas:cayir,savas:kar';
 const yaz = (ad, L) => {
   const w = L[0].map((_, i) => Math.max(...L.map(r => String(r[i]).length)));
   console.log('\n' + ad);
@@ -22,7 +22,9 @@ if (process.argv[2] === '--kiyas') {
     ['gucgen', 'gölge üçgen b'],
     ['dolgu', 'dolgu'],
     ['cop', 'çöp KB'],
+    ['dom', 'DOM/kare'],
     ['enuzun', 'takılma ms'],
+    ['cpu', 'kare ms'],
     ['yuk', 'yükleme ms'],
   ];
   const T = [['bölge', ...K.map(k => k[1])]],
@@ -81,6 +83,13 @@ if (process.argv[2] === '--kiyas') {
       localStorage.setItem('yaren.kayit', JSON.stringify(k));
       localStorage.setItem('yaren.ayar', JSON.stringify({ hiz: 1, muz: 0, ses: 0, grafik: g }));
       window.__ilk = performance.now();
+      const f = WebGL2RenderingContext.prototype,
+        l = f.linkProgram;
+      window.__bagla = 0;
+      f.linkProgram = function (q) {
+        window.__bagla++;
+        return l.call(this, q);
+      };
     },
     [K, process.env.KAL || 'cok'],
   );
@@ -153,7 +162,7 @@ if (process.argv[2] === '--kiyas') {
           G = window.G,
           IN = window.__dev.IN,
           savas = z.startsWith('savas:') && z.slice(6),
-          med = L => L.sort((a, b) => a - b)[L.length >> 1],
+          med = L => L.sort((a, b) => a - b)[L.length >> 2],
           yuv = (x, n = 2) => +x.toFixed(n);
         document.querySelectorAll('#ui>.shade').forEach(e => e.remove());
         let R;
@@ -239,6 +248,17 @@ if (process.argv[2] === '--kiyas') {
         const h0 = performance.memory.usedJSHeapSize;
         adim(90, false);
         R.cop = yuv((performance.memory.usedJSHeapSize - h0) / 90 / 1024, 1);
+        // --- DOM: kare başına gerçekten değişen yazım sayısı ---
+        const mo = new MutationObserver(() => {});
+        mo.observe(document.body, { attributes: true, childList: true, characterData: true, subtree: true });
+        yer();
+        let dom = 0;
+        for (let i = 0; i < 60; i++) {
+          adim(1, false);
+          dom += mo.takeRecords().length;
+        }
+        mo.disconnect();
+        R.dom = yuv(dom / 60, 1);
         // --- çizim: dört yöne bakıp ortalama ---
         const I = G.r.info,
           sm = G.r.shadowMap,
@@ -253,6 +273,8 @@ if (process.argv[2] === '--kiyas') {
           gc += I.render.calls - c;
           gu += I.render.triangles - u;
         };
+        const kendi = I.golge; // oyunun kendi gölge geçişi varsa sayacı buradan
+        const TM = [];
         I.autoReset = false;
         const CZ = [];
         yer();
@@ -269,6 +291,11 @@ if (process.argv[2] === '--kiyas') {
             window.STEP(1 / 60, true);
             CZ.push(performance.now() - t);
             bitir();
+            TM.push(performance.now() - t);
+            if (kendi) {
+              gc += kendi.c;
+              gu += kendi.u;
+            }
             say.c += I.render.calls - gc;
             say.u += I.render.triangles - gu;
             say.gc += gc;
@@ -303,6 +330,8 @@ if (process.argv[2] === '--kiyas') {
         I.autoReset = true;
         Object.assign(R, {
           cizjs: yuv(med(CZ), 1),
+          cpu: yuv(TM.sort((a, b) => a - b)[TM.length >> 2], 1),
+          bagla: window.__bagla,
           cagri: Math.round(say.c / say.n),
           ucgen: Math.round(say.u / say.n / 1000),
           gcagri: Math.round(say.gc / say.n),
@@ -354,7 +383,7 @@ if (process.argv[2] === '--kiyas') {
   }
   await br.close();
   fs.writeFileSync(out, JSON.stringify(R));
-  const S = ['js', 'cizjs', 'cagri', 'ucgen', 'gcagri', 'gucgen', 'dolgu', 'cop', 'yuk', 'enuzun', 'doku', 'geo', 'prog', 'geoMB', 'yigin'];
+  const S = ['js', 'cizjs', 'cpu', 'cagri', 'ucgen', 'gcagri', 'gucgen', 'dolgu', 'cop', 'dom', 'yuk', 'enuzun', 'doku', 'geo', 'prog', 'bagla', 'geoMB', 'yigin'];
   yaz(`açılış ${R.acilis} ms · ${process.env.KLASOR || 'dist'} · ${process.env.KAL || 'cok'}`, [
     ['bölge', ...S],
     ...Object.entries(R.B).map(([z, r]) => [z, ...S.map(k => r[k])]),

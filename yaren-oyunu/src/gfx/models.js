@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { tekKare } from './kare.js';
 import { inflateSync } from 'fflate';
 import { toon } from './materials.js';
 import { faceAtlas } from './face.js';
@@ -159,11 +160,12 @@ export class Actor extends THREE.Group {
     this.B = Object.fromEntries(this.bones.map(b => [b.name, b]));
     this.add(this.bones[0]);
     this.updateMatrixWorld(true);
-    const sk = new THREE.Skeleton(this.bones);
+    const sk = tekKare(new THREE.Skeleton(this.bones));
     const mat = toon({ attr: 'acol', creature: 1 });
     this.mat = mat;
     this.body = new THREE.SkinnedMesh(g, mat);
     this.body.bind(sk, new THREE.Matrix4());
+    this.body.boundingSphere = g.boundingSphere; // yoksa ilk çizimde bütün köşeler gezilir
     this.body.castShadow = o.shadow !== false;
     this.body.receiveShadow = false;
     this.body.frustumCulled = o.cull !== false;
@@ -181,6 +183,7 @@ export class Actor extends THREE.Group {
       dm.depthWrite = false;
       this.face = new THREE.SkinnedMesh(d, dm);
       this.face.bind(sk, new THREE.Matrix4());
+      this.face.boundingSphere = d.boundingSphere;
       this.face.frustumCulled = this.body.frustumCulled;
       this.face.renderOrder = 1;
       this.add(this.face);

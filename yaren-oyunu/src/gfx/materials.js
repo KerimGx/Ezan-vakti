@@ -104,7 +104,10 @@ export function toon(o = {}) {
     ...(o.uniforms || {}),
   });
   const key =
-    'toon' + JSON.stringify([o.attr, !!o.map, o.sway, o.creature, o.key || 0, o.decal, o.flatN, o.zemin, o.dik, o.upN, o.noRim]) + (o.extraV || '').length + (o.extraF || '').length;
+    'toon' +
+    JSON.stringify([o.attr, !!o.map, o.sway, o.creature, o.key || 0, o.decal, o.flatN, o.zemin, o.dik, o.upN, o.noRim]) +
+    (o.extraV || '').length +
+    (o.extraF || '').length;
   const canli = !!o.creature,
     esya = !!o.attr && !canli && !o.zemin, // binalar, ağaçlar, eşya
     kosede = canli || o.dik; // gölge köşede: canlının bütünü için tek örnek, çimde yaprak başına
@@ -124,7 +127,7 @@ export function toon(o = {}) {
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-      ${o.attr ? 'vCol=vec4(pow(acol.rgb,vec3(2.2)),acol.a); vAux=aux;' : ''} ${esya ? 'vYer=yer*12.7;' : ''}
+      ${o.attr ? 'vCol=vec4(pow(acol.rgb,vec3(2.2)),acol.a); vAux=aux;' : ''} ${esya ? 'vYer=(1.-yer)*12.7;' : ''}
       ${o.decal ? 'float dc=dcell.y<.5?uCells.x:(dcell.y<1.5?uCells.y:0.); vDuv=vec2((dc+.02+duv.x*.96)/5.,1.-(dcell.x+1.-(.02+duv.y*.96))/uCells.z);' : ''}
       ${
         o.sway
@@ -160,13 +163,15 @@ export function toon(o = {}) {
       )
       .replace(
         '#include <lights_lambert_pars_fragment>',
-        THREE.ShaderChunk.lights_lambert_pars_fragment.replace(
-          'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',
-          // iki ton: belirgin ama yumuşak bir ışık sınırı, üstünde geniş bir geçiş. Sınırda gölge sıcak bir hatla erir
-          `float nl=dot(geometryNormal,directLight.direction);
+        THREE.ShaderChunk.lights_lambert_pars_fragment
+          .replace(
+            'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',
+            // iki ton: belirgin ama yumuşak bir ışık sınırı, üstünde geniş bir geçiş. Sınırda gölge sıcak bir hatla erir
+            `float nl=dot(geometryNormal,directLight.direction);
 	float dotNL=(.56*smoothstep(-.12,.2,nl)+.44*smoothstep(-.45,.95,nl))*gGol; gNL=dotNL;
 	float gec=4.*gGol*(1.-gGol);`,
-        ).replace('vec3 irradiance = dotNL * directLight.color;', 'vec3 irradiance = dotNL * directLight.color * mix(vec3(1.),vec3(1.16,.95,.8),gec*.55);'),
+          )
+          .replace('vec3 irradiance = dotNL * directLight.color;', 'vec3 irradiance = dotNL * directLight.color * mix(vec3(1.),vec3(1.16,.95,.8),gec*.55);'),
       )
       .replace(
         '#include <color_fragment>',

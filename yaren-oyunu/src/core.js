@@ -1,6 +1,8 @@
 // Çizici, ana döngü, zaman ve ara geçiş yardımcıları
 import * as THREE from 'three';
 import { Q } from './world/world.js';
+import { golgeKare, GOLGE } from './gfx/golge.js';
+import { KARE } from './gfx/kare.js';
 export const G = { t: 0, dt: 0, scene: null, cam: new THREE.PerspectiveCamera(44, 2, 0.1, 420), update: null, paused: false, speed: 1, shake: 0, don: 0 };
 const jobs = new Set();
 /** süre boyunca f(k) çağırır (k 0→1), bitince çözülür */
@@ -23,9 +25,10 @@ export const dampA = (a, b, l, dt) => {
 export function initCore(canvas) {
   const r = (G.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', stencil: false }));
   r.toneMapping = THREE.NoToneMapping;
-  r.shadowMap.enabled = true;
-  r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.shadowMap.enabled = false; // gölgeler gfx/golge.js'te
   r.info.autoReset = true;
+  r.info.golge = GOLGE;
+  r.debug.checkShaderErrors = !!window.__manual;
   const size = (G.resize = () => {
     const w = innerWidth,
       h = innerHeight;
@@ -82,11 +85,26 @@ export function step(raw, draw = true) {
     if (G.shake > 0.001) {
       sv.set((Math.random() - 0.5) * G.shake, (Math.random() - 0.5) * G.shake, 0).applyQuaternion(G.cam.quaternion);
       G.cam.position.add(sv);
-      G.r.render(G.scene, G.cam);
+      ciz();
       G.cam.position.sub(sv);
       G.shake *= Math.exp(-7 * raw);
-    } else G.r.render(G.scene, G.cam);
+    } else ciz();
   }
+}
+/** bir kare: dünya matrisleri tek kez hesaplanır, gölge ve asıl çizim onları paylaşır */
+function ciz() {
+  const s = G.scene,
+    W = s.userData.W;
+  KARE.n++;
+  s.updateMatrixWorld();
+  G.cam.updateMatrixWorld();
+  if (W) {
+    W.ayikla(G.cam);
+    golgeKare(G.r, W, G.cam, Q);
+  }
+  s.matrixWorldAutoUpdate = false;
+  G.r.render(s, G.cam);
+  s.matrixWorldAutoUpdate = true;
 }
 /** dünya noktasını ekran pikseline çevirir */
 export function toScreen(p, out = {}) {
