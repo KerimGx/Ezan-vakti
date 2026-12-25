@@ -14,7 +14,7 @@ import { ITEMS } from '../data/items.js';
 import { reisEkle } from './reissahne.js';
 import { S, SET, buzz, see, addYaren, kilik } from './state.js';
 import { h, html, add, icon, elIcon, itIcon, pic, tap, btn, root, show } from '../ui/dom.js';
-import { ring } from '../ui/ring.js';
+import { ring, yerBul } from '../ui/ring.js';
 import { strike, aura, burst, LOOK, charge } from './moveanim.js';
 import { sfx, music, cry } from '../audio.js';
 import { pickYaren, learnDialog } from '../ui/pick.js';
@@ -93,6 +93,8 @@ export class BattleScene {
     }
     if (!L.length) return;
     const oran = G.cam.aspect || 2;
+    // başı ekrandan taşacak kadar uzunsa yazı ve kartların altında kalacak yere dek indirilir
+    let sin = 0.94;
     for (let i = 0; i < 60; i++) {
       const dx = c.l.x - c.p.x,
         dy = c.l.y - c.p.y,
@@ -122,8 +124,13 @@ export class BattleScene {
           yan = Math.max(yan, en / (z * f * oran));
         }
       }
-      const tas = ust - 0.94;
-      if (tas <= 0 && yan < 1.02) break;
+      if (!i) sin -= Math.min(0.36, Math.max(0, ust - 0.94) * 1.5);
+      const tas = ust - sin;
+      if (tas <= 0 && yan < 1.02) {
+        // indirilen baş rakip kartının altında kalmasın: sahne azıcık sola alınır
+        if (s == null && i) ((c.p.x += (0.94 - sin) * 1.3), (c.l.x += (0.94 - sin) * 1.3));
+        break;
+      }
       if (tas > 0 && alt - tas > -0.8) c.l.y += Math.max(0.01, tas * der * f * 0.7);
       else {
         // geri çekil: baktığı yönün tersine
@@ -376,30 +383,8 @@ export class BattleScene {
       e = h('div', 'num ' + c, t);
     if (sub) e.append(h('small', '', sub));
     this.el.append(e);
-    this.yerBul(e, p.x + (Math.random() - 0.5) * 24, p.y);
+    yerBul(e, p.x + (Math.random() - 0.5) * 24, p.y);
     setTimeout(() => e.remove(), 1100);
-  }
-  /** uçuşan yazı ekranda kalır ve öteki yazıların üstüne binmez: boş yer bulana dek yukarı ya da aşağı kayar */
-  yerBul(e, x, y) {
-    const w = e.offsetWidth / 2 + 4,
-      b = e.offsetHeight,
-      W = this.el.clientWidth,
-      Y = this.el.clientHeight,
-      L = [...document.querySelectorAll('.num,.grade')]
-        .filter(q => q !== e)
-        .map(q => [parseFloat(q.style.left), parseFloat(q.style.top), q.offsetWidth / 2, q.offsetHeight]),
-      sinir = v => Math.max(b * 1.3 + Y * 0.04, Math.min(Y * 0.72, v));
-    x = Math.max(w, Math.min(W - w, x));
-    let en = sinir(y);
-    for (const k of [0, 1, -1, 2, -2, 3, -3]) {
-      const v = sinir(y + k * 16 * Math.max(1, b / 32));
-      if (L.every(q => Math.abs(q[0] - x) > q[2] + w || Math.abs(q[1] - v) > (q[3] + b) * 0.52)) {
-        en = v;
-        break;
-      }
-    }
-    e.style.left = x + 'px';
-    e.style.top = en + 'px';
   }
   /** oyuncu seçimi */
   choose(b) {
