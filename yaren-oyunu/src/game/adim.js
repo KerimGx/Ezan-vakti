@@ -162,8 +162,8 @@ export function zincir(q) {
         }),
       );
     }
-    if (s.yer)
-      an({
+    if (s.yer) {
+      const a = {
         id: `${q.id}_${i}`,
         z: s.yer[0],
         yer: [s.yer[1], s.yer[2]],
@@ -174,7 +174,20 @@ export function zincir(q) {
         tekrar: 1,
         soguk: 1,
         do: async (A, F, K) => do_(A, F, K),
+      };
+      an(a);
+      // vazgeçip yerinde kalan oyuncu düğmeyle yeniden başlatır
+      esyaEkle(s.yer[0], {
+        id: `${q.id}_${i}_y`,
+        x: s.yer[1],
+        z: s.yer[2],
+        r: (s.yer[3] || 4) * 0.9,
+        t: 'Hazırım',
+        ic: 'ok',
+        if: () => aktif(i) && !!a.sus,
+        do: async () => void (a.sus = 0),
       });
+    }
   });
   /** şu anki adımın cümlesi ve yeri */
   q.metin = () => {

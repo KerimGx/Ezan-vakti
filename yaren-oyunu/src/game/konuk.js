@@ -80,7 +80,16 @@ const kur = () => {
       if (ok && !k)
         D.K.set(
           q,
-          q.gor.map(([w, x, z, o]) => Sahne.kisi(w, x, z, { ...o, kal: 1 })),
+          q.gor.map(([w, x, z, o]) => {
+            const n = Sahne.kisi(w, x, z, { ...o, kal: 1 });
+            // vazgeçip yanında kalan oyuncu konuşunca sahne yeniden başlar
+            n.d.mark = () => (q.sus ? 'unlem' : null);
+            n.d.talk = async () => {
+              q.sus = 0;
+              if (D) D.t = 0;
+            };
+            return n;
+          }),
         );
       else if (!ok && k) {
         for (const n of k) Sahne.sil(n);
@@ -113,6 +122,7 @@ const kur = () => {
       for (const n of K) if (!n.gitti) Sahne.sil(n);
       for (const n of G) if (n.a) n.a.visible = true;
     });
+    if (q.sus && F.W) F.refresh();
     F.save();
   };
 eklenti({
