@@ -53,6 +53,8 @@ export class Sinav extends Arac {
     this.yen = 0;
     this.yanlis = 0;
     this.zor = o.zor ?? [0.55, 1, 1.25][SET.zor] ?? 1;
+    this.kol = o.kol || 0; // kaçıncı hazırlık adımı
+    this.o = o;
     this.rnd = rng(o.tohum ?? ((Math.random() * 1e5) | 0) + 1);
     this.yar = o.yar === undefined ? yarBul(t.yar?.el) : o.yar;
     this.yk = this.yar ? 1 : 0;
@@ -226,6 +228,10 @@ export class Sinav extends Arac {
   kahraman(ad) {
     if (!this.hizli) F.hero.anim.play(ad);
   }
+  /** kahramanın duruşu (siper, tasi, cek...); null bırakır */
+  durus(ad) {
+    if (!this.hizli && F.hero.anim.pose !== ad) F.hero.anim.pose = ad;
+  }
   ses(n, o) {
     if (!this.hizli) sfx(sesVar(n) ? n : YEDEK[n] || n, o);
   }
@@ -333,7 +339,7 @@ export class Sinav extends Arac {
     document.addEventListener('visibilitychange', this.gizli);
     this.el = h(
       'div',
-      'snv' + (SET.sol ? ' sol' : ''),
+      'snv' + (SET.sol ? ' sol' : '') + (t.hafif ? ' hf' : ''),
       h('div', 'sk'),
       h('div', 'su', icon(t.canIc, 'sc'), h('div', 'bar', this.gb), this.gn, this.gx, this.gs, this.gy),
       this.gm,
@@ -419,13 +425,13 @@ export class Sinav extends Arac {
       h(
         'div',
         'panel modal',
-        h('h2', '', 'Sınav bekliyor'),
-        h('p', '', 'Nefeslen, acele yok. Bırakırsan düelloyu yeniden yapman gerekmez.'),
+        h('h2', '', this.t.hafif ? this.t.ad : 'Sınav bekliyor'),
+        h('p', '', this.t.hafif ? this.t.birak : 'Nefeslen, acele yok. Bırakırsan düelloyu yeniden yapman gerekmez.'),
         h(
           'div',
           'row',
           btn('gold', 'Devam et', () => kapa()),
-          btn('soft', 'Ara noktadan', () => kapa('yeniden')),
+          btn('soft', this.t.hafif ? 'Baştan' : 'Ara noktadan', () => kapa('yeniden')),
           btn('red', 'Bırak', () => kapa('birak')),
         ),
       ),
@@ -438,7 +444,7 @@ export class Sinav extends Arac {
     const W = this.W;
     this.once = { x: F.p.x, z: F.p.z, ry: F.ry, lit: W.lit, d: F.cam.d, pitch: F.cam.pitch, yaw: F.cam.yaw, saat: GUN.h };
     if (!this.hizli) {
-      if (W.lit) {
+      if (W.lit && !this.t.hafif) {
         W.wave = null;
         W.setLit(false);
       }
@@ -487,6 +493,7 @@ export class Sinav extends Arac {
     GUN.h = o.saat;
     F.hud.yuru(0);
     if (!ok || !this.t.kal) this.yerineDon();
+    if (this.t.hafif) return;
     if (o.lit) tekrar && ok ? W.ignite() : W.setLit(true);
     else if (!W.lit) W.setLit(false);
   }
@@ -761,6 +768,60 @@ export async function sinavOyna(f, o = {}) {
   if (son !== 'basar' || o.tekrar) F.muzik();
   if (son !== 'basar' || o.tekrar) save();
   return { ok: son === 'basar', y: E.y };
+}
+/** hazırlık adımı: kartsız, yıldızsız, kaybı olmayan küçük bölüm → true bitti, false bırakıldı */
+export async function hafifOyna(f, kol = 0, o = {}) {
+  const t = SINAV[f];
+  if (!t || AKT || (t.z && t.z !== F.zone)) return true;
+  closeDialog();
+  cine(false);
+  const E = new Sinav(t, { ...o, kay: {}, kol });
+  await fade(1);
+  AKT = window.__sinav = E;
+  let ok = false;
+  try {
+    E.arayuz();
+    F.hud.yuru(1);
+    E.kur();
+    E.basla(0);
+    if (!F.camFix) F.snap();
+    window.__menuClose = () => E.duraklat();
+    E.acikMi = 1;
+    await fade(0);
+    for (;;) {
+      if (F.W !== E.W) break;
+      const r = await E.tur();
+      E.birak();
+      ok = r === 'basar';
+      if (ok) {
+        await wait(0.8);
+        break;
+      }
+      if (r === 'birak' || r === 'iptal') break;
+      if (r === 'yenil') {
+        E.yen++;
+        E.kahraman('scared');
+        E.ses('fener_son');
+        E.soyle(E.yen >= 3 ? 'Yarenin yetişti!' : t.sonuk || 'Bir daha!', E.yen >= 3 ? 'i' : 'k');
+        F.hud.stop();
+        await wait(1.1);
+        if ((ok = E.yen >= 3)) break; // üçüncüde yarenin tamamlar
+      }
+      await fade(1);
+      E.basla(0);
+      if (!F.camFix) F.snap();
+      await fade(0);
+    }
+  } catch (e) {
+    console.error(e);
+  }
+  if (F.W === E.W) {
+    await fade(1);
+    E.bitir(ok);
+    await fade(0);
+  } else E.bitir(false);
+  AKT = window.__sinav = null;
+  return ok;
 }
 eklenti({
   hiz: (v, F, dt) => (AKT ? AKT.hiz(dt) : v),

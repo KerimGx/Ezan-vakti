@@ -382,7 +382,91 @@
     if (d.gor < P.dus) return dur();
     git(E, P.g.x - S(P.g.a) * 0.9, P.g.z - C(P.g.a) * 0.9, 0.1, P.hiz);
   };
-  window.SB = { yolBul: window.__sinavlar.yolBul, acik: window.__sinavlar.acik, BOT, PROF, git, yon, dur, bas, karar, yolda, fark, g, IN };
+  // ---- hazırlık adımları ----
+  BOT.h_mesale = (E, P) => {
+    const d = E.d;
+    IN.y = 0;
+    if (d.f === 'sakin') {
+      IN.x = 0;
+      bas(E, 1);
+      return;
+    }
+    if (karar(P, E, d.f === 'haber' ? 'h' + E.sure.toFixed(0) * 0 + d.yon : 'h' + 0 + d.yon)) IN.x = P.kh && d.f === 'haber' ? 0 : d.yon;
+    bas(E, d.sip || d.f === 'haber' ? 1 : 0);
+  };
+  BOT.h_iz = (E, P) => {
+    const d = E.d,
+      q = yolda(d.L, (d.u || 0) + 1.6),
+      c = d.C.find(c => Math.abs(c.u - (d.u || 0)) < 0.8 && !c.g);
+    if (c) {
+      c.g = 1;
+      if (r() < P.hata * 3) P.sp = c;
+    }
+    if (P.sp) {
+      if (P.sp.b) P.sp = null;
+      else if (P.t0 == null) P.t0 = E.zaman;
+      else if (E.zaman - P.t0 > 6) P.sp = P.t0 = null;
+    }
+    if (P.sp) return void git(E, P.sp.x + S(P.sp.a) * (P.sp.m - 1), P.sp.z + C(P.sp.a) * (P.sp.m - 1), 0.2, P.hiz);
+    git(E, q[0], q[1], 0.2, P.hiz);
+  };
+  BOT.h_kova = (E, P) => {
+    const d = E.d,
+      q = yolda(d.L, (d.u || 0) + 1.7),
+      q2 = yolda(d.L, (d.u || 0) + 3),
+      k = d.K.find(k => !k.ok && k.u > (d.u || 0) - 0.3),
+      a = Math.abs(fark(Math.atan2(q2[0] - q[0], q2[1] - q[1]), F.ry));
+    const y = (k && k.u - d.u < 1.3) || d.w > 0.3 || a > 0.7;
+    if (y !== P.y0) {
+      P.y0 = y;
+      P.yt = E.zaman + P.tep * 0.7;
+    }
+    if (E.zaman > P.yt) bas(E, y ? 1 : 0);
+    git(E, q[0], q[1], 0.2, P.hiz);
+  };
+  const M = {
+    tas: (O, P) => {
+      if (O.son || O.t < (P.mt || 0)) return;
+      P.mt = O.t + 0.5 + P.tep * 1.5;
+      if (O.es && r() > P.hata) return;
+      const V = O.T.map((t, k) => k).filter(k => O.T[k].var),
+        B = V.filter(k => O.bos(k));
+      O.cek(r() < P.hata * 1.6 ? V[(r() * V.length) | 0] : B[0]);
+    },
+    dalis: (O, P) => {
+      if (O.son) return;
+      const asagi = !O.inci,
+        b = O.B.filter(b => (asagi ? b.y > O.y + 8 : b.y < O.y - 8)).sort((a, c) => (asagi ? a.y - c.y : c.y - a.y))[0],
+        u = b ? Math.abs(b.y - O.y) : 99,
+        gir = !b || (!b.on && b.f > (u + 14) / 50 + 0.1 - P.hata);
+      let tut = asagi;
+      if (b && u < 26 && u > 13 && !gir) tut = asagi ? O.y < b.y - 20 : O.y < b.y + 20;
+      if (!P.mt || O.t > P.mt) {
+        P.mt = O.t + 0.05 + P.tep * 0.2;
+        tut ? O.bas() : O.birak();
+      }
+    },
+    ezgi: (O, P) => {
+      if (O.f !== 'sen' || O.son) return void (P.mt = O.t + P.tep + 0.3);
+      if (O.t < P.mt) return;
+      P.mt = O.t + 0.35 + P.tep;
+      O.sec(r() < P.hata * 0.6 ? (r() * 4) | 0 : O.E[O.j]);
+    },
+    can: (O, P) => {
+      if (O.son) return;
+      if (P.v0 !== O.h) {
+        P.v0 = O.h;
+        P.kay = g() * P.sap * 0.9;
+        P.mt = O.t + P.tep + 0.3;
+      }
+      if (O.t > P.mt && Math.abs(O.a - O.h - P.kay) < 0.06) {
+        O.bas();
+        P.kay = g() * P.sap * 0.9;
+        P.mt = O.t + 0.4;
+      }
+    },
+  };
+  window.SB = { M, yolBul: window.__sinavlar.yolBul, acik: window.__sinavlar.acik, BOT, PROF, git, yon, dur, bas, karar, yolda, fark, g, IN };
   SB.oyna = (E, P, dt) => BOT[E.t.f]?.(E, P, dt);
   /** görüntüsüz n deneme: { ilk: ilk denemede geçme oranı, uc: üç denemede geçme, sure, hata, yildiz } */
   SB.olc = (f, prof, n, o = {}) => {

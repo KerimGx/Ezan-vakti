@@ -11,3 +11,4 @@ import './orman.js';
 import './bozkir.js';
 import './tas.js';
 export * from './cekirdek.js';
+export { hazirlik } from './hazirlik.js';

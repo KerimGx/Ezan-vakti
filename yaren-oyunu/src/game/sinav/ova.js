@@ -112,10 +112,8 @@ sinavEkle('f_ova', {
     // siper duruşu
     const sip = E.basili;
     E.yalnizDon = sip;
-    if (sip && !d.sip0) {
-      E.kahraman('guard');
-      E.ses('tik');
-    }
+    if (sip && !d.sip0) E.ses('tik');
+    E.durus(sip ? 'siper' : null);
     d.sip0 = sip;
     // rüzgâr düzeni: sakin → uyarı → esinti (sonraki bölümlerde yön değiştiren ikinci esinti)
     d.t -= dt;

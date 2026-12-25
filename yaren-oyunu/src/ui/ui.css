@@ -190,6 +190,7 @@ h1,h2,h3,.disp{font-family:Lemonada,serif;font-weight:700;margin:0;line-height:1
 .snv .snt{pointer-events:auto}
 .snv .snt.none{pointer-events:none!important}
 .snv.sol .snt{right:auto;left:calc(var(--sl) + 1.4rem)}
+.snv.hf .sn{display:none}.snv.hf.az .sk{opacity:0}
 .snk{width:min(40rem,88vw);padding:1.1rem 1.7rem}
 .snk .sb{display:flex;align-items:center;gap:.9rem;text-align:left}
 .snk .sb small{color:var(--ink2);font:700 .95rem Nunito,sans-serif}

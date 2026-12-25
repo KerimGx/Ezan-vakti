@@ -155,6 +155,10 @@ export class Arac {
     m.material.vertexColors = true;
     return this.kat(m);
   }
+  /** kendi biçimin: araziye oturan ağ */
+  zemin(g, m) {
+    return this.kat(new Zemin(this.W, g, m));
+  }
   /** zeminde yön oku (+z'ye bakar) */
   ok(s, c = '#ffe08a', o = {}) {
     const g = new THREE.BufferGeometry();

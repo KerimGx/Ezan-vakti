@@ -23,7 +23,7 @@ import { VK, abdestBoz, bekleSaat, kildi } from './vakit.js';
 import { savas } from './yaban.js';
 import { olay } from './eklenti.js';
 import { F } from './field.js';
-import { sinavKayit, sinavOyna } from './sinav/index.js';
+import { hazirlik, sinavKayit, sinavOyna } from './sinav/index.js';
 import { toren } from './sinav/toren.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
   r = Math.random,
@@ -462,6 +462,8 @@ export const A = (F.A = {
     await A.say(P.dede, "Doğu kapısı Gelincik Ovası'na açılır. Fener Taşı görürsen mutlaka dokun; dinlenirsin.");
     F.save();
   },
+  /** hazırlık adımının küçük oyunu (sinav/hazirlik.js) → bitti mi? */
+  hazirlik,
   async light(pos) {
     F.camFix = null;
     const y = F.W.height(...pos),

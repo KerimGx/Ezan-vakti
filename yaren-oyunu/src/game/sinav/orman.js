@@ -39,7 +39,7 @@ const DUR = [
     [0, 38],
   ],
 ];
-const kokGeo = () => {
+export const kokGeo = () => {
   const g = new Geo();
   for (let j = 0; j < 3; j++) {
     let a = null;
