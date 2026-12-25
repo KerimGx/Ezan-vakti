@@ -1,2 +1,24 @@
-const { chromium } = require('playwright'); const { build } = require('esbuild'); const path = require('path');
-(async () => { const [, , out, names = '', cols = '6', cell = '300', opt = '{}'] = process.argv; const root = path.join(__dirname, '../..'); const { serve } = await import('./serve.mjs'); const s = await serve(root); const b = await build({ entryPoints: [path.join(__dirname, 'viewer.js')], bundle: true, write: false, format: 'iife' }); const br = await chromium.launch(); const o = JSON.parse(opt); const p = await br.newPage({ viewport: { width: cols * cell, height: 900 } }); p.on('console', m => /error|warn/i.test(m.type()) && console.log(m.type(), m.text().slice(0, 1500))); p.on('pageerror', e => console.log('ERR', e.message)); await p.goto('http://localhost:' + s.address().port + '/'); await p.addScriptTag({ content: b.outputFiles[0].text }); const n = await p.evaluate(([n, c, s, o]) => shots(n, c, s, o), [names || null, +cols, +cell, o]); console.log(n.join(' ')); const el = await p.$('canvas'); await el.screenshot({ path: out }); await br.close(); s.close(); process.exit(0); })();
+const { chromium } = require('playwright');
+const { build } = require('esbuild');
+const path = require('path');
+(async () => {
+  const [, , out, names = '', cols = '6', cell = '300', opt = '{}'] = process.argv;
+  const root = path.join(__dirname, '../..');
+  const { serve } = await import('./serve.mjs');
+  const s = await serve(root);
+  const b = await build({ entryPoints: [path.join(__dirname, 'viewer.js')], bundle: true, write: false, format: 'iife' });
+  const br = await chromium.launch();
+  const o = JSON.parse(opt);
+  const p = await br.newPage({ viewport: { width: cols * cell, height: 900 } });
+  p.on('console', m => /error|warn/i.test(m.type()) && console.log(m.type(), m.text().slice(0, 1500)));
+  p.on('pageerror', e => console.log('ERR', e.message));
+  await p.goto('http://localhost:' + s.address().port + '/');
+  await p.addScriptTag({ content: b.outputFiles[0].text });
+  const n = await p.evaluate(([n, c, s, o]) => shots(n, c, s, o), [names || null, +cols, +cell, o]);
+  console.log(n.join(' '));
+  const el = await p.$('canvas');
+  await el.screenshot({ path: out });
+  await br.close();
+  s.close();
+  process.exit(0);
+})();

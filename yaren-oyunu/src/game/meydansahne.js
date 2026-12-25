@@ -93,7 +93,7 @@ export class MeydanSahne extends BattleScene {
   }
   // --- kurulum ---
   async run() {
-    const W = (this.W = new World(this.arena, { arena: true })),
+    const W = (this.W = World.al(this.arena, { arena: true })),
       sc = W.scene,
       ko = (a, x, z, ry) => {
         a.position.set(x, W.height(x, z), z);

@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { Q } from './world/world.js';
 import { golgeKare, GOLGE } from './gfx/golge.js';
-import { KARE } from './gfx/kare.js';
+import { kareBas } from './gfx/kare.js';
 export const G = { t: 0, dt: 0, scene: null, cam: new THREE.PerspectiveCamera(44, 2, 0.1, 420), update: null, paused: false, speed: 1, shake: 0, don: 0 };
 const jobs = new Set();
 /** süre boyunca f(k) çağırır (k 0→1), bitince çözülür */
@@ -95,9 +95,9 @@ export function step(raw, draw = true) {
 function ciz() {
   const s = G.scene,
     W = s.userData.W;
-  KARE.n++;
-  s.updateMatrixWorld();
   G.cam.updateMatrixWorld();
+  kareBas(G.cam);
+  s.updateMatrixWorld();
   if (W) {
     W.ayikla(G.cam);
     golgeKare(G.r, W, G.cam, Q);

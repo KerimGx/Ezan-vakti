@@ -67,6 +67,14 @@ const { chromium } = require('playwright'),
         if (z.startsWith('savas:')) {
           window.S.saat = ilkSaat;
           window.STEP(1 / 60, false);
+          if (!F.groups.length) {
+            let b = 0;
+            F.load('ova', null, { noenter: 1, nosave: 1, nofade: 1 }).then(() => (b = 1));
+            while (!b) {
+              window.STEP(1 / 20, false);
+              await new Promise(r => setTimeout(r, 4));
+            }
+          }
           F.W.Z.arena = z.slice(6);
           if (!F.wild.length)
             F.spawnWild(

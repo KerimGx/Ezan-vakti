@@ -15,19 +15,18 @@ const segD = (x, z, a, b) => {
   return Math.sqrt(px * px + pz * pz);
 };
 let sT = 0;
-/** kırık çizginin noktaya uzaklığı; uzak parçalar çemberinden elenir. sQ en yakın parça, sT onun üstündeki yer */
+/** kırık çizginin noktaya uzaklığı (en çok L); yalnız aday parçalara bakılır. sQ en yakın parça, sT onun üstündeki yer */
 let sQ = 0;
 const yakinParca = (o, x, z, L) => {
-  const s = o.s;
-  let b = L;
+  const P = o.pts,
+    A = o.aday,
+    n = o.an;
+  let b = L,
+    t = 0;
   sQ = -1;
-  let t = 0;
-  for (let q = 0, k = 0; k < s.length; q++, k += 3) {
-    const dx = x - s[k],
-      dz = z - s[k + 1],
-      m = b + s[k + 2];
-    if (dx * dx + dz * dz >= m * m) continue;
-    const d = segD(x, z, o.pts[q], o.pts[q + 1]);
+  for (let i = 0; i < n; i++) {
+    const q = A[i],
+      d = segD(x, z, P[q], P[q + 1]);
     if (d < b) {
       b = d;
       sQ = q;
@@ -37,18 +36,30 @@ const yakinParca = (o, x, z, L) => {
   sT = t;
   return b;
 };
-const cember = o => {
-  const n = o.pts.length - 1,
-    s = (o.s = new Float64Array(n * 3));
+/** merkezi (x, z), yarıçapı R olan karenin hiçbir noktasına en yakın olamayacak parçalar elenir */
+const adaylar = (o, x, z, R) => {
+  const P = o.pts,
+    n = P.length - 1,
+    D = o.uz || (o.uz = new Float64Array(n)),
+    A = o.aday || (o.aday = new Uint16Array(n));
+  let m = 1e9,
+    k = 0;
   for (let q = 0; q < n; q++) {
-    const a = o.pts[q],
-      b = o.pts[q + 1];
-    s[q * 3] = (a[0] + b[0]) / 2;
-    s[q * 3 + 1] = (a[1] + b[1]) / 2;
-    s[q * 3 + 2] = Math.hypot(a[0] - b[0], a[1] - b[1]) / 2 + 1e-6;
+    const d = (D[q] = segD(x, z, P[q], P[q + 1]));
+    if (d < m) m = d;
   }
-  return o;
+  m += 2 * R + 1e-6;
+  for (let q = 0; q < n; q++) if (D[q] <= m) A[k++] = q;
+  o.an = k;
 };
+const ara = [0, 0, 0],
+  /** renk karışımı, yeni dizi açmadan: o ← a ile b */
+  kat = (o, a, b, t) => {
+    o[0] = a[0] + (b[0] - a[0]) * t;
+    o[1] = a[1] + (b[1] - a[1]) * t;
+    o[2] = a[2] + (b[2] - a[2]) * t;
+    return o;
+  };
 /** Bölge arazisi: Z = bölge tanımı. Yükseklik ızgarası + renk + çimen maskesi */
 export class Terrain {
   constructor(Z) {
@@ -85,11 +96,10 @@ export class Terrain {
       for (let it = 0; it < 6; it++) hs = hs.map((h, i) => (hs[Math.max(0, i - 1)] + h * 2 + hs[Math.min(hs.length - 1, i + 1)]) / 4);
       return { w: p.w || 1.7, pts, hs, soft: p.soft ?? 3.5, vis: p.vis !== false, min: p.min, max: p.max };
     });
-    paths.forEach(cember);
-    const nehir = (Z.rivers || []).map(r => cember({ pts: r.pts, w: r.w, bed: r.bed }));
+    const nehir = (Z.rivers || []).map(r => ({ pts: r.pts, w: r.w, bed: r.bed }));
     this.paths = paths;
-    for (let j = 0; j <= N; j++)
-      for (let i = 0; i <= N; i++) {
+    const PD = this.PD,
+      nokta = (i, j) => {
         const x = i - off,
           z = j - off,
           k = j * (N + 1) + i;
@@ -97,18 +107,28 @@ export class Terrain {
         for (const r of nehir) {
           const w = r.w;
           let m = yakinParca(r, x, z, 99);
+          if (m > w * 1.35 + 0.61) continue;
           m += (noise(x * 0.3, z * 0.3) - 0.5) * 1.2;
           h = lerp(h, Math.min(h, r.bed), 1 - ss(w * 0.55, w * 1.35, m));
         }
         for (const p of paths) {
           const bd = yakinParca(p, x, z, 99);
-          let bh = sQ < 0 ? 0 : lerp(p.hs[sQ], p.hs[sQ + 1], sT);
-          if (p.min !== undefined) bh = Math.max(bh, p.min);
-          if (p.max !== undefined) bh = Math.min(bh, p.max);
-          h = lerp(h, bh, 1 - ss(p.w, p.w + p.soft, bd));
-          if (p.vis) this.PD[k] = Math.min(this.PD[k], bd - p.w);
+          if (bd < p.w + p.soft) {
+            let bh = sQ < 0 ? 0 : lerp(p.hs[sQ], p.hs[sQ + 1], sT);
+            if (p.min !== undefined) bh = Math.max(bh, p.min);
+            if (p.max !== undefined) bh = Math.min(bh, p.max);
+            h = lerp(h, bh, 1 - ss(p.w, p.w + p.soft, bd));
+          }
+          if (p.vis) PD[k] = Math.min(PD[k], bd - p.w);
         }
         H[k] = h;
+      };
+    // 8'e 8 kareler: yol ve ırmak parçaları her kare için bir kez elenir
+    for (let J = 0; J <= N; J += 8)
+      for (let I = 0; I <= N; I += 8) {
+        for (const r of nehir) adaylar(r, I + 3.5 - off, J + 3.5 - off, 4.95);
+        for (const p of paths) adaylar(p, I + 3.5 - off, J + 3.5 - off, 4.95);
+        for (let j = J; j < J + 8 && j <= N; j++) for (let i = I; i < I + 8 && i <= N; i++) nokta(i, j);
       }
   }
   h(x, z) {
@@ -171,24 +191,31 @@ export class Terrain {
           nz = u - d,
           ln = Math.hypot(nx, 2, nz),
           ny = 2 / ln;
-        pos.set([x, h, z], k * 3);
-        nor.set([nx / ln, ny, nz / ln], k * 3);
+        const k3 = k * 3,
+          k4 = k * 4;
+        pos[k3] = x;
+        pos[k3 + 1] = h;
+        pos[k3 + 2] = z;
+        nor[k3] = nx / ln;
+        nor[k3 + 1] = ny;
+        nor[k3 + 2] = nz / ln;
         const wl = wa && Math.hypot(x - wa[0], z - wa[1]) > wa[2] ? -99 : wl0;
         const n = fbm(x * 0.07 + 3, z * 0.07 + 8, 3),
           n2 = noise(x * 0.4, z * 0.4);
-        let q = mixc(mixc(g1, g2, ss(0.35, 0.65, n)), g3, ss(0.55, 0.85, noise(x * 0.11 + 40, z * 0.11)) * 0.7),
-          gr = ss(0.72, 0.86, ny),
+        let q = [0, 0, 0];
+        kat(q, g1, g2, ss(0.35, 0.65, n));
+        kat(q, q, g3, ss(0.55, 0.85, noise(x * 0.11 + 40, z * 0.11)) * 0.7);
+        let gr = ss(0.72, 0.86, ny),
           fl = ss(0.5, 0.62, noise(x * 0.09 + 71, z * 0.09 + 13)) * 0.5 + 0.04;
         const e = this.PD[k] + (n2 - 0.5) * 1.3,
           pw = 1 - ss(-0.3, 0.55, e);
-        q = mixc(q, mixc(pa, pb, n2), pw);
+        if (pw > 0) kat(q, q, kat(ara, pa, pb, n2), pw);
         gr *= ss(0.2, 1.3, e);
         const sh = 1 - ss(wl + 0.15, wl + (P.shore ?? 0.9) + n2 * 0.5, h);
-        q = mixc(q, sd, sh);
+        if (sh > 0) kat(q, q, sd, sh);
         gr *= 1 - ss(0.2, 0.7, sh);
         const st = 1 - ss(P.cl0 ?? 0.58, P.cl1 ?? 0.8, ny + (n2 - 0.5) * 0.12);
-        const bd = Math.sin(h * (P.band ?? 1.9) + n * 5) * 0.5 + 0.5;
-        q = mixc(q, mixc(rk, rk2, bd), st);
+        if (st > 0) kat(q, q, kat(ara, rk, rk2, Math.sin(h * (P.band ?? 1.9) + n * 5) * 0.5 + 0.5), st);
         let em = 0,
           oz = sh > 0.5 || st > 0.5;
         if (Z.paint) {
@@ -205,22 +232,30 @@ export class Terrain {
         }
         if (Z.alan && Z.alan(x, z, -0.7)) gr = 0;
         const cav = Math.max(0, Math.min(1, ((l + r + u + d) / 4 - h) * 0.9));
-        c.set([q[0] * 255, q[1] * 255, q[2] * 255, em * 255], k * 4);
-        // z: yolun kenarına uzaklık (−1…1 m); boyası bölgeye özel yerde gölgelendirici yola karışmaz
-        aux.set(
-          [(1 - cav * 0.6) * 255, h < wl + 0.1 ? 90 : (P.gloss || 0) * 255, oz ? 255 : Math.max(0, Math.min(255, (this.PD[k] * 0.5 + 0.5) * 255)), gr * 255],
-          k * 4,
-        );
-        tex.set([q[0] * 255, q[1] * 255, q[2] * 255, gr * 255], k * 4);
-        ht.set([hf(h), hf(fl), hf(nx / ln), hf(nz / ln)], k * 4);
+        c[k4] = tex[k4] = q[0] * 255;
+        c[k4 + 1] = tex[k4 + 1] = q[1] * 255;
+        c[k4 + 2] = tex[k4 + 2] = q[2] * 255;
+        c[k4 + 3] = em * 255;
+        tex[k4 + 3] = gr * 255;
+        aux[k4] = (1 - cav * 0.6) * 255;
+        aux[k4 + 1] = h < wl + 0.1 ? 90 : (P.gloss || 0) * 255;
+        // yolun kenarına uzaklık (−1…1 m); boyası bölgeye özel yerde gölgelendirici yola karışmaz
+        aux[k4 + 2] = oz ? 255 : Math.max(0, Math.min(255, (this.PD[k] * 0.5 + 0.5) * 255));
+        aux[k4 + 3] = gr * 255;
+        ht[k4] = hf(h);
+        ht[k4 + 1] = hf(fl);
       }
-    const idx = new Uint32Array(N * N * 6);
+    const idx = new (W * W > 65535 ? Uint32Array : Uint16Array)(N * N * 6);
     let q = 0;
     for (let j = 0; j < N; j++)
       for (let i = 0; i < N; i++) {
         const a = j * W + i;
-        idx.set([a, a + W, a + 1, a + 1, a + W, a + W + 1], q);
-        q += 6;
+        idx[q++] = a;
+        idx[q++] = a + W;
+        idx[q++] = a + 1;
+        idx[q++] = a + 1;
+        idx[q++] = a + W;
+        idx[q++] = a + W + 1;
       }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -434,11 +469,11 @@ export function makeWater(T, w, size) {
       uEm: { value: w.em || 0 },
     },
     vertexShader: 'varying vec3 vWP; void main(){ vec4 p=modelMatrix*vec4(position,1.); vWP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }',
-    fragmentShader: `${glCommon} ${glGolge} ${glTemas} varying vec3 vWP; uniform sampler2D uH; uniform vec2 uGP; uniform vec3 uA,uB,uFoam; uniform float uEm;
+    fragmentShader: `${glCommon} ${glGolge} ${glTemas} varying vec3 vWP; uniform sampler2D uH; uniform vec2 uGP; uniform vec3 uA,uB,uFoam; uniform float uEm,uWind;
     void main(){ vec2 p=vWP.xz, uv=(p+uGP.y+.5)/uGP.x; float inb=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.); float dep=mix(6.,vWP.y-texture2D(uH,clamp(uv,0.,1.)).x,inb);
       vec3 V=cameraPosition-vWP; float uz=length(V); V/=uz;
       vec4 a=texture2D(uGur,p*.045+vec2(uTime*.011,uTime*.006)), b=texture2D(uGur,p*.1-vec2(uTime*.013,-uTime*.017)), ince=texture2D(uGur,p*.33+vec2(uTime*.03,-uTime*.022));
-      float yak=smoothstep(60.,8.,uz); vec2 eg=(vec2(a.r-b.g,a.g-b.r)*.42+(ince.rg-.5)*.3*yak)*(.55+.45*min(uWind,2.));
+      float yak = smoothstep(60.,8.,uz); vec2 eg=(vec2(a.r-b.g,a.g-b.r)*.42+(ince.rg-.5)*.3*yak)*(.55+.45*min(uWind,2.));
       if(uHava.z>.02&&uz<26.) { vec2 h=vec2(halka(p*1.7),halka(p*2.6+4.7)); eg+=(h-.5*h.yx)*uHava.z*.5*smoothstep(26.,12.,uz); }
       vec3 N=normalize(vec3(eg.x,1.,eg.y)); float nv=max(dot(N,V),0.), fr=.04+.96*pow(1.-nv,4.);
       float gun=max(max(uSunCol.r,uSunCol.g),uSunCol.b), gl=golgeAl(vWP,1.6);
@@ -537,12 +572,16 @@ export function makeMountains(Z) {
       [95, 16, '#8fb0c9', 0.9],
       [130, 30, '#a9c4dc', 2.3],
     ],
-    kar = new THREE.Color(M.snow || '#ffffff');
+    kar = new THREE.Color(M.snow || '#ffffff'),
+    p = [],
+    hs = [],
+    rk = [],
+    ix = [],
+    n = 180;
+  // bütün sıralar tek ağ: hd = (yan açı, sıranın uzaklık payı, yüksekliği, yarıçapı)
   L.forEach(([R, H, c, sd], sira) => {
-    const n = 180,
-      p = [],
-      hs = [],
-      ix = [];
+    const C = new THREE.Color(c),
+      b = p.length / 3;
     for (let i = 0; i <= n; i++) {
       const a = (i / n) * Math.PI * 2,
         q = i === n ? 0 : a,
@@ -551,42 +590,44 @@ export function makeMountains(Z) {
           : fbm(Math.cos(q) * 3 + sd * 9, Math.sin(q) * 3 + sd, 4) * 1.3,
         h = H * Math.max(0.15, rd) * (1 + (noise(q * 26, sd * 7) - 0.5) * 0.1);
       p.push(Math.cos(a) * R, -12, Math.sin(a) * R, Math.cos(a) * R, h, Math.sin(a) * R);
-      hs.push(0, a, 1, a);
-      if (i < n) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+      for (let k = 0; k < 2; k++) {
+        hs.push(a, sira / L.length, H, R);
+        rk.push(C.r, C.g, C.b);
+      }
+      if (i < n) ix.push(b + i * 2, b + i * 2 + 1, b + i * 2 + 2, b + i * 2 + 1, b + i * 2 + 3, b + i * 2 + 2);
     }
-    const G = new THREE.BufferGeometry();
-    G.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-    G.setAttribute('ha', new THREE.Float32BufferAttribute(hs, 2));
-    G.setIndex(ix);
-    const m = new THREE.ShaderMaterial({
-      side: THREE.DoubleSide,
-      uniforms: {
-        ...U,
-        ...u,
-        uC: { value: new THREE.Color(c) },
-        uKar: { value: new THREE.Vector4(kar.r, kar.g, kar.b, M.snow ? H * 0.52 : 1e4) },
-        uD: { value: new THREE.Vector4(sira / Math.max(1, L.length), H, R, L.length) },
-      },
-      vertexShader:
-        'attribute vec2 ha; varying vec3 vWP; varying vec2 vH; void main(){ vec4 p=modelMatrix*vec4(position,1.); vWP=p.xyz; vH=ha; gl_Position=projectionMatrix*viewMatrix*p; }',
-      fragmentShader: `${glCommon} varying vec3 vWP; varying vec2 vH; uniform vec3 uC,uTon; uniform vec4 uKar,uD; uniform float uPus;
-      void main(){ vec2 q=vec2(vH.y*uD.z*.06,vWP.y*.022); vec4 g=texture2D(uGur,q*vec2(1.,.6)+uD.x), g2=texture2D(uGur,q*vec2(2.6,1.3)+g.r*.12);
+  });
+  const G = new THREE.BufferGeometry();
+  G.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  G.setAttribute('hd', new THREE.Float32BufferAttribute(hs, 4));
+  G.setAttribute('hr', new THREE.Float32BufferAttribute(rk, 3));
+  G.setIndex(ix);
+  const m = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    uniforms: {
+      ...U,
+      ...u,
+      uKar: { value: new THREE.Vector4(kar.r, kar.g, kar.b, M.snow ? 0.52 : 1e4) },
+    },
+    vertexShader:
+      'attribute vec4 hd; attribute vec3 hr; varying vec3 vWP,vC; varying vec4 vD; void main(){ vec4 p=modelMatrix*vec4(position,1.); vWP=p.xyz; vD=hd; vC=hr; gl_Position=projectionMatrix*viewMatrix*p; }',
+    fragmentShader: `${glCommon} varying vec3 vWP,vC; varying vec4 vD; uniform vec3 uTon; uniform vec4 uKar; uniform float uPus;
+      void main(){ vec2 q=vec2(vD.x*vD.w*.06,vWP.y*.022); vec4 g=texture2D(uGur,q*vec2(1.,.6)+vD.y), g2=texture2D(uGur,q*vec2(2.6,1.3)+g.r*.12);
         /* sırtlar: eğik boya izleri güneş yönünde açılır */
-        vec2 yn=normalize(vWP.xz-cameraPosition.xz); float yan=dot(vec2(-yn.y,yn.x),normalize(uSun.xz+1e-4)), sirt=g.r-texture2D(uGur,(q+vec2(.02,.012))*vec2(1.,.6)+uD.x).r;
-        vec3 c=uC*(.86+g2.g*.22); c*=1.+clamp(sirt*yan*7.,-.24,.26); c=mix(c,c*vec3(.86,.94,1.06),smoothstep(.6,.3,g.r)*.5);
-        c=mix(c,uKar.rgb,smoothstep(uKar.w-1.5,uKar.w+2.5,vWP.y+(g2.r-.5)*uD.y*.3)*(.8+.2*g2.g)); c=mix(c,vec3(.86,.9,.97),uHava.y*.55*smoothstep(.1,.5,vWP.y/uD.y)); c*=uTon;
+        vec2 yn=normalize(vWP.xz-cameraPosition.xz); float yan=dot(vec2(-yn.y,yn.x),normalize(uSun.xz+1e-4)), sirt=g.r-texture2D(uGur,(q+vec2(.02,.012))*vec2(1.,.6)+vD.y).r;
+        vec3 c=vC*(.86+g2.g*.22); c*=1.+clamp(sirt*yan*7.,-.24,.26); c=mix(c,c*vec3(.86,.94,1.06),smoothstep(.6,.3,g.r)*.5);
+        c=mix(c,uKar.rgb,smoothstep(uKar.w*vD.z-1.5,uKar.w*vD.z+2.5,vWP.y+(g2.r-.5)*vD.z*.3)*(.8+.2*g2.g)); c=mix(c,vec3(.86,.9,.97),uHava.y*.55*smoothstep(.1,.5,vWP.y/vD.z)); c*=uTon;
         float s=pow(max(dot(normalize(vWP-cameraPosition),uSun),0.),5.); vec3 fc=mix(uFogA,uFogB,s*.8);
-        float pus=mix(.16,.42,uD.x)+exp(-max(vWP.y+1.,0.)/(uD.y*.3))*.75; c=mix(c,fc,clamp(pus+uPus,0.,.985));
+        float pus=mix(.16,.42,vD.y)+exp(-max(vWP.y+1.,0.)/(vD.z*.3))*.75; c=mix(c,fc,clamp(pus+uPus,0.,.985));
         float des=uWave.z<900.?uWave.w*.75:0.; float l=dot(c,vec3(.3,.59,.11)); c=mix(c,vec3(l)*vec3(.88,.9,1.),des);
         gl_FragColor=vec4(c+serpinti(),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
-    });
-    const e = new THREE.Mesh(G, m);
-    e.renderOrder = 0.4 + sira * 0.1;
-    e.frustumCulled = false;
-    g.add(e);
   });
+  const e = new THREE.Mesh(G, m);
+  e.renderOrder = 0.4;
+  e.frustumCulled = false;
+  g.add(e);
   return g;
 }

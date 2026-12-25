@@ -134,16 +134,26 @@ class Baker {
     this.m.clear();
   }
 }
+/** fenerin iki yana uzanan ışığı */
 function beamGeo() {
   const g = new THREE.ConeGeometry(2.6, 26, 20, 8, true).translate(0, -13, 0).rotateX(-Math.PI / 2),
     p = g.attributes.position,
-    c = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) {
+    n = p.count,
+    c = new Float32Array(n * 6),
+    q = new Float32Array(n * 6),
+    ix = [...g.index.array];
+  for (let i = 0; i < n; i++) {
     const k = Math.max(0, 1 - Math.abs(p.getZ(i)) / 26) ** 1.6;
     c.fill(k, i * 3, i * 3 + 3);
+    c.fill(k, (i + n) * 3, (i + n) * 3 + 3);
+    q.set([p.getX(i), p.getY(i), p.getZ(i)], i * 3);
+    q.set([-p.getX(i), p.getY(i), -p.getZ(i)], (i + n) * 3);
   }
-  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
-  return g;
+  const o = new THREE.BufferGeometry();
+  o.setAttribute('position', new THREE.BufferAttribute(q, 3));
+  o.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  o.setIndex([...ix, ...ix.map(i => i + n)]);
+  return o;
 }
 /** yerel göl: su yalnızca [x, z, yarıçap] içinde */
 const suIci = (w, x, z) => !w.at || Math.sqrt((x - w.at[0]) * (x - w.at[0]) + (z - w.at[1]) * (z - w.at[1])) < w.at[2];
@@ -200,6 +210,7 @@ export class World {
       : Z0);
     this.scene = new THREE.Scene();
     this.scene.userData.W = this;
+    this.scene.matrixAutoUpdate = false; // yoksa her kare bütün çocukları yeniden hesaplatır
     this.lit = lit;
     this.anim = [];
     this.cols = [];
@@ -233,7 +244,7 @@ export class World {
       this.towerGlow = glowSprite('#ffd98a', 9);
       this.towerGlow.position.copy(this.towerLamp.position);
       this.scene.add(this.towerGlow);
-      const bm = new THREE.Mesh(
+      this.beam = new THREE.Mesh(
         beamGeo(),
         new THREE.MeshBasicMaterial({
           color: '#ffe9b0',
@@ -245,9 +256,6 @@ export class World {
           side: THREE.DoubleSide,
         }),
       );
-      this.beam = new THREE.Group();
-      this.beam.add(bm, bm.clone());
-      this.beam.children[1].rotation.y = Math.PI;
       this.beam.position.copy(this.towerLamp.position);
       this.scene.add(this.beam);
     }

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { tekKare } from './kare.js';
+import { tekKare, KARE } from './kare.js';
 import { inflateSync } from 'fflate';
 import { toon } from './materials.js';
 import { faceAtlas } from './face.js';
@@ -132,6 +132,7 @@ function geos(name) {
   geoCache.set(name, r);
   return r;
 }
+const kure = new THREE.Sphere();
 /** Canlı model: iskelet + gövde + yüz + animatör */
 export class Actor extends THREE.Group {
   constructor(name, o = {}) {
@@ -203,7 +204,7 @@ export class Actor extends THREE.Group {
   }
   /** kameraya uzaklığa göre sade örgüye geçer (aynı iskelet, dörtte bir üçgen): hem gövde hem gölge hafifler */
   ayrinti(d) {
-    this.anim.seyrek = d < 19 ? 1 : d < 32 ? 2 : 3;
+    this.anim.seyrek = this.disarda ? (d < 6 ? 2 : 6) : d < 19 ? 1 : d < 32 ? 2 : 3;
     const az = this.az ? d > 10 : d > 11.5;
     if (az === !!this.az || !this.ent || (!this.entS && (this.modelName.includes('@') || !HEAD.has(this.modelName + '@lo') || this.ent.h.n.includes('@')))) return;
     if (!this.entS) {
@@ -218,6 +219,37 @@ export class Actor extends THREE.Group {
   }
   update(dt) {
     this.anim.update(dt);
+  }
+  /** kıpırdamayan canlının kemikleri yeniden hesaplanmaz; görünmeyen hiç hesaplanmaz; yüzü kameradan dönükse yüz çizilmez */
+  updateMatrixWorld(force) {
+    if (!KARE.n || !this.anim) return super.updateMatrixWorld(force);
+    if (!this.visible) return;
+    this.updateMatrix();
+    const M = this.matrix.elements,
+      E = this.eskiM || (this.eskiM = new Float64Array(16).fill(NaN)),
+      sk = this.body.skeleton;
+    let ayni = !force && this.anim.yazN === this.yazN;
+    for (let i = 0; i < 16; i++)
+      if (M[i] !== E[i]) {
+        ayni = false;
+        E[i] = M[i];
+      }
+    sk.durgun = ayni && !!sk.kareN;
+    kure.center.set(M[12], M[13] + this.height * 0.5 * this.scale.y, M[14]);
+    kure.radius = Math.max(this.height, this.radius) * 1.3 * this.scale.y;
+    this.disarda = !!this.parent?.isScene && !KARE.kesit.intersectsSphere(kure);
+    if (!ayni) {
+      this.yazN = this.anim.yazN;
+      super.updateMatrixWorld(true);
+    }
+    if (this.face) {
+      const e = (this.B.head || this.bones[0]).matrixWorld.elements,
+        x = KARE.p.x - e[12],
+        y = KARE.p.y - e[13],
+        z = KARE.p.z - e[14],
+        d = Math.sqrt(x * x + y * y + z * z);
+      this.face.visible = !this.disarda && d < 30 && x * e[8] + y * e[9] + z * e[10] > -0.3 * d * this.scale.y;
+    }
   }
   dispose() {
     if (this.ent) {

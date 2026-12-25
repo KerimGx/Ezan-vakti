@@ -84,49 +84,52 @@ function izler(g, dy) {
   if (sakli) g._iz = r;
   return r;
 }
+/** yatay ve düşey kutu bulanıklığı (d: ara dizi) */
 const bulan = (s, d, n, r) => {
-  // yatay + düşey kutu bulanıklığı
-  const w = 1 / (2 * r + 1);
+  const w = 1 / (2 * r + 1),
+    T = new Float32Array(n);
   for (let j = 0; j < n; j++) {
     let t = 0;
     const o = j * n;
-    for (let i = -r; i <= r; i++) t += s[o + Math.max(0, i)];
+    for (let i = -r; i <= r; i++) t += s[o + (i < 0 ? 0 : i)];
     for (let i = 0; i < n; i++) {
       d[o + i] = t * w;
-      t += s[o + Math.min(n - 1, i + r + 1)] - s[o + Math.max(0, i - r)];
+      const a = i + r + 1,
+        b = i - r;
+      t += s[o + (a < n ? a : n - 1)] - s[o + (b > 0 ? b : 0)];
     }
   }
-  for (let i = 0; i < n; i++) {
-    let t = 0;
-    for (let j = -r; j <= r; j++) t += d[Math.max(0, j) * n + i];
-    for (let j = 0; j < n; j++) {
-      s[j * n + i] = t * w;
-      t += d[Math.min(n - 1, j + r + 1) * n + i] - d[Math.max(0, j - r) * n + i];
+  for (let j = -r; j <= r; j++) for (let i = 0, o = (j < 0 ? 0 : j) * n; i < n; i++) T[i] += d[o + i];
+  for (let j = 0; j < n; j++) {
+    const a = Math.min(n - 1, j + r + 1) * n,
+      b = Math.max(0, j - r) * n,
+      o = j * n;
+    for (let i = 0; i < n; i++) {
+      s[o + i] = T[i] * w;
+      T[i] += d[a + i] - d[b + i];
     }
   }
 };
 /** L: [parça, matris, yerden yükseklik] listesi; I: ek ışıklar [x,y,z,renk,güç]; B: kenar uzunluğu (m) */
 export function temasKur(L, I, B) {
-  const n = Math.min(512, Math.round(B * 4)),
-    m = n >> 2,
+  const n = Math.min(256, Math.round(B * 5)),
     k = n / B,
-    q = m / B,
     A = new Float32Array(n * n),
-    T = new Float32Array(m * m),
-    R = [0, 1, 2].map(() => new Float32Array(m * m)),
+    T = new Float32Array(n * n),
+    R = [0, 1, 2].map(() => new Float32Array(n * n)),
     hale = [];
   const isik = (x, y, z, r, g, b, w, R0) => {
-    const c0 = (x + B / 2) * q,
-      c1 = (z + B / 2) * q,
-      s = R0 * q;
-    for (let j = Math.max(0, Math.floor(c1 - s)); j <= Math.min(m - 1, c1 + s); j++)
-      for (let i = Math.max(0, Math.floor(c0 - s)); i <= Math.min(m - 1, c0 + s); i++) {
+    const c0 = (x + B / 2) * k,
+      c1 = (z + B / 2) * k,
+      s = R0 * k;
+    for (let j = Math.max(0, Math.floor(c1 - s)); j <= Math.min(n - 1, c1 + s); j++)
+      for (let i = Math.max(0, Math.floor(c0 - s)); i <= Math.min(n - 1, c0 + s); i++) {
         const u = (i + 0.5 - c0) / s,
           v = (j + 0.5 - c1) / s,
           d = 1 - u * u - v * v;
         if (d <= 0) continue;
         const f = d * d * w,
-          o = j * m + i;
+          o = j * n + i;
         R[0][o] += r * f;
         R[1][o] += g * f;
         R[2][o] += b * f;
@@ -142,9 +145,9 @@ export function temasKur(L, I, B) {
       if (x >= 0 && z >= 0 && x < n && z < n) A[z * n + x] = 1;
     }
     for (let i = 0; i < Z.t.length; i += 3) {
-      const x = ((e[0] * Z.t[i] + e[8] * Z.t[i + 1] + e[12] + B / 2) * q) | 0,
-        z = ((e[2] * Z.t[i] + e[10] * Z.t[i + 1] + e[14] + B / 2) * q) | 0;
-      if (x >= 0 && z >= 0 && x < m && z < m) T[z * m + x] += Z.t[i + 2] * s * s;
+      const x = ((e[0] * Z.t[i] + e[8] * Z.t[i + 1] + e[12] + B / 2) * k) | 0,
+        z = ((e[2] * Z.t[i] + e[10] * Z.t[i + 1] + e[14] + B / 2) * k) | 0;
+      if (x >= 0 && z >= 0 && x < n && z < n) T[z * n + x] += Z.t[i + 2] * s * s;
     }
     for (const l of Z.l) {
       const y = l.y * s + dy,
@@ -163,36 +166,18 @@ export function temasKur(L, I, B) {
   }
   const E = new Float32Array(n * n);
   bulan(A, E, n, 1);
-  bulan(A, E, n, 1);
-  const G = A.slice();
-  bulan(G, E, n, 3);
-  const Tb = new Float32Array(m * m);
-  for (let i = 0; i < T.length; i++) T[i] = 1 - Math.exp(-T[i] * q * q * 0.9);
-  bulan(T, Tb, m, 1);
-  // sonuç: küçük ızgaralar yumuşak büyütülür
-  const d = new Uint8Array(n * n * 4);
-  for (let j = 0, o = 0; j < n; j++) {
-    const fy = Math.max(0, Math.min(m - 1.001, (j + 0.5) / 4 - 0.5)),
-      y0 = fy | 0,
-      v = fy - y0;
-    for (let i = 0; i < n; i++, o++) {
-      const fx = Math.max(0, Math.min(m - 1.001, (i + 0.5) / 4 - 0.5)),
-        x0 = fx | 0,
-        u = fx - x0,
-        a = y0 * m + x0,
-        w0 = (1 - u) * (1 - v),
-        w1 = u * (1 - v),
-        w2 = (1 - u) * v,
-        w3 = u * v;
-      for (let h = 0; h < 3; h++) {
-        const Y = R[h],
-          e = Y[a] * w0 + Y[a + 1] * w1 + Y[a + m] * w2 + Y[a + m + 1] * w3;
-        d[o * 4 + h] = 255 * (1 - Math.exp(-e));
-      }
-      const t = T[a] * w0 + T[a + 1] * w1 + T[a + m] * w2 + T[a + m + 1] * w3,
-        e = Math.min(1, A[o] * 1.5 + G[o] * 1.1);
-      d[o * 4 + 3] = 255 * (1 - (1 - e) * (1 - 0.42 * t));
+  for (let i = 0; i < T.length; i++) T[i] = 1 - Math.exp(-T[i] * k * k * 0.9);
+  bulan(T, E, n, 2);
+  const d = new Uint8Array(n * n * 4),
+    [R0, R1, R2] = R;
+  for (let o = 0, q = 0; o < n * n; o++, q += 4) {
+    if (R0[o]) {
+      d[q] = 255 * (1 - Math.exp(-R0[o]));
+      d[q + 1] = 255 * (1 - Math.exp(-R1[o]));
+      d[q + 2] = 255 * (1 - Math.exp(-R2[o]));
     }
+    const e = Math.min(1, A[o] * 1.7);
+    d[q + 3] = 255 * (1 - (1 - e) * (1 - 0.42 * T[o]));
   }
   const tx = new THREE.DataTexture(d, n, n);
   tx.magFilter = tx.minFilter = THREE.LinearFilter;

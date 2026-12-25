@@ -26,6 +26,7 @@ if (process.argv[2] === '--kiyas') {
     ['enuzun', 'takılma ms'],
     ['cpu', 'kare ms'],
     ['yuk', 'yükleme ms'],
+    ['don', 'geri dönüş ms'],
   ];
   const T = [['bölge', ...K.map(k => k[1])]],
     top = K.map(() => [0, 0]);
@@ -34,8 +35,8 @@ if (process.argv[2] === '--kiyas') {
       T.push([
         z,
         ...K.map(([k], i) => {
-          const x = a.B[z][k],
-            y = b.B[z][k];
+          const x = a.B[z][k] ?? 0,
+            y = b.B[z][k] ?? 0;
           top[i][0] += x;
           top[i][1] += y;
           return `${x}→${y}`;
@@ -155,7 +156,37 @@ if (process.argv[2] === '--kiyas') {
     }
     window.STEP(1 / 60, true);
   });
+  // işlemci süresi: makine başka işlerle doluyken duvar saati yanıltır, iş parçacığının kendi süresi yanıltmaz
+  const cdp = await p.context().newCDPSession(p);
+  await cdp.send('Performance.enable', { timeDomain: 'threadTicks' });
+  const olcu = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));
+  const cpu = async (f, a) => {
+    const x = await olcu(),
+      d = await p.evaluate(f, a),
+      y = await olcu();
+    return [(y.ThreadTime - x.ThreadTime) * 1000, d];
+  };
+  const yukle = z => window.__surdur(() => window.F.load(z, null, { noenter: 1, nosave: 1, nofade: 1 }));
   for (const z of liste.split(',')) {
+    // yükleme: saklanan bölge olmadan üç kez, en hızlısı; sonra bir de geri dönüş
+    const Y = { yuk: 0, don: 0, enuzun: 0 };
+    if (!z.startsWith('savas:')) {
+      const d = await p.evaluate(() => {
+        const Q = window.__dev.Q,
+          d = Q?.depo;
+        if (Q) Q.depo = 0;
+        return d;
+      });
+      for (let i = 0; i < 3; i++) {
+        const [t, q] = await cpu(yukle, z);
+        if (!Y.yuk || t < Y.yuk) Object.assign(Y, { yuk: Math.round(t), enuzun: q.enuzun });
+      }
+      if (d) {
+        await p.evaluate(d => (window.__dev.Q.depo = d), d);
+        await p.evaluate(yukle, z);
+      }
+      Y.don = Math.round((await cpu(yukle, z))[0]);
+    }
     const r = await p.evaluate(
       async ([z, KARE]) => {
         const F = window.F,
@@ -167,6 +198,7 @@ if (process.argv[2] === '--kiyas') {
         document.querySelectorAll('#ui>.shade').forEach(e => e.remove());
         let R;
         if (savas) {
+          if (!F.wild.length) await window.__surdur(() => F.load('ova', null, { noenter: 1, nosave: 1 }));
           const g = F.groups.find(q => !q.su) || { x: 0, z: 0, r: 5, n: 1, lv: [5, 5], t: [['findicik', 1]] };
           F.W.Z.arena = savas;
           if (!F.wild.length) F.spawnWild(g, true);
@@ -175,7 +207,10 @@ if (process.argv[2] === '--kiyas') {
             F.wildBattle(w, false);
             while (!window.__bt?.pickA) await new Promise(r => setTimeout(r, 8));
           });
-        } else R = await window.__surdur(() => F.load(z, null, { noenter: 1, nosave: 1 }));
+        } else {
+          // yükleme: saklanan bölge olmadan üç kez, en hızlısı; sonra bir de geri dönüş
+          R = { yuk: 0, enuzun: 0, takilma: 0 };
+        }
         const yer = () => {
           if (savas) return;
           F.grace = 99;
@@ -202,13 +237,13 @@ if (process.argv[2] === '--kiyas') {
         bitir();
         // --- çizimsiz JS ---
         const L = [];
-        for (let b = 0; b < KARE / 30; b++) {
-          yer();
+        for (let b = 0; b < KARE / 5; b++) {
+          if (b % 12 === 0) yer();
           const t = performance.now();
-          adim(30, false);
-          L.push((performance.now() - t) / 30);
+          adim(10, false);
+          L.push((performance.now() - t) / 10);
         }
-        R.js = yuv(med(L), 3);
+        R.js = yuv(L.sort((a, b) => a - b)[(L.length / 5) | 0], 3);
         // --- parçalar ---
         const A = Object.getPrototypeOf(savas ? window.__bt.hero : F.hero),
           An = Object.getPrototypeOf((savas ? window.__bt.hero : F.hero).anim),
@@ -378,12 +413,14 @@ if (process.argv[2] === '--kiyas') {
       },
       [z, +(process.env.KARE || 240)],
     );
+    Object.assign(r, Y);
     R.B[z] = r;
+    fs.writeFileSync(out, JSON.stringify(R));
     if (process.env.AYRINTI) console.log(z, JSON.stringify(r));
   }
   await br.close();
   fs.writeFileSync(out, JSON.stringify(R));
-  const S = ['js', 'cizjs', 'cpu', 'cagri', 'ucgen', 'gcagri', 'gucgen', 'dolgu', 'cop', 'dom', 'yuk', 'enuzun', 'doku', 'geo', 'prog', 'bagla', 'geoMB', 'yigin'];
+  const S = ['js', 'cizjs', 'cpu', 'cagri', 'ucgen', 'gcagri', 'gucgen', 'dolgu', 'cop', 'dom', 'yuk', 'don', 'enuzun', 'doku', 'geo', 'prog', 'bagla', 'geoMB', 'yigin'];
   yaz(`açılış ${R.acilis} ms · ${process.env.KLASOR || 'dist'} · ${process.env.KAL || 'cok'}`, [
     ['bölge', ...S],
     ...Object.entries(R.B).map(([z, r]) => [z, ...S.map(k => r[k])]),

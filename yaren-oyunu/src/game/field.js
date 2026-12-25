@@ -79,7 +79,7 @@ export const F = {
       kp = typeof at === 'string' && (at === 'in' || at.startsWith('r_'));
     S.zone = zone;
     this.zone = zone;
-    const W = (this.W = new World(zone, { lit: ic ? true : zone === 'koy' ? !!fl('son') || !!o.lit : !!Z.aydin || !!fl(Z.lit) }));
+    const W = (this.W = World.al(zone, { lit: ic ? true : zone === 'koy' ? !!fl('son') || !!o.lit : !!Z.aydin || !!fl(Z.lit) }));
     const sc = W.scene;
     this.fx = W.fx = new Particles(sc);
     const e = typeof at === 'string' ? Z.entry[at] : at || Z.spawn;

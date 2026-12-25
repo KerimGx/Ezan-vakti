@@ -3,7 +3,7 @@ import './uyum.js';
 import * as THREE from 'three';
 import { initCore, G, wait, tween, E, step } from './core.js';
 import { initModels, Actor } from './gfx/models.js';
-import { World } from './world/world.js';
+import { World, Q } from './world/world.js';
 import { Particles } from './gfx/particles.js';
 import { h, btn, pic, root, icon, setPortraits, pause } from './ui/dom.js';
 import { PORTRAITS } from './data/portraits.js';
@@ -32,7 +32,7 @@ import { stats } from './game/rules.js';
 import { MOVES } from './data/moves.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 window.STEP = step;
-window.__dev = { IN, stats, MOVES, ZONES, YolBul, GOREV };
+window.__dev = { IN, stats, MOVES, ZONES, YolBul, GOREV, Q, World };
 window.G = G;
 window.F = F;
 window.S = S;
@@ -126,7 +126,7 @@ async function boot() {
 // ---------- başlık ----------
 let T = null;
 async function title() {
-  const W = new World('koy', { lit: true }),
+  const W = World.al('koy', { lit: true }),
     c = hasSave(),
     who = [c?.hero || 'hero1', ...(c?.team?.length ? c.team.slice(0, 3).map(x => x.sp) : ['kozkuzu', 'suvan', 'findicik'])];
   const A = [];

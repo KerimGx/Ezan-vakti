@@ -79,7 +79,7 @@ function vekil(o) {
     vekiller.set(o, p);
   }
   p.geometry = o.geometry;
-  if (o.isInstancedMesh) p.count = o.count;
+  if (o.isInstancedMesh) p.count = o.userData.golgeN ?? o.count;
   return p;
 }
 const kure = new THREE.Sphere();
@@ -146,9 +146,24 @@ export function golgeSil(W) {
   bosalt();
   D.W = D.on = D.yap = null;
 }
+const kesit = new THREE.Frustum(),
+  gz = new V3();
+/** gölgesi ekrana düşüyor mu: gövde ışık yönünde yere doğru kaydırılıp bakılan alanla karşılaştırılır; uzaktaki ufak eşya sayılmaz */
+function gorunur(o) {
+  if (o.isInstancedMesh) return (o.userData.golgeN ?? o.count) > 0;
+  const s = o.boundingSphere || o.geometry.boundingSphere;
+  if (!s) return true;
+  kure.copy(s).applyMatrix4(o.matrixWorld);
+  const d = v.copy(kure.center).sub(gz).length();
+  if (kure.radius < d * 0.045) return false;
+  const k = Math.min(4, kure.radius / Math.max(0.3, ez.y));
+  kure.center.addScaledVector(ez, -k * 0.5);
+  kure.radius += k * 0.5;
+  return kesit.intersectsSphere(kure);
+}
 const topla = (o, L, c, R) => {
   if (!o.visible) return;
-  if (o.isMesh && o.castShadow && icinde(o, o, o.geometry, c, R)) L.push(vekil(o));
+  if (o.isMesh && o.castShadow && icinde(o, o, o.geometry, c, R) && gorunur(o)) L.push(vekil(o));
   for (const k of o.children) if (!k.isSprite && !k.isBone) topla(k, L, c, R);
 };
 function ciz(r, L, hedef, sil) {
@@ -231,6 +246,8 @@ export function golgeKare(r, W, cm, Q) {
   const h = D.on;
   kamera(h);
   LD.length = 0;
+  gz.setFromMatrixPosition(cm.matrixWorld);
+  kesit.setFromProjectionMatrix(mt.multiplyMatrices(cm.projectionMatrix, cm.matrixWorldInverse));
   for (const o of W.scene.children) if (o !== W.static && !o.isSprite) topla(o, LD, h.c, R);
   let ek = hedefler[0];
   if (LD.length) {

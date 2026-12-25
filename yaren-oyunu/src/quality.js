@@ -16,6 +16,7 @@ let lv = 3,
   was = 0,
   seen = 0;
 const put = i => {
+  if (i !== lv) World.bosalt(); // saklanan bölgeler eski kaliteyle kurulmuştu
   lv = i;
   Object.assign(Q, L[i]);
   if (G.r) {

@@ -203,6 +203,7 @@ export class Particles {
         n++;
       }
       P.g.instanceCount = n;
+      P.mesh.visible = n > 0;
       if (n)
         for (const a of [P.p, P.c, P.r]) {
           a.clearUpdateRanges();
