@@ -25,7 +25,7 @@ const kitap = (exports.kitap = id => { const o = {}, n = BOL.indexOf(id); for (c
 module.exports = async (p, shot) => {
   const L = (process.env.GN || '').split(',').filter(Boolean);
   for (const id of L) {
-    await H.kur(p, { zone: 'koy', temiz: 1, fl: { ...exports.TUM, ...kitap(id) }, ek: { huyum: { sefkat: 0, cesaret: 0, akil: 0 }, ani_hediye: 'ceviz', gonul: {}, balik: { hamsicik: { n: 3, max: 20 } }, dex: { semavur: 2 }, box: [{ sp: 'semavur', lv: 20, xp: 0, mv: [], id: 991 }], ...(process.env.EK ? JSON.parse(process.env.EK) : {}) } });
+    await H.kur(p, { zone: 'koy', temiz: 1, fl: { ...exports.TUM, ...kitap(id), ...Object.fromEntries((process.env.FL || '').split(',').filter(Boolean).map(k => [k, 1])) }, ek: { huyum: { sefkat: 0, cesaret: 0, akil: 0 }, ani_hediye: 'ceviz', gonul: {}, balik: { hamsicik: { n: 3, max: 20 } }, dex: { semavur: 2 }, box: [{ sp: 'semavur', lv: 20, xp: 0, mv: [], id: 991 }], ...(process.env.EK ? JSON.parse(process.env.EK) : {}) } });
     await p.evaluate(() => { for (const k of __an.tr) S.fl['t_' + k] = 1; for (const a of __an.AN.filter(a => !a.tekrar)) S.fl['an_' + a.id] = 1; for (const a of ['iki_bardak','lale','poyraz','sis1','gulce','kaya','yildiz','ayaz','gece_huy','yaprak','elvan']) S.fl['an_' + a] = 1; });
     if (!process.env.SAVAS) await p.evaluate(() => { const A = F.A; A.duel = async k => ((S.fl['t_' + k] = 1), true); A.reis = async () => true; A.cift = async k => (typeof k === 'string' && (S.fl['t_' + k] = 1), true); });
     if (process.env.ADIM) await p.evaluate(([id, a]) => { S.gonul[id] = { a, k: {} }; S.fl[id + '_a'] = 1; F.refresh(); }, [id, +process.env.ADIM]);

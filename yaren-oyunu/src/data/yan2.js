@@ -50,6 +50,12 @@ const canli = F => {
     }
 };
 eklenti({ kur: canli, yenile: canli });
+/** oyuncuyu sahne yerine koyar */
+const koy = (F, x, z, ry) => {
+  F.p.set(x, F.W.height(x, z), z);
+  F.hero.position.copy(F.p);
+  F.ry = F.hero.rotation.y = ry;
+};
 const { ada: AD, derin: DE, yayla: YA, kaf: KA } = YER2;
 
 // ================================================================ İMBAT ADASI
@@ -126,8 +132,12 @@ zincir({
           },
           bitti: () => !u && i === Y.length - 1 && Math.hypot(m.position.x - F.p.x, m.position.z - F.p.z) < 1.9,
         });
-        const [x, z] = YUVA;
-        A.kam([x + 1.6, z + 2.6, 1.7], [x, z, 0.3]);
+        const [x, z] = YUVA,
+          k = hayvan(F.W, 'marti', x, z, { y: F.W.height(x, z) + 0.14, ry: 0.5, s: 1.15, col: 0 });
+        m.scale.setScalar(1.5);
+        m.position.set(x, F.W.height(x, z) + 0.05, z);
+        koy(F, x - 1.7, z, Math.PI / 2);
+        A.kam([x + 0.9, z + 3, 1.5], [x - 0.5, z, 0.55]);
         await A.konus('* Şapka bu sefer kaçmadı. Kaçamazdı. İçinde bir martı oturuyordu.', '* Martı sana baktı. "Burası dolu," der gibiydi.');
         const s = await A.ask(['Altına usulca bakayım.', 'Rahatsız etmeyeyim.']);
         await A.konus(
@@ -136,6 +146,7 @@ zincir({
             : '* Eğildin. Martı kanadını bir parmak kaldırdı. Altında üç benekli yumurta vardı. Sonra kanadını kapattı: müze kapandı.',
           '- Bunu Defne duymalı.',
         );
+        k.parent?.remove(k);
       },
     },
     {
@@ -195,6 +206,8 @@ zincir({
       do: async (A, F, [n]) => {
         const [x, z] = YUVA;
         A.kam([x - 1.4, z + 3.4, 1.9], [x + 0.3, z, 0.45]);
+        A.esya(sapka(), x, z, { dy: 0.05, s: 1.5 });
+        const k = hayvan(F.W, 'marti', x, z, { y: F.W.height(x, z) + 0.14, ry: 0.5, s: 1.15, col: 0 });
         [
           [-0.75, 0.1],
           [-0.35, -0.7],
@@ -221,6 +234,7 @@ zincir({
           'defne2: Dedem dün bana yeni şapka örmeye başlamış. Bunu hiç söylemeden. Biliyor muymuş yani?',
           '* Martı kanadını üç yavrunun üstüne kapattı. Rüzgâr geldi, taşlara baktı, vazgeçti.',
         );
+        k.parent?.remove(k);
       },
     },
   ],
@@ -253,7 +267,7 @@ CANLI.push([
   },
 ]);
 
-const ISK = [0, -44.6];
+const ISK = [0, -41.8];
 zincir({
   id: 'ky_sunger',
   grup: 'diyar',
@@ -289,7 +303,7 @@ zincir({
         yer: [
           ['ada', -14, -39.4],
           ['ada', 14, -39.4],
-          ['ada', 0, -45.4],
+          ['ada', 0, -42.4],
         ],
         t: 'Dinle',
         ic: 'nota',
@@ -307,7 +321,7 @@ zincir({
     {
       t: 'Büyük iskelenin ucunda Rasim ile buluş.',
       yer: ['ada', ISK[0], ISK[1], 3],
-      gor: [['rasim', 0.5, -43, { ry: Math.PI }]],
+      gor: [['rasim', 0.5, -40, { ry: Math.PI }]],
       gizle: ['rasim'],
       do: async (A, F, [n]) => {
         A.kadraj([n, 'ben'], { d: 4 });
@@ -328,6 +342,7 @@ zincir({
         await A.konus('* Su soğuktu, sonra değildi. Işık yukarıda kaldı. Aşağısı mavi, daha mavi, sonra lacivertti.');
         await A.uyanik({
           sure: 11,
+          ipucu: 'Karanlık basarken dokun, kulaç at!',
           soz: ['Kulaç at. Sonra bir kulaç daha.', 'Kulakların uğulduyor. Yutkun.', 'Tın. Yaklaştın.', 'Nefesin bir avuç kaldı.', 'Tın! Hemen orada!'],
         });
         await A.konus(
@@ -338,9 +353,8 @@ zincir({
         await A.perde(1);
         k.userData.kalk();
         A.sfx('su');
-        const c = A.esya('can', 0, -44.1, { ne: ['#7fae8a'], s: 1.1 });
-        F.p.set(-0.5, F.W.height(-0.5, -44.8), -44.8);
-        F.hero.position.copy(F.p);
+        const c = A.esya('can', 0, -41.3, { ne: ['#7fae8a'], s: 1.1 });
+        koy(F, -0.5, -42, 0);
         A.bak('ben', n);
         A.kadraj([n, 'ben'], { d: 3.6 });
         await A.perde(0);
@@ -372,7 +386,7 @@ zincir({
         await A.ezgi({ baslik: "Süleyman Usta'nın çanı", dizi: [0, 0, 3], tur: [2, 3], dize: ['Biri sis için,', 'biri kayık için, biri de çırak için.'] });
         for (let q = 0; q < 3; q++) {
           A.sfx('can');
-          A.halka([0, -44.1, 0.6], '#ffe9a8', 0.8);
+          A.halka([0, -41.3, 0.6], '#ffe9a8', 0.8);
           await A.es(0.7);
         }
         await A.konus(
@@ -385,7 +399,7 @@ zincir({
     },
   ],
 });
-sus('ada', 'dip_can', 1, -41.4, 'can', {
+sus('ada', 'dip_can', 0.95, -39, 'can', {
   ne: ['#e0b45a'],
   s: 1.2,
   t: 'Çal',
@@ -393,7 +407,7 @@ sus('ada', 'dip_can', 1, -41.4, 'can', {
   if: () => fl('ky_sunger'),
   soz: ['* Tın. "RASİM\'İN KAYIĞI." Altına yeni bir satır kazınmış: "Bulundu."'],
 });
-sus('ada', 'suleyman_kayik', 2.7, -44.6, PR.boat('#3f9a6a'), { y: -0.1, ry: 0.15, s: 1.05, if: () => fl('ky_sunger') });
+sus('ada', 'suleyman_kayik', 2.7, -42, PR.boat('#3f9a6a'), { y: -0.1, ry: 0.15, s: 1.05, if: () => fl('ky_sunger') });
 
 // ================================================================ DERİN ŞEHİR
 const SK = [
@@ -712,6 +726,39 @@ esyaEkle('o_okuma', {
     ),
 });
 
+const ZK = [DE.h2[0], DE.h2[1] - 1.6];
+let zk_, sd_;
+/** Zehra Teyze'nin kapısı: taş cephe, yeşil kapı, temiz eşik */
+const zehraKapi = () =>
+  (zk_ =
+    zk_ ||
+    new Geo()
+      .box(0, 0, -0.3, 2.5, 2.7, 0.6, '#dba877', { top: '#ecc294' })
+      .box(0, 2.6, -0.28, 2.8, 0.22, 0.8, '#c98f5e')
+      .box(0, 0, 0.02, 1.32, 2.12, 0.08, '#b98256')
+      .box(0, 0, 0.07, 1.08, 1.98, 0.07, '#5f9a82')
+      .box(0, 0, 0.11, 0.04, 1.98, 0.04, '#4a7d69')
+      .blob(0.2, 1.02, 0.15, 0.06, '#e8c25a', { seg: 7, rows: 5, am: 0 })
+      .box(0, 2.18, 0.05, 0.86, 0.26, 0.06, '#fff0d2')
+      .box(0, 0, 0.5, 1.7, 0.1, 0.7, '#efd2a6'));
+/** kıpkırmızı sardunya */
+const sardunya = () => {
+  if (sd_) return sd_;
+  const g = new Geo().cyl(0, 0, 0, 0.2, 0.28, 0.36, 12, '#c8623f').cyl(0, 0.33, 0, 0.3, 0.3, 0.06, 12, '#d97a52');
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.4,
+      r = i ? 0.22 : 0;
+    g.blob(Math.sin(a) * r, 0.52 + (i % 3) * 0.07, Math.cos(a) * r, [0.15, 0.1, 0.15], i % 2 ? '#4f9a4a' : '#62b055', { seg: 6, rows: 4 });
+  }
+  for (let i = 0; i < 7; i++) {
+    const a = i * 0.9 + 0.3,
+      r = i ? 0.24 : 0,
+      y = 0.78 + (i % 3) * 0.09;
+    g.blob(Math.sin(a) * r, y, Math.cos(a) * r, 0.105, i % 2 ? '#e8343a' : '#ff5a4a', { seg: 7, rows: 5, am: 0.12 });
+  }
+  return (sd_ = g);
+};
+esyaEkle('derin', { id: 'zehra_kapi', x: ZK[0], z: ZK[1], r: 0.05, t: 'Bak', esya: zehraKapi(), kati: 0.9, if: () => fl('k2_derin'), do() {} });
 zincir({
   id: 'ky_yuz',
   grup: 'diyar',
@@ -740,7 +787,7 @@ zincir({
       t: 'Beş kapıya su bırak.',
       topla: {
         yer: [
-          ['derin', DE.manzara[0], DE.manzara[1]],
+          ['derin', -22, -14.4],
           ['derin', DE.meydan[0] + 3, DE.meydan[1] + 2.4],
           ['derin', -6, -20],
           ['derin', DE.g1[0], DE.g1[1]],
@@ -763,8 +810,10 @@ zincir({
     },
     {
       t: 'Altıncı testiyi şehrin batı ucundaki sessiz kapıya götür.',
-      esya: { z: 'derin', x: DE.h2[0] + 1, y: DE.h2[1] - 0.4, t: 'Kapıyı çal', ic: 'el', esya: M.saksi(1), s: 1.3, isik: '#ffb0a0', isikB: 0.5 },
-      do: async A => {
+      esya: { z: 'derin', x: ZK[0] + 1.15, y: ZK[1] + 0.75, t: 'Kapıyı çal', ic: 'el', esya: sardunya(), s: 1.1, r: 2.2, isik: '#ffb0a0', isikB: 0.5 },
+      do: async (A, F) => {
+        koy(F, ZK[0] - 0.2, ZK[1] + 1.5, Math.PI);
+        A.kam([ZK[0] + 2.4, ZK[1] + 4.2, 1.9], [ZK[0] + 0.1, ZK[1], 1.05]);
         A.music('sessiz');
         A.sfx('tik');
         await A.konus(
@@ -805,8 +854,8 @@ zincir({
     },
   ],
 });
-sus('derin', 'zehra', DE.h2[0] + 1, DE.h2[1] - 0.4, M.saksi(1), {
-  s: 1.5,
+sus('derin', 'zehra', ZK[0] + 1.15, ZK[1] + 0.75, sardunya(), {
+  s: 1.25,
   t: 'Su ver',
   ic: 'damla',
   if: () => fl('ky_yuz'),
@@ -1090,7 +1139,7 @@ zincir({
       t: "Kaf Dağı'ndan üç yeşil renk taşı getir.",
       topla: {
         yer: [
-          ['kaf', KA.g2[0], KA.g2[1]],
+          ['kaf', KA.h2[0], KA.h2[1]],
           ['kaf', KA.h6[0], KA.h6[1]],
           ['kaf', KA.g3[0] + 1, KA.g3[1] - 5],
         ],
@@ -1194,7 +1243,7 @@ zincir({
       t: "Haydar'ın yıllar önce göl çevresine bıraktığı üç eşyayı bul.",
       topla: {
         yer: [
-          ['kaf', KA.g1[0], KA.g1[1]],
+          ['kaf', -18, 34],
           ['kaf', KA.h1[0], KA.h1[1]],
           ['kaf', KA.zanaat[0], KA.zanaat[1]],
         ],
@@ -1275,7 +1324,7 @@ zincir({
           'haydar: Sonra bir çocuk gelmiş. Eski bir çarık, bir düdük, bir de taş kurabiye bulmuş. Adı {ad} imiş.',
           'tascocuk1: Son...ra?',
         );
-        A.poz(C[2], 'yat');
+        A.poz(C[2], 'uzan');
         await A.konus(
           '* Üçüncü çocuk uyumuştu. Sonra ikincisi. Birincisi bir gözünü açık tutmaya çalıştı, onu da göz kapağı yendi.',
           '* Haydar sustu. Baktı. Sesini alçalttı.',

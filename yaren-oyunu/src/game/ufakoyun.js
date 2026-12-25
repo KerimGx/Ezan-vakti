@@ -496,7 +496,7 @@ export function harfDiz(o) {
   });
 }
 // ---------- uyanık kalma ----------
-/** göz kapakları ağırlaşır; her dokunuş biraz aralar. o: { sure, soz: ['sırayla görünen iç ses'] } */
+/** göz kapakları ağırlaşır; her dokunuş biraz aralar. o: { sure, ipucu, soz: ['sırayla görünen iç ses'] } */
 export function uyanik(o = {}) {
   if (atla()) return Promise.resolve(0);
   return new Promise(res => {
@@ -505,7 +505,7 @@ export function uyanik(o = {}) {
       alt = h('div', 'gk a'),
       yazi = h('p', 'gks', ''),
       yol = h('i'),
-      el = h('div', 'gkp touch', ust, alt, yazi, h('div', 'gkc', yol), h('small', '', o.ipucu || 'Uyuma! Gözlerin kapanırken ekrana dokun.'));
+      el = h('div', 'gkp touch', ust, alt, yazi, h('div', 'gkc', yol), h('small', '', o.ipucu || o.ipucu || 'Uyuma! Gözlerin kapanırken ekrana dokun.'));
     root().append(el);
     let t = 0,
       k = 0.15,
