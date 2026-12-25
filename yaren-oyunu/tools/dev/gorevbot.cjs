@@ -35,7 +35,12 @@ const sayfa = () => {
   B.opt = t => {
     G.soru = t;
     if (/^\d+\. geceye geç/.test(t)) return S.tower >= 5 ? 1 : 0;
-    return G.cev[t] || 0;
+    if (G.cev[t]) return G.cev[t];
+    // aynı soru yine geldiyse sıradaki seçeneği dene
+    const n = document.querySelectorAll('.opts .btn').length;
+    G.sr = G.sk === t ? G.sr + 1 : 0;
+    G.sk = t;
+    return ((G.sr / 3) | 0) % n;
   };
   // sahne içi küçük oyunlar ve gezintiler: gezintide de ekrandaki yol izlenir, uyarı yanınca durulur
   let mini = null,
