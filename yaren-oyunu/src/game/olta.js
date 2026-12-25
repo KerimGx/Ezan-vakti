@@ -29,7 +29,8 @@ export function suNokta(F) {
   const W = F.W;
   if (!S.olta || W.Z.indoor) return null;
   for (const q of W.Z.delik || []) if (hyp(q.x - F.p.x, q.z - F.p.z) < 3.2) return { x: q.x, z: q.z, delik: 1 };
-  if (!W.Z.water || !BALIK[F.zone] || W.depth(F.p.x, F.p.z) > 0.5) return null;
+  // iskelede altı derin olsa da ayak yere basar: suyun derinliği değil, durulan yerin yüksekliği ölçülür
+  if (!W.Z.water || !BALIK[F.zone] || W.Z.water.y - W.height(F.p.x, F.p.z) > 0.5) return null;
   const s = Math.sin(F.ry),
     c = Math.cos(F.ry);
   let b = null;

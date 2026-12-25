@@ -9,6 +9,7 @@ import { ELEM, HUY, strongOf, weakOf } from '../data/elements.js';
 import { ITEMS, SHOPS, TAKAS } from '../data/items.js';
 import { ZONES, outer } from '../world/zones.js';
 import { objective } from '../data/story.js';
+import { GOREV, gBitti, gAlindi } from '../data/gorev.js';
 import { gorevSayfa } from './gorev.js';
 import { nerede } from '../data/yasam.js';
 import { BONCUK } from '../data/places.js';
@@ -479,14 +480,24 @@ const PAGES = {
   harita(pg, F) {
     const o = objective(),
       bu = outer(F.zone),
-      hd = o.z && outer(o.z);
+      hd = o.z && outer(o.z),
+      igne = Object.values(
+        GOREV.reduce((a, q) => {
+          const z = !gBitti(q) && gAlindi(q) && q.hedef?.()?.z;
+          if (!z || (q.grup === 'usta' && S.izle !== q.id)) return a;
+          const k = outer(z);
+          (a[k] ||= { z: k, n: 0, iz: 0 }).n++;
+          if (S.izle === q.id) a[k].iz = 1;
+          return a;
+        }, {}),
+      );
     let sel = bu;
     const m = h('div', 'map touch'),
       i = h('div', 'mi panel');
     const draw = () => {
       const es = G.ark?.harita(),
         ep = es && pin(es.z, es.p);
-      m.innerHTML = mapSvg(bu, sel, hd, pin(bu, F.p), ep && { x: ep[0] + (es.z === bu ? 34 : 0), y: ep[1] - 40, ad: es.ad });
+      m.innerHTML = mapSvg(bu, sel, hd, pin(bu, F.p), ep && { x: ep[0] + (es.z === bu ? 34 : 0), y: ep[1] - 40, ad: es.ad }, igne);
       m.append(i);
       i.classList.toggle('mil', (MP[sel]?.[0] > 640 && MP[sel][1] > 300) || ['yol_mekke', 'yol_kaf', 'yol_yayla'].includes(sel));
       const s = fl('v_' + sel),
