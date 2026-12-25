@@ -8,3 +8,4 @@ import './saklambac.js';
 import './olta.js';
 import './halay.js';
 import './define.js';
+import './kamp.js';
