@@ -7,9 +7,9 @@ module.exports = async d => {
     iki = f => Promise.all([a, b].map(f)),
     say = p => p.evaluate(() => [document.querySelectorAll('.etk,.ets2,.dvt,.hap').length, window.F.W.scene.children.length, window.F.W.cols.length, window.F.busy, window.F.zone].join());
   const once = await iki(say),
-    hava = p => p.evaluate(() => window.__dev.HAVA.t);
-  /* iki kayıtta ayrı hava: etkinlikte aynı olmalı, dönünce eski hâline gelmeli */ await a.evaluate(() => window.__dev.HAVA.zorla('yagmur', 1, true));
-  await b.evaluate(() => window.__dev.HAVA.zorla('sis', 1, true));
+    hava = p => p.evaluate(() => window.HAVA.t);
+  /* iki kayıtta ayrı hava: etkinlikte aynı olmalı, dönünce eski hâline gelmeli */ await a.evaluate(() => window.HAVA.zorla('yagmur', 1, true));
+  await b.evaluate(() => window.HAVA.zorla('sis', 1, true));
   for (const id of (process.env.E || Object.keys(HEP).join()).split(',')) {
     try {
       await T.basla(a, b, id, HEP[id]);
