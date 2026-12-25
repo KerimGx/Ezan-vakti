@@ -85,6 +85,8 @@ const play = (n, r = 1, g = 1) => {
   v.connect(sg);
   s.start(0, q[0], q[1]);
 };
+/** bu adda bir efekt yüklü mü */
+export const sesVar = n => !!(man?.fx[n] || man?.v?.[n]);
 export function sfx(n, o = {}) {
   if (!C) return;
   const t = C.currentTime;

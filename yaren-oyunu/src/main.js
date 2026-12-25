@@ -12,6 +12,19 @@ import { F } from './game/field.js';
 import './game/betik.js';
 import './game/sevme.js';
 import './game/gorevisik.js';
+import './ui/hudek.js';
+import './game/binek.js';
+import './game/kayik.js';
+import './game/ocak.js';
+import { izListe, izAl } from './game/iz.js';
+import { TOPLA_YER } from './data/topla_yer.js';
+import { PANO } from './data/ilan.js';
+import { STORY } from './data/story.js';
+import { ILT, IL, ilanlar, rutbe, ulakSure } from './game/ilan.js';
+import { bitkiler } from './game/toplama.js';
+import { olay } from './game/eklenti.js';
+import { hunerler } from './game/huner.js';
+import { HUNER } from './data/huner.js';
 import { YolBul } from './game/yolbul.js';
 import { GOREV } from './data/gorev.js';
 import { Ark } from './game/arkadas.js';
@@ -32,7 +45,30 @@ import { stats } from './game/rules.js';
 import { MOVES } from './data/moves.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 window.STEP = step;
-window.__dev = { IN, stats, MOVES, ZONES, YolBul, GOREV, Q, World };
+window.__dev = {
+  IN,
+  stats,
+  MOVES,
+  ZONES,
+  YolBul,
+  GOREV,
+  HUNER,
+  hunerler,
+  bitkiler,
+  olay,
+  ILT,
+  IL,
+  ilanlar,
+  rutbe,
+  TOPLA_YER,
+  STORY,
+  PANO,
+  ulakSure,
+  izListe,
+  izAl,
+  Q,
+  World,
+};
 window.G = G;
 window.F = F;
 window.S = S;

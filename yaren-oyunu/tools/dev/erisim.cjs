@@ -42,16 +42,12 @@ module.exports = async p => {
               if (d < en - 0.05) {
                 en = d;
                 t = 0;
-              } else if (++t > 90)
-                return [p.x.toFixed(1), p.z.toFixed(1), 'hedef', q[0].toFixed(1), q[1].toFixed(1), 'pd', W.T.pd ? W.T.pd(p.x, p.z).toFixed(1) : ''].join(' ');
+              } else if (++t > 90) return [p.x.toFixed(1), p.z.toFixed(1), 'hedef', q[0].toFixed(1), q[1].toFixed(1), 'pd', W.T.pd ? W.T.pd(p.x, p.z).toFixed(1) : ''].join(' ');
             }
           }
           return null;
         };
-      const bas = [
-          ...(Z.exits || []).map(e => ({ ad: 'çıkış ' + e.to, x: e.x, z: e.z, r: (e.r || 1) + 0.4 })),
-          ...(Z.doors || []).map(e => ({ ad: 'kapı ' + e.to, x: e.x + e.nx, z: e.z + e.nz, r: 0.7 })),
-        ],
+      const bas = [...(Z.exits || []).map(e => ({ ad: 'çıkış ' + e.to, x: e.x, z: e.z, r: (e.r || 1) + 0.4 })), ...(Z.doors || []).map(e => ({ ad: 'kapı ' + e.to, x: e.x + e.nx, z: e.z + e.nz, r: 0.7 }))],
         hed = [...bas];
       for (const n of F.npcs) hed.push({ ad: 'kişi ' + n.n, x: n.x, z: n.z, r: 1.6 });
       for (const o of F.story.obj || []) hed.push({ ad: `nesne ${o.t || o.id || o.m} (${o.x},${o.z})`, x: o.x, z: o.z, r: Math.max(1.5, (o.r || 1.4) + 0.2) });
@@ -95,17 +91,7 @@ module.exports = async p => {
     }, z);
     const m = {};
     for (const u of r.U) (m[u.replace(/^.*? → /, '')] ||= []).push(u.split(' → ')[0]);
-    console.log(
-      z,
-      r.n,
-      r.U.length
-        ? '\n  ' +
-            Object.entries(m)
-              .map(([a, b]) => `${a}  ← ${b.join(', ')}`)
-              .slice(0, 14)
-              .join('\n  ')
-        : 'temiz',
-    );
+    console.log(z, r.n, r.U.length ? '\n  ' + Object.entries(m).map(([a, b]) => `${a}  ← ${b.join(', ')}`).slice(0, 14).join('\n  ') : 'temiz');
   }
   if (p.errs.length) console.log('HATALAR', [...new Set(p.errs)].slice(0, 4));
 };

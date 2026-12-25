@@ -45,6 +45,23 @@ const sayfa = () => {
     const ab = window.__abdest && !G.abd && [...document.querySelectorAll('.abw .btn')].find(e => /Göster/.test(e.textContent));
     if (ab) B.click(ab);
     G.abd = !!window.__abdest;
+    // binek görevi: Bin düğmesi
+    if (/Bin düğmesine/.test(F.adim?.t || '') && !F.binek && !F.busy && S.time !== G.bin) {
+      G.bin = S.time;
+      dispatchEvent(new KeyboardEvent('keydown', { key: 'b', code: 'KeyB' }));
+    }
+    // ocak: ilk hazır tarifi bir kez pişirir, sofrayı kurar, çıkar
+    const pis = S.n.pisir || 0,
+      oc = document.querySelector('.ocp .btn.gold:not(.off)');
+    if (oc && G.pis !== pis) {
+      G.pis = pis;
+      B.click(oc);
+    } else if (document.querySelector('.ocp') && window.__ocakKapat) window.__ocakKapat();
+    const yl = document.querySelector('.shade .modal .yld') && document.querySelector('.shade .modal .btn.gold');
+    if (yl) {
+      G.pis = S.n.pisir || 0;
+      B.click(yl);
+    }
     if (G.soru && /Yok, öyle değil/.test(document.querySelector('.dlg')?.textContent || '')) {
       G.cev[G.soru] = (G.cev[G.soru] || 0) + 1;
       G.soru = null;
