@@ -215,3 +215,29 @@ h1,h2,h3,.disp{font-family:Lemonada,serif;font-weight:700;margin:0;line-height:1
 .ysr.by .ic{width:4.2rem;height:4.2rem;transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
 .ysr.by .ic.on{transform:scale(1.12)}
 .modal .hint2.ust{margin:.5rem 0 0}
+.mso{width:min(46rem,92vw);padding:.7rem 1.4rem .8rem}
+.mso .mb{display:flex;align-items:center;gap:.7rem}
+.mso .mb .ic{width:2.2rem;height:2.2rem;color:var(--coral)}
+.mso .mb h2{margin:0;line-height:1.1}
+.mso .mx{margin-left:auto;font:800 1.2rem 'Baloo 2';color:var(--ink2)}
+.mso .ms{margin:.35rem 0 .3rem;touch-action:none;user-select:none;-webkit-user-select:none}
+.mso .ms svg{display:block;margin:auto;width:100%;height:min(56vh,25rem)}
+.mso .my{font:700 1.08rem/1.25 Nunito,sans-serif;min-height:1.4rem;color:var(--ink2)}
+.mso .my.i{color:#2d7a4f}
+.mso .my.k{color:#b8402f}
+.mso .my.a{animation:msozip .35s both}
+@keyframes msozip{0%{transform:translateY(.3rem) scale(.96);opacity:.3}100%{transform:none;opacity:1}}
+.mso .row{margin-top:.4rem}
+.mso .md{min-width:11rem}
+.mso .md .ic{width:1.5rem;height:1.5rem;margin-right:.4rem}
+.mt{cursor:pointer;transition:transform .5s cubic-bezier(.4,-.3,.7,1),opacity .5s;transform-box:fill-box;transform-origin:center}
+.mt.git{transform:translate(var(--gx),170px) rotate(140deg);opacity:0;pointer-events:none}
+.mt.sar{animation:mtsar .35s}
+.mt.sec path:nth-child(2){stroke:#ffd15c;stroke-width:6}
+@keyframes mtsar{25%{transform:translate(-5px,1px) rotate(-3deg)}50%{transform:translate(5px,-1px) rotate(3deg)}75%{transform:translate(-3px,0)}}
+.mk{cursor:pointer;transition:transform .12s;transform-box:fill-box;transform-origin:50% 90%;opacity:.82}
+.mk.on{transform:scale(1.13);opacity:1}
+.mk .mh{transition:opacity .15s}
+.mk.on .mh{opacity:.5}
+.cin{animation:cincin .5s;transform-box:fill-box;transform-origin:50% 0}
+@keyframes cincin{20%{transform:rotate(9deg)}50%{transform:rotate(-7deg)}80%{transform:rotate(3deg)}}
