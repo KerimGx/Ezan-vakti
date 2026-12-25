@@ -1,4 +1,5 @@
 // Yapılar, ağaçlar, eşyalar (tümü özgün, kodla üretilir)
+import { sandal } from './parca.js';
 import { Geo, rng, col, mixc, noise, fbm, ss, lerp } from './kit.js';
 const S = Math.sin,
   C = Math.cos,
@@ -623,6 +624,7 @@ export const fence = (n = 3, c = '#a8825f') =>
       r = rng(n);
     for (let i = 0; i <= n; i++) g.box(i * 1.1, -0.2, 0, 0.13, 0.95 + r() * 0.1, 0.13, c, { taper: 0.8 });
     for (const y of [0.3, 0.58]) for (let i = 0; i < n; i++) g.box((i + 0.5) * 1.1, y + (r() - 0.5) * 0.05, 0.06, 1.16, 0.1, 0.05, c);
+    g.cit = n * 1.1; // binek üstünden atlar
     return g;
   });
 export const wallStone = (L = 3, h = 0.8) =>
@@ -782,44 +784,8 @@ export const column = (h = 3.4, br = 0) =>
     } else g.blob(0, h, 0, [0.3, 0.16, 0.3], '#e6dccb', { am: 0.4, seg: 9 });
     return g;
   });
-export const boat = (c = '#3f8fc0') =>
-  memo('boat' + c, () => {
-    const g = G(),
-      N = 9;
-    const sec = i => {
-      const t = i / N,
-        z = -1.5 + 3 * t,
-        w = 0.68 * Math.pow(S(PI * (0.12 + t * 0.84)), 0.7),
-        y = 0.45 + 0.3 * Math.pow(Math.abs(t - 0.45) * 2, 2.4);
-      return [z, w, y];
-    };
-    for (let i = 0; i < N; i++) {
-      const [z0, w0, y0] = sec(i),
-        [z1, w1, y1] = sec(i + 1);
-      for (const s of [-1, 1]) {
-        const f = [
-            [0, -0.18, z0],
-            [0, -0.18, z1],
-            [s * w1 * 0.8, 0.1, z1],
-            [s * w0 * 0.8, 0.1, z0],
-          ],
-          u = [
-            [s * w0 * 0.8, 0.1, z0],
-            [s * w1 * 0.8, 0.1, z1],
-            [s * w1, y1, z1],
-            [s * w0, y0, z0],
-          ];
-        g.face(s < 0 ? f.reverse() : f, '#fff6e6');
-        g.face(s < 0 ? [...u].reverse() : u, c);
-        g.face(s < 0 ? u : [...u].reverse(), '#c9965f');
-      }
-    }
-    for (const i of [3, 5]) {
-      const [z, w] = sec(i);
-      g.box(0, 0.28, z, w * 1.8, 0.06, 0.28, '#a8764a');
-    }
-    return g;
-  });
+/** kayık: parca.js'teki sandalın aynısı */
+export const boat = (c = '#3f8fc0') => sandal(c);
 export const sign = () =>
   memo('sign', () => {
     const g = G();

@@ -8,7 +8,7 @@ import { ANI, aniBul } from '../data/ani.js';
 import { gorevEkle } from '../data/gorev.js';
 import { btn, h, icon, root, tap } from '../ui/dom.js';
 import { GEC, confirm, fade, gecKur, modal, toast, toastSil } from '../ui/hud.js';
-import { music, sfx, sesVar } from '../audio.js';
+import { music, sfx, ezgiVar } from '../audio.js';
 import { eklenti } from './eklenti.js';
 import { F } from './field.js';
 import { A } from './betik.js';
@@ -145,7 +145,7 @@ async function oyna(q) {
   cik.classList.add('anicik');
   try {
     await F.load(q.git || q.z, q.at, {
-      ani: { id: q.id, hero: q.hero, saat: q.saat, lit: q.lit ?? 1, tut: q.tut, tekrar, mus: q.mus || (sesVar('ani') ? 'ani' : 'huzur') },
+      ani: { id: q.id, hero: q.hero, saat: q.saat, lit: q.lit ?? 1, tut: q.tut, tekrar, mus: q.mus || (ezgiVar('ani') ? 'ani' : 'huzur') },
       nofade: 1,
       stay: 1,
       noenter: 1,

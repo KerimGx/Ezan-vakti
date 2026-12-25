@@ -630,5 +630,31 @@ Object.assign(P, {
 });
 for (const k of ['k_secde', 'k_dua']) P[k].goz = 2;
 P.sema.goz = 1;
+/** kolunu öne uzatıp yarene yer gösterme (hüner) */
+P.isaret = (r, mv, sc, t) => {
+  ayakta(r, mv, t);
+  r('chest', 0.1);
+  r('head', -0.02);
+  r('legL', -0.22);
+  r('legR', 0.24);
+  r('armR', -1.5 + S(t * 4) * 0.03, 0, 0.06);
+  r('armR2', -0.08);
+  r('armL', -0.35, 0, -0.32);
+  r('armL2', -0.9, 0, 0.3);
+};
+/** rüzgârla havalanma: kollar kanat, bacaklar geride */
+P.ucus = (r, mv, sc, t) => {
+  r('root', 0.75, 0, 0);
+  r('chest', -0.12);
+  r('head', -0.5);
+  for (const [s, k] of [
+    ['L', -1],
+    ['R', 1],
+  ]) {
+    r('arm' + s, -0.25, 0, k * (1.45 + S(t * 9) * 0.12));
+    r('arm' + s + '2', 0, 0, k * 0.1);
+    r('leg' + s, 0.35 + S(t * 7 + k) * 0.12, 0, k * 0.08);
+  }
+};
 /* gündelik duruşlar ayrı dosyada: durus.js */ Object.assign(P, DURUS);
 export const POZ = P;

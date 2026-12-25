@@ -10,6 +10,8 @@ const L = [],
  *   hiz(v, F, dt)         → v    yürüme hızını değiştirir (m/sn; koşu 5.6)
  *   yenile(F)             hikâye durumu değişti (F.refresh)
  *   yolda(v, F)           → v    truthy dönerse o karede çıkış/kapı geçişleri çalışmaz
+ *   sezgi(k, w, F)        → k    yabaninin seni fark etme uzaklığının çarpanı (1 = olağan)
+ *   bopt(o, F)            → o    savaş seçenekleri (xpk deneyim, gucK güç çarpanı, bagK bağ şansı eki, xpNot deneyim artışının adı)
  *   olay(ad, veri, F)     aşağıdaki olaylar
  *   ani: 1                anı sahnelerinde de çalışsın (yoksa F.ani varken uyur)
  * }

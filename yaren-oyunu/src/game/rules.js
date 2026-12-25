@@ -221,7 +221,7 @@ export class Battle {
         (!sil && SPECIES[a.sp].el.includes(m.el) ? 1.2 : 1) *
         k *
         (a.st === 'urkek' ? 0.72 : 1) *
-        (s === 1 ? this.easy * kademe(a.lv, this.zor) : 1) *
+        (s === 1 ? this.easy * kademe(a.lv, this.zor) : this.gucK || 1) *
         ekGuc(m, d) *
         (s === 0 || this.zor > 1 ? 1 + AHENK * ahenk(S, m) : 1) *
         (sh ? (sh.el === m.el ? sh.k : 1) * (sh.hepsi || 1) : 1) *

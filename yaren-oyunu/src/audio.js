@@ -85,6 +85,8 @@ const play = (n, r = 1, g = 1) => {
   v.connect(sg);
   s.start(0, q[0], q[1]);
 };
+/** bu adda bir efekt yüklü mü */
+export const sesVar = n => !!(man?.fx[n] || man?.v?.[n]);
 export function sfx(n, o = {}) {
   if (!C) return;
   const t = C.currentTime;
@@ -125,7 +127,7 @@ export function cry(sp, p = 1, g = 1) {
 /** bu adda bir ezgi var mı (ses listesi yüklenmediyse yok sayılır) */
 export const varMuzik = n => !!man?.mus?.[n];
 /** bu ad ses listesinde var mı (müzik) */
-export const sesVar = n => !!man?.mus[n];
+export const ezgiVar = n => !!man?.mus[n];
 export async function music(n, o = {}) {
   if (o.once) {
     const g = cur;
