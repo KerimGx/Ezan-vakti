@@ -233,6 +233,8 @@ window.sinama = (id, L) => {
 
 import { KAYIKLAR, suGecer } from '../../src/game/kayik.js';
 import { YER2 } from '../../src/data/yer2.js';
+import { YUZER } from '../../src/data/suyer.js';
+import '../../src/data/gorevler.js';
 /** kayıkla varılan, birbirinden uzak su noktaları (yüzen armağanlar) */
 window.suyer = (id, n = 16) => {
   const W = new World(id),
@@ -330,4 +332,80 @@ window.arasu = (id, a, b) => {
     }
   W.dispose();
   return e;
+};
+/** hüner engelleri için açıklıklar: [x, z, yola bakan yön, boş yarıçap, yola uzaklık] ve göl adacığı yerleri */
+window.huneryer = (id, n = 9) => {
+  const W = new World(id),
+    Z = W.Z,
+    g = [...dolu(id), ...(KAYIKLAR[id] || []).map(k => [k[0], k[1], 4]), ...(YUZER[id] || []).map(k => [k[0], k[1], 2])],
+    e = Z.spawn || Object.values(Z.entry)[0],
+    s = sel(W, e.x, e.z),
+    r = rng(id.length * 97 + 3),
+    yon = (x, z) => {
+      let b = 1e9,
+        a = 0;
+      for (let i = 0; i < 24; i++) {
+        const q = (i / 24) * 6.2832;
+        let c = 0;
+        for (const u of [3.6, 5, 7]) c += W.T.pd(x + Math.sin(q) * u, z + Math.cos(q) * u) + (W.free(x + Math.sin(q) * u, z + Math.cos(q) * u, 0.7) ? 0 : 5) + Math.max(0, W.T.slope(x + Math.sin(q) * u, z + Math.cos(q) * u) - 0.4) * 9;
+        if (c < b) {
+          b = c;
+          a = q;
+        }
+      }
+      return a;
+    },
+    duz = (x, z, R) => {
+      let m = 9,
+        M = -9;
+      for (let i = 0; i < 12; i++) {
+        const h = W.T.h(x + Math.sin(i * 0.524) * R, z + Math.cos(i * 0.524) * R);
+        m = Math.min(m, h);
+        M = Math.max(M, h);
+      }
+      return M - m;
+    },
+    C = s.L.filter(([x, z]) => {
+      const p = W.T.pd(x, z);
+      return p > 3.6 && p < 17 && W.free(x, z, 3.1) && duz(x, z, 2.8) < 1.3 && (!Z.water || W.depth(x, z) < -0.25) && g.every(q => hyp(q[0] - x, q[1] - z) > q[2] + 3) && Math.abs(x) < Z.size / 2 - 9 && Math.abs(z) < Z.size / 2 - 9;
+    }),
+    out = [];
+  for (let i = 0; i < n && C.length; i++) {
+    let b = null,
+      bs = -1;
+    for (let t = 0; t < 500; t++) {
+      const c = C[(r() * C.length) | 0],
+        d = Math.min(30, ...out.map(f => hyp(f[0] - c[0], f[1] - c[1]))) - W.T.pd(...c) * 0.4 - duz(...c, 2.8) * 4;
+      if (d > bs) {
+        bs = d;
+        b = c;
+      }
+    }
+    if (out.every(f => hyp(f[0] - b[0], f[1] - b[1]) > 13)) out.push([b[0], b[1], +yon(...b).toFixed(1), +W.T.pd(...b).toFixed(0)]);
+  }
+  // adacık: suda, kıyıdan 5-8 m; [x, z, kıyı x, kıyı z]
+  const ada = [];
+  if (Z.water && !Z.deniz)
+    for (let x = -Z.size / 2 + 8; x < Z.size / 2 - 8; x += 1)
+      for (let z = -Z.size / 2 + 8; z < Z.size / 2 - 8; z += 1) {
+        if (W.depth(x, z) < 0.5) continue;
+        let b = null;
+        for (let i = 0; i < 24; i++) {
+          const a = i * 0.2618;
+          for (let d = 2; d < 9; d += 0.5) {
+            const u = x + Math.sin(a) * d,
+              v = z + Math.cos(a) * d;
+            if (W.depth(u, v) < 0.35 && s.d(u, v, 1.5) < 0.6) {
+              if (!b || d < b[2]) b = [u, v, d];
+              break;
+            }
+          }
+        }
+        if (!b || b[2] < 4.2 || b[2] > 7.5) continue;
+        if (W.free(x, z, 1.8) && g.every(q => hyp(q[0] - x, q[1] - z) > q[2] + 2) && g.every(q => hyp(q[0] - b[0], q[1] - b[1]) > q[2])) ada.push([x, z, +b[0].toFixed(1), +b[1].toFixed(1), b[2]]);
+      }
+  const ad2 = [];
+  for (const a of ada.sort((p, q) => W.T.pd(p[2], p[3]) - W.T.pd(q[2], q[3]))) if (ad2.length < 3 && ad2.every(f => hyp(f[0] - a[0], f[1] - a[1]) > 14)) ad2.push(a);
+  W.dispose();
+  return { yer: out.map(q => q.join(',')).join(' '), ada: ad2.map(q => q.join(',')).join(' ') };
 };
