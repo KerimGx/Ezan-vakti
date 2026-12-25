@@ -12,7 +12,7 @@ import { F } from './game/field.js';
 import './game/betik.js';
 import './game/sevme.js';
 import './game/gorevisik.js';
-import './game/iklim.js';
+import { havaNe } from './game/iklim.js';
 import { HAVA } from './world/hava.js';
 import './ui/hudek.js';
 import './game/binek.js';
@@ -69,6 +69,8 @@ window.__dev = {
   izListe,
   izAl,
   Q,
+  U,
+  havaNe,
   World,
 };
 window.HAVA = HAVA;

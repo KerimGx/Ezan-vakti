@@ -7,13 +7,13 @@ function izler(g, dy) {
   const sakli = Math.abs(dy) < 0.05;
   if (sakli && g._iz) return g._iz;
   const k = [],
-    t = [],
+    tk = new Map(),
     gor = new Set(),
     { p, i: ix, c, a, n } = g,
     alt = 0.32 - dy,
     dip = -0.9 - dy;
   const nokta = (x, z) => {
-    const q = Math.round(x * 5) * 4096 + Math.round(z * 5);
+    const q = Math.round(x * 3) * 4096 + Math.round(z * 3); // haritanın gözü ~0,4 m: daha sıkı iz boşuna
     if (gor.has(q)) return;
     gor.add(q);
     k.push(x, z);
@@ -23,7 +23,7 @@ function izler(g, dy) {
       z = p[u * 3 + 2],
       dx = p[v * 3] - x,
       dz = p[v * 3 + 2] - z,
-      m = Math.min(60, Math.ceil(Math.sqrt(dx * dx + dz * dz) * 4)) || 1;
+      m = Math.min(60, Math.ceil(Math.sqrt(dx * dx + dz * dz) * 3)) || 1;
     for (let q = 0; q <= m; q++) nokta(x + (dx * q) / m, z + (dz * q) / m);
   };
   for (let q = 0; q < ix.length; q += 3) {
@@ -45,7 +45,14 @@ function izler(g, dy) {
         vx = p[D * 3] - p[A * 3],
         vz = p[D * 3 + 2] - p[A * 3 + 2],
         al = Math.abs(ux * vz - uz * vx) * 0.25; // yere izdüşen alan (iki yüzü birden sayılır)
-      if (al > 0.002) t.push((p[A * 3] + p[B * 3] + p[D * 3]) / 3, (p[A * 3 + 2] + p[B * 3 + 2] + p[D * 3 + 2]) / 3, al);
+      if (al > 0.002) {
+        const x = Math.round(((p[A * 3] + p[B * 3] + p[D * 3]) / 3) * 2.5),
+          z = Math.round(((p[A * 3 + 2] + p[B * 3 + 2] + p[D * 3 + 2]) / 3) * 2.5),
+          o = x * 4096 + z,
+          e = tk.get(o);
+        if (e) e[2] += al;
+        else tk.set(o, [x / 2.5, z / 2.5, al]);
+      }
     }
   }
   // ışık veren yüzler: gece pencereleri (aux.w) ve kendinden parlayan açık renkler
@@ -80,7 +87,10 @@ function izler(g, dy) {
       L = Math.hypot(e.nx, e.nz) / m;
     l.push({ x: e.x / m, y: e.y / m, z: e.z / m, nx: L > 0.3 ? e.nx / m / L : 0, nz: L > 0.3 ? e.nz / m / L : 0, r: e.r / m, g: e.g / m, b: e.b / m, pen: e.pen / m });
   }
-  const r = { k: new Float32Array(k), t: new Float32Array(t), l };
+  const t = new Float32Array(tk.size * 3);
+  let o = 0;
+  for (const e of tk.values()) t.set(e, o++ * 3);
+  const r = { k: new Float32Array(k), t, l };
   if (sakli) g._iz = r;
   return r;
 }
