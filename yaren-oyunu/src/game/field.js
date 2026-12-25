@@ -920,7 +920,7 @@ export const F = {
       return;
     }
     const g = (this.mzG = this.geceMi());
-    music(g ? 'gece' : Z.music);
+    music(this.mzEk?.() || (g ? 'gece' : Z.music)); // mzEk: hikâyenin o bölgeye geçici ezgisi
     amb(g ? 'gece_ses' : Z.indoor ? Z.amb || 'ic' : Z.amb || this.zone);
   },
   vakitTik(dt) {

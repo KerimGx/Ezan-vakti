@@ -8,7 +8,7 @@ import { P } from '../data/story.js';
 import { GEC, ask, cine, closeDialog, fade, gecDur, gecKur, say, toast } from '../ui/hud.js';
 import { icon } from '../ui/dom.js';
 import { ring } from '../ui/ring.js';
-import { sfx } from '../audio.js';
+import { music, sfx } from '../audio.js';
 import { eklenti } from './eklenti.js';
 import { KARE } from './ufakoyun.js';
 import * as UO from './ufakoyun.js';
@@ -39,6 +39,12 @@ function yer(q) {
 }
 const IZ = new THREE.Raycaster(),
   konan = new Set(); // sahnenin koyduğu ağlar
+let sahneMuz = null;
+/** sahne ezgi değiştirdiyse bölgeninkini geri getirir */
+export const muzikGeri = () => {
+  if (sahneMuz) F.muzik();
+  sahneMuz = null;
+};
 export const Sahne = {
   // ---------- kişiler ----------
   /** sahneye kişi getirir. o: { ry, m, boy, poz, dy, tut, kati, don: [x, z] ona dönük } */
@@ -226,6 +232,11 @@ export const Sahne = {
     }
     F.camFix = { p: V(b.cx, b.cy, b.cz), l: V(mx, ly, mz), k: o.k || 3.2 };
     return b.bad;
+  },
+  /** sahne ezgisi; 'sessiz' susturur, sahne bitince F.muzik() bölgeninkine döner */
+  music(n) {
+    sahneMuz = n;
+    music(n);
   },
   /** sn boyunca f(0→1) */
   gecis: (sn, f) => tween(GEC.v ? 0.05 : sn, f),

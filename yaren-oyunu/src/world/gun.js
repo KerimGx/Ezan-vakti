@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { U } from '../gfx/materials.js';
 import { ss } from './kit.js';
+import { Q } from './world.js';
 export const GUN = { h: 10, g: 0, a: 0 };
 const c1 = new THREE.Color(),
   ax = new THREE.Vector3(0, 1, 0);
@@ -57,6 +58,16 @@ export function gunUygula(W, h = GUN.h) {
   U.uRimP.value = Z.dark ? 0.7 : 0.42 + 0.16 * g;
   mix(U.uFogA.value, f.a, '#d8a0a8', a * 0.55, '#27336a', g * 0.92);
   mix(U.uFogB.value, f.b, '#ffb07a', a * 0.8, '#3f4b8c', g * 0.92);
+  // Ak Sis (hikâye): 0-1, sis beyazlaşır ve yaklaşır
+  const ak = W.akSis || 0;
+  if (ak || W.akVar) {
+    W.akVar = ak > 0;
+    const gn = 1 - 0.55 * g;
+    U.uFogA.value.lerp(c1.setRGB(0.9 * gn, 0.91 * gn, 0.96 * gn), ak * 0.85);
+    U.uFogB.value.lerp(c1.setRGB(0.98 * gn, 0.97 * gn, gn), ak * 0.85);
+    U.uFogP.value.x = f.near * Q.far * (1 - 0.86 * ak);
+    U.uFogP.value.y = f.far * Q.far * (1 - 0.5 * ak);
+  }
   // güneş gün boyu döner, sabah akşam alçalır
   W.gunes = W.gunes || new THREE.Vector3(...l.sun).normalize();
   W.sunDir.copy(W.gunes).applyAxisAngle(ax, 0.55 * k * Math.sin(((h - 12) / 12) * Math.PI));

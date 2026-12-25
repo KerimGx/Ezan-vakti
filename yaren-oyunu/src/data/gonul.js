@@ -1328,7 +1328,7 @@ zincir({
   ],
 });
 eklenti({ olay: (ad, v) => ad === 'balik' && adimNo('gn_temel') === 2 && !fl('gn_temel_b') && (set('gn_temel_b'), globalThis.F?.refresh()) });
-sus('liman', 'sandal_donen', 8.6, 14.2, 'kayikcik', { y: 0.05, ry: 0.4, s: 1.6, if: () => fl('gn_temel') });
+sus('liman', 'sandal_donen', 8.6, 14.2, PR.boat('#4a9fe0'), { y: -0.1, ry: 0.4, if: () => fl('gn_temel') });
 kisiEkle('liman', {
   who: 'temel',
   x: 5.4,

@@ -629,6 +629,8 @@ export const A = (F.A = {
     await fade(1, true);
     await F.load('koy', { x: 9, z: 1, ry: -Math.PI / 2 }, { nofade: 1, noenter: 1 });
   },
+  /** akan yazılar. L: [[başlık, yazı], ...] */
+  jenerik: L => credits(L),
   async ending() {
     cine(true);
     await A.say(P.dede, 'Geldin... Altı fenerin ışığı ufukta göründü, bir bir saydım.');
@@ -794,9 +796,9 @@ async function walkTo(n, x, z, ry, rm) {
     if (!n.col) n.col = W.collide(x, z, 0.42);
   }
 }
-async function credits() {
+async function credits(M) {
   music('jenerik');
-  const L = [
+  const L = M || [
     ['YAREN', 'Sönen Fenerler'],
     ['Hikâye, dünya ve yarenler', 'Bu oyundaki her yaren, her ezgi ve her diyar bu masal için özgün olarak hazırlandı.'],
     ['İlham', "Anadolu masalları, Kapadokya'nın bacaları, Pamukkale'nin suları, Karadeniz'in horonu, Van'ın kedileri, Kangal'ın sadakati"],

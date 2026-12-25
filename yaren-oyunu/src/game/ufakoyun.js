@@ -427,7 +427,8 @@ export function harfDiz(o) {
         x.e.style.top = a.top + a.height / 2 - b.top + 'px';
         Y[j].classList.add('ok');
         sfx('nota' + (j % 4));
-        o.olunca?.(j, ++biten);
+        biten++;
+        o.olunca?.(j, biten);
         if (biten === N) {
           sfx('isilti');
           K.bitir(res);

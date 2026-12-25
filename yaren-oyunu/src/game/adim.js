@@ -1,8 +1,8 @@
 // Görev zincirleri: adım adım ilerleyen hikâyeler (gönül görevleri, yan görevler, Vefa Postası).
-// zincir({ id, grup, n, kim, acik, odul, ver, akce, adim: [...], bitince })
+// zincir({ id, grup, n, kim, acik, odul, ver, akce, adim: [...], bitince })  ·  ana: 1 → ana hikâye (görev defterine objective() ile girer)
 import { S, fl, set } from './state.js';
 import { GUN } from '../world/gun.js';
-import { STORY } from '../data/story.js';
+import { STORY, objective } from '../data/story.js';
 import { GOREV, gorevEkle } from '../data/gorev.js';
 import { olay } from './eklenti.js';
 import { icon } from '../ui/dom.js';
@@ -11,6 +11,7 @@ import { sfx } from '../audio.js';
 import { ilerlet } from './vakit.js';
 import { F } from './field.js';
 import { A } from './betik.js';
+import { muzikGeri } from './sahne.js';
 import { an, esyaEkle, kisiEkle, sar } from './konuk.js';
 export const ZINCIR = [];
 /** şu anki adım (alınmadıysa 0, bittiyse adım sayısı) */
@@ -37,6 +38,7 @@ const yazi = t => (typeof t === 'function' ? t() : t);
  *   esya        { z, x, y, t, ic, esya, ... }: orada duran eşya
  *   yer         [bölge, x, y, r]: oraya varınca kendiliğinden
  *   topla       { yer: [[z, x, y], ...], esya, t, ic, isik, soz: [...] }: hepsi bulununca do çalışır
+ *               sirali: yanlış sırayla dokununca söylenecek satırlar (sıra yer dizisinin sırasıdır)
  *   gece        1: yalnız gece
  *   if, bekle   ek koşul ve tutmayınca söylenecek satırlar
  *   hedef       [bölge, x, y]: görev oku (yoksa yukarıdakilerden)
@@ -62,8 +64,10 @@ export function zincir(q) {
       set(q.id);
       for (const [k, n] of q.ver || []) A.give(k, n);
       if (q.akce) A.money(q.akce);
-      sfx('gorev');
-      toast(`${q.n} tamamlandı!`, icon('can'), null);
+      if (!q.ana) {
+        sfx('gorev');
+        toast(`${q.n} tamamlandı!`, icon('can'), null);
+      }
       olay('gorev', { id: q.id });
       await q.bitince?.(A, F);
     },
@@ -71,6 +75,7 @@ export function zincir(q) {
       const s = q.adim[i];
       if (s.gece && !(await geceBekle())) return;
       const r = await s.do(A, F, n);
+      muzikGeri();
       if (r === false) return;
       const k = kay(q.id);
       if (!i) set(q.id + '_a');
@@ -135,6 +140,15 @@ export function zincir(q) {
           z: y,
           if: () => aktif(i) && !kay(q.id).k[k],
           do: async A => {
+            if (o.sirali && k !== Object.keys(kay(q.id).k).length) {
+              sfx('hayir');
+              await A.konus(...yazi(o.sirali));
+              if (kay(q.id).k[0]) {
+                kay(q.id).k = {};
+                F.refresh();
+              }
+              return;
+            }
             if (o.onceDo && (await o.onceDo(A, F, k)) === false) return;
             kay(q.id).k[k] = 1;
             sfx('esya');
@@ -164,23 +178,27 @@ export function zincir(q) {
         do: async (A, F, K) => do_(A, F, K),
       });
   });
-  gorevEkle({
-    id: q.id,
-    grup: q.grup || 'gonul',
-    n: q.n,
-    kim: q.kim,
-    t: () => {
-      const i = fl(q.id) ? N - 1 : kay(q.id).a,
-        s = q.adim[Math.min(i, N - 1)];
-      if (!al()) return q.duyum || `${q.kim || 'Birinin'} sana bir şey söylemek istiyor.`;
-      const a = s.topla ? ` (${Object.keys(kay(q.id).k).length}/${s.topla.yer.length})` : '';
-      return yazi(s.t) + a;
-    },
-    hedef: () => hedefi(Math.min(kay(q.id).a, N - 1)),
-    ileri: () => [Math.min(kay(q.id).a, N), N],
-    acik: () => !fl(q.id) && q.acik(),
-    odul: q.odul,
-  });
+  /** şu anki adımın cümlesi ve yeri */
+  q.metin = () => {
+    const i = fl(q.id) ? N - 1 : Math.min(kay(q.id).a, N - 1),
+      s = q.adim[i],
+      a = s.topla ? ` (${Object.keys(kay(q.id).k).length}/${s.topla.yer.length})` : '';
+    return yazi(s.t) + a;
+  };
+  q.hedefi = () => hedefi(Math.min(kay(q.id).a, N - 1));
+  q.no = () => Math.min(kay(q.id).a, N);
+  if (!q.ana)
+    gorevEkle({
+      id: q.id,
+      grup: q.grup || 'gonul',
+      n: q.n,
+      kim: q.kim,
+      t: () => (al() || q.acikla ? q.metin() : q.duyum || `${q.kim || 'Birinin'} sana bir şey söylemek istiyor.`),
+      hedef: q.hedefi,
+      ileri: () => [q.no(), N],
+      acik: () => !fl(q.id) && q.acik(),
+      odul: q.odul,
+    });
   ZINCIR.push(q);
 }
 /** kişinin bölgede o an durduğu yer */
@@ -190,4 +208,4 @@ export function kisiYeri(z, kim) {
   return d && [z, d.x, d.z];
 }
 /** denemeler için */
-globalThis.__zincir = Object.assign(ZINCIR, { GOREV, olay });
+globalThis.__zincir = Object.assign(ZINCIR, { GOREV, olay, objective });

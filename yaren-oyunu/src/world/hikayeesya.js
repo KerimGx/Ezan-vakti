@@ -482,3 +482,36 @@ export const zarre = (c = '#fff2c0') =>
     g.blob(0, 0, 0, [0.12, 0.12, 0.12], c, { seg: 7, rows: 5, em: 1 });
     return g;
   });
+/** yuvarlanan taş kapı. c: üstündeki işaretin rengi */
+export const taskapi = (c = '#ffd15c') =>
+  memo('h_taskapi' + c, () => {
+    const g = G(),
+      T = '#cfa679';
+    g.rod([0, 1.05, -0.17], [0, 1.05, 0.17], 1.05, 1.05, 22, T);
+    g.rod([0, 1.05, 0.17], [0, 1.05, 0.2], 0.86, 0.86, 22, mixc(T, '#6a4426', 0.18));
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * PI * 2;
+      g.blob(Math.sin(a) * 0.62, 1.05 + Math.cos(a) * 0.62, 0.21, [0.075, 0.075, 0.04], mixc(T, '#6a4426', 0.4), { seg: 7, rows: 5 });
+    }
+    g.blob(0, 1.05, 0.22, [0.24, 0.24, 0.08], c, { seg: 12, rows: 8, em: 0.55 });
+    return g;
+  });
+/** varagele sepeti */
+export const sepet = (c = '#e2574c') =>
+  memo('h_sepet' + c, () => {
+    const g = G();
+    g.cyl(0, 0, 0, 0.3, 0.38, 0.36, 12, W2);
+    g.cyl(0, 0.36, 0, 0.4, 0.4, 0.05, 12, W1);
+    g.blob(0, 0.38, 0, [0.3, 0.16, 0.3], c, { seg: 10, rows: 7 });
+    for (const s of [-1, 1]) g.rod([s * 0.36, 0.38, 0], [0, 1.2, 0], 0.015, 0.015, 5, '#f2ead8');
+    return g;
+  });
+/** ağaç gövdesine iliştirilmiş küçük not */
+export const not = () =>
+  memo('h_not', () => {
+    const g = G();
+    g.box(0, 1.1, 0, 0.42, 0.5, 0.02, '#fff6df');
+    for (let i = 0; i < 4; i++) g.box(0, 1.2 + i * 0.085, 0.015, 0.28 - (i === 0 ? 0.1 : 0), 0.018, 0.005, '#7a5a8a');
+    g.blob(0, 1.56, 0.02, [0.03, 0.03, 0.03], '#e2574c', { seg: 7, rows: 5 });
+    return g;
+  });

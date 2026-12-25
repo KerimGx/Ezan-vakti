@@ -9,6 +9,7 @@ exports.kur = async (p, o = {}) => {
   if (o.zone) { K.zone = o.zone; K.pos = o.pos || null; }
   await p.evaluate(k => localStorage.setItem('yaren.kayit', k), JSON.stringify(K));
   await p.reload(); await p.waitForFunction(() => window.STEP && document.querySelector('.tbtn'), null, { timeout: 20000 });
+  if (process.env.SADE) await p.addStyleTag({ content: '.toasts,.zone{opacity:0!important}' });
   await p.evaluate(() => { SET.zor = 0; const b = [...document.querySelectorAll('.tbtn .btn')].find(b => /Devam/.test(b.textContent)); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); });
   await p.until('F.W&&!F.busy', 30, { talk: 1 });
   await p.evaluate(() => {
@@ -22,10 +23,11 @@ exports.kur = async (p, o = {}) => {
         if (o.stop && eval(o.stop)) return 'dur';
         if (!F.busy && !F.auto) { IN.x = IN.y = 0; if (++H.bos > 8) return 'bitti'; } else H.bos = 0;
         if (window.__bt && !o.savas) { const b = window.__bt; if (b.pickA) { window.__bt = null; const q = b.B; for (const s of q.S || []) { } H.gun.push('savaş'); return 'savas'; } }
+        if (window.__cr && document.querySelector('.credits')) { if ((H.cr = (H.cr || 0) + 1) > 60) window.__cr(); continue; }
         if (window.__ring) { const R = window.__ring; if (R.r() - R.T0 < 6) R.hit(); continue; }
         const G_ = window.__gez, m = window.__mini, op = document.querySelector('.opts .btn'), sh = [...document.querySelectorAll('#ui .shade')].pop();
         if (m) { if (H.mini !== m) { H.mini = m; H.mt = 0; H.gun.push('oyun:' + m.ad); return 'mini'; } H.mt += 1 / f; if (m.ad === 'ezgi' ? m.sira() >= 0 && i % 8 === 0 : false) m.vur(m.sira()); else if (m.ad === 'uyanik') { if (i % 24 === 0) m.bas(); } else if (m.ad !== 'ezgi' && H.mt > .6) { H.mt = -9; m.coz(); } continue; }
-        if (window.__dlg) { if (F.camFix !== kam && o.foto) { ky += 1 / f; if (ky < 1.1) continue; kam = F.camFix; ky = 0; __dlg(); return 'foto'; } if (++H.dk % 4) continue; const t = document.querySelector('.dlg'); __dlg(); if (window.__dlg) { const y = t.querySelector('span')?.textContent || ''; H.satir++; H.harf += y.length; if (o.yaz) H.L.push((t.querySelector('.who')?.textContent || '*') + ': ' + y); __dlg(); } continue; }
+        if (window.__dlg) { const mt_ = document.querySelector('.dlg')?.textContent; if (o.her && H.dlg0 !== mt_) { H.dlgT = (H.dlgT || 0) + 1 / f; if (H.dlgT < .5) continue; H.dlgT = 0; H.dlg0 = mt_; __dlg(); return 'foto'; } if (F.camFix !== kam && o.foto) { ky += 1 / f; if (ky < 1.1) continue; kam = F.camFix; ky = 0; __dlg(); return 'foto'; } if (++H.dk % 4) continue; const t = document.querySelector('.dlg'); __dlg(); if (window.__dlg) { const y = t.querySelector('span')?.textContent || ''; H.satir++; H.harf += y.length; if (o.yaz) H.L.push((t.querySelector('.who')?.textContent || '*') + ': ' + y); __dlg(); } continue; }
         if (op) { const B = document.querySelectorAll('.opts .btn'), yz = [...B].map(b => b.textContent).join('|'); H.ayni = H.sonSec === yz ? H.ayni + 1 : 0; H.sonSec = yz; const k = [...B].some(b => /^Sonra$|bekle/i.test(b.textContent)) ? 0 : ((typeof o.sec === 'number' ? Math.min(o.sec, B.length - 1) : 0) + H.ayni) % B.length; H.sec++; if (o.yaz) H.L.push('  > ' + [...B].map(b => b.textContent).join(' | ')); bas(B[k]); continue; }
         if (sh) { const g = sh.querySelector('.btn.gold') || sh.querySelector('.btn'); if (o.kart && !H.kf) { H.kf = 1; return 'kart'; } H.kf = 0; if (g) bas(g); continue; }
         if (G_ && F.serbest) {
@@ -43,7 +45,7 @@ exports.kur = async (p, o = {}) => {
 };
 exports.oyna = async (p, shot, o = {}) => {
   const L = []; let n = 0; await p.evaluate(() => { HK.bos = 0; HK.kf = 0; }); for (let k = 0; k < (o.tur || 90); k++) {
-    const r = await p.evaluate(o => HK.kos(20, o), { foto: !!o.foto, sec: o.sec, yaz: o.yaz, stop: o.stop, kart: o.kart, savas: o.savas });
+    const r = await p.evaluate(o => HK.kos(20, o), { foto: !!o.foto, sec: o.sec, yaz: o.yaz, stop: o.stop, kart: o.kart, savas: o.savas, her: +process.env.HER || 0 });
     if (r === 'foto' || r === 'mini' || r === 'gez' || r === 'kart') { if (o.foto && n < (o.en || 24)) { if (r === 'mini') await p.adv(.5, { hit: false }); await p.waitForTimeout(260); await shot(`${o.ad}_${String(n).padStart(2, '0')}`); n++; } continue; }
     L.push(r); if (r === 'bitti' || r === 'dur' || r === 'savas') break;
   } return L.join(',');

@@ -5,7 +5,7 @@ import { fl, set } from './state.js';
 import { eklenti } from './eklenti.js';
 import { F } from './field.js';
 import { A } from './betik.js';
-import { Sahne } from './sahne.js';
+import { Sahne, muzikGeri } from './sahne.js';
 const hyp = Math.hypot,
   yer = z => {
     const s = (STORY[z] = STORY[z] || { npc: [] });
@@ -108,6 +108,7 @@ const kur = () => {
         }
       }
       await q.do(A, F, K);
+      muzikGeri();
       await A.es(0.1);
       for (const n of K) if (!n.gitti) Sahne.sil(n);
       for (const n of G) if (n.a) n.a.visible = true;
