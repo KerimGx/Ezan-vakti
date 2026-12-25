@@ -14,7 +14,7 @@ const L = [];
  *   olay(ad, veri, F)     aşağıdaki olaylar
  * }
  * Olaylar: bolge {z, once} · savas {res, foes, tr, wild, caught} · fener {f} · esya {k, n} · bag {sp} ·
- *          balik {sp} · vakit {gir|az} · gun {gun} · gorev {id} · bayrak {k, v}
+ *          balik {sp} · vakit {gir|az} · gun {gun} · gorev {id} · bayrak {k, v} · hava {t, once, ad, k}
  */
 export const eklenti = e => {
   L.push(e);

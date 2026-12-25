@@ -3,7 +3,7 @@ import './uyum.js';
 import * as THREE from 'three';
 import { initCore, G, wait, tween, E, step } from './core.js';
 import { initModels, Actor } from './gfx/models.js';
-import { World } from './world/world.js';
+import { World, Q } from './world/world.js';
 import { Particles } from './gfx/particles.js';
 import { h, btn, pic, root, icon, setPortraits, pause } from './ui/dom.js';
 import { PORTRAITS } from './data/portraits.js';
@@ -12,6 +12,8 @@ import { F } from './game/field.js';
 import './game/betik.js';
 import './game/sevme.js';
 import './game/gorevisik.js';
+import { havaNe } from './game/iklim.js';
+import { HAVA } from './world/hava.js';
 import './ui/hudek.js';
 import './game/binek.js';
 import './game/kayik.js';
@@ -33,7 +35,7 @@ import { kodKutu } from './ui/arkpanel.js';
 import { fade, say, cine, closeDialog } from './ui/hud.js';
 import { settingsPanel } from './ui/menu.js';
 import { initAudio, music, sfx, cry, amb, duck } from './audio.js';
-import { applyQuality } from './quality.js';
+import { applyQuality, yumusak } from './quality.js';
 import { ZONES } from './world/zones.js';
 import { U } from './gfx/materials.js';
 import { P } from './data/story.js';
@@ -45,7 +47,33 @@ import { stats } from './game/rules.js';
 import { MOVES } from './data/moves.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 window.STEP = step;
-window.__dev = { IN, stats, MOVES, ZONES, YolBul, GOREV, HUNER, hunerler, bitkiler, olay, ILT, IL, ilanlar, rutbe, TOPLA_YER, STORY, PANO, ulakSure, izListe, izAl };
+window.__dev = {
+  IN,
+  stats,
+  MOVES,
+  ZONES,
+  YolBul,
+  GOREV,
+  HUNER,
+  hunerler,
+  bitkiler,
+  olay,
+  ILT,
+  IL,
+  ilanlar,
+  rutbe,
+  TOPLA_YER,
+  STORY,
+  PANO,
+  ulakSure,
+  izListe,
+  izAl,
+  Q,
+  U,
+  havaNe,
+  World,
+};
+window.HAVA = HAVA;
 window.G = G;
 window.F = F;
 window.S = S;
@@ -123,7 +151,7 @@ async function boot() {
       .catch(() => null);
     initAudio(man || { fx: {}, mus: {} });
     b.style.width = '90%';
-    initCore(document.getElementById('c'));
+    initCore(document.getElementById('c'), yumusak());
     await pause(20);
     await title();
     b.style.width = '100%';
@@ -140,7 +168,7 @@ async function boot() {
 // ---------- başlık ----------
 let T = null;
 async function title() {
-  const W = new World('koy', { lit: true }),
+  const W = World.al('koy', { lit: true }),
     c = hasSave(),
     who = [c?.hero || 'hero1', ...(c?.team?.length ? c.team.slice(0, 3).map(x => x.sp) : ['kozkuzu', 'suvan', 'findicik'])];
   const A = [];

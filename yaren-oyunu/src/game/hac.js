@@ -4,6 +4,7 @@ import { damp, dampA } from '../core.js';
 import { Geo, rng } from '../world/kit.js';
 import { Actor } from '../gfx/models.js';
 import { toon } from '../gfx/materials.js';
+import { KARE } from '../gfx/kare.js';
 import { Q } from '../world/world.js';
 import { KB, HACER, enYakin, IMAMYER, SAY, kp, haremde } from '../world/mekke.js';
 import { icon } from '../ui/dom.js';
@@ -223,17 +224,38 @@ export class Hac {
     this.update(0);
   }
   otur(L) {
-    const M4 = new THREE.Matrix4(),
-      n = TIP.map(() => 0);
-    for (const g of L)
-      if (n[g.t] < 12) {
-        M4.makeRotationY(Math.atan2(KB.x - g.x, KB.z - g.z)).setPosition(g.x, this.W.height(g.x, g.z) + 0.03, g.z);
-        this.O[g.t].setMatrixAt(n[g.t]++, M4);
+    const n = TIP.map(() => 0);
+    this.ot = L.filter(g => n[g.t]++ < 12);
+    for (const g of this.ot) {
+      g.X = g.x;
+      g.Z = g.z;
+      g.M = new THREE.Matrix4().makeRotationY(Math.atan2(KB.x - g.x, KB.z - g.z)).setPosition(g.x, this.W.height(g.x, g.z) + 0.03, g.z);
+    }
+    this.doldur(this.O, this.ot);
+  }
+  /** yalnızca ekrandakiler çizilir; gölgesi düşecek yakındakiler başa yazılır */
+  doldur(M, L) {
+    const n = _N,
+      p = KARE.p;
+    n.fill(0);
+    for (let k = 0; k < 2; k++) {
+      for (const g of L) {
+        if (!g.M) continue;
+        const uzak = hyp(g.X - p.x, g.Z - p.z) > 21 ? 1 : 0;
+        if (uzak !== k) continue;
+        if (KARE.n) {
+          _K.center.set(g.X, 1.8, g.Z);
+          if (!KARE.kesit.intersectsSphere(_K)) continue;
+        }
+        if (n[g.t] < M[g.t].instanceMatrix.count) M[g.t].setMatrixAt(n[g.t]++, g.M);
       }
-    this.O.forEach((m, i) => {
-      m.count = n[i];
-      m.instanceMatrix.needsUpdate = true;
-    });
+      if (!k) for (let i = 0; i < M.length; i++) M[i].userData.golgeN = n[i];
+    }
+    for (let i = 0; i < M.length; i++) {
+      M[i].count = n[i];
+      M[i].visible = n[i] > 0;
+      M[i].instanceMatrix.needsUpdate = true;
+    }
   }
   /** oyuncuya en yakın hacı: [uzaklık, x, z] */
   yakin(x, z) {
@@ -251,12 +273,10 @@ export class Hac {
     const F = this.F,
       p = F.p,
       W = this.W,
-      n = TIP.map(() => 0),
       E = _E,
       q = _Q,
       v = _V,
       s1 = _S,
-      M4 = _M,
       y0 = 1.03;
     if (this.saf) {
       for (const g of this.L)
@@ -317,15 +337,12 @@ export class Hac {
         g.A.update(dt);
         continue;
       }
-      const f = this.t * 7.4 * vv + g.f,
-        i = n[g.t]++;
+      const f = this.t * 7.4 * vv + g.f;
       E.set(0.04, ry + S(f) * 0.07, S(f) * 0.055, 'YXZ');
-      this.M[g.t].setMatrixAt(i, M4.compose(v.set(x, y0 + Math.abs(C(f)) * 0.035, z), q.setFromEuler(E), s1.setScalar(0.96 + (g.f % 1) * 0.1)));
+      (g.M || (g.M = new THREE.Matrix4())).compose(v.set(x, y0 + Math.abs(C(f)) * 0.035, z), q.setFromEuler(E), s1.setScalar(0.96 + (g.f % 1) * 0.1));
     }
-    this.M.forEach((m, i) => {
-      m.count = n[i];
-      m.instanceMatrix.needsUpdate = true;
-    });
+    this.doldur(this.M, this.Y || (this.Y = this.L.filter(g => g.m !== 'o' && !g.A)));
+    if ((this.on_ = (this.on_ || 0) + 1) % 5 === 0) this.doldur(this.O, this.ot);
     if (!F.busy) {
       const ic = haremde(p.x, p.z),
         f = F.folYer;
@@ -345,6 +362,8 @@ export class Hac {
     this.saf = on ? 1 : 0;
     this.M.forEach((m, t) => {
       m.geometry = geo(t, on ? 'dik' : 'yuru');
+      m.visible = true;
+      m.userData.golgeN = undefined;
     });
     for (const g of this.L)
       if (g.A) {
@@ -443,5 +462,7 @@ const _E = new THREE.Euler(),
   _Q = new THREE.Quaternion(),
   _V = new THREE.Vector3(),
   _S = new THREE.Vector3(),
-  _M = new THREE.Matrix4();
+  _M = new THREE.Matrix4(),
+  _K = new THREE.Sphere(new THREE.Vector3(), 2.4),
+  _N = new Uint8Array(16);
 export { HACER };

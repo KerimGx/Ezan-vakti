@@ -52,7 +52,7 @@ export const Kamera = {
           z = tz + sz * q;
         let hit = W.T.h(x, z) + 0.3 > y - 0.9 * (1 - q / c.d);
         if (!hit && y < this.p.y + 5)
-          for (const b of W.boxes) {
+          for (const b of W.hucre(x, z).b) {
             const ex = x - b.x,
               ez = z - b.z,
               u = ex * b.c - ez * b.s,
@@ -69,7 +69,7 @@ export const Kamera = {
               break;
             }
         if (!hit)
-          for (const o of W.cols)
+          for (const o of W.hucre(x, z).c)
             if (o.r > 1.3 && hyp(x - o.x, z - o.z) < o.r) {
               hit = true;
               break;
@@ -95,7 +95,7 @@ export const Kamera = {
       sx = Y * cp,
       sy = Math.sin(pt),
       sz = C * cp;
-    D = Math.min(D, reach(pt));
+    if (pt !== c.pitch) D = Math.min(D, reach(pt));
     this.cd = snap ? D : damp(this.cd, D, D < this.cd ? 12 : 3, dt);
     const T = V(tx, ty, tz);
     this.ct = snap || !this.ct ? T : this.ct.lerp(T, 1 - Math.exp(-14 * dt));

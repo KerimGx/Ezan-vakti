@@ -199,7 +199,7 @@ export class BattleScene {
   // --- kurulum ---
   async run() {
     this.prev = { scene: G.scene, update: G.update };
-    const W = (this.W = new World(this.arena, { arena: true }));
+    const W = (this.W = World.al(this.arena, { arena: true }));
     this.F = new Particles(W.scene);
     this.hero = new Actor(kilik());
     this.hero.position.set(-3.55, W.height(-3.55, -1.2), -1.2);
