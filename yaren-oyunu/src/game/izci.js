@@ -20,7 +20,7 @@ const kapaliMi = (z, e) => {
   if (e.kapi) return false;
   if (e.nx == null && ihramYol(e)) return true;
   if (e.nx == null && z === 'koy') return !fl('t_aras0');
-  return !!(e.need && !fl(e.need));
+  return [].concat(e.need || []).some(k => !fl(k));
 };
 const gecitler = z => [...(ZONES[z]?.exits || []), ...(ZONES[z]?.doors || [])];
 export const Izci = {

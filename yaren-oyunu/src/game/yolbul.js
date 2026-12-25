@@ -57,11 +57,12 @@ export class YolBul {
     }
     return this.B[i] !== 2 && !this.E[i];
   }
-  /** iskele ve köprülerin kenarı: ortasından yürünsün */
+  /** iskele, köprü ve uçurum kenarı: ortasından yürünsün, ok da kenarı kestirmesin */
   kenar(x, z, y) {
-    const W = this.W;
-    if (W.Z.room || y < W.T.h(x, z) + 0.3) return false;
-    return W.height(x + 0.45, z) < y - 0.6 || W.height(x - 0.45, z) < y - 0.6 || W.height(x, z + 0.45) < y - 0.6 || W.height(x, z - 0.45) < y - 0.6;
+    const W = this.W,
+      u = W.Z.ucurum ? 0.7 : 0.45;
+    if (W.Z.room || (!W.Z.ucurum && y < W.T.h(x, z) + 0.3)) return false;
+    return W.height(x + u, z) < y - 0.6 || W.height(x - u, z) < y - 0.6 || W.height(x, z + u) < y - 0.6 || W.height(x, z - u) < y - 0.6;
   }
   /** engelleri ızgaraya işler; gezen kişiler sayılmaz */
   engeller(gez) {
@@ -318,6 +319,7 @@ export class YolBul {
     }
     const n = Math.ceil(L / 0.13),
       k0 = this.C[this.hucre(a[0], a[1])] || this.C[this.hucre(b[0], b[1])], // zaten kapı önündeyse serbest
+      k3 = !W.Z.ucurum || this.B[this.hucre(a[0], a[1])] === 3 || this.B[this.hucre(b[0], b[1])] === 3, // kenardaysa ya da uçurum yoksa serbest
       suA = Math.min(W.height(a[0], a[1]), W.height(b[0], b[1])) - 0.02;
     let y = W.height(a[0], a[1]);
     for (let i = 1; i <= n; i++) {
@@ -325,8 +327,10 @@ export class YolBul {
         z = a[1] + (dz * i) / n;
       const h = W.height(x, z);
       const e = this.hucre(x, z);
-      if (!this.yer(e) || h < Math.min(W.suKotu(x, z) - 0.15, suA) || (this.C[e] && !k0)) return false;
+      if (!this.yer(e) || h < Math.min(W.suKotu(x, z) - 0.15, suA) || (this.C[e] && !k0) || (!k3 && this.B[e] === 3)) return false;
       if (W.Z.ucurum && h - y < (-L / n) * 1.6) return false;
+      // iskele kenarına sürtünme: bir omuz payı bırak
+      if (this.B[e] === 3 && !W.Z.room && !W.Z.ucurum && i > 3 && (W.height(x - uz * 0.3, z + ux * 0.3) < h - 0.6 || W.height(x + uz * 0.3, z - ux * 0.3) < h - 0.6)) return false;
       if (h - y > (L / n) * 1.22 && (h - y > (L / n) * 1.75 || W.Z.room || W.T.pd(x, z) > 0)) return false;
       y = h;
     }

@@ -7,7 +7,6 @@ import { zincir } from '../game/adim.js';
 import { esyaEkle, sar } from '../game/konuk.js';
 import { gorevEkle } from './gorev.js';
 import { KAF_EV } from '../world/yeni/kaf.js';
-import { kapi } from './yan2.js';
 const sus = (z, id, x, y, esya, o = {}) =>
   esyaEkle(z, {
     id,
@@ -547,7 +546,6 @@ posta({
     {
       t: "Derin Şehir'deki Ortak Mutfak'ta Aşçı Fatma'ya mektubunu ver.",
       sar: ['o_mutfak', 'fatma'],
-      hedef: () => kapi('o_mutfak'),
       do: async (A, F, n) => {
         A.kadraj([n, 'ben'], { d: 3.2 });
         await ac(
@@ -568,7 +566,6 @@ posta({
     {
       t: "Çorbayı Bulut Yaylası'ndaki taş evde Emine Yenge'ye götür.",
       sar: ['o_yayla', 'emine2'],
-      hedef: () => kapi('o_yayla'),
       do: async (A, F, n) => {
         A.kadraj([n, 'ben'], { d: 3.2 });
         await A.konus(

@@ -20,11 +20,6 @@ Object.assign(P, {
   tascocuk1: { n: 'Taş Çocuk', m: 'cocuk1', pt: 1.2 },
   tascocuk2: { n: 'Taş Çocuk', m: 'cocuk2', pt: 1.34 },
 });
-/** odanın dışarıdaki kapısı: görev oku oraya gösterir */
-export const kapi = id => {
-  const d = ZONES[ZONES[id].par].doors.find(d => d.to === id);
-  return [ZONES[id].par, d.x, d.z];
-};
 const sus = (z, id, x, y, esya, o = {}) =>
   esyaEkle(z, {
     id,
@@ -630,7 +625,6 @@ zincir({
     {
       t: "Derin Şehir'deki Okuma Odası'nda Kitapçı Yusuf ile konuş.",
       sar: ['o_okuma', 'yusufe'],
-      hedef: () => kapi('o_okuma'),
       do: async A => {
         await A.konus(
           'yusufe: Şu kitaba bak. "Işığı Cebinde Taşıyan Köstebek". Elli sayfa masal, elli birincisi bembeyaz. Sis gitti, yazı dönmedi.',
@@ -663,7 +657,6 @@ zincir({
     {
       t: "Ortak Mutfak'ta Aşçı Fatma ile konuş.",
       sar: ['o_mutfak', 'fatma'],
-      hedef: () => kapi('o_mutfak'),
       do: async A => {
         A.music('sessiz');
         await A.konus(
@@ -678,7 +671,6 @@ zincir({
     {
       t: "Duyduklarını Okuma Odası'nda Yusuf'a anlat.",
       sar: ['o_okuma', 'yusufe'],
-      hedef: () => kapi('o_okuma'),
       do: async (A, F, n) => {
         await A.konus('yusufe: Üçü de mi hatırladı? Dur, dur. Kalemim. Gözlüğüm. Gözlüğüm gözümdeymiş. Söyle!');
         await A.sirala({
@@ -895,7 +887,7 @@ zincir({
         yer: [
           ['yayla', YA.g1[0], YA.g1[1]],
           ['yayla', YA.g2[0], YA.g2[1]],
-          ['yayla', YA.h2[0] + 4.4, YA.h2[1] - 1.2],
+          ['yayla', YA.h2[0] + 6, YA.h2[1] + 6],
         ],
         t: 'Sese bak',
         ic: 'nota',
