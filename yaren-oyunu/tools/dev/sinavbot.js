@@ -90,6 +90,56 @@
     const q = yolda(L, d.u + 2.5);
     git(E, q[0], q[1], 0.2, P.hiz);
   };
+  BOT.f_teras = (E, P) => {
+    const d = E.d,
+      M = d.M,
+      ot = Math.atan2(1, 0) * 2;
+    if (E.basili) bas(E, 0);
+    const s = d.M.findIndex((m, i) => {
+      const f = Math.abs(fark(m.a, m.dogru));
+      return Math.min(f, ot - f) > 0.045;
+    });
+    if (s < 0) {
+      if (d.tut && karar(P, E, 'b' + d.tut.i)) bas(E, 1);
+      return dur();
+    }
+    if (d.tut && d.tut.i !== s) {
+      if (karar(P, E, 'b' + d.tut.i)) bas(E, 1);
+      return dur();
+    }
+    if (!d.tut) {
+      const m = M[s];
+      if (hyp(m.x - E.p.x, m.z - E.p.z) > 1.7) return void git(E, m.x, m.z, 1.5);
+      dur();
+      if (karar(P, E, 't' + s + E.nokta)) {
+        bas(E, 1);
+        P.kac = null;
+      }
+      return;
+    }
+    // çevir: önce hızlı, yaklaşınca yavaş; nişan hatası sapma kadar, sonra düzeltir
+    const m = d.tut;
+    if (P.kac !== m) {
+      P.kac = m;
+      P.he = (r() < 0.5 ? -1 : 1) * (0.1 + P.sap * 1.4); // gözle ayar: ilk çevirişte aşar, düzelte düzelte oturur
+      P.bek = 0;
+      if (r() < P.hata) P.he += 0.7;
+    }
+    let f = fark(m.dogru + P.he, m.a);
+    if (f > PI / 2) f -= PI;
+    if (f < -PI / 2) f += PI;
+    if (Math.abs(f) < 0.012 + P.sap * 0.03) {
+      dur();
+      P.bek += 1 / 30;
+      if (P.bek > P.tep + 0.35) {
+        P.he = Math.abs(P.he) < 0.03 ? 0 : -P.he * (0.3 + P.sap);
+        P.bek = 0;
+      }
+      return;
+    }
+    IN.x = -Math.sign(f) * Math.max(0.3, Math.min(1, Math.abs(f) * 3.4));
+    IN.y = 0;
+  };
   window.SB = { BOT, PROF, git, yon, dur, bas, karar, yolda, fark, g, IN };
   SB.oyna = (E, P, dt) => BOT[E.t.f]?.(E, P, dt);
   /** görüntüsüz n deneme: { ilk: ilk denemede geçme oranı, uc: üç denemede geçme, sure, hata, yildiz } */
