@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { G, wait, tween, E, toScreen } from '../core.js';
 import { World } from '../world/world.js';
 import { Actor } from '../gfx/models.js';
+import { ACT } from '../gfx/eylem.js';
 import { Particles } from '../gfx/particles.js';
 import { BattleScene, BN } from './battle.js';
 import { Meydan, dostca } from './meydan.js';
@@ -73,6 +74,7 @@ export class MeydanSahne extends BattleScene {
     if (n === 'idle') {
       c.p.set(-1.4 - big * 0.12, 2.6 + big * 0.26, 7.9 + big * 0.66);
       c.l.set(0.3, 0.2 + big * 0.3, -0.5);
+      this.kadraj(null);
       return;
     }
     const a = this.A[s],
@@ -87,6 +89,7 @@ export class MeydanSahne extends BattleScene {
       c.p.set(-1.9 + (r ? 0.35 : -0.3), 2.45, 7.9 + Math.max(0, H - 1.2) * 1.05);
       c.l.set(p.x * 0.42 - 0.1, 0.72 + Math.max(0, H - 1.2) * 0.3, p.z * 0.32);
     }
+    this.kadraj(n === 'yakin' ? s : null, n === 'yan' ? s : null);
   }
   // --- kurulum ---
   async run() {
@@ -280,7 +283,7 @@ export class MeydanSahne extends BattleScene {
     const k = this.scr(n, 1.25);
     e.style.left = k.x + 'px';
     e.style.top = k.y + 'px';
-    if (this.es && n === this.esN) this.es.anim.talking = 1.2;
+    if (this.es && n === this.esN) this.es.anim.soyle(t, null, 1.4);
     setTimeout(() => {
       e.remove();
       if (this.blE === e) this.blE = null;
@@ -765,7 +768,7 @@ export class MeydanSahne extends BattleScene {
   async e_destek({ y, m, T, D }) {
     const a = this.A[y.n];
     this.shot('yan', T[0]?.n ?? D.n);
-    a.anim.play(T.length ? 'cast' : 'happy');
+    a.anim.play(ACT[m.an] ? m.an : T.length ? 'cast' : 'happy');
     sfx(m.an === 'sifa' ? 'sifa' : m.an === 'kalkan' ? 'kalkan' : m.an === 'guc' ? 'guc' : 'lanet');
     if (T.length) {
       const Q = this.mid(y.n),
@@ -1004,7 +1007,8 @@ export class MeydanSahne extends BattleScene {
         this.shot('yakin', n);
         for (const k of [this.ben, this.esN])
           if (this.ct(k)) {
-            this.A[k].anim.play('happy');
+            this.A[k].anim.play('zafer');
+            this.A[k].anim.savas = 0;
             this.A[k].anim.mood = 'happy';
           }
       }

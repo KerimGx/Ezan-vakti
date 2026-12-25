@@ -234,6 +234,7 @@ export const derinKur = W => {
   {
     const [cx, cz, R] = OYUK.kiler;
     for (let i = 0; i < 8; i++) {
+      if (i === 4 || i === 5) continue; // geçidin ağzı açık kalsın
       const a = 1.9 + i * 0.46;
       W.put(Y.kup(i & 1, i % 3 ? '#c8754a' : '#a8694a'), cx + S(a + PI) * (R - 1.1), cz + C(a + PI) * (R - 1.1), { s: 1.5, col: 0.55 });
     }
