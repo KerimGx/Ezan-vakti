@@ -153,6 +153,19 @@ const YAREN = {
     g.goz = h > 0.2 ? 2 : 0;
   },
 };
+/** üşüme: büzülür, tir tir titrer */
+YAREN.titre = (A, q, at, h) => {
+  g.x = S(at * 58) * 0.007 * h;
+  g.ez = 0.22 * h;
+  g.y = -0.04 * h;
+  g.bas = 0.16 * h;
+  g.bz = S(at * 58) * 0.02 * h;
+  g.kulak = -0.35 * h;
+  g.kuy = -0.35 * h;
+  g.kan = -0.1 * h;
+  g.goz = (at * 0.8) % 1 > 0.5 ? 2 : 1;
+  g.agiz = S(at * 30) > 0 ? 4 : 2;
+};
 YAREN.shift = YAREN.look;
 YAREN.talk = YAREN.look;
 const KISI = {
@@ -289,6 +302,21 @@ const KISI = {
     g.yan = 0.16 * h;
     g.goz = h > 0.5 ? 2 : 0;
   },
+  /** üşüme: kollarını ovuşturur, omuzlarını kaldırıp titrer */
+  titre(A, q, at, h) {
+    const s = S(at * 9) * 0.03,
+      z = 0.15 + (A.kadin ? 0.05 : 0) + (A.fat || 0) * 0.04;
+    mv('armL', 0, 0.024 * h, 0);
+    mv('armR', 0, 0.024 * h, 0);
+    g.x = S(at * 52) * 0.004 * h;
+    g.y = -0.012 * h;
+    g.pit = 0.07 * h;
+    g.bas = 0.13 * h;
+    el(A, 'L', -0.1, 0.62 + s, z, h, 0.8, -0.8, -0.1);
+    if (A.ix.lamp === undefined && !A.asa) el(A, 'R', 0.1, 0.58 - s, z + 0.015, h, -0.8, -0.8, -0.1);
+    g.goz = (at * 0.7) % 1 > 0.55 ? 2 : 0;
+    g.agiz = S(at * 26) > 0 ? 4 : 2;
+  },
   talk(A, q, at, h) {
     el(A, 'R', -0.13, 0.66 + S(at * 9) * 0.03, 0.2, h, -1, -0.7, -0.2);
     g.bas = S(at * 8) * 0.05 * h;
@@ -319,6 +347,7 @@ export const SURE = {
   gobek: 1.9,
   sek: 1.2,
   nefes: 2.8,
+  titre: 2.2,
   talk: 1.1,
 };
 /** kimin beklerken neler yaptığı */

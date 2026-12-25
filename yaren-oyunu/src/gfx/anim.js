@@ -94,6 +94,8 @@ export class Animator {
     else yaratikKur(this, a.ent);
     /** bakY: yareninin ya da arkadaşının kahramana göre yönü (varsa beklerken ona bakar) */
     this.bakY = null;
+    /** usur: soğuk yerde arada bir titrer */
+    this.usur = 0;
     this.huylar = BEKLE[insan ? this.stil : this.plan];
     if (insan) {
       if (this.ix.lamp !== undefined) this.huylar = [...this.huylar, 'fener', 'yaren', 'yaren', 'fener'];
@@ -248,6 +250,7 @@ export class Animator {
         if (L[i] === this.sonHuy) i = (i + 1) % L.length;
         this.act2 = this.sonHuy = L[i];
         if (this.act2 === 'yaren' && this.bakY == null) this.act2 = 'look';
+        if (this.usur && Math.random() < 0.45) this.act2 = 'titre';
         this.a2 = 0;
       }
     } else if (this.act2) {

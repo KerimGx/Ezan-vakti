@@ -10,6 +10,7 @@ import { PORTRAITS } from './data/portraits.js';
 import { S, SET, loadSettings, newGame, loadGame, hasSave, save, fl, set } from './game/state.js';
 import { F } from './game/field.js';
 import './game/betik.js';
+import './game/sevme.js';
 import { Ark } from './game/arkadas.js';
 import { kodYaz } from './net/oda.js';
 import { kodKutu } from './ui/arkpanel.js';
