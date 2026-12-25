@@ -571,7 +571,7 @@ class Sinav {
             const q = this.ob.find(u => u.c === o.d.es),
               e = O.A.gor?.a.position;
             if (this.elde[O.es]) return O.buyuk(`${O.A.ad} elini boşaltmalı`, 1.3, 'kc');
-            if (!e || hyp(e.x - q.x, e.z - q.z) > 2.6) return O.buyuk(`${O.A.ad} karşı taşa gelmeli`, 1.3, 'kc');
+            if (!e || hyp(e.x - q.x, e.z - q.z) > 3.2) return O.buyuk(`${O.A.ad} karşı taşa gelmeli`, 1.3, 'kc');
             sfx('at');
             this.uc = { t: 0, x: o.x, z: o.z, x1: q.x, z1: q.z, c: el };
             if (el === 'alev') this.koy('alev', O.es);
