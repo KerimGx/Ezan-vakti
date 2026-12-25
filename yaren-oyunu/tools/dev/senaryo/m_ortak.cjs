@@ -75,5 +75,28 @@ module.exports = async (p, o = {}) => {
       },
       [x, z, ry],
     );
-  return { ok, yuru, git, eylem, isin, son: () => console.log(kaldi ? `KALAN: ${kaldi}` : 'HEPSİ GEÇTİ', 'hata:', p.errs.length) };
+  /** açılan savaşı kazanır, alana dönene dek oynatır */
+  const kazan = async () => {
+    let v = false; // modeller gerçek zamanda yüklenir: arada bekle
+    for (let i = 0; i < 40 && !v; i++) {
+      v = await p.until('window.__bt && window.__bt.B && window.F.busy', 2, { talk: 1 });
+      await p.waitForTimeout(120);
+    }
+    if (!v) return false;
+    for (let i = 0; i < 90; i++) {
+      await p.evaluate(() => {
+        const b = window.__bt;
+        if (b?.pickA) {
+          b.B.foe.hp = Math.min(b.B.foe.hp, 1);
+          b.pickA({ t: 'move', id: b.B.me.mv[0] });
+        }
+        const g = [...document.querySelectorAll('.shade .modal .row .btn')].pop();
+        if (g) for (const t of ['pointerdown', 'pointerup']) g.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: 5, clientY: 5 }));
+      });
+      await p.adv(0.8, { talk: 1 });
+      if (await p.evaluate(() => !window.F.busy && window.F.W.scene === window.G.scene)) return true;
+    }
+    return false;
+  };
+  return { ok, kazan, yuru, git, eylem, isin, son: () => console.log(kaldi ? `KALAN: ${kaldi}` : 'HEPSİ GEÇTİ', 'hata:', p.errs.length) };
 };

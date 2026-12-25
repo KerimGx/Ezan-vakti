@@ -418,8 +418,8 @@ const PAGES = {
           h('div', 'dx', h('b', '', gotN()), ' bağ kuruldu'),
           h('div', 'dx', h('b', '', Object.keys(S.seen).length), ' görüldü'),
           h('div', 'dx', h('b', '', all.length), ' toplam'),
-          S.olta ? h('div', 'dx', h('b', '', balikN()), ' tür balık tutuldu') : null,
-          S.olta ? h('div', 'ln', icon('olta'), ' ' + OLTA[S.olta].n) : null,
+          S.olta ? h('div', 'dx', h('b', '', balikN()), ' tür balık tutuldu') : '',
+          S.olta ? h('div', 'ln', icon('olta'), ' ' + OLTA[S.olta].n) : '',
         );
         return;
       }

@@ -77,7 +77,8 @@ const kurBitki = F => {
   for (const q of L) W.scene.remove(q.m);
   L = [];
   if (!fl('topla') || W.Z.indoor || !BITKI[F.zone]) return;
-  const al = kayit(F.zone);
+  // bugün toplanmış ya da bir ilanın kullandığı yerler boş kalır
+  const al = kayit(F.zone).concat((S.ilan?.e || []).flatMap(e => (e.hz === F.zone && e.p) || []));
   for (const q of dagit(F.zone, gunN(), /yagmur|firtina/.test(hava))) {
     if (al.includes(q.i)) continue;
     const m = W.mesh(OTG[MLZ[q.k].g](), q.x, W.T.h(q.x, q.z), q.z);
@@ -213,7 +214,7 @@ eklenti({
       : null;
   },
   olay(ad, v, F) {
-    if (ad === 'gun' && F?.W) kurBitki(F);
+    if ((ad === 'gun' || ad === 'ilanAl') && F?.W && !T) kurBitki(F);
     if (ad === 'hava') {
       const o = /yagmur|firtina/.test(hava);
       hava = v.t;

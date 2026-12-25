@@ -1,4 +1,4 @@
-// tools/dev/mek.cjs topla ile bulundu: erişilebilir, boş toplama yerleri [x, z, bayrak: 1 kıyı, 2 ağaç dibi]
+// tools/dev/mek.cjs topla ile bulundu, m_ilanyol ile elendi: erişilebilir, boş toplama yerleri [x, z, bayrak: 1 kıyı, 2 ağaç dibi]
 export const TOPLA_YER = {
   koy: [
     [-20, 7, 0],
@@ -416,7 +416,6 @@ export const TOPLA_YER = {
   ],
   kale: [
     [-28, -49.5, 0],
-    [-15.5, 6.5, 2],
     [6, 35.5, 0],
     [21.5, -27.5, 2],
     [-51, -25.5, 0],
@@ -451,7 +450,6 @@ export const TOPLA_YER = {
     [37.5, 38.5, 2],
     [-18, -8.5, 2],
     [-4, 22, 0],
-    [-34.5, 6.5, 0],
     [4, 53, 0],
     [23.5, -10.5, 0],
     [34.5, -34.5, 2],
@@ -942,7 +940,6 @@ export const TOPLA_YER = {
     [27, 41, 0],
     [-41, -17, 0],
     [36.5, 16, 0],
-    [-27, -44, 0],
     [1, 29, 2],
     [33.5, -44.5, 3],
     [10.5, 16, 0],

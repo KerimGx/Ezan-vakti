@@ -170,19 +170,21 @@ export function mutfakSayfa(pg, F, o = {}) {
       const m = MLZ[cur];
       if (m)
         R.append(
-          h('div', 'mkh', simge(m.ic, m.c, 'buyuk'), h('div', '', h('h2', '', m.n), h('small', '', 'Dağarcığında ' + mlz(cur)))),
-          h('p', '', m.d),
-          m.gece ? h('p', 'hint', 'Yalnız geceleri ve karanlık yerlerde görünür.') : null,
-          m.yagmur ? h('p', 'hint', 'Yağmurdan sonra çoğalır.') : null,
-          h(
-            'p',
-            'hint',
-            'Kullanıldığı tarifler: ' +
-              (Object.keys(TARIF)
-                .filter(t => TARIF[t].m[cur] && tarifBilir(t))
-                .map(t => TARIF[t].n)
-                .join(', ') || 'henüz bilmiyorsun'),
-          ),
+          ...[
+            h('div', 'mkh', simge(m.ic, m.c, 'buyuk'), h('div', '', h('h2', '', m.n), h('small', '', 'Dağarcığında ' + mlz(cur)))),
+            h('p', '', m.d),
+            m.gece ? h('p', 'hint', 'Yalnız geceleri ve karanlık yerlerde görünür.') : null,
+            m.yagmur ? h('p', 'hint', 'Yağmurdan sonra çoğalır.') : null,
+            h(
+              'p',
+              'hint',
+              'Kullanıldığı tarifler: ' +
+                (Object.keys(TARIF)
+                  .filter(t => TARIF[t].m[cur] && tarifBilir(t))
+                  .map(t => TARIF[t].n)
+                  .join(', ') || 'henüz bilmiyorsun'),
+            ),
+          ].filter(Boolean),
         );
       else R.append(h('h2', '', 'Dağarcık'), h('p', '', 'Topladığın otlar, meyveler ve armağanlar burada durur. Bölgeler her gün yeni ürün verir.'));
     }

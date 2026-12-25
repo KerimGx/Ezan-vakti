@@ -506,6 +506,7 @@ window.hunerdenet = id => {
   W2.dispose();
   return { n: L1.length, yutulan: yut, sorun: out };
 };
+import { TOPLA_YER } from '../../src/data/topla_yer.js';
 import { kampYer, kampKac } from '../../src/game/ocak.js';
 window.kamp = id => {
   const W = new World(id),
@@ -525,4 +526,38 @@ window.bosluk = (id, x, z, R = 5) => {
         o.push([(x + i).toFixed(1), (z + j).toFixed(1), W.T.pd(x + i, z + j).toFixed(1)].join());
   W.dispose();
   return o.join(' ');
+};
+window.pano = id => {
+  const W = new World(id),
+    s = W.Z.shrine || W.Z.spawn,
+    k = kampYer(W, kampKac(W, STORY[id])),
+    D = dolu(id),
+    e = W.Z.spawn || Object.values(W.Z.entry)[0],
+    y = sel(W, e.x, e.z);
+  let b = null;
+  for (let d = 5; d < 19; d += 0.8)
+    for (let i = 0; i < 40; i++) {
+      const a = i * 0.157,
+        x = s.x + Math.sin(a) * d,
+        z = s.z + Math.cos(a) * d,
+        p = W.T.pd(x, z);
+      if (p < 0.5 || p > 2.4 || !W.free(x, z, 1.5) || W.T.slope(x, z) > 0.3 || (W.Z.water && W.T.h(x, z) < W.Z.water.y + 0.3)) continue;
+      if (k && hyp(k.x - x, k.z - z) < 4) continue;
+      if (D.some(q => hyp(q[0] - x, q[1] - z) < 3) || (HUNER[id] || []).some(q => hyp(q[1] - x, q[2] - z) < 4)) continue;
+      if ((TOPLA_YER[id] || []).some(q => hyp(q[0] - x, q[1] - z) < 1.8) || y.d(x, z, 2.2) > 3) continue;
+      // yüzü yola baksın
+      let ry = 0,
+        m = 9;
+      for (let j = 0; j < 24; j++) {
+        const v = W.T.pd(x + Math.sin(j * 0.2618) * 1.6, z + Math.cos(j * 0.2618) * 1.6) + (Math.abs(Math.sin(j * 0.1309)) > 0.8 ? 0.7 : 0);
+        if (v < m) {
+          m = v;
+          ry = j * 0.2618;
+        }
+      }
+      const c = d + Math.abs(p - 1) * 2 + (Math.cos(ry) < 0.2 ? 5 : 0);
+      if (!b || c < b.c) b = { x, z, ry, c };
+    }
+  W.dispose();
+  return b ? [b.x, b.z, b.ry, b.c].map(v => +v.toFixed(2)) : null;
 };
