@@ -12,6 +12,7 @@ module.exports = async t => {
       S.yem = { tarhana: [0, 0, 2] };
       window.F.refresh();
     });
+  await bek(600); // eyer düğmesi bir sonraki karede belirir
   await a.evaluate(() => {
     if (!window.S.team.some(c => c.sp === 'kangal')) window.F.A.hediyeYaren && 0;
     dispatchEvent(new KeyboardEvent('keydown', { key: 'b', code: 'KeyB' }));

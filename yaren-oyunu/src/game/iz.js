@@ -99,8 +99,8 @@ const bak = () => {
   }
   if (!yeni.length) return;
   // eski kayıtta birikmiş olanlar tek seferde bildirilir
-  if (yeni.length > 3) toast(`Kahramanlık izlerin deftere işlendi: ${yeni.length} iz! Ödülleri menüde seni bekliyor.`, icon('iz'), 'gorev');
-  else for (const [q, n] of yeni) toast(`${BASAMAK[n - 1].n} iz: ${q[1]}. Ödülü menüde, İzler sayfasında.`, icon('iz'), 'gorev');
+  if (yeni.length > 3) toast(`Kahramanlık izlerin deftere işlendi: ${yeni.length} iz! Ödülleri menüde seni bekliyor.`, icon('izler'), 'gorev');
+  else for (const [q, n] of yeni) toast(`${BASAMAK[n - 1].n} iz: ${q[1]}. Ödülü menüde, İzler sayfasında.`, icon('izler'), 'gorev');
   olay('iz', { n: yeni.length });
 };
 eklenti({
@@ -193,4 +193,4 @@ const izSayfa = (pg, F) => {
   };
   ciz();
 };
-sekmeEkle('iz', 'iz', 'İzler', izSayfa, () => Object.keys(S.iz || {}).length > 0, 7);
+sekmeEkle('iz', 'izler', 'İzler', izSayfa, () => Object.keys(S.iz || {}).length > 0, 7);

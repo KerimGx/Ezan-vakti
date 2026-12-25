@@ -863,7 +863,7 @@ eklenti({
                   T = (S.tur = S.tur || {});
                 if (!T.enada || sn < T.enada) {
                   T.enada = sn;
-                  toast(`Yeni rekor: ${sn} saniye!`, icon('iz'), 'gorev');
+                  toast(`Yeni rekor: ${sn} saniye!`, icon('izler'), 'gorev');
                 } else toast(`${sn} saniye. Rekorun ${T.enada} saniye.`, icon('saat'), null);
                 turOdul(F, 'yol_ada');
               },
