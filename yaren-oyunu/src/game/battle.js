@@ -152,7 +152,8 @@ export class BattleScene {
     this.yvs = 1;
     G.speed = o * k;
     setTimeout(() => {
-      G.speed = o;
+      // savaş bu arada bittiyse hız çoktan geri verilmiştir
+      if (Math.abs(G.speed - o * k) < 1e-6) G.speed = o;
       this.yvs = 0;
     }, ms);
   }
