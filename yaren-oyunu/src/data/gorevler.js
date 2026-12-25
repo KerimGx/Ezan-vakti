@@ -239,7 +239,14 @@ gorevEkle(
         ? 'Hatice Nine armağanını hazırladı. Boncukları ona götür.'
         : `Mavi ışıldayan nazar boncuklarını topla.${n ? ` ${n} olunca Hatice Nine'ye uğra.` : ''} ${kalanBon(burada()) ? `Bu diyarda ${kalanBon(burada())} tane saklı.` : 'Bu diyardakiler tamam.'}`;
     },
-    hedef: () => (BON.some((n, i) => beadN() >= n && !fl('b_' + i)) ? yer('koy', -9.4, 9.2) : yakin(Object.keys(PLACES).filter(kalanBon).map(z => ({ z })))),
+    hedef: () =>
+      BON.some((n, i) => beadN() >= n && !fl('b_' + i))
+        ? yer('koy', -9.4, 9.2)
+        : yakin(
+            Object.keys(PLACES)
+              .filter(kalanBon)
+              .map(z => ({ z })),
+          ),
     ileri: () => [Math.min(50, beadN()), 50],
     odul: '5, 12, 20, 35 ve 50 boncukta ayrı ayrı armağan',
   },
