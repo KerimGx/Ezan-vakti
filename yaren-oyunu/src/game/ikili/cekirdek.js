@@ -9,7 +9,7 @@ import { ZONES, outer } from '../../world/zones.js';
 import { rng } from '../../world/kit.js';
 import { h, icon, pic, root } from '../../ui/dom.js';
 import { closeDialog, confirm, fade, toast } from '../../ui/hud.js';
-import { sfx } from '../../audio.js';
+import { sfx, sfxYa } from '../../audio.js';
 import { dostVer } from './dostluk.js';
 import { gorevIleri } from './hedef.js';
 import { sonucAc, bekleAc, sozCubugu } from '../../ui/ikipanel.js';
@@ -43,11 +43,14 @@ export const etkinlik = e => {
   return e;
 };
 const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 5);
-/** iki oyuncuya da açık bölge mi */
+/** iki oyuncuya da açık bölge mi (yol, iki ucu da görülmüşse açıktır) */
 export const ortakBolge = z => {
-  const E = G.ark?.E,
-    o = outer(z);
-  return (o === 'koy' || !!S.fl['v_' + o]) && (!E?.ac || o === 'koy' || E.ac.has(o));
+  const o = outer(z),
+    E = G.ark?.E,
+    y = ZONES[o]?.yol;
+  if (!ZONES[o]) return false;
+  if (o === 'koy' || (S.fl['v_' + o] && (!E?.ac || E.ac.has(o)))) return true;
+  return !!y && y.every(ortakBolge);
 };
 export function neden(e, a) {
   if (ihramda()) return 'İhramdasın. Umreni tamamlayınca oynarsınız.';
@@ -170,6 +173,7 @@ export class Oturum {
     closeDialog();
     F.hud?.stop();
     root().classList.add('etkde');
+    F.yon = null;
     this.el = h('div', 'etk et-' + this.e.id);
     root().append(this.el);
     this.yer0 = { z: F.zone, x: F.p.x, zz: F.p.z, ry: F.ry };
@@ -244,13 +248,13 @@ export class Oturum {
         if (n < this.sayi && n <= 3 && !this.e.saysiz) {
           this.sayi = n;
           this.buyuk(n, 0.8);
-          sfx('sira', { r: 0.9 });
+          sfxYa('geri3', 'sira');
         }
       } else if (!this.ilk) {
         this.ilk = 1;
         if (!this.e.saysiz) {
           this.buyuk(this.e.basYazi || 'Başla!', 0.9);
-          sfx('unlem');
+          sfxYa('basla', 'unlem');
         }
         this.yur = this.e.yuru ? 1 : 0;
         this.sifirR();
@@ -353,6 +357,7 @@ export class Oturum {
       e = this.e,
       oz = JSON.stringify(r.oz ?? null);
     this.sonda = 1;
+    this.by?.remove();
     this.kontrol();
     this.eylem = null;
     this.yolla('oz', oz);
@@ -422,7 +427,8 @@ export class Oturum {
   yeni(sd) {
     this.tur++;
     this.sd = sd >>> 0;
-    this.kendi = this.esY = 0;
+    this.kendi = this.esY = this.ilk = 0;
+    this.T0 = null;
     this.kuy.clear();
     this.dinle = {};
     this.sonE?.kapat();

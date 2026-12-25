@@ -272,13 +272,13 @@ function ipucuKapat(q) {
 }
 function rehber(dt) {
   if (ip) {
-    const gizli = F.busy || bildirimVar();
+    const gizli = F.busy || G.ark?.et || bildirimVar();
     ip.el.style.display = gizli ? 'none' : '';
     if (!gizli) ip.t -= dt;
     if (ip.t < 0 || fl(ip.q.f)) ipucuKapat(ip.q);
     return;
   }
-  if (F.busy || bildirimVar() || (ipT -= dt) > 0) return;
+  if (F.busy || G.ark?.et || bildirimVar() || (ipT -= dt) > 0) return;
   ipT = 1.5;
   if (S.rehber === 0) return;
   const q = IPUCU.find(q => !fl(q.f) && q.if());

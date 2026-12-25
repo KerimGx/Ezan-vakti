@@ -425,6 +425,7 @@ export const Ark = {
       q.yz = y;
       q.el.lastChild.textContent = y;
     }
+    this.et?.e.kareSon?.(this.et, dt);
     this.balonYer(q, s);
     this.benBalon();
   },
