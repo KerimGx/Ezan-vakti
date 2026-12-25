@@ -689,7 +689,15 @@ export class World {
       h = this.height(x, z) - p.y;
     const e = h / (L + 1e-6);
     // uçurum kenarı: aşağı adım da engel; duvar dibindeki alçak set değil (0,7 m önde ne kadar aşağı iniyor)
-    if (h <= 0) return !(this.Z.ucurum && h < -0.12 && e < -1.8 && this.height(p.x + (dx / L) * 0.7, p.z + (dz / L) * 0.7) - p.y < -0.95);
+    // zaten yamaçtaysa (arkası dik yükseliyorsa) aşağı kayabilir: arada sıkışıp kalmaz
+    if (h <= 0)
+      return !(
+        this.Z.ucurum &&
+        h < -0.12 &&
+        e < -1.8 &&
+        this.height(p.x + (dx / L) * 0.7, p.z + (dz / L) * 0.7) - p.y < -0.95 &&
+        this.height(p.x - (dx / L) * 0.4, p.z - (dz / L) * 0.4) - p.y < 0.5
+      );
     if (e < 1.35 || (this.rampa && h < 0.35) || (e < 1.9 && !this.Z.room && this.T.pd(x, z) < 1)) return true; // geçit yolları dik olsa da çıkılır
     // alçak basamak: önü düzse üstüne çıkılır (dik yamaçta takılmaya devam eder)
     return h < 0.4 && L > 1e-4 && this.height(p.x + (dx / L) * 0.4, p.z + (dz / L) * 0.4) - p.y < 0.4;
