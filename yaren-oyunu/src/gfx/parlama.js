@@ -24,7 +24,7 @@ function kur() {
     // parlaklar: eşiğin üstü, komşu dört örnekle yumuşatılmış
     es: mal(
       { t: { value: null }, p: { value: new THREE.Vector2() } },
-      `uniform sampler2D t; uniform vec2 p; vec3 k(vec2 o){ vec3 c=texture2D(t,vU+o*p).rgb; float m=max(c.r,max(c.g,c.b)); return c*smoothstep(.84,1.,m)/(1.+m); }
+      `uniform sampler2D t; uniform vec2 p; vec3 k(vec2 o){ vec3 c=texture2D(t,vU+o*p).rgb; float m=max(c.r,max(c.g,c.b)); return c*smoothstep(.88,1.,m)/(1.+m); }
       void main(){ vec3 c=k(vec2(-1.,-1.))+k(vec2(1.,-1.))+k(vec2(-1.,1.))+k(vec2(1.,1.)); gl_FragColor=vec4(c*.5,1.); }`,
     ),
     // dokuz örnekli bulanıklık (beş okuma)

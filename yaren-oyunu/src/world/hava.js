@@ -9,6 +9,8 @@ export const HAVA = {
   cak: 0,
   zor: null,
   degis: null,
+  /** izin(t): bulunulan yerde o hava olabilir mi (iklim.js bağlar) */
+  izin: null,
   /** hikâye ve deneme: havayı sabitler; zorla(null) kendi hâline bırakır. hemen: geçiş beklenmez */
   zorla(t, k = 1, hemen = false) {
     this.zor = t ? { t, k } : null;
@@ -16,6 +18,7 @@ export const HAVA = {
     if (hemen) this.simdi = true;
   },
   ol(t, k = 1) {
+    if (this.izin && !this.izin(t)) t = 'acik';
     const eski = this.t;
     this.k = t === 'acik' ? 0 : k;
     if (t === eski) return;

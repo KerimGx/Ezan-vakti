@@ -1,5 +1,5 @@
 // Manzara fotoğrafları (gerçek oyunla): node tools/dev/foto.cjs çıktıKlasörü "koy,ova@x;z;yön;eğim;uzaklık,o_dede,savas:cayir"
-//   env: KLASOR=derleme klasörü, SAAT=10,18.9,23  HAVA=yagmur  KAL=az|orta|cok  BUL=1 (yanan fener yerine sisli hâli)  ARAYUZ=1
+//   env: KLASOR=derleme klasörü, SAAT=10,18.9,23  HAVA=yagmur  KAL=az|orta|cok|0-4  BUL=1 (yanan fener yerine sisli hâli)  ARAYUZ=1
 // Yer yerine A yazılırsa doğuş yerinden kuleye, B yazılırsa fener taşından meydana, S yazılırsa en yakın suya bakılır.
 // Aynı komut iki derlemeyle çalıştırılınca önce/sonra çiftleri aynı açıdan olur.
 const { chromium } = require('playwright'),
@@ -37,7 +37,7 @@ const { chromium } = require('playwright'),
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
       localStorage.setItem('yaren.kayit', JSON.stringify(k));
-      localStorage.setItem('yaren.ayar', JSON.stringify({ hiz: 1, muz: 0, ses: 0, grafik: g }));
+      localStorage.setItem('yaren.ayar', JSON.stringify({ hiz: 1, muz: 0, ses: 0, grafik: isNaN(g) ? g : 'oto', otoLv: +g || 0 }));
     },
     [K, process.env.KAL || 'cok'],
   );

@@ -62,6 +62,8 @@ const sec = (F, hemen) => {
   HAVA.ol(q.t, q.k);
   if (hemen) HAVA.simdi = true;
 };
+// mübarek beldede sis, fırtına ve kar hiçbir hikâyede olmaz
+HAVA.izin = t => !(globalThis.F?.zone === 'mekke' && /sis|firtina|kar/.test(t));
 HAVA.degis = (t, once) => olay('hava', { t, once, ad: HAVA_AD[t], k: HAVA.k });
 let bek = 0,
   cak = 0,

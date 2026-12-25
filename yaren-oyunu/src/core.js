@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Q } from './world/world.js';
 import { golgeKare, GOLGE } from './gfx/golge.js';
 import { kareBas, KARE } from './gfx/kare.js';
+import { lekeKare } from './gfx/leke.js';
 import { parlat } from './gfx/parlama.js';
 import { SET } from './game/state.js';
 export const G = { t: 0, dt: 0, scene: null, cam: new THREE.PerspectiveCamera(44, 2, 0.1, 420), update: null, paused: false, speed: 1, shake: 0, don: 0 };
@@ -117,6 +118,7 @@ function ciz() {
   if (W) {
     W.ayikla(G.cam);
     golgeKare(G.r, W, G.cam, Q);
+    lekeKare(W, !Q.shadow);
   }
   s.matrixWorldAutoUpdate = false;
   G.r.render(s, G.cam);

@@ -6,6 +6,12 @@ const bosDoku = () => {
   t.needsUpdate = true;
   return t;
 };
+const bosGolge = () => {
+  const t = new THREE.DepthTexture(1, 1);
+  t.compareFunction = THREE.LessEqualCompare;
+  t.needsUpdate = true;
+  return t;
+};
 export const U = {
   uTime: { value: 0 },
   uSun: { value: new THREE.Vector3(0.4, 0.8, 0.3).normalize() },
@@ -24,7 +30,7 @@ export const U = {
   uLampCol: { value: new THREE.Color('#ffc873') },
   uGur: { value: gurultu() }, // ortak gürültü dokusu
   // gölge: harita, dünyadan haritaya matris, (açık, doku adımı, normal payı), gölgenin renk tonu
-  uGolH: { value: null },
+  uGolH: { value: bosGolge() }, // gölge kapalıyken de karşılaştırmalı bir doku bağlı kalmalı; yoksa kart çizimi reddeder
   uGolM: { value: new THREE.Matrix4() },
   uGolP: { value: new THREE.Vector4(0, 0, 0, 0) },
   uGolT: { value: new THREE.Color(0.9, 0.95, 1.08) },
@@ -58,7 +64,7 @@ vec3 atmos(vec3 c, vec3 wp, vec3 cam){
   float h=exp(-max(wp.y-uFogP.z,0.)*.35)*uFogP.w*smoothstep(4.,40.,d);
   float s=pow(max(dot(v,uSun),0.),5.); vec3 fc=mix(uFogA,uFogB,s*.85); return mix(c,fc,clamp(max(f,h),0.,1.))+serpinti();
 }
-vec3 lampLight(vec3 base, vec3 wp, vec3 n){ if(uLamp.w<=0.) return vec3(0.); vec3 l=uLamp.xyz-wp; float d=length(l); float a=max(0.,1.-d/uLamp.w); return base*uLampCol*a*a*(.35+.65*max(0.,dot(n,l/d)))*2.6; }
+vec3 lampLight(vec3 base, vec3 wp, vec3 n){ if(uLamp.w<=0.) return vec3(0.); vec3 l=uLamp.xyz-wp; float d=length(l); float a=max(0.,1.-d/uLamp.w); return base*uLampCol*a*a*(.35+.65*max(0.,dot(n,l/d)))*2.6*mix(1.,.5,smoothstep(.3,.85,dot(base,vec3(.3,.59,.11)))); }
 /* gökyüzünün yansıması: yön yukarı baktıkça tepe rengine döner */
 vec3 gokYansi(vec3 r){ return mix(mix(uFogA,uGokM,smoothstep(0.,.25,r.y)),uGokT,smoothstep(.2,.9,r.y)); }
 /* yağmur halkaları: her hücrede bir damla */
@@ -225,6 +231,7 @@ export function toon(o = {}) {
         if(uDiss>0.) outgoingLight+=uLampCol*2.*uDiss;`
             : ''
         }
+        /* parlak yerler yanmadan yumuşar */ { vec3 yk=max(outgoingLight-.7,0.); outgoingLight=min(outgoingLight,.7)+.3*(1.-exp(-yk/.3)); }
         ${o.noWave ? '' : 'outgoingLight=waveSat(outgoingLight,vWP);'}
         outgoingLight=mix(outgoingLight,uFlash.rgb,uFlash.a);
         ${o.noFog ? '' : 'outgoingLight=atmos(outgoingLight,vWP,cameraPosition);'}

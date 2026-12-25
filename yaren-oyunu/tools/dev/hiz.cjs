@@ -1,4 +1,4 @@
-// Hız ölçümü: node tools/dev/hiz.cjs çıktı.json [bölge,bölge,...]   (env: KLASOR=derleme klasörü, KAL=az|orta|cok, SAAT=10, KARE=240)
+// Hız ölçümü: node tools/dev/hiz.cjs çıktı.json [bölge,bölge,...]   (env: KLASOR=derleme klasörü, KAL=az|orta|cok|0-4, SAAT=10, KARE=240)
 //   karşılaştır: node tools/dev/hiz.cjs --kiyas önce.json sonra.json
 // Ekran kartı olmayan makinede de anlamlı ölçüler: çizimsiz JS süresi, çizim çağrısı, üçgen, saydam dolgu, çöp, yükleme takılması.
 // 'savas:cayir' gibi adlar savaş alanını ölçer.
@@ -83,7 +83,7 @@ if (process.argv[2] === '--kiyas') {
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
       localStorage.setItem('yaren.kayit', JSON.stringify(k));
-      localStorage.setItem('yaren.ayar', JSON.stringify({ hiz: 1, muz: 0, ses: 0, grafik: g }));
+      localStorage.setItem('yaren.ayar', JSON.stringify({ hiz: 1, muz: 0, ses: 0, grafik: isNaN(g) ? g : 'oto', otoLv: +g || 0 }));
       window.__ilk = performance.now();
       const f = WebGL2RenderingContext.prototype,
         l = f.linkProgram;
