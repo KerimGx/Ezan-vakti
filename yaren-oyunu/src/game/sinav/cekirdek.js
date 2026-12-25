@@ -122,7 +122,7 @@ export class Sinav extends Arac {
   /** yol boyunca ileride parlayan oklar; her karede yolIz(u) */
   izKur(L, c = '#ffe08a', n = 5) {
     this.izL = L;
-    this.izler = this.hizli ? [] : Array.from({ length: n }, () => this.ok(0.55, c, { a: 0.75 }));
+    this.izler = this.hizli ? [] : Array.from({ length: n }, () => this.ok(0.8, c, { a: 0.75 }));
   }
   yolIz(u, ara = 3.2) {
     this.izler.forEach((o, i) => {
@@ -382,7 +382,7 @@ export class Sinav extends Arac {
         W.setLit(false);
       }
       F.camFix = null;
-      F.folYer = this.t.yoldas === 'gizle' ? { gizle: 1 } : null;
+      F.folYer = this.t.yoldas === 'yanda' ? null : { gizle: 1 }; // kamera sınavı göstersin
     }
     this.t.kur(this);
   }

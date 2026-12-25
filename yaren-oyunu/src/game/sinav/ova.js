@@ -24,7 +24,7 @@ sinavEkle('f_ova', {
   muz: 'sinav',
   ara: 3,
   sure: 105,
-  hata: 1,
+  hata: 2,
   soz: [
     'Fenerin ateşi ovanın öbür ucunda yanıyor. Onu üç değirmenin arasından kuleye sen taşıyacaksın.',
     'Rüzgâr kötü değildir, yalnızca acelecidir. Çizgilerini gör, sırtını dön, alevini koru.',
@@ -108,7 +108,7 @@ sinavEkle('f_ova', {
       y = yolYer(L, p.x, p.z, d.yi);
     d.yi = y.i;
     d.u = y.u;
-    E.can = Math.max(0.02, E.can - dt * 0.006);
+    E.can = Math.max(0.02, E.can - dt * 0.009);
     // siper duruşu
     const sip = E.basili;
     E.yalnizDon = sip;
@@ -119,7 +119,7 @@ sinavEkle('f_ova', {
     d.sip0 = sip;
     // rüzgâr düzeni: sakin → uyarı → esinti (sonraki bölümlerde yön değiştiren ikinci esinti)
     d.t -= dt;
-    const uyar = E.m(2.1, 1.45, 1.1) + (E.yk ? 0.25 : 0),
+    const uyar = E.m(2.1, 1.35, 1.12) + (E.yk ? 0.25 : 0),
       golge = d.e === 'sakin' ? null : d.O.find(o => golgede(o, p, d.yon));
     if (d.e === 'sakin') {
       if (d.t <= 0) {
@@ -141,9 +141,9 @@ sinavEkle('f_ova', {
         E.ses('ruzgar_es');
       }
     } else {
-      const kor = golge || (sip && fark(E.F.ry, d.yon) < E.m(1.6, 1.15, 0.95));
+      const kor = golge || (sip && fark(E.F.ry, d.yon) < E.m(1.6, 1.05, 0.95));
       if (!kor) {
-        const k = E.m(0.24, 0.42, 0.55) * (E.yk ? 0.65 : 1) * dt;
+        const k = E.m(0.26, 0.62, 0.66) * (E.yk ? 0.65 : 1) * dt;
         d.zar += k;
         E.can -= k;
         E.it(S(d.yon) * 1.5 * dt, C(d.yon) * 1.5 * dt);
@@ -209,7 +209,7 @@ sinavEkle('f_ova', {
         h.bek = E.zaman + 1.6;
         E.yanlisYap();
         E.soyle('Hortum!', 'k');
-        E.hasar(E.m(0.12, 0.24, 0.32), 'Toz hortumu alevi savurdu. Geçmesini bekle, sonra yürü.');
+        E.hasar(E.m(0.12, 0.28, 0.3), 'Toz hortumu alevi savurdu. Geçmesini bekle, sonra yürü.');
         if (!E.on) return;
       }
     }
