@@ -3,3 +3,4 @@ import './cekirdek.js';
 import './takas.js';
 import './yaris.js';
 import './sinav.js';
+import './kartopu.js';
