@@ -1,8 +1,8 @@
 // Bir kez oynayan hareketler. Her biri dört evrelidir: hazırlık, vuruş, takip, dönüş.
 // Süreler saniye: savaş görselleri (game/moveanim.js) etkilerini DEGME anına göre başlatır
 import { g } from './govde.js';
-import { huy } from './huy.js';
-import { r, S, PI, P2, cl, ease, ss, pulse } from './kemik.js';
+import { el, huy } from './huy.js';
+import { r, sc, S, PI, P2, cl, ease, ss, pulse } from './kemik.js';
 export const ACT = {
   attack: 0.95,
   cast: 1.05,
@@ -36,9 +36,17 @@ export const ACT = {
   lift: 1.2,
   scared: 1.5,
   nod: 0.8,
+  kartopu: 0.9,
+  cak: 0.95,
+  takla: 1.15,
 };
 /** vuruşun rakibe değdiği an (saniye) */
-export const DEGME = { attack: 0.42, at: 0.24, isin: 0.45, halka: 0.28, yer: 0.3, dalga: 0.36, gok: 0.55, nefes: 0.75 };
+export const DEGME = { attack: 0.42, at: 0.24, isin: 0.45, halka: 0.28, yer: 0.3, dalga: 0.36, gok: 0.55, nefes: 0.75, kartopu: 0.34, cak: 0.36, takla: 0.82 };
+/** el boş kalsın diye fener bir anlığına kaybolur */
+const fenersiz = (at, d) => {
+  const v = 1 - 0.99 * pulse(at, 0, 0.1, d - 0.14, d);
+  sc('lamp', v, v, v);
+};
 const out = t => 1 - (1 - t) ** 3,
   nb = pulse,
   tit = (at, h) => S(at * h);
@@ -697,6 +705,75 @@ const HAREKET = {
     g.kuy = -0.4 * h;
     g.goz = q < 0.75 ? 4 : 0;
     g.agiz = 2;
+  },
+  /** kartopu atma: kol geriye gerilir, gövdeyle savrulur (elden çıkış 0.34 sn) */
+  kartopu(A, q, at) {
+    const c = nb(at, 0, 0.16, 0.22, 0.34),
+      h = nb(at, 0.24, 0.36, 0.55, 0.88);
+    g.z = -0.03 * c + 0.05 * h;
+    g.pit = -0.12 * c + 0.2 * h;
+    g.bas = -0.1 * h;
+    r('chest', 0, -0.4 * c + 0.42 * h);
+    if (A.plan !== 'human') {
+      g.sagKol = -0.8 * c + 1.8 * h;
+      g.on = h;
+      return;
+    }
+    fenersiz(at, 0.9);
+    el(A, 'R', -0.27, 0.93, -0.12, c, -1, -0.5, -0.6);
+    el(A, 'R', -0.02, 0.66, 0.3, h, -1, -0.3, 0);
+    el(A, 'L', 0.14, 0.74, 0.27, c, 1, -0.7, 0);
+    g.goz = at < 0.3 ? 1 : 3;
+    g.agiz = at > 0.3 ? 1 : 0;
+  },
+  /** çak: el havada buluşur (değme 0.36 sn), sonra geriye esner */
+  cak(A, q, at) {
+    const c = nb(at, 0, 0.16, 0.22, 0.34),
+      h = nb(at, 0.2, 0.36, 0.5, 0.9),
+      s = nb(at, 0.35, 0.38, 0.42, 0.6);
+    g.y = -0.03 * c + 0.03 * h;
+    g.pit = -0.08 * c + 0.07 * h - 0.05 * s;
+    g.bas = -0.1 * h;
+    r('chest', 0, -0.25 * c + 0.22 * h);
+    if (A.plan !== 'human') {
+      g.on = 1.1 * h;
+      g.sagKol = 2.2 * h;
+      g.kan = 1.2 * h;
+    } else {
+      fenersiz(at, 0.95);
+      el(A, 'R', -0.24, 0.86, 0, c, -1, -0.6, -0.4);
+      el(A, 'R', -0.1, 0.96 - s * 0.02, 0.27 - s * 0.03, h, -1, -0.7, 0);
+    }
+    g.goz = 3;
+    g.agiz = at > 0.3 ? 1 : 3;
+  },
+  /** takla: çömelir, öne yuvarlanıp ayakları üstüne düşer. Başörtülüler takla yerine dönerek sıçrar */
+  takla(A, q, at) {
+    const c = nb(at, 0, 0.14, 0.2, 0.32),
+      u = ease(cl((at - 0.24) / 0.54)),
+      h = nb(at, 0.2, 0.34, 0.66, 0.82),
+      in_ = nb(at, 0.76, 0.84, 0.9, 1.12),
+      b = A.uzun * 0.42,
+      w = P2 * u;
+    g.y = -0.1 * c - 0.09 * in_ + (A.kadin ? 0.34 : 0.3) * S(cl((at - 0.24) / 0.54) * PI);
+    g.ez = 0.5 * c + 0.6 * in_;
+    g.goz = 3;
+    g.agiz = h > 0.3 ? 1 : 3;
+    g.yan = (A.kadin ? 1.3 : 0.4) * h + 0.8 * in_;
+    g.kan = 0.7 * h + 0.6 * in_;
+    if (A.kadin) {
+      g.don = w;
+      g.hv = 0.6 * h;
+      return;
+    }
+    // ayaklar değil gövdenin ortası etrafında döner
+    r('root', w);
+    g.y += b * (1 - Math.cos(w));
+    g.z = -b * S(w);
+    g.hv = h;
+    g.bas = 0.5 * h;
+    g.kol = 1.1 * h;
+    g.dir = 0.8 * h;
   },
   nod(A, q) {
     const h = S(q * PI * 2.5) ** 2 * (1 - q * 0.4);
