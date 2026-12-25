@@ -11,3 +11,8 @@ Object.assign(P, {
   gokce: { n: 'Tulumcu Gökçe', m: 'gokce', pt: 1.1 },
   bekir: { n: 'Kervancı Bekir', m: 'mkkervan', pt: 0.8 },
 });
+Object.assign(P, {
+  kurum: { n: 'Kurum', m: 'golge', pt: 0.72 },
+  is: { n: 'İs', m: 'golge', pt: 1.25 },
+  duman: { n: 'Duman', m: 'golge', pt: 0.95 },
+});

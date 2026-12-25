@@ -80,7 +80,7 @@ const kur = () => {
       if (ok && !k)
         D.K.set(
           q,
-          q.gor.map(([w, x, z, o]) => Sahne.kisi(w, x, z, o)),
+          q.gor.map(([w, x, z, o]) => Sahne.kisi(w, x, z, { ...o, kal: 1 })),
         );
       else if (!ok && k) {
         for (const n of k) Sahne.sil(n);
@@ -91,10 +91,22 @@ const kur = () => {
   baslat = async q => {
     const K = D.K.get(q) || [];
     D.K.delete(q);
+    for (const n of K) n.kal = 0;
     const G = (q.gizle || []).map(w => Sahne.bul(w)).filter(Boolean);
     await F.run(async () => {
       for (const n of G) n.a.visible = false;
       if (!q.tekrar) set(bay(q));
+      if (K.length && !q.uzak) {
+        // sahne kişilerin yanında başlasın
+        const x = K.reduce((a, n) => a + n.x, 0) / K.length,
+          z = K.reduce((a, n) => a + n.z, 0) / K.length,
+          d = hyp(F.p.x - x, F.p.z - z),
+          m = K.length > 1 ? 2.7 : 2;
+        if (d > m + 0.6) {
+          F.hud.visible(false);
+          await A.yuru('ben', x + ((F.p.x - x) / d) * m, z + ((F.p.z - z) / d) * m, { hiz: 4.6 });
+        }
+      }
       await q.do(A, F, K);
       await A.es(0.1);
       for (const n of K) if (!n.gitti) Sahne.sil(n);
@@ -112,9 +124,14 @@ eklenti({
     D.t = 0.2;
     for (const q of AN) {
       if (q.z !== F.zone || fl(bay(q))) continue;
-      if (q.yer && hyp(F.p.x - q.yer[0], F.p.z - q.yer[1]) > (q.r || 4)) continue;
+      if (q.yer && hyp(F.p.x - q.yer[0], F.p.z - q.yer[1]) > (q.r || 4)) {
+        q.sus = 0;
+        continue;
+      }
+      if (q.sus) continue;
       if (!q.if()) continue;
       D.t = 1.5;
+      if (q.soguk) q.sus = 1; // vazgeçilirse uzaklaşıp dönünce yeniden sorar
       baslat(q);
       return;
     }

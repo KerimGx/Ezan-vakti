@@ -12,6 +12,7 @@ import { F } from './game/field.js';
 import './game/betik.js';
 import './game/sahne.js';
 import './game/ani.js';
+import './data/anlar.js';
 import './ui/hatira.js';
 import { Ark } from './game/arkadas.js';
 import { kodYaz } from './net/oda.js';

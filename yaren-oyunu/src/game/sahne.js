@@ -54,7 +54,7 @@ export const Sahne = {
     }
     if (o.tut) a.anim.hold = o.tut;
     F.W.scene.add(a);
-    const n = { a, who: k, x, z, ry: a.rotation.y, d: { sabit: !!o.poz, talk() {} }, sahne: 1, n: k.n, col: o.kati ? F.W.collide(x, z, 0.38) : null };
+    const n = { a, who: k, x, z, ry: a.rotation.y, d: { sabit: !!o.poz, talk() {} }, sahne: 1, kal: o.kal, n: k.n, col: o.kati ? F.W.collide(x, z, 0.38) : null };
     F.npcs.push(n);
     return n;
   },
@@ -751,7 +751,7 @@ F.toparla = () => {
   F.serbest = null;
   F.hud?.el.classList.remove('gezi');
   for (const m of [...konan]) m.userData.kalk();
-  for (const n of [...F.npcs]) if (n.sahne && !n.gitti) Sahne.cik(n);
+  for (const n of [...F.npcs]) if (n.sahne && !n.gitti && !n.kal) Sahne.cik(n);
   for (const k in kimlik) delete kimlik[k];
 };
 eklenti({
