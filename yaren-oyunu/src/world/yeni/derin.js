@@ -25,7 +25,7 @@ const cep = (ad, a, pay) => {
   return [cx + C(a) * (R + pay), cz + S(a) * (R + pay), Math.atan2(-C(a), -S(a))];
 };
 export const MUTFAK = cep('mutfak', (9.5 / 11) * 6.283, 0.6),
-  OKUMA = cep('kitap', 0.5, 0.6),
+  OKUMA = cep('kitap', 0.5, -0.4),
   NOBET = (() => {
     const [x, z, a] = sarmalP(2.06985, 0.94);
     return [x, z, Math.atan2(-C(a), -S(a))];
@@ -237,9 +237,9 @@ export const derinKur = W => {
       const a = 1.9 + i * 0.46;
       W.put(Y.kup(i & 1, i % 3 ? '#c8754a' : '#a8694a'), cx + S(a + PI) * (R - 1.1), cz + C(a + PI) * (R - 1.1), { s: 1.5, col: 0.55 });
     }
-    W.put(O.mantarYatak(0), cx - 1.4, cz - 0.6, { ry: 0.4, box: [2.6, 0.9] });
-    W.put(O.mantarYatak(1), cx + 1.4, cz + 1.4, { ry: 0.4, box: [2.6, 0.9] });
-    W.glow(cx + 1.4, h(cx, cz) + 0.9, cz + 1.4, '#7fe8d8', 3.4, 0.8);
+    W.put(O.mantarYatak(0), cx - 1, cz + 4.6, { ry: 0.1, box: [2.6, 0.9] });
+    W.put(O.mantarYatak(1), cx + 4, cz - 2.6, { ry: 1.1, box: [2.6, 0.9] });
+    W.glow(cx + 4, h(cx, cz) + 0.9, cz - 2.6, '#7fe8d8', 3.4, 0.8);
   }
   // ---- kitap salonu ----
   {
