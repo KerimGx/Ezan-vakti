@@ -92,6 +92,7 @@ export const kafKur = W => {
   {
     const [x, z, a] = KAF_EV.salon;
     W.put(M.salonKapi(), x, z, { y: h(x, z + 1.6) + 0.02, ry: a, box: [7.6, 2.4] });
+    W.boxes.push({ x, z: z - 2.6, w: 3.7, d: 2, c: 1, s: 0 });
     for (const s of [-1, 1]) W.put(M.kafLamba(), x + s * 4.4, z + 3.2, { ry: s > 0 ? PI : 0, col: 0.2 });
     W.glow(x, h(x, z + 3) + 2, z + 1.4, '#b8ffe6', 5, 0.7);
   }
