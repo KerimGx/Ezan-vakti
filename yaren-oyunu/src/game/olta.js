@@ -44,7 +44,7 @@ export function suNokta(F) {
   }
   return b;
 }
-class Takim {
+export class Takim {
   // olta, misina, mantar
   constructor(F, t) {
     const W = F.W;

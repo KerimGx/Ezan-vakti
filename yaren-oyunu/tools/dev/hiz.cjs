@@ -70,7 +70,7 @@ if (process.argv[2] === '--kiyas') {
   const p = await br.newPage({ viewport: { width: 800, height: 380 }, hasTouch: true, deviceScaleFactor: 1 });
   p.on('pageerror', e => console.log('HATA', e.stack.slice(0, 700)));
   const son = JSON.parse(fs.readFileSync(path.join(__dirname, 'son.json'), 'utf8')),
-    K = Object.assign(son.fl ? son : JSON.parse(Object.values(son)[0]), { v11: 1, v12: 1, v13: 1, v14: 1, saat: +(process.env.SAAT || 10), on: {} });
+    K = Object.assign(son.fl ? son : JSON.parse(Object.values(son)[0]), { v11: 1, v12: 1, v13: 1, v14: 1, v20: 1, saat: +(process.env.SAAT || 10), on: {} });
   if (!process.env.GOREVSIZ) delete K.fl.son; // görev işareti, iz ve uzaklık yazısı da ölçülsün
   await p.addInitScript(
     ([k, g]) => {

@@ -878,7 +878,8 @@ export class World {
     }
     this.sun.position.copy(this.sunDir).multiplyScalar(42).add(this.sun.target.position);
     const lamp = this.Z.lamp;
-    if (this.Z.indoor) {
+    if (this.ates) U.uLamp.value.set(this.ates[0], this.ates[1], this.ates[2], this.ates[3] * (1 + S(t * 7) * 0.05 + S(t * 12.3) * 0.03));
+    else if (this.Z.indoor) {
       const q = this.Z.lampAt || [0, 2.6, 0, 9];
       U.uLamp.value.set(q[0], q[1], q[2], q[3] * (1 + S(t * 5) * 0.012));
     } else if (lamp && !this.arena) {

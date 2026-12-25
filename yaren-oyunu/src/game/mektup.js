@@ -9,6 +9,22 @@ export const Mektup = {
     if (!S.v12) await this.mektup12();
     if (!S.v13) await this.mektup13();
     if (!S.v14) await this.mektup14();
+    if (!S.v20) await this.mektup20();
+  },
+  /** 1.4 kaydıyla dönen oyuncuya yenilikler */
+  async mektup20() {
+    S.v20 = 1;
+    if (!fl('starter')) return;
+    await this.run(async () => {
+      sfx('esya');
+      await say(null, 'Sırtında minik bir eyer, gagasında kalın bir zarf... Yorgun bir posta güvercini önüne kondu:');
+      await say(null, '"Haritanın kenarında dört yeni diyar belirdi: İmbat Adası, Derin Şehir, Bulut Yaylası ve Kaf Dağı."');
+      if (fl('son')) await say(null, '"Köyde bir tuhaflık var. İnsanlar bir şeyi unutuyor. Çınaraltı\'na uğra, Nuri Dede seni soruyor."');
+      else await say(null, '"Işıkların hepsi yanınca başka bir hikâye başlayacakmış. Acele etme, yol seni bekler."');
+      await say(null, '"Gelincik Ovası\'nda Saraç Bekir eyer dikiyor, köyde Otacı Safiye tencere kaynatıyor. Şehir meydanlarındaki ilan tahtalarına da bak."');
+      await say(null, '"Her fenerin artık kendi sınavı var. Arkadaşın yanındaysa Birlikte sayfasını aç: yarış, saklambaç, kartopu ve daha neler."');
+    });
+    this.save();
   },
   /** 1.3 kaydıyla dönen oyuncuya yenilikler */
   async mektup14() {

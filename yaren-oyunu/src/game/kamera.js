@@ -51,7 +51,8 @@ export const Kamera = {
           y = ty + sy * q,
           z = tz + sz * q;
         let hit = W.T.h(x, z) + 0.3 > y - 0.9 * (1 - q / c.d);
-        if (!hit && y < this.p.y + 5)
+        if (!hit && y < this.p.y + (W.Z.alcak ? 1.1 : 5))
+          // alcak: çitleri bel hizasında bölge
           for (const b of W.hucre(x, z).b) {
             const ex = x - b.x,
               ez = z - b.z,

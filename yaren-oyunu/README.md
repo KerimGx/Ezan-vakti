@@ -1,7 +1,9 @@
 # Yaren: Sönen Fenerler
 
 Anadolu masallarından ilham alan, tamamen özgün, Türkçe bir yaren (yaratık) dostluğu macerası. Tek başına çevrimdışı oynanır; istenirse bir arkadaşla çevrim içi oynanır.
-On bir şehir, aralarında uzun yollar, 278 yaren, girilebilen 46 bina (on şehirde on ayrı büyük cami), sisin uğramadığı Mekke ve Kâbe, baştan sona umre, her şehirde yöresel evler, oyun ekibi ve zanaat ustası (`kultur.js`, `yore.js`, `ritim.js`), gün ve gece, beş vakit namaz, olta sistemi, zamanlama halkalı sıra tabanlı düellolar, fener ustaları, yan görevler ve hikâye sonrası içerik.
+On beş diyar (dördü İkinci Kitap'la açılır), aralarında uzun yollar, 323 yaren, girilebilen 64 iç mekân (13 büyük cami dâhil), sisin uğramadığı Mekke ve Kâbe, baştan sona umre, beş vakit namaz, her şehirde yöresel evler ve oyunlar.
+
+2.0 ile gelenler: iki kitaplık hikâye, on üç gönül görevi, Vefa Postası, on dört fenerin kendine özgü sınavı, reis savaşları, yaren sırtında yolculuk, kayık, hüner engelleri, toplama ve ocak, ilan tahtası, izler (başarımlar), hava durumu, iki kişilik etkinlikler ve yol gösteren görev izi.
 
 ## Derleme
 
@@ -26,7 +28,9 @@ Oyuncular altı harfli bir oda koduyla (ya da `#oda=KOD` bağlantısıyla) bulu�
 
 - **Bağlantı** (`src/net`): Oda kodundan türetilen anahtarla (PBKDF2 → AES-GCM) şifrelenen iletiler, herkese açık MQTT aktarıcıları (`oda.js` içindeki `AKTARICILAR`) üzerinden gider; ağ izin verirse WebRTC ile doğrudan bağlantıya geçilir. Aktarıcılar ücretsiz genel hizmetlerdir, süreklilik güvencesi vermezler; bu yüzden birkaçı birden kullanılır.
 - **Gezinti** (`arkadas.js`, `arkpanel.js`): aynı bölgede birbirini görme, yanına gitme, çağırma, hazır sözler, haritada yer.
-- **Savaş** (`meydan.js` kurallar, `kopru.js` eşitleme, `meydansahne.js` sahne): düello, iki kişilik ikili savaş (yabani, hoca, reis) ve üç dalgalı Sis Nöbeti. İki cihaz aynı tohumla aynı kuralları yürütür, yalnızca seçimler ve halka sonuçları gider; her tur özet karşılaştırılır. Arkadaşın bağlantısı koparsa yarenini yapay oyuncu sürdürür.
+- **Savaş** (`meydan.js` kurallar, `kopru.js` eşitleme, `meydansahne.js` sahne): düello, iki kişilik ikili savaş (yabani, hoca, reis) ve Sis Nöbeti. İki cihaz aynı tohumla aynı kuralları yürütür, yalnızca seçimler ve halka sonuçları gider; her tur özet karşılaştırılır. Arkadaşın bağlantısı koparsa yarenini yapay oyuncu sürdürür.
+
+- **Birlikte** (`src/game/ikili`): yaren takası ve hediye, yarış, ikiz sınavlar, kartopu, saklambaç, olta yarışması, halay düeti, define, kamp. Yeni etkinlik `etkinlik({...})` ile kaydedilir.
 
 Denemek için kendi aktarıcını verebilirsin: `window.YAREN_AG = { uc: ['ws://…'], rtc: false }`. Motorun denetimi: `node tools/dev/meydansim.mjs`.
 
@@ -35,13 +39,13 @@ Denemek için kendi aktarıcını verebilirsin: `window.YAREN_AG = { uc: ['ws://
 | Yol | İçerik |
 | --- | --- |
 | `src/game` | Kurallar, savaş, dünya gezintisi, olta (`olta.js`), vakitler (`vakit.js`), abdest ve namaz (`abdest.js`, `namaz.js`), cami hayatı (`camihayat.js`), su ve oda canlıları (`canli.js`), kayıt |
-| `src/data` | Yarenler, hareketler, rakipler, hikâye (`story.js`, `story2.js`), yaşam alanları (`yasam.js`), eşya |
-| `src/world`, `src/gfx` | Arazi, bölgeler, yollar (`yollar.js`), camiler (`cami.js`, `camiic.js`), gün ışığı (`gun.js`), duruşlar (`poz.js`), iç mekânlar (`rooms.js`, `mobilya.js`), modeller, parçacıklar |
+| `src/data` | Yarenler, hareketler, rakipler, hikâye (`story.js`, `story2.js`, `kitap2.js`, `gonul.js`, `yan2.js`, `posta.js`, `ani.js`), reisler (`reisler.js`), tarifler, ilanlar, izler, görev kaydı (`gorevler.js`), yaşam alanları (`yasam.js`), eşya |
+| `src/world`, `src/gfx` | Arazi, bölgeler, yollar (`yollar.js`), camiler (`cami.js`, `camiic.js`), gün ışığı (`gun.js`), hava (`hava.js`), yeni diyarlar (`yeni/`), duruş ve hareket (`poz.js`, `insan.js`, `yaratik.js`, `jest.js`), iç mekânlar (`rooms.js`, `mobilya.js`), modeller, parçacıklar |
 | `src/net` | Arkadaş odası: aktarıcı bağlantısı, şifreleme, doğrudan bağlantı |
 | `src/ui` | Arayüz, menüler, harita |
 | `src/audio.js` | Müzik ve efekt çalar |
 | `tools` | Model, ses, web ve APK üreticileri |
-| `tools/dev` | Deneme oyuncusu (`bot.js`), ekran görüntüsü, yerleşim (`yer.cjs`) ve içerik (`elde.mjs`) denetimleri |
+| `tools/dev` | Deneme oyuncusu (`bot.js`), ekran görüntüsü, yerleşim (`yer.cjs`) ve içerik (`elde.mjs`) denetimleri; yürünebilirlik (`erisim.cjs`), görev botu (`gorevbot.cjs`), hız (`hiz.cjs`), tek ve iki kişilik senaryolar (`senaryo/`, `ow.cjs` ve `iki.cjs` ile koşulur) |
 | `android` | WebView kabuğu, simge ve bildirim dosyası |
 
 Modellerin, müziklerin ve metinlerin tamamı bu oyun için üretildi; dışarıdan yalnızca three.js ve fflate (MIT) ile Nunito, Baloo 2 ve Lemonada yazı tipleri (OFL) kullanıldı.
