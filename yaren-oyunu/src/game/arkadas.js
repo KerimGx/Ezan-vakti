@@ -24,6 +24,7 @@ import { cagir as etCagir, davetGeldi } from './ikili/cekirdek.js';
 import { FENER, KILIK, UNVAN, dostVer, duzey, fenerRenk, susKare, susTemiz } from './ikili/dostluk.js';
 import { TK, takasDinle } from './ikili/takas.js';
 import { dunyaKur } from './ikili/dunya.js';
+import { KURAL, NOBET, dalga, dalgaKur, kuralTemiz, odul as nobetOdul } from './ikili/nobet.js';
 import { durusKur } from './ikili/durus.js';
 import './ikili/index.js';
 const sayi = (v, a, b) => (Number.isFinite(v) ? Math.max(a, Math.min(b, v)) : a);
@@ -33,11 +34,6 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z),
   rid = () => Math.random().toString(36).slice(2, 10);
 const ADRES = 'https://kerimgx.github.io/Ezan-vakti/yaren/';
 export const DURUM = [null, 'Savaşta', 'Menüde', 'Meşgul', 'Namazda', 'Uzakta', 'Etkinlikte'];
-export const NOBET = [
-  { ad: 'Alacakaranlık', d: 'Yarenlerinizden biraz zayıf sisliler.', k: -5, ai: 0, para: 140, b: 2.8 },
-  { ad: 'Gece Yarısı', d: 'Sizinle denk sisliler.', k: -2, ai: 2, para: 260, b: 3.6 },
-  { ad: 'Zifiri', d: 'Yalnızca iyi anlaşan ikililer için.', k: 1, ai: 3, para: 420, b: 4.2 },
-];
 const OYNA = /^(t_|halay|horon|zeybek|kasik|karsilama|bar|reyhani|mehter|yogur|cekic|dokuma|carkta)/;
 const AR = ['cayir', 'kiyi', 'kanyon', 'magara', 'kar', 'sis'];
 const cihaz = () => {
@@ -852,14 +848,14 @@ export const Ark = {
       reis: typeof c.rs === 'string' ? c.rs.slice(0, 20) : null,
       canta: (Array.isArray(c.ck) ? c.ck : []).filter(i => ITEMS[i]).slice(0, 3),
       nobond: c.nb ? 1 : 0,
-      iri: c.nt?.i === 2 ? 1 : 0,
+      iri: c.nt && c.cf ? 1 : 0,
       bagKim: c.bk ?? null,
       noflee: c.nf ? 1 : 0,
       mus: c.mu || null,
       xpk: 1,
       yaz: D || c.nt ? 0 : 1,
       pay: Math.max(0, Math.round(+c.pay || 0)),
-      ara: c.nt && c.nt.i < 2 ? `${c.nt.i + 1}. dalga dağıldı! Yarenler soluklanıyor...` : null,
+      ara: c.nt && c.nt.i < c.nt.n - 1 ? `${c.nt.i + 1}. dalga dağıldı! Yarenler soluklanıyor...` : null,
       hide: () => {
         this.P?.kapat();
         this.hap(null);
@@ -1060,33 +1056,11 @@ export const Ark = {
     return (o.gs[k] = (o.gs[k] || 0) + 1);
   },
   // ---------- Sis Nöbeti ----------
-  nobetFo(z, i, L) {
-    const N = NOBET[z],
-      pool = (this.pool =
-        this.pool ||
-        Object.values(SPECIES)
-          .filter(s => !s.leg && !s.ev && s.id !== 'karabasan')
-          .map(s => s.id)),
-      al = Object.values(SPECIES)
-        .filter(s => !s.leg && !s.su)
-        .map(s => s.id),
-      lv = cl(L + N.k + i * 2, 3, MAX_LV),
-      bir = o => {
-        const L2 = lv > 26 ? pool : al;
-        let sp;
-        for (let k = 0; k < 20; k++) {
-          sp = evAt(L2[(Math.random() * L2.length) | 0], lv, 0.2);
-          if (SPECIES[sp] && !SPECIES[sp].leg) break;
-        }
-        return make(sp, lv, { mist: 1, ...o });
-      };
-    if (i < 2) return [bir(), bir()];
-    const c = bir({ boss: N.b });
-    heal(c);
-    return [c];
-  },
-  async nobet(z) {
-    if (!this.bagli || this.kilit) return;
+  async nobet(z, kr = -1) {
+    if (!this.bagli || this.kilit || !NOBET[z]) return;
+    kr = kuralTemiz(kr);
+    const N = dalga(z, kr),
+      K = KURAL[kr] || {};
     if (!S.team.length || !alive()) {
       toast('Önce yarenlerini dinlendir.', icon('pati'), 'hayir');
       return;
@@ -1099,7 +1073,7 @@ export const Ark = {
     this.kilit = 1;
     let bozuk = false;
     try {
-      this.yolla({ t: 'n?', id, z });
+      this.yolla({ t: 'n?', id, z, kr });
       this.hap(`${this.ad} çağrılıyor...`, () => {
         iptal = true;
         this.isler.get(id + 'n')?.(null);
@@ -1118,30 +1092,31 @@ export const Ark = {
         onceki = [],
         son = null,
         i = 0,
-        ua = Math.round(S.uyum || 0),
-        ub = cl(m.uy | 0, 0, 100);
+        ua = K.uyum || Math.round(S.uyum || 0),
+        ub = K.uyum || cl(m.uy | 0, 0, 100);
       const ar = AR[(Math.random() * 6) | 0],
-        pay = Math.round((NOBET[z].para + L * 5) * (this.gunluk('n') > 5 ? 0.4 : 1));
-      for (; i < 3; i++) {
-        const f = this.nobetFo(z, i, L),
+        pay = Math.round((NOBET[z].para + L * 5) * (K.para || (kr >= 0 ? 1.2 : 1)) * (this.gunluk('n') > 5 ? 0.4 : 1));
+      for (; i < N; i++) {
+        const { f, rs } = dalgaKur(z, i, L, kr),
+          dev = f.length < 2,
           c = {
             t: 'c=',
             id,
             tur: 'ikili',
-            nt: { i, z },
+            nt: { i, z, n: N, kr },
             sd: (Math.random() * 2 ** 31) | 0,
             ar,
             w: 1,
             ai: NOBET[z].ai,
-            ul: i === 2 && z > 0 ? 1 : 0,
-            ez: zorluk(SET.zor).gelen,
+            ul: dev && z > 0 ? 1 : 0,
+            ez: +(zorluk(SET.zor).gelen * (K.ez || 1)).toFixed(3),
             zr: SET.zor,
-            rs: 'nobet',
+            rs,
             nb: 1,
             nf: 1,
-            mu: i === 2 ? 'boss' : null,
+            mu: i === N - 1 ? 'boss' : null,
             fo: f.map(x => paketle(x)),
-            cf: i === 2 ? 1 : 0,
+            cf: dev ? 1 : 0,
             A,
             B,
             lb: i ? undefined : lb,
@@ -1152,23 +1127,23 @@ export const Ark = {
             pay,
           };
         this.yolla(c);
-        const x = await this.savas(c, 0, this.nobetEk(z, i, onceki));
+        const x = await this.savas(c, 0, this.nobetEk(z, i, onceki, kr));
         onceki = [...onceki, ...x.yenilen];
         son = x;
-        if (x.res !== 'win' || x.koptu || i === 2) break;
+        if (x.res !== 'win' || x.koptu || i === N - 1) break;
         const T = x.takim;
-        for (const y of T.slice(0, 2)) this.solukla(y.team);
+        for (const y of T.slice(0, 2)) this.solukla(y.team, K.sol || NOBET[z].sol);
         A = T[0].team.map(q => paketle(q));
         B = T[1].team.map(q => paketle(q));
-        ua = Math.round(S.uyum || 0);
-        ub = T[1].uy = cl(T[1].uy | 0, 0, 100);
+        ua = K.uyum || Math.round(S.uyum || 0);
+        ub = K.uyum || (T[1].uy = cl(T[1].uy | 0, 0, 100));
         const hz = await this.yanit(id, 'h', 45);
         if (!hz) {
           bozuk = true;
           break;
         }
       }
-      await this.nobetSon(z, i, son, bozuk);
+      await this.nobetSon(z, i, son, bozuk, N);
     } catch (e) {
       console.error(e);
       this.kopru = null;
@@ -1181,66 +1156,53 @@ export const Ark = {
       F.refresh();
     }
   },
-  solukla(T) {
+  solukla(T, k = 0.4) {
     for (const c of T) {
       const M = stats(c).can;
-      c.hp = c.hp <= 0 ? Math.round(M * 0.3) : Math.min(M, c.hp + Math.round(M * 0.4));
+      c.hp = c.hp <= 0 ? Math.round(M * Math.max(0.3, k * 0.75)) : Math.min(M, c.hp + Math.round(M * k));
       c.st = null;
       c.stT = 0;
     }
   },
-  nobetEk(z, i, onceki) {
+  nobetEk(z, i, onceki, kr) {
     return {
       onceki,
       wild: 1,
       sonYazi: `${NOBET[z].ad} nöbeti tamam!`,
       ekOdul:
-        i < 2
+        i < dalga(z, kr) - 1
           ? null
           : async () => {
-              const L = [
-                  [
-                    ['yag', 3],
-                    ['simit', 3],
-                    ['cay', 1],
-                  ],
-                  [
-                    ['altin_yag', 2],
-                    ['borek', 2],
-                    ['baklava', 1],
-                  ],
-                  [
-                    ['gok_yag', 1],
-                    ['ceviz', 1],
-                    ['mesir', 1],
-                  ],
-                ][z],
-                [k, n] = L[(Math.random() * 3) | 0];
-              give(k, n);
-              toast(`${ITEMS[k].n}${n > 1 ? ' ×' + n : ''} aldın!`, itIcon(ITEMS[k]));
+              for (const [k, n] of nobetOdul(z, kr)) {
+                give(k, n);
+                toast(`${ITEMS[k].n}${n > 1 ? ' ×' + n : ''} aldın!`, itIcon(ITEMS[k]));
+              }
               const o = this.on();
               o.nb = Math.max(o.nb || 0, z + 1);
               this.sayac('nt');
+              dostVer(12 + z * 3, 'nobet');
             },
     };
   },
-  async nobetSon(z, i, x, bozuk) {
+  async nobetSon(z, i, x, bozuk, N) {
     F.setFollow();
     F.hud.refresh();
     await fade(0);
     if (x.res === 'lose') toast(`${i + 1}. dalgada geri çekildiniz. Yarenlerin sapasağlam; yeniden deneyin!`, icon('fener'), null);
-    else if (bozuk || (x.koptu && i < 2)) toast('Arkadaşının bağlantısı koptu, nöbet yarım kaldı.', icon('dost'), 'hayir');
+    else if (bozuk || (x.koptu && i < N - 1)) toast('Arkadaşının bağlantısı koptu, nöbet yarım kaldı.', icon('dost'), 'hayir');
     F.save();
   },
   async nobetDavet(m) {
     const no = s => this.yolla({ t: 'n-', id: m.id, s }),
-      z = cl(m.z | 0, 0, 2);
+      z = cl(m.z | 0, 0, NOBET.length - 1),
+      kr = kuralTemiz(m.kr),
+      N = dalga(z, kr);
     if (!S.team.length) return no('yok');
     if (this.mesgul) return no('mesgul');
     if (
       !(await this.sor(m.id, {
         b: 'Sis Nöbeti',
-        y: `${this.ad} seni ${NOBET[z].ad} nöbetine çağırıyor: art arda üç dalga sisli yaren.`,
+        y: `${this.ad} seni ${NOBET[z].ad} nöbetine çağırıyor: art arda ${N} dalga sisli yaren.${kr >= 0 ? ` Haftanın kuralı: ${KURAL[kr].ad}.` : ''}`,
         e: 'Katıl',
         h: 'Şimdi değil',
         sn: 28,
@@ -1258,7 +1220,7 @@ export const Ark = {
         x = null,
         i = 0,
         bozuk = false;
-      for (; i < 3; i++) {
+      for (; i < N; i++) {
         this.hap(i ? `${i + 1}. dalga yaklaşıyor...` : 'Sis yaklaşıyor...');
         const c = await Promise.race([this.yanit(m.id, 'c', 60), this.yanit(m.id, 'x', 60)]);
         this.hap(null);
@@ -1266,12 +1228,12 @@ export const Ark = {
           bozuk = true;
           break;
         }
-        x = await this.savas({ ...c, tur: 'ikili', nt: { i, z } }, 1, this.nobetEk(z, i, onceki));
+        x = await this.savas({ ...c, tur: 'ikili', nt: { i, z, n: N } }, 1, this.nobetEk(z, i, onceki, kr));
         onceki = [...onceki, ...x.yenilen];
-        if (x.res !== 'win' || x.koptu || i === 2) break;
+        if (x.res !== 'win' || x.koptu || i === N - 1) break;
         this.yolla({ t: 'h', id: m.id });
       }
-      if (x) await this.nobetSon(z, i, x, bozuk);
+      if (x) await this.nobetSon(z, i, x, bozuk, N);
       else {
         toast('Nöbet başlamadı.', icon('fener'), 'hayir');
         await fade(0);

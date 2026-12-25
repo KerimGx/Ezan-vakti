@@ -8,7 +8,8 @@ import { SPECIES } from '../data/species.js';
 import { make } from '../game/rules.js';
 import { sfx } from '../audio.js';
 import { kodDuzelt, kodYaz } from '../net/oda.js';
-import { DURUM, NOBET } from '../game/arkadas.js';
+import { DURUM } from '../game/arkadas.js';
+import { KURAL, NOBET, acikMi, dalga, hafta, haftaKural } from '../game/ikili/nobet.js';
 import { sozler } from '../game/ikili/soz.js';
 import { birlikteSayfa, dostRozet, dostSayfa, etSayfa, seg } from './ikipanel.js';
 import { SAYFA } from './ikisayfa.js';
@@ -40,6 +41,7 @@ export function kodKutu(f) {
   return [i, git];
 }
 const AY = { n: 3, e: 1, s: 0 };
+let haftalik = 1; // nöbet haftanın kuralıyla mı
 export function panelAc(A) {
   return new Promise(r => {
     const pn = h('div', 'panel modal arkp'),
@@ -242,25 +244,55 @@ export function panelAc(A) {
         ),
       ];
     };
-    const nobet = () => [
-      h('h2', '', 'Sis Nöbeti'),
-      h('p', 'dip', 'Omuz omuza üç dalga sisli yaren. Son dalgada kocaman bir sisli çıkar. Yenilirseniz bir şey kaybetmezsiniz.'),
-      h(
-        'div',
-        'arkn',
-        NOBET.map((n, z) =>
-          tap(
-            h('button', 'nob n' + z, h('b', '', n.ad), h('small', '', n.d), h('span', '', icon('akce'), ` ${n.para}+`), (A.on().nb || 0) > z && h('em', '', icon('ok'))),
-            () => A.nobet(z),
+    const nobet = () => {
+      const kr = haftalik ? haftaKural() : -1,
+        K = KURAL[haftaKural()],
+        o = A.on(),
+        bu = o.nh?.w === hafta() ? o.nh.z : [];
+      return [
+        h('h2', '', 'Sis Nöbeti'),
+        tap(
+          h(
+            'button',
+            'nkr' + (haftalik ? ' ac' : ''),
+            icon(haftalik ? 'ok' : 'ay'),
+            h(
+              'div',
+              '',
+              h('b', '', `Haftanın kuralı: ${K.ad}`),
+              h('small', '', haftalik ? `${K.d} Haftanın ilk bitirişi fazladan ödüllü.` : 'Kapalı. Nöbet her zamanki gibi.'),
+            ),
           ),
+          () => {
+            haftalik = !haftalik;
+            ciz(1);
+          },
         ),
-      ),
-      h(
-        'div',
-        'row',
-        btn('soft', 'Geri', () => ac(null), 'geri'),
-      ),
-    ];
+        h(
+          'div',
+          'arkn',
+          NOBET.map((n, z) => {
+            const ac2 = acikMi(z);
+            return tap(
+              h(
+                'button',
+                `nob n${z}${ac2 ? '' : ' kp'}`,
+                h('b', '', n.ad),
+                h('small', '', ac2 ? n.d : `Önce “${NOBET[n.ac - 1].ad}” nöbetini tamamlayın.`),
+                h('span', '', ac2 ? icon('akce') : icon('kilit'), ac2 ? ` ${Math.round(n.para * (kr >= 0 ? K.para || 1.2 : 1))}+ · ${dalga(z, kr)} dalga` : ''),
+                ((o.nb || 0) > z || bu.includes(z)) && h('em', '', icon(kr >= 0 && bu.includes(z) ? 'yildiz' : 'ok')),
+              ),
+              () => (ac2 ? A.nobet(z, kr) : toast('Bu nöbet henüz kapalı.', icon('kilit'), 'hayir')),
+            );
+          }),
+        ),
+        h(
+          'div',
+          'row',
+          btn('soft', 'Geri', () => ac(null), 'geri'),
+        ),
+      ];
+    };
     const sayfa = g =>
       g === 'birlikte'
         ? birlikteSayfa(A, ac)
