@@ -19,7 +19,7 @@ export const MP = {
   kaf: [1082, 236],
 };
 export const ORDER = ['koy', 'ova', 'teras', 'vadi', 'magara', 'doruk', 'kale', 'liman', 'orman', 'bozkir', 'mekke', 'ada', 'derin', 'yayla', 'kaf'];
-const T = {
+export const T = {
   koy: ['#a9d57f', '#7fb35e'],
   ova: ['#bfe07f', '#e2574c'],
   teras: ['#eef4f2', '#5fd0dc'],
@@ -38,7 +38,7 @@ const T = {
 };
 const lamp = on =>
   `<g transform="translate(0,-44)"><path d="M-9 18h18l3 26h-24z" fill="#fff4dc" stroke="#4b3a63" stroke-width="3"/><path d="M-12 18h24l-4-14h-16z" fill="${on ? '#ffd15c' : '#8b80a3'}" stroke="#4b3a63" stroke-width="3"/><path d="M-14 5L0-9 14 5z" fill="${on ? '#e2574c' : '#75698f'}" stroke="#4b3a63" stroke-width="3" stroke-linejoin="round"/>${on ? '<circle r="30" cy="11" fill="#ffe08a" opacity=".28"/><circle r="17" cy="11" fill="#fff2b8" opacity=".45"/>' : ''}</g>`;
-const ART = {
+export const ART = {
   koy: '<g stroke="#4b3a63" stroke-width="2.500" stroke-linejoin="round"><path d="M-58 6v-22h28V6z" fill="#fff4dc"/><path d="M-62-15l18-16 18 16z" fill="#e2574c"/><path d="M30 14v-18h24v18z" fill="#fbe3c2"/><path d="M26-3l16-15 16 15z" fill="#d9674c"/></g>',
   ova: '<g stroke="#4b3a63" stroke-width="2.500"><path d="M-62 10l4-30h12l4 30z" fill="#fff4dc"/><path d="M-52-24l-22-14M-52-24l14-22M-52-24l22 14M-52-24l-14 22" stroke-width="4"/></g><g fill="#e2574c"><circle cx="38" cy="8" r="5"/><circle cx="54" cy="0" r="5"/><circle cx="50" cy="16" r="5"/><circle cx="30" cy="20" r="4"/></g>',
   teras:

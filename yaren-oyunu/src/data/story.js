@@ -74,13 +74,9 @@ function anaAdim() {
       ? g("Ovanın doğusundan Peri Vadisi'ne geç.", 'vadi', -50, 6, 'Üçüncü Fener')
       : trio() < 3
         ? g(
-            `Lonca üçlüsünü bul ve düelloda yen. (${trio()}/3)`,
+            `${izVar([1, 2, 3].findIndex(i => !fl('t_uclu' + i))) ? 'Lonca üçlüsünü bul ve düelloda yen.' : 'Lonca üçlüsünün ayak izlerini bul, izlerini sür.'} (${trio()}/3)`,
             'vadi',
-            ...[
-              [-18, -23.5],
-              [22, 23.5],
-              [3.5, -21],
-            ][[1, 2, 3].findIndex(i => !fl('t_uclu' + i))],
+            ...uclu([1, 2, 3].findIndex(i => !fl('t_uclu' + i))),
             'Üçüncü Fener',
           )
         : g("Usta Kaya'nın kapısı açıldı. Onunla konuş.", 'vadi', 32.5, -26, 'Üçüncü Fener');
@@ -88,7 +84,7 @@ function anaAdim() {
     return !fl('magara_giris')
       ? g("Vadinin kuzeyindeki Kristal Mağara'ya gir.", 'magara', 0, 36, 'Dördüncü Fener')
       : kr() < 4
-        ? g(`Dört büyük kristali doğru sırayla çal. (${kr()}/4) Mavi, pembe, mor, yeşil.`, 'magara', ...KRIS[kr()].p, 'Dördüncü Fener')
+        ? g(`Dört büyük kristali tekerlemedeki sırayla uyandır. (${kr()}/4)`, 'magara', ...KRIS[kr()].p, 'Dördüncü Fener')
         : g('Gölün ortasındaki Yıldız ile konuş.', 'magara', 1.6, 1.8, 'Dördüncü Fener');
   if (!fl('f_doruk'))
     return !fl('doruk_giris')
@@ -135,6 +131,51 @@ export const PEARL = [
     { p: [-18, -22], c: ['#9dffcf', '#2f9f8f'], n: 'Yeşil' },
   ],
   LEG = { tulpar: [-26, -4], sahmeran: [0, -27], tepegoz: [-20, -30], anka: [0, -17] };
+/** Lonca üçlüsünün saklandığı yerler ve izlerinin başladığı yerler */
+const UCLU = [
+    [-18, -23.5],
+    [22, 23.5],
+    [3.5, -21],
+  ],
+  IZB = [
+    [-36, -8],
+    [2, 28],
+    [2, -2],
+  ],
+  izVar = i => fl('iz' + (i + 1)) || fl('t_uclu' + (i + 1)),
+  uclu = i => (izVar(i) ? UCLU : IZB)[i];
+const izO = i => ({
+  id: 'iz' + (i + 1),
+  x: IZB[i][0],
+  z: IZB[i][1],
+  r: 2.4,
+  t: 'İncele',
+  ic: 'iz',
+  look: 'parilti',
+  if: () => fl('vadi_giris') && !izVar(i),
+  do: async A => {
+    await A.say(
+      null,
+      [
+        'Toprakta taze bir ayak izi. Pelerinin sürüklendiği yer hâlâ belli.',
+        'Çalıya bir pelerin ipliği takılmış. İzler buradan başlıyor.',
+        'Tüf tozunun üstünde bir iz. Biri buradan aceleyle geçmiş.',
+      ][i],
+    );
+    if (!(await A.hazirlik('iz', i, { yer: IZB[i], son: UCLU[i] }))) return;
+    A.set('iz' + (i + 1));
+    A.refresh();
+    A.save();
+    await A.say(
+      null,
+      [
+        'Bacanın dibinde kara bir pelerin kıpırdadı. İşte Kurum!',
+        'Kayanın ardından bir hapşırık geldi. İs burada saklanıyor!',
+        'İzler burada bitiyor. Duman, taşa yaslanmış seni bekliyor!',
+      ][i],
+    );
+  },
+});
 const mill = (i, x, z, sp, lv) => ({
   id: 'mill' + i,
   x,
@@ -145,7 +186,13 @@ const mill = (i, x, z, sp, lv) => ({
   if: () => !fl('mill' + i) && fl('ova_giris'),
   mist: 1,
   do: async A => {
-    await A.say(null, 'Pervaneye kara bir sis dolanmış. İçinden bir çift göz parlıyor...');
+    if (!fl('mill' + i + '_t')) {
+      await A.say(null, 'Kanatlar kıpırdamıyor. Dişlinin arasına kocaman taşlar sıkışmış!');
+      if (!(await A.hazirlik('tas', i))) return;
+      A.set('mill' + i + '_t');
+      A.save();
+      await A.say(null, 'Dişli dönmeye başladı! Ama taşların altındaki sis uyandı, pervaneye dolandı. İçinden bir çift göz parlıyor...');
+    } else await A.say(null, 'Pervaneye kara bir sis dolanmış. İçinden bir çift göz parlıyor...');
     if (await A.wild(sp, lv, { mist: 1, ai: 1, noflee: 1 })) {
       A.set('mill' + i);
       await A.millOn(i);
@@ -160,11 +207,20 @@ const pearl = i => ({
   x: PEARL[i][0],
   z: PEARL[i][1],
   r: 1.8,
-  t: 'Al',
-  ic: 'el',
+  t: 'Dal',
+  ic: 'su',
   look: 'inci',
   if: () => fl('teras_giris') && !fl('inci' + i),
   do: async A => {
+    await A.say(
+      null,
+      [
+        'Sığ havuzun dibinde bir istiridye parlıyor. Suyun içinden ince bir akıntı geçiyor.',
+        'Bu havuz daha derin. İki akıntı kuşağı dipteki istiridyeyi koruyor.',
+        'En derin havuz bu. Akıntılar üst üste, aralarında hava kabarcıkları yükseliyor.',
+      ][pearls()],
+    );
+    if (!(await A.hazirlik('dalis', pearls()))) return;
     A.set('inci' + i);
     A.sfx('hazine');
     await A.say(null, `Bir Deniz İncisi buldun! (${pearls()}/3)`);
@@ -172,6 +228,7 @@ const pearl = i => ({
     A.save();
   },
 });
+const TEKER = '"Önce gökyüzü uyanır, sonra gonca. Ardından akşam iner, en son yaprak kıpırdar."';
 const crystal = i => ({
   id: 'kristal' + i,
   x: KRIS[i].p[0],
@@ -187,20 +244,20 @@ const crystal = i => ({
     A.ring(KRIS[i].p, KRIS[i].c[0]);
     if (kr() >= 4) return;
     if (kr() === i) {
-      S.fl.kristal = i + 1;
       await A.wait(0.5);
+      if (!(await A.hazirlik('ezgi', i))) return;
+      S.fl.kristal = i + 1;
       if (i === 3) {
         A.sfx('hazine');
         await A.say(null, 'Dört kristal bir ağızdan şarkı söylüyor! Gölün üstünde bir ışık yolu belirdi.');
-      } else await A.say(null, `${KRIS[i].n} kristal çınladı. (${i + 1}/4)`);
+      } else await A.say(null, `${KRIS[i].n} kristal uyandı. (${i + 1}/4) Ezginin son sesi başka bir kristalden geldi, duydun mu?`);
       A.refresh();
       A.save();
     } else {
-      S.fl.kristal = 0;
       await A.wait(0.4);
       A.sfx('hayir');
-      await A.say(null, 'Ses boşlukta kayboldu. Kristallerin sırası yanlış galiba... Mavi, pembe, mor, yeşil.');
-      A.refresh();
+      await A.say(null, i < kr() ? 'Bu kristal zaten uyanık, usulca mırıldanıyor.' : 'Ses boşlukta kayboldu. Sırası bu değil galiba.');
+      if (i > kr()) await A.say(null, `Yıldız'ın tekerlemesi neydi? ${TEKER}`);
     }
   },
 });
@@ -216,10 +273,15 @@ const torch = (i, sp, lv) => ({
   if: () => fl('doruk_giris'),
   dead: () => fl('mesale' + i),
   do: async A => {
-    await A.say(null, 'Meşale buz tutmuş. Buzun içinde bir şey kıpırdıyor!');
-    if (await A.wild(sp, lv, { mist: 1, ai: 1, noflee: 1 })) {
-      await A.say(null, 'Şimdi fenerinle meşaleyi harla. Halkaları yakala!');
-      await A.light(MES[i]);
+    if (!fl('mesale' + i + '_b')) {
+      await A.say(null, 'Meşale buz tutmuş. Buzun içinde bir şey kıpırdıyor!');
+      if (!(await A.wild(sp, lv, { mist: 1, ai: 1, noflee: 1 }))) return;
+      A.set('mesale' + i + '_b');
+      A.save();
+    }
+    await A.say(null, 'Buz çözüldü. Şimdi fenerinle meşaleyi harla, ama doruğun rüzgârı kıskançtır.');
+    if (await A.hazirlik('mesale', fires(), { yer: MES[i] })) {
+      A.sfx('fener');
       A.set('mesale' + i);
       A.refresh();
       await A.say(null, fires() < 3 ? `Meşale yandı! Kalan: ${3 - fires()}` : 'Üçüncü meşale de yandı! Zirveden buz çatırtıları geliyor...');
@@ -267,9 +329,15 @@ export const keeper = (id, pos, tr, o) => ({
         return;
       }
       if (!(await A.duel(tr))) return;
+      for (const l of o.win) await A.say(P[id], l);
+    } else {
+      await A.say(P[id], 'Düelloda kendini gösterdin. Şimdi sıra fenerin sınavında. Hazır mısın?');
+      if ((await A.ask(['Sınava hazırım!', 'Biraz daha hazırlanayım'])) !== 0) return;
     }
-    for (const l of o.win) await A.say(P[id], l);
-    if ((await A.ceremony(o.f, o.seal)) === false) return;
+    if ((await A.ceremony(o.f, o.seal, P[id])) === false) {
+      await A.say(P[id], 'Fener bir yere gitmiyor. Hazır olduğunda gel, düelloyu yeniden yapmamız gerekmez.');
+      return;
+    }
     const g = A.odul(o.gift);
     for (const l of o.next) await A.say(P[id], l);
     g();
@@ -726,9 +794,9 @@ export const STORY = {
       }
     },
     npc: [
-      duel('uclu1', -18, -23.5, 0.5),
-      duel('uclu2', 22, 23.5, -2.5),
-      duel('uclu3', 3.5, -21, 0),
+      duel('uclu1', ...UCLU[0], 0.5, { if: () => izVar(0) }),
+      duel('uclu2', ...UCLU[1], -2.5, { if: () => izVar(1) }),
+      duel('uclu3', ...UCLU[2], 0, { if: () => izVar(2) }),
       duel('baloncu', -20, 6.2, -1.5),
       duel('ustabay', 14, 14, -2.3),
       duel('sureyya', 3, 4, -0.5),
@@ -768,6 +836,9 @@ export const STORY = {
       }),
     ],
     obj: [
+      izO(0),
+      izO(1),
+      izO(2),
       {
         id: 'tepegoz',
         x: -20,
@@ -792,7 +863,8 @@ export const STORY = {
         await A.walkIn(P.yildiz, 1.5, 33.5);
         await A.say(P.yildiz, 'Tam hesapladığım gibi: yüz on dört adım. Hoş geldin {ad}.');
         await A.say(P.yildiz, 'Ben Yıldız. Gökyüzünü en iyi yerin altından okurum; burada kristaller yıldız gibi dizilir.');
-        await A.say(P.yildiz, 'Lonca, dört büyük kristali susturdu. Doğru sırayla çalınırlarsa göldeki fenere yol açılır.');
+        await A.say(P.yildiz, 'Lonca, dört büyük kristali susturdu. Doğru sırayla uyanırlarsa göldeki fenere yol açılır.');
+        await A.say(P.yildiz, `Sırayı ninemden öğrendim: ${TEKER}`);
         await A.say(P.yildiz, 'Sıra şöyle: önce gökyüzü, sonra gül, sonra menekşe, en son çimen. Yani mavi, pembe, mor, yeşil.');
         A.set('magara_giris');
         A.refresh();
