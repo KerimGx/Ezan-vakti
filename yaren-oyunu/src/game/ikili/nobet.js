@@ -7,7 +7,7 @@ import { REIS } from '../../data/reisler.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
 /** k: seviye farkı, ai: akıl, b: son dalganın canı, n: dalga, sol: arada toplanan can, ac: açılması için bitirilmiş derece */
 export const NOBET = [
-  { ad: 'Alacakaranlık', d: 'Yarenlerinizden biraz zayıf sisliler.', k: -5, ai: 0, para: 140, b: 2.8, n: 3, sol: 0.4 },
+  { ad: 'Alacakaranlık', d: 'Ottomonlarınızdan biraz zayıf sisliler.', k: -5, ai: 0, para: 140, b: 2.8, n: 3, sol: 0.4 },
   { ad: 'Gece Yarısı', d: 'Sizinle denk sisliler.', k: -2, ai: 2, para: 260, b: 3.6, n: 3, sol: 0.4 },
   { ad: 'Zifiri', d: 'Yalnızca iyi anlaşan ikililer için.', k: 1, ai: 3, para: 420, b: 4.2, n: 3, sol: 0.4 },
   { ad: 'Kandilsiz Gece', d: 'Beş dalga, kısa soluk. Ortada da sonda da dev bir sisli.', k: 0, ai: 3, para: 760, b: 3.6, n: 5, sol: 0.3, ac: 3 },

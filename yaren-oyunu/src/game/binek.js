@@ -239,7 +239,7 @@ const D = dugme('binek', {
       if (B) return in_(F);
       const c = secili(F);
       if (c) bin(F, c);
-      else toast('Yanında sırtına binilecek bir yaren yok. Taycık, Kervanşah, Mandabaş gibi geniş sırtlı dostlar seni taşır.', icon('eyer'), 'hayir');
+      else toast('Yanında sırtına binilecek bir ottomon yok. Taycık, Kervanşah, Mandabaş gibi geniş sırtlı dostlar seni taşır.', icon('eyer'), 'hayir');
     },
   }),
   D2 = dugme('binek2', {
@@ -573,11 +573,11 @@ STORY.ova.npc.push({
         ses('makas', 'tik');
         await A.wait(0.4);
       }
-      await A.say(s, 'Al bakalım. Altına da anamın kiliminden bir parça koydum. Yarenin sırtını acıtmaz, seni de düşürmez.');
+      await A.say(s, 'Al bakalım. Altına da anamın kiliminden bir parça koydum. Ottomonun sırtını acıtmaz, seni de düşürmez.');
       A.set('eyer');
       SBL().renkler = SBL().renkler || [0];
       ses('hazine', 'hazine');
-      toast('Yaren eyeri senin oldu!', icon('eyer'), 'gorev');
+      toast('Ottomon eyeri senin oldu!', icon('eyer'), 'gorev');
       if (!has('taycik') && !has('yilkihan')) {
         await A.say(s, 'Bir de şu Taycık var. Sürüden ayrı düşmüş, kapımda büyüdü. Bacakları koşmak istiyor, benimki istemiyor. Sana emanet olsun mu?');
         A.hediyeYaren('taycik', sik(Math.round(avgLv() - 3), 8, 30));
@@ -650,5 +650,5 @@ gorevEkle({
   },
   ileri: () => (fl('g_eyer_a') && !fl('eyer') ? [kac(), 3] : null),
   acik: () => fl('f_ova'),
-  odul: 'Yaren eyeri: büyük yarenlerin sırtında yolculuk',
+  odul: 'Ottomon eyeri: büyük ottomonların sırtında yolculuk',
 });

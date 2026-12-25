@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Yaren</string>
+    <string name="app_name">Ottomon</string>
     <color name="gece">#1D1438</color>
     <color name="simge_zemin">#2A8F96</color>
     <style name="Oyun" parent="@android:style/Theme.Material.NoActionBar">

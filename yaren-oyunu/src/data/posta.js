@@ -779,7 +779,7 @@ zincir({
           const y = make('unutus', Math.min(70, Math.max(60, S.team[0]?.lv || 60)), a === 3 ? {} : { nick: AD_L[a] }),
             nere = addYaren(y);
           A.sfx('hazine');
-          A.bilgi(nere === 'team' ? `${AD_L[a]} yarenin oldu!` : `${AD_L[a]} yarenin oldu, seni Yaren Bahçesi'nde bekliyor!`);
+          A.bilgi(nere === 'team' ? `${AD_L[a]} ottomonun oldu!` : `${AD_L[a]} ottomonun oldu, seni Ottomon Bahçesi'nde bekliyor!`);
         }
         S.unutus_ad = AD_L[a];
         A.jest(u, 'happy');

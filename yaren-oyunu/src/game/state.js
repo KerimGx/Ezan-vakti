@@ -65,6 +65,7 @@ export function newGame(name, hero) {
     v13: 1,
     v14: 1,
     v20: 1,
+    v21: 1,
     on: {},
   });
 }

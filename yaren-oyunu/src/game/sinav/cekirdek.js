@@ -587,7 +587,7 @@ function kart(t, E, tekrar) {
               'div',
               'sya' + (y ? ' on' : ''),
               y ? pic(y.sp, 'disc', { sh: y.sh }) : icon('pati'),
-              h('span', '', y ? `${y.ad || SPECIES[y.sp].n} yanında: ${t.yar.iyi}.` : `Takımında ${el.map(e => ELEM[e].n).join(' ya da ')} yareni olursa ${t.yar.iyi}.`),
+              h('span', '', y ? `${y.ad || SPECIES[y.sp].n} yanında: ${t.yar.iyi}.` : `Takımında ${el.map(e => ELEM[e].n).join(' ya da ')} ottomonu olursa ${t.yar.iyi}.`),
             )
           : null,
         h(
@@ -630,10 +630,10 @@ function yenildi(E, neden) {
           'div',
           'row',
           btn('gold', 'Yeniden dene', () => son('dene')),
-          g ? btn('', 'Yarenine güven', () => son('gec')) : null,
+          g ? btn('', 'Ottomonuna güven', () => son('gec')) : null,
           btn('soft', 'Bırak', () => son('birak')),
         ),
-        g ? h('p', 'hint2 ust', 'Yarenin bu bölümü senin yerine geçer; sınav tek yıldızla biter.') : null,
+        g ? h('p', 'hint2 ust', 'Ottomonun bu bölümü senin yerine geçer; sınav tek yıldızla biter.') : null,
       ),
     );
     root().append(sh);
@@ -816,7 +816,7 @@ export async function hafifOyna(f, kol = 0, o = {}) {
         E.yen++;
         E.kahraman('scared');
         E.ses('fener_son');
-        E.soyle(E.yen >= 3 ? 'Yarenin yetişti!' : t.sonuk || 'Bir daha!', E.yen >= 3 ? 'i' : 'k');
+        E.soyle(E.yen >= 3 ? 'Ottomonun yetişti!' : t.sonuk || 'Bir daha!', E.yen >= 3 ? 'i' : 'k');
         F.hud.stop();
         await wait(1.1);
         if ((ok = E.yen >= 3)) break; // üçüncüde yarenin tamamlar

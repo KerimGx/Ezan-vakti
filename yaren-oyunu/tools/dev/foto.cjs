@@ -25,7 +25,7 @@ const { chromium } = require('playwright'),
   p.on('console', m => /error|warn/i.test(m.type()) && !/GPU stall|favicon|404/.test(m.text()) && hata++ < 6 && console.log(m.type(), m.text().slice(0, 900)));
   p.on('pageerror', e => hata++ < 6 && console.log('HATA', e.stack.slice(0, 900)));
   const son = JSON.parse(fs.readFileSync(path.join(__dirname, 'son.json'), 'utf8')),
-    K = Object.assign(son.fl ? son : JSON.parse(Object.values(son)[0]), { v11: 1, v12: 1, v13: 1, v14: 1, v20: 1, saat: 10, on: {} });
+    K = Object.assign(son.fl ? son : JSON.parse(Object.values(son)[0]), { v11: 1, v12: 1, v13: 1, v14: 1, v20: 1, v21: 1, saat: 10, on: {} });
   await p.addInitScript(
     ([k, g]) => {
       window.__manual = true;

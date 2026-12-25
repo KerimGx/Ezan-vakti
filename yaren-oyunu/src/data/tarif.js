@@ -36,7 +36,7 @@ export const KILER = {
 export const mlzB = k => MLZ[k] || KILER[k];
 /** bereketler: v yıldıza göre [1, 2, 3] */
 export const BER = {
-  guc: { n: 'Güç bereketi', ic: 'guc', v: [0.05, 0.08, 0.12], y: v => `Yarenin savaşta %${Math.round(v * 100)} daha güçlü vurur.` },
+  guc: { n: 'Güç bereketi', ic: 'guc', v: [0.05, 0.08, 0.12], y: v => `Ottomonun savaşta %${Math.round(v * 100)} daha güçlü vurur.` },
   xp: { n: 'Hüner bereketi', ic: 'yildiz', v: [0.1, 0.16, 0.25], y: v => `Savaşlardan %${Math.round(v * 100)} fazla deneyim.` },
   bag: { n: 'Bağ bereketi', ic: 'can', v: [0.04, 0.07, 0.11], y: v => `Yabanilerle bağ kurma şansı %${Math.round(v * 100)} artar.` },
   can: { n: 'Can bereketi', ic: 'sifa', v: [0.15, 0.22, 0.32], y: v => `Her savaştan sonra takım %${Math.round(v * 100)} can toplar.` },

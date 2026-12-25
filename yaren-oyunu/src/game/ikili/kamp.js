@@ -42,7 +42,7 @@ const SRL = [
   ['Hangi ses sana evi hatırlatır?', 'Çaydanlık', 'Kapı zili', 'Kedi mırıltısı', 'Yağmur'],
   ['Bir masal kahramanı olsan?', 'Keloğlan', 'Bilge baykuş', 'Zümrüdüanka', 'Cesur terzi'],
   ['Birlikte ilk nereye gidelim?', 'Dağa', 'Denize', 'Ormana', 'Eski bir şehre'],
-  ['Hangi yaren yanında uyusun?', 'Tüylü ve sıcak', 'Minik ve sessiz', 'Kocaman ve güçlü', 'Işıldayan'],
+  ['Hangi ottomon yanında uyusun?', 'Tüylü ve sıcak', 'Minik ve sessiz', 'Kocaman ve güçlü', 'Işıldayan'],
   ['Çayın yanına ne gider?', 'Kurabiye', 'Simit', 'Lokum', 'Sohbet'],
   ['Bir dilek hakkın var. Kimin için?', 'Ailem', 'Arkadaşlarım', 'Bütün çocuklar', 'Hayvanlar'],
   ['En sevdiğin vakit?', 'Seher', 'Öğle', 'İkindi', 'Gece'],

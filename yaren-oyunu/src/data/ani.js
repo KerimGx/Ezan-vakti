@@ -848,7 +848,7 @@ export const ANI = [
         kar = kardes(A, Q[0] - 0.1, Q[1] - 0.7, { don: [1, 2] });
       A.kadraj([nuri, kar, 'ben'], { d: 5 });
       await A.konus(
-        '* Işık bu kez sana iki ayak değil, dört pati verdi. O gün çınarın dibinde küçük bir yarenden başka tanık yoktu.',
+        '* Işık bu kez sana iki ayak değil, dört pati verdi. O gün çınarın dibinde küçük bir ottomondan başka tanık yoktu.',
         'nuri: Önce benimki. İki direk, bir çapraz. Al sana N.',
         'k: Şimdi benimki! Ben kazıyacağım.',
         'nuri: Parmağını kesersin.',
@@ -892,7 +892,7 @@ export const ANI = [
       A.kadraj([yas, 'ben'], { d: 4.4 });
       await A.perde(0);
       await A.konus(
-        '* Kırk yaz geçti. O yarenin torununun torunu aynı dalın dibindeydi. Bir adam geldi, elini kabukta gezdirdi.',
+        '* Kırk yaz geçti. O ottomonun torununun torunu aynı dalın dibindeydi. Bir adam geldi, elini kabukta gezdirdi.',
         "usta: Buradaydı. N'nin yanında bir harf daha vardı.",
         'usta: Kime sorsam "ağaç kabuğu işte" diyor. Ben de öyle demeye başlayacağım yakında.',
       );

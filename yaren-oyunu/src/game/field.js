@@ -190,7 +190,7 @@ export const F = {
       this.hud.visible(true);
       if (Z.indoor && Z.cami && S.team.length && !fl('cami_y')) {
         set('cami_y');
-        toast('Ayakkabılarını rafa bıraktın. Yarenin avluda seni bekliyor.', icon('cami'), null);
+        toast('Ayakkabılarını rafa bıraktın. Ottomonun avluda seni bekliyor.', icon('cami'), null);
       }
     }
     this.busy--;

@@ -518,14 +518,14 @@ export async function tespih(
 }
 const DUA = [
   ['Ailem için', 'Rabbim, anneme, babama ve sevdiklerime sağlık, huzur ver.'],
-  ['Yarenlerim için', 'Rabbim, yol arkadaşlarımı koru; hiçbiri incinmesin, hiçbiri yalnız kalmasın.'],
+  ['Ottomonlarım için', 'Rabbim, yol arkadaşlarımı koru; hiçbiri incinmesin, hiçbiri yalnız kalmasın.'],
   ['Bütün dünya için', 'Rabbim, bütün çocukların geceleri aydınlık, sofraları bereketli olsun.'],
 ];
 const HUTBE = [
-  ['Kardeşlerim, bugün emanetten söz edelim. Ağaç emanet, su emanet, yarenlerimiz emanet.', 'Emanete iyi bakan, onu verenin hatırını saymış olur.'],
+  ['Kardeşlerim, bugün emanetten söz edelim. Ağaç emanet, su emanet, yol arkadaşlarımız emanet.', 'Emanete iyi bakan, onu verenin hatırını saymış olur.'],
   ['Kardeşlerim, yol uzun olunca insan yorulur. Bizi yolda tutan, birbirimize uzattığımız eldir.', 'Bu hafta küs olduğunuz biri varsa ilk selamı siz verin.'],
   ['Kardeşlerim, fener kendisi için yanmaz. Işığı hep başkasının yoluna düşer.', 'İyilik de böyledir. Az olsun, sürekli olsun.'],
-  ['Kardeşlerim, korkmak ayıp değildir. Korkan kalp duaya daha yakındır.', 'Karanlıkta kalan birini görürseniz yanına oturun. Bazen bir ışık, bir de yaren yeter.'],
+  ['Kardeşlerim, korkmak ayıp değildir. Korkan kalp duaya daha yakındır.', 'Karanlıkta kalan birini görürseniz yanına oturun. Bazen bir ışık, bir de dost yeter.'],
 ];
 // ---------- akış ----------
 /** o: {yer: 'cami'|'acik', v, kaza, sunnet} → kılındıysa sonuç, bırakıldıysa null */
@@ -839,7 +839,7 @@ async function sonuc(F, A, ad, s, od, o) {
         'div',
         'osrs',
         it(icon('akce'), `${od.para} akçe`),
-        it(icon('can'), 'Yarenlerin dinlendi'),
+        it(icon('can'), 'Ottomonların dinlendi'),
         od.huz ? it(icon('isik'), `Huzur: ${S.nam.huz} savaşta +%25 tecrübe`) : null,
         o.cem ? it(icon('cami'), 'Cemaat bereketi') : null,
       ),

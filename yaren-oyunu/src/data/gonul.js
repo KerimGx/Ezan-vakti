@@ -860,7 +860,7 @@ const uclu_koy = () => fl('son');
     talk: async A => {
       if (fl('gn_uclu')) {
         if (who === 'duman') {
-          await A.konus('duman: Çorba hazır. Yarenlerin de içsin. Sıra beklemek yok, sizde her zaman kredi var.');
+          await A.konus('duman: Çorba hazır. Ottomonların da içsin. Sıra beklemek yok, sizde her zaman kredi var.');
           if ((await A.ask(['Bir tas çorba!', 'Sonra'])) === 0) await A.rest();
         } else
           await A.konus(
@@ -948,7 +948,7 @@ zincir({
         soz: [
           '* Bir çuval soğan. Gözlerin şimdiden doldu. İs haklıymış.',
           '* Bir çuval mercimek. Bir tanesi yere düştü. Karıncalar bayram etti.',
-          '* Kimyon. Hapşırmamak için kendini tuttun. Yarenin tutamadı.',
+          '* Kimyon. Hapşırmamak için kendini tuttun. Ottomonun tutamadı.',
         ],
       },
       do: async A => A.konus("- Malzeme tamam. Köye, İs'e götür."),
@@ -1055,7 +1055,7 @@ zincir({
         ]);
         await A.konus(
           [
-            '* Parmak uçlarında geri çekildin. Yarenin de. Onunki daha zordu.',
+            '* Parmak uçlarında geri çekildin. Ottomonun da. Onunki daha zordu.',
             '* Çatı biraz yamuk oldu. İçeriden memnun bir mırıltı geldi.',
             '* Terlik onundu ama artık başkalarının da eviydi. Zor soru. Nineler zor soruları sever.',
           ][c],
@@ -1471,7 +1471,7 @@ zincir({
         esya: 'kabakfener',
         ne: [0, 0],
         soz: [
-          '* Kocaman bir kabak. Kucağına sığmadı, yarenine yükledin. O da sana baktı.',
+          '* Kocaman bir kabak. Kucağına sığmadı, ottomonuna yükledin. O da sana baktı.',
           '* Bir kabak daha. Bunun saçı var. Yok, sapıymış.',
           '* Üçüncü kabak yokuş aşağı kaçtı. Kovaladın. Kabak çok hızlıydı ama düz gidiyordu.',
         ],
@@ -1667,7 +1667,7 @@ zincir({
           'mavi: Hayri.',
           'kirmizi: Hayri.',
           'sari: Hayri.',
-          '* Yarenin üçüne birden baktı, sonra sana, sonra yere oturdu.',
+          '* Ottomonun üçüne birden baktı, sonra sana, sonra yere oturdu.',
           'sari: Üç akçe bendeydi.',
           'kirmizi: Biliyoruz.',
           'sari: ...Biliyor muydunuz?',

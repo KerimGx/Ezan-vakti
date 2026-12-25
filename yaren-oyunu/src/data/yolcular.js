@@ -68,7 +68,7 @@ T(
     ['balonik', 16],
   ],
   260,
-  'Üzümü ezerken kollarım kuvvetlendi. Yarenlerim de öyle!',
+  'Üzümü ezerken kollarım kuvvetlendi. Ottomonlarım da öyle!',
   'Pekmez gibi ağır, bal gibi tatlı bir yenilgi.',
   'Bağ bozumunda yine gel. Şırayı birlikte içeriz.',
 );
@@ -198,7 +198,7 @@ yol('yol_ova', ({ C, D, G, O }) => ({
         : [
             'Selam yolcu! Ben Sadık, ayağım hiç durmaz.',
             'Köyden ovaya giden yol budur. Eskiden bir solukta gidilirdi derler; yok öyle şey. Yolun da bir gönlü var.',
-            'Yol üstünde Fener Taşı görürsen dokun, yarenlerin dinlensin.',
+            'Yol üstünde Fener Taşı görürsen dokun, ottomonların dinlensin.',
           ],
     ),
     D('y_ova', -52, -13, -PI / 2),

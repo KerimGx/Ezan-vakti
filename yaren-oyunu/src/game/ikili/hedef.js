@@ -9,7 +9,7 @@ const et = () => S.on?.et || {},
 const HEP = ['yaris', 'saklambac', 'kartopu', 'olta', 'halay', 'sinav', 'define', 'kamp'];
 const L = [
   { id: 'g_ik_yaris', n: 'Dostunla İlk Yarış', t: 'Arkadaşınla bir yarışı sonuna kadar koş.', i: () => [oyn('yaris'), 1], v: ['simit', 5], pa: 200 },
-  { id: 'g_ik_takas', n: 'Emanet Dostlar', t: 'Arkadaşınla bir yaren takası yap.', i: () => [S.on?.tkn || 0, 1], v: ['yag', 5], pa: 200 },
+  { id: 'g_ik_takas', n: 'Emanet Dostlar', t: 'Arkadaşınla bir ottomon takası yap.', i: () => [S.on?.tkn || 0, 1], v: ['yag', 5], pa: 200 },
   { id: 'g_ik_halay', n: 'Aynı Ezgide', t: 'Arkadaşınla üç ayrı yörenin düetini oyna.', i: () => [Object.keys(S.on?.yr || {}).length, 3], v: ['baklava', 3], pa: 300 },
   { id: 'g_ik_define', n: 'İki Yarım Harita', t: 'Arkadaşınla bir defineyi gün ışığına çıkar.', i: () => [oyn('define'), 1], v: ['ceviz', 1], pa: 300 },
   {

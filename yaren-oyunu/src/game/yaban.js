@@ -237,7 +237,7 @@ export const Yaban = {
     this.follow && this.setPosFollow();
     this.snap();
     await fade(0);
-    await say(null, (sh ? "Fener Taşı'nın sıcağında gözünü açtın." : 'Sıcak odada bir nefes aldın.') + ' Yarenlerin dinlendi. Bir dahaki sefere daha kararlılar!');
+    await say(null, (sh ? "Fener Taşı'nın sıcağında gözünü açtın." : 'Sıcak odada bir nefes aldın.') + ' Ottomonların dinlendi. Bir dahaki sefere daha kararlılar!');
     this.hud.refresh();
     this.save();
   },

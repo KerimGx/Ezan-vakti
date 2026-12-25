@@ -7,11 +7,11 @@ export const ITEMS = {
   borek: { n: 'Peynirli Börek', ic: 'borek', c: '#e8b45f', use: 'yaren', heal: 160, p: 130, d: 'Fırından yeni çıkmış. 160 can verir.' },
   baklava: { n: 'Baklava', ic: 'baklava', c: '#c9a02e', use: 'yaren', heal: 9999, p: 320, d: 'Kırk kat yufka. Canı tamamen doldurur.' },
   lokum: { n: 'Gül Lokumu', ic: 'lokum', c: '#f28fb0', use: 'yaren', cure: 1, p: 50, d: 'Ağza tat, derde deva. Durum etkilerini giderir.' },
-  cay: { n: 'Tavşan Kanı Çay', ic: 'cay', c: '#c0392b', use: 'yaren', revive: 0.5, p: 200, d: 'Yorgun düşen bir yareni yarı canla ayağa kaldırır.' },
+  cay: { n: 'Tavşan Kanı Çay', ic: 'cay', c: '#c0392b', use: 'yaren', revive: 0.5, p: 200, d: 'Yorgun düşen bir ottomonu yarı canla ayağa kaldırır.' },
   ayran: { n: 'Köpüklü Ayran', ic: 'ayran', c: '#dfeaf5', use: 'savas', en: 3, p: 70, d: 'Savaşta 3 Işık doldurur.' },
   mesir: { n: 'Mesir Macunu', ic: 'mesir', c: '#8f3f7a', use: 'takim', heal: 9999, revive: 1, cure: 1, p: 900, d: 'Kırk bir baharat. Bütün takımı tamamen iyileştirir.' },
   hurma: { n: 'Medine Hurması', ic: 'hurma', c: '#7a3f26', use: 'yaren', heal: 260, p: 190, d: 'Bir çekirdek sabır, bir lokma bal. 260 can verir.' },
-  zemzem: { n: 'Zemzem', ic: 'su', c: '#6fc8e8', use: 'yaren', heal: 9999, cure: 1, p: 0, d: "Mekke'den gelen su. Bir yarenin canını doldurur, derdini alır." },
+  zemzem: { n: 'Zemzem', ic: 'su', c: '#6fc8e8', use: 'yaren', heal: 9999, cure: 1, p: 0, d: "Mekke'den gelen su. Bir ottomonun canını doldurur, derdini alır." },
   gozleme: { n: 'Otlu Gözleme', ic: 'gozleme', c: '#d9a85a', use: 'yaren', heal: 90, p: 60, d: 'Çınaraltı usulü, sacda pişmiş. 90 can verir.' },
   ezme: { n: 'Badem Ezmesi', ic: 'lokum', c: '#e8c98a', use: 'yaren', heal: 120, cure: 1, p: 110, d: 'Ovanın düğün tatlısı. 120 can verir, durum etkilerini giderir.' },
   boyoz: { n: 'Boyoz', ic: 'borek', c: '#d98a3f', use: 'yaren', heal: 150, p: 110, d: 'Kat kat, tahinli. Teraslarda sabah kokusu. 150 can verir.' },
@@ -36,7 +36,7 @@ export const ITEMS = {
     use: 'yaren',
     revive: 0.35,
     p: 160,
-    d: 'Tel tel dağılır. Yorgun düşen bir yareni üçte bir canla ayağa kaldırır.',
+    d: 'Tel tel dağılır. Yorgun düşen bir ottomonu üçte bir canla ayağa kaldırır.',
   },
   etliekmek: { n: 'Etli Ekmek', ic: 'ekmek', c: '#d9a04a', use: 'yaren', heal: 320, p: 230, d: 'Bozkırın uzun ekmeği. 320 can verir.' },
   kabuk: {
@@ -47,7 +47,7 @@ export const ITEMS = {
     p: 0,
     d: 'Balık tutunca denizin verdiği armağan. Limandaki oltacıda değerli şeylerle takas edilir.',
   },
-  ceviz: { n: 'Bilge Cevizi', ic: 'ceviz', c: '#9a6b3f', use: 'yaren', lvl: 1, p: 0, d: 'Yiyen yaren bir seviye atlar.' },
+  ceviz: { n: 'Bilge Cevizi', ic: 'ceviz', c: '#9a6b3f', use: 'yaren', lvl: 1, p: 0, d: 'Yiyen ottomon bir seviye atlar.' },
 };
 export const SHOPS = {
   koy: ['yag', 'simit', 'lokum'],

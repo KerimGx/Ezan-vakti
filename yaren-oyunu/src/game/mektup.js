@@ -10,6 +10,19 @@ export const Mektup = {
     if (!S.v13) await this.mektup13();
     if (!S.v14) await this.mektup14();
     if (!S.v20) await this.mektup20();
+    if (!S.v21) await this.mektup21();
+  },
+  /** 2.0 ve öncesi: yarenlerin adı ottomon oldu */
+  async mektup21() {
+    S.v21 = 1;
+    if (!fl('starter')) return;
+    await this.run(async () => {
+      sfx('esya');
+      await say(null, 'Bir serçe omzuna kondu. Gagasında incecik bir not var:');
+      await say(null, '"Nuri Dede sandıktan eski bir defter çıkardı. İlk sayfasında yarenlerin ilk adı yazılıymış: Ottomon."');
+      await say(null, '"Artık herkes onlara ottomon diyor. Dostların aynı dostların, fenerlerin de yerli yerinde."');
+    });
+    this.save();
   },
   /** 1.4 kaydıyla dönen oyuncuya yenilikler */
   async mektup20() {
@@ -72,7 +85,7 @@ export const Mektup = {
       sfx('esya');
       await say(null, 'Bir martı omzuna kondu. Gagasında üç satırlık bir mektup var:');
       await say(null, '"Köyün güneyindeki yol açıldı! Yakamoz Limanı\'nda deniz seni bekliyor. Ovanın güneyinde bir orman, vadinin güneyinde bir göl var."');
-      await say(null, '"Artık bütün evlerin kapısı açık, içeri buyur. Diyarlara da yüzlerce yeni yaren geldi."');
+      await say(null, '"Artık bütün evlerin kapısı açık, içeri buyur. Diyarlara da yüzlerce yeni ottomon geldi."');
       await say(null, '"Balıklar suya döndü. Onlarla tanışmak istersen köydeki göletin iskelesinde Can\'ı bul, sana bir olta versin."');
       if (!S.olta) toast('Yeni: Olta için göletteki Can ile konuş.', icon('olta'), 'gorev');
     });

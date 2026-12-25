@@ -341,7 +341,7 @@ export class MeydanSahne extends BattleScene {
         y,
       );
     });
-    const u = b.nefes(y) ? tap(h('button', 'mv ult', icon('yildiz'), 'Yaren Nefesi'), () => this.hareket('ult')) : null,
+    const u = b.nefes(y) ? tap(h('button', 'mv ult', icon('yildiz'), 'Ottomon Nefesi'), () => this.hareket('ult')) : null,
       d = b.dost >= 100 && esV ? tap(h('button', 'mv ult dn3', icon('can'), 'Dostluk Nefesi'), () => this.pickA?.({ t: 'dost' })) : null;
     this.cm.replaceChildren(...[d, d && u ? null : u, ...L].filter(Boolean));
     if (d && u) {
@@ -404,7 +404,7 @@ export class MeydanSahne extends BattleScene {
     if (!this.pickA) return;
     const b = this.B,
       y = this.y(this.ben),
-      m = id === 'ult' ? { pow: 165, el: SPECIES[b.cur(y).sp].el[0], n: 'Yaren Nefesi' } : MOVES[id];
+      m = id === 'ult' ? { pow: 165, el: SPECIES[b.cur(y).sp].el[0], n: 'Ottomon Nefesi' } : MOVES[id];
     if (id !== 'ult' && !b.olur(y, id)) return;
     const es = b.es(y),
       L = dostca(m) ? [y, es].filter(q => q && !q.bos) : b.canli(1 - y.t);
@@ -499,10 +499,10 @@ export class MeydanSahne extends BattleScene {
       o.dr.textContent = m
         ? m.n
         : {
-            ult: 'Yaren Nefesi',
+            ult: 'Ottomon Nefesi',
             dost: 'Dostluk Nefesi!',
             kolla: 'Seni kolluyor',
-            swap: 'Yaren değiştiriyor',
+            swap: 'Ottomon değiştiriyor',
             item: ITEMS[a.id]?.n || 'Çanta',
             bag: 'Bağ kuracak',
             kac: 'Kaçmak istiyor',
@@ -517,7 +517,7 @@ export class MeydanSahne extends BattleScene {
     }
   }
   async moral(y) {
-    this.bekle('Yarenlerin yoruldu. Arkadaşına moral ver!');
+    this.bekle('Ottomonların yoruldu. Arkadaşına moral ver!');
     this.shot('yakin', this.esN);
     await wait(0.5);
     const g = await ring(() => this.scr(this.esN), { col: '#ffb0c8', dur: 0.9, text: 'Alkış tut!' });
@@ -671,7 +671,7 @@ export class MeydanSahne extends BattleScene {
       this.say(`Hadi <b>${nameOf(this.ct(this.ben))}</b>!`, 1.1);
       await this.cik(this.ben, true);
     } else {
-      this.say('Birlikte! Hadi yarenler!', 1.4);
+      this.say('Birlikte! Hadi ottomonlar!', 1.4);
       show(this.ds, true);
       await Promise.all([this.ben, this.esN].filter(n => this.ct(n)).map((n, i) => wait(i * 0.18).then(() => this.cik(n, true))));
     }
@@ -691,7 +691,7 @@ export class MeydanSahne extends BattleScene {
     if (u) {
       const e = ELEM[m.el];
       sfx('cut');
-      const cu = h('div', 'cut', pic(c.sp), h('div', '', h('h1', '', m.n), h('p', '', nameOf(c) + ' · Yaren Nefesi')));
+      const cu = h('div', 'cut', pic(c.sp), h('div', '', h('h1', '', m.n), h('p', '', nameOf(c) + ' · Ottomon Nefesi')));
       cu.style.setProperty('--c', e.c);
       cu.style.setProperty('--d', e.d);
       root().append(cu);
@@ -875,7 +875,7 @@ export class MeydanSahne extends BattleScene {
   async e_don({ y, zor }) {
     const a = this.A[y.n];
     if (!a || !a.visible || zor) return;
-    this.say(this.rk(y.n) ? `${this.ad(y.n)} yarenini geri çağırdı.` : `Dinlen biraz, <b>${nameOf(this.B.cur(y))}</b>!`, 1.1);
+    this.say(this.rk(y.n) ? `${this.ad(y.n)} ottomonunu geri çağırdı.` : `Dinlen biraz, <b>${nameOf(this.B.cur(y))}</b>!`, 1.1);
     sfx('geri');
     this.F.emit({ kind: 'star', n: 14, p: this.mid(y.n), r: 0.6, sp: 1, c: '#fff0b8', s: 0.3, life: 0.5 });
     const k0 = a.scale.x;
@@ -929,7 +929,7 @@ export class MeydanSahne extends BattleScene {
     show(this.C[y.n].el, y.n === this.ben || y.n === this.esN);
     this.card(y.n);
     if (y.s === 'ai') return;
-    this.say(y.n === this.ben ? 'Yarenlerin yoruldu; arkadaşına güven!' : `<b>${this.ad(y.n)}</b> için yarenleri yoruldu. Şimdi sıra sende!`, 1.8);
+    this.say(y.n === this.ben ? 'Ottomonların yoruldu; arkadaşına güven!' : `<b>${this.ad(y.n)}</b> için ottomonları yoruldu. Şimdi sıra sende!`, 1.8);
     await wait(1);
   }
   e_tur() {
@@ -1027,7 +1027,7 @@ export class MeydanSahne extends BattleScene {
     this.koptuT = 1;
     const o = this.C?.[iptal ? this.rakN[0] : this.esN];
     if (o?.dr) o.dr.textContent = 'bağlantısı koptu';
-    this.say(iptal ? 'Bağlantı koptu. Düello yarıda kaldı.' : 'Arkadaşının bağlantısı koptu. Yarenleri yanında kaldı!', 2.4);
+    this.say(iptal ? 'Bağlantı koptu. Düello yarıda kaldı.' : 'Arkadaşının bağlantısı koptu. Ottomonları yanında kaldı!', 2.4);
   }
   agDurum(k) {
     if (this.agK === k) return;

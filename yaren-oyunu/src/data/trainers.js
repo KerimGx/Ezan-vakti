@@ -61,7 +61,7 @@ export const TR = {
       ['gelinsah', 8, { boss: 0.9 }],
     ],
     pay: 400,
-    win: 'Ne güzel... Yarenlerin sana güveniyor, ben de öyle.',
+    win: 'Ne güzel... Ottomonların sana güveniyor, ben de öyle.',
   },
   // Ak Teraslar
   temel: {
@@ -155,7 +155,7 @@ export const TR = {
     pay: 270,
     pre: 'Taşın dilinden anlar mısın? Bizimkiler çok konuşur.',
     win: 'Çatladık ortadan!',
-    post: 'Taş kabuk takan yarene acele etme, kabuk bitince vur.',
+    post: 'Taş kabuk takan ottomona acele etme, kabuk bitince vur.',
   },
   sureyya: {
     n: 'Dokumacı Süreyya',
@@ -377,7 +377,7 @@ export const TR = {
     pay: 850,
     pre: 'Işık getirdin demek. Söndürmesi kolay olur.',
     win: 'Sönmüyor... Bu nasıl bir ışık?',
-    post: 'Yarenlerin sana neden bu kadar bağlı, anladım.',
+    post: 'Ottomonların sana neden bu kadar bağlı, anladım.',
   },
   muhafiz3: {
     n: 'Muhafız Gölge',
@@ -535,7 +535,7 @@ yeni('tavlaci', 'Tavlacı Nuri', 'koylu2', 2, uy(6, 66, -1, [['tefik'], ['tiktik
   post: 'Tavlada da hayatta da zar gelir gider. Sen oyununa bak.',
 });
 yeni('gezgin', 'Gezgin Umut', 'dagci', 2, uy(6, 66, -1, [['taycik'], ['badik'], ['kangalcik', 1]]), 1.1, {
-  pre: 'On diyar gezdim, on birincisi senin yarenlerinin kalbi olsun. Düello?',
+  pre: 'On diyar gezdim, on birincisi senin ottomonlarının kalbi olsun. Düello?',
   win: 'Güzel yolmuş, taşı bile gül gibi.',
   post: 'Haritada olmayan yerler en güzel yerlerdir.',
 });
@@ -555,7 +555,7 @@ yeni('tuna', 'Sapancı Tuna', 'cocuk1', 1, uy(8, 66, -2, [['sincir'], ['cekirgen
   post: 'Sincirler palamutlarımı topluyor, ben de onlara bırakıyorum.',
 });
 yeni('reyhan', 'Otçu Reyhan', 'sifaci', 2, uy(9, 66, -1, [['lalecik'], ['kokarcicek'], ['bukalim', 1]]), 1.2, {
-  pre: 'Bu ot uyku getirir, şu ot neşe. Yarenlerim ise ikisini birden!',
+  pre: 'Bu ot uyku getirir, şu ot neşe. Ottomonlarım ise ikisini birden!',
   win: 'Çayımı içip düşüneyim ben bunu.',
   post: 'Ormanda bir şey kopardıysan yerine bir teşekkür bırak.',
 });
@@ -875,12 +875,12 @@ kitap('degirmenci', 'Değirmenci Rüstem', 'adali_e', 3, 1.1, {
   post: 'Kanatları yine dönüyor mu diye her sabah bakarım. Bugün umutluyum.',
 });
 kitap('bagci', 'Bağcı Melek', 'adali_k', 2, 1, {
-  pre: 'Üzümler tatlandı, yarenler hareketlendi. Bir el düello, bir salkım üzüm!',
+  pre: 'Üzümler tatlandı, ottomonlar hareketlendi. Bir el düello, bir salkım üzüm!',
   win: 'Salkım senin, afiyet olsun!',
   post: 'Asma, tutunacak bir dal ister. İnsan da öyle.',
 });
 kitap('ucurtmaci', 'Uçurtmacı Ege', 'cocuk1', 3, 1, {
-  pre: 'Uçurtmam havalanmıyor! Yarenlerin biraz koştursa belki rüzgâr çıkar!',
+  pre: 'Uçurtmam havalanmıyor! Ottomonların biraz koştursa belki rüzgâr çıkar!',
   win: 'Uçtu! Bir karış da olsa uçtu!',
   post: 'İpini sıkı tut ama çok çekme. Beste Abla böyle öğretti, sonra kendi unuttu.',
 });
@@ -908,7 +908,7 @@ kitap('kandilci', 'Kandilci Sabiha', 'derinli_k', 3, 1.1, {
   post: 'Bir kandil sönünce yanındakinden yakarız. Biz böyle bekledik.',
 });
 kitap('kuyucu', 'Kuyucu Dursun', 'derinli_e', 3, 1.1, {
-  pre: 'Kuyuya taş attım, sesi üç gün sonra geldi. Senin yarenlerin bu kadar derin mi?',
+  pre: 'Kuyuya taş attım, sesi üç gün sonra geldi. Senin ottomonların bu kadar derin mi?',
   win: 'Derinmiş, dibini göremedim!',
   post: 'Kuyunun suyu yukarıyı hatırlar. İçince gökyüzü aklına gelir.',
 });
@@ -925,12 +925,12 @@ kitap('kilitci', 'Kilitçi Tahir', 'derinli_e', 3, 1.2, {
 kitap('halit', 'Usta Halit', 'halit', 3, 3.2, reis('Derin Şehir Bekçisi', 'Kırk yıldır bir kapı bu kadar güzel açılmamıştı!'));
 // Sisli Dere
 kitap('cayci', 'Çaycı Fadime', 'yaylaci_k', 2, 1, {
-  pre: 'Sabahtan beri çay topladım, sepet dolmadı. Biraz da yaren toplayalım bakalım!',
+  pre: 'Sabahtan beri çay topladım, sepet dolmadı. Biraz da ottomon toplayalım bakalım!',
   win: 'Uy, terledim! Dur bir çay koyayım.',
   post: 'Çay deyince aklıma hep iki bardak geliyor. Neden iki, onu bilmiyorum.',
 });
 kitap('koprucu', 'Köprücü Yakup', 'yaylaci_e', 3, 1.1, {
-  pre: 'Bu köprü tek taşla durur, sen kaç yarenle duruyorsun?',
+  pre: 'Bu köprü tek taşla durur, sen kaç ottomonla duruyorsun?',
   win: 'Kilit taşı sensin, tamam geç!',
   post: 'Köprü iki yakayı barıştırır. Dere aksın dursun altından.',
 });
@@ -941,7 +941,7 @@ kitap('siscoban', 'Sürüsünü Unutan Çoban', 'golge', 3, 1.2, {
 });
 // Bulut Yaylası
 kitap('kemenceci', 'Kemençeci Ali Osman', 'yaylaci_e', 3, 1.1, {
-  pre: 'Kemençenin üç teli var, benim üç yarenim. Oyna bakalım!',
+  pre: 'Kemençenin üç teli var, benim üç ottomonum. Oyna bakalım!',
   win: 'Telleri kopardın, sağ olasın!',
   post: 'Bir türkü vardı, sonu gelmiyor. Hatırlarsan bana da söyle.',
 });

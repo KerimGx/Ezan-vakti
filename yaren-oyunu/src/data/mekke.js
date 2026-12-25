@@ -205,7 +205,7 @@ STORY.mekke = {
         ['Sen çok uzaktan mı geldin? Bizim sokakta her gün başka bir dil konuşuluyor. Yirmi dilde teşekkür bilirim!'],
       ),
     ),
-    shop('mekke', 'hurmaci', -36.8, 6.75, PI, 'Buyur, Medine hurması! Acve, amber, sukkari... Yarenlerin de bayılır.'),
+    shop('mekke', 'hurmaci', -36.8, 6.75, PI, 'Buyur, Medine hurması! Acve, amber, sukkari... Ottomonların da bayılır.'),
     shop('mekke', 'attar', -41.4, -6.95, 0, 'Gül suyu, buhur, şifalı otlar... Kokusu bile yorgunluğu alır.'),
     chat(
       'tespihci',

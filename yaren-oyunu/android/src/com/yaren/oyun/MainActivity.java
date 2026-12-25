@@ -181,9 +181,9 @@ public class MainActivity extends Activity {
                 byte[] v = Base64.decode(b64, Base64.DEFAULT);
                 if (v.length < 3 || (v[0] & 0xff) != 0xff || (v[1] & 0xff) != 0xd8) return false;
                 ContentValues c = new ContentValues();
-                c.put(MediaStore.Images.Media.DISPLAY_NAME, "yaren-" + System.currentTimeMillis() + ".jpg");
+                c.put(MediaStore.Images.Media.DISPLAY_NAME, "ottomon-" + System.currentTimeMillis() + ".jpg");
                 c.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
-                c.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Yaren");
+                c.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Ottomon");
                 Uri u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, c);
                 if (u == null) return false;
                 try (OutputStream o = getContentResolver().openOutputStream(u)) {

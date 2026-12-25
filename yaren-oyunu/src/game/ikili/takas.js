@@ -49,14 +49,14 @@ export function acPaket(p) {
 /** bu yaren verilebilir mi */
 export function verilir(c) {
   if (SPECIES[c.sp].leg) return 'Efsaneler takas edilmez.';
-  if (c.mist || c.gone) return 'Bu yaren şimdi verilemez.';
+  if (c.mist || c.gone) return 'Bu ottomon şimdi verilemez.';
   if (F.binek && F.binek.c === c) return 'Önce bineğinden in.';
-  if (S.team.includes(c) && S.team.length < 2) return 'Takımında en az bir yaren kalmalı.';
+  if (S.team.includes(c) && S.team.length < 2) return 'Takımında en az bir ottomon kalmalı.';
   return '';
 }
 export function alinir(c) {
   const u = Math.max(5, ...S.team.map(x => x.lv), ...S.box.map(x => x.lv)) + 5;
-  return c.lv > u ? `Bu yaren sana göre çok güçlü (en çok Sv ${u}).` : '';
+  return c.lv > u ? `Bu ottomon sana göre çok güçlü (en çok Sv ${u}).` : '';
 }
 const ayir = id => {
   for (const k of ['team', 'box']) {
@@ -230,7 +230,7 @@ function bitti(A, r) {
   if (TK.ek) TK.ek.son(r);
   else {
     sfx('gorev');
-    toast(r.c ? `Yoldaki takas tamamlandı: ${nameOf(r.c)} artık seninle!` : 'Takas tamamlanamadı, yarenin döndü.', icon('degis'), null);
+    toast(r.c ? `Yoldaki takas tamamlandı: ${nameOf(r.c)} artık seninle!` : 'Takas tamamlanamadı, ottomonun döndü.', icon('degis'), null);
   }
 }
 // ---------- hediye ----------
@@ -270,11 +270,11 @@ export const HD = {
 };
 etkinlik({
   id: 'takas',
-  n: 'Yaren Takası',
+  n: 'Ottomon Takası',
   ic: 'degis',
   renk: '#8a5fc0',
-  ozet: 'Birer yaren seçin, bakın, onaylayın',
-  uzun: 'İkiniz de vermek istediğiniz yareni seçersiniz. Karşılıklı onaylayınca yarenler el değiştirir. Bazı yarenler yeni yolculuğun heyecanıyla büyüyüverir!',
+  ozet: 'Birer ottomon seçin, bakın, onaylayın',
+  uzun: 'İkiniz de vermek istediğiniz ottomonu seçersiniz. Karşılıklı onaylayınca ottomonlar el değiştirir. Bazı ottomonlar yeni yolculuğun heyecanıyla büyüyüverir!',
   sure: '1 dk',
   yer: '',
   cagri: 'takasa',
@@ -282,12 +282,12 @@ etkinlik({
   saysiz: 1,
   basYazi: '',
   rk: null,
-  davet: () => 'seninle yaren takası yapmak istiyor.',
+  davet: () => 'seninle ottomon takası yapmak istiyor.',
   oynanir: () =>
     TK.yolda()
       ? `${nameOf(TK.yolda())} hâlâ yolda. Takas ettiğin arkadaşınla buluşunca tamamlanır.`
       : S.team.length + S.box.length < 2
-        ? 'Takas için en az iki yarenin olmalı.'
+        ? 'Takas için en az iki ottomonun olmalı.'
         : '',
   async oyna(O) {
     const r = await takasAc(O);

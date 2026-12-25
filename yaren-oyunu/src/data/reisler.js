@@ -14,7 +14,7 @@
 export const REIS = {
   genel: {
     n: 'Büyük Vuruş',
-    ipucu: 'Reis büyük vuruşundan önce nefesini toplar. O tur <b>Kolla</b>, kalkan aç ya da yaren değiştir!',
+    ipucu: 'Reis büyük vuruşundan önce nefesini toplar. O tur <b>Kolla</b>, kalkan aç ya da ottomon değiştir!',
     b: { n: 'Öfkeli Nefes', pow: 116, an: 'nefes' },
     evre: [{ h: 0.5, yaz: '{ad} silkindi, gözleri parladı!', self: { guc: 1 } }],
   },
@@ -88,7 +88,7 @@ export const REIS = {
     can: 1,
     guc: 0.82,
     n: 'Korkuyla Büyüyen',
-    ipucu: 'Karabasan korkuyla büyür: <b>Ürkek</b> ya da uyuyan yarene çok sert vurur. Korkanı geri çek!',
+    ipucu: 'Karabasan korkuyla büyür: <b>Ürkek</b> ya da uyuyan ottomona çok sert vurur. Korkanı geri çek!',
     b: { n: 'Bitmeyen Kâbus', el: 'golge', pow: 126, an: 'nefes', yaz: 'bütün korkuları içine çekiyor!', ek: { st: 'urkek' } },
     kural: 'korku',
     kilit: 1,
@@ -121,7 +121,7 @@ export const REIS = {
     can: 2.2,
     guc: 1.3,
     n: 'Gözüne Kestiren',
-    ipucu: '{ad} bir yarenini gözüne kestirir. Cirit inmeden <b>yaren değiştirirsen</b> vuruş boşa gider.',
+    ipucu: '{ad} bir ottomonunu gözüne kestirir. Cirit inmeden <b>ottomon değiştirirsen</b> vuruş boşa gider.',
     b: { n: 'Cirit Akını', pow: 126, an: 'kes', yaz: 'gözünü kırpmadan nişan alıyor!' },
     kural: 'nisan',
     evre: [{ h: 0.5, yaz: 'Bozkır gümbür gümbür. {ad} dörtnala kalktı!', self: { hiz: 1 } }],
@@ -188,7 +188,7 @@ export const REIS = {
     ilk: 3,
     evre: [
       { h: 0.66, yaz: 'Ak Sis kalınlaştı. Aranızdaki bağ silikleşiyor!', self: { guc: 1 } },
-      { h: 0.33, yaz: 'Ak Sis her yanı sardı. Yarenlerin kim olduğunu bile unutuyor!', self: { hiz: 1 }, ara: 1 },
+      { h: 0.33, yaz: 'Ak Sis her yanı sardı. Ottomonların kim olduğunu bile unutuyor!', self: { hiz: 1 }, ara: 1 },
     ],
   },
   // ---- Efsaneler ----
@@ -212,7 +212,7 @@ export const REIS = {
   tulpar: {
     can: 1.55,
     n: 'Yıldız Dörtnalı',
-    ipucu: 'Tulpar bir yarenini gözüne kestirir. Dörtnala kalkmadan <b>yaren değiştirirsen</b> ıskalar.',
+    ipucu: 'Tulpar bir ottomonunu gözüne kestirir. Dörtnala kalkmadan <b>ottomon değiştirirsen</b> ıskalar.',
     b: { n: 'Yıldız Dörtnalı', el: 'yel', pow: 130, an: 'kes', yaz: 'kanatlarını açıyor, dörtnala kalkacak!' },
     kural: 'nisan',
     evre: [{ h: 0.5, yaz: 'Tulpar kişnedi, yelesinden yıldızlar döküldü!', self: { hiz: 1 } }],

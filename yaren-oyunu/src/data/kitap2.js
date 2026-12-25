@@ -202,7 +202,7 @@ zincir({
           '* Çınarın bütün yaprakları aynı anda sustu.',
           'dede: ...Ne dedim ben?',
           'dede: Kim dedim?',
-          '* Yarenin kulaklarını dikti. Bu adı ilk kez duyuyordun. Ama fenerin, belinde, bir kerecik kırpıştı.',
+          '* Ottomonun kulaklarını dikti. Bu adı ilk kez duyuyordun. Ama fenerin, belinde, bir kerecik kırpıştı.',
         );
         A.jest(n, 'look');
         await A.konus("nine: Nuri'ye de bir şey oldu. Kuzum, sen önce bana yardım et. Şu tahtayla ne yapıyordum ben?");
@@ -672,7 +672,7 @@ zincir({
         await A.konus(
           '* Duvarın dibinde karanlık bir oyuk vardı. "Merhaba?" dedin.',
           '* "...aba?" dedi oyuk.',
-          '* Yarenin ona havladı mı, miyavladı mı, belli değil. Oyuk aynısını daha iyi yaptı. Yarenin küstü.',
+          '* Ottomonun ona havladı mı, miyavladı mı, belli değil. Oyuk aynısını daha iyi yaptı. Ottomonun küstü.',
           '* Sonra oyuk kendi kendine bir ezgi mırıldandı. Sanki birisi cevap verene kadar beklemeye niyetliydi.',
         );
         await A.ezgi({ baslik: 'Yankının ezgisi', ust: 'Dinle, sonra sen söyle.', dizi: [3, 1, 2, 0, 3, 2], tur: [3, 4, 6] });
@@ -1510,7 +1510,7 @@ async function aynaGol(A, F) {
     ['Ortadaki. Tek başına, hiç yenilmemiş.', ['* Ortadaki yansıma başını salladı. Arkasına baktı, kimse yoktu. O da suya karıştı.', '* Göl bekledi.']],
     [
       'Sağdaki. Yanında arkadaşları olan.',
-      ['* Sağdaki yansıma sana el salladı. Yarenin de, Aras da salladı.', '* "Evet," dedi göl. "İnsan kendini, yanındakinden tanır."'],
+      ['* Sağdaki yansıma sana el salladı. Ottomonun da, Aras da salladı.', '* "Evet," dedi göl. "İnsan kendini, yanındakinden tanır."'],
       1,
     ],
   ]);
@@ -1948,7 +1948,7 @@ async function vefaSenligi(A, F, d, v, N) {
     const y = make('vefakus', Math.min(68, Math.max(60, S.team[0]?.lv || 60))),
       nere = addYaren(y);
     A.sfx('hazine');
-    A.bilgi(nere === 'team' ? 'Vefakuş yarenin oldu!' : "Vefakuş yarenin oldu, seni Yaren Bahçesi'nde bekliyor!");
+    A.bilgi(nere === 'team' ? 'Vefakuş ottomonun oldu!' : "Vefakuş ottomonun oldu, seni Ottomon Bahçesi'nde bekliyor!");
   }
   await A.konus(
     '* Vefakuş omzuna kondu. Kulağına bir şey söyledi. Kendi adındı.',
@@ -1967,12 +1967,12 @@ async function vefaSenligi(A, F, d, v, N) {
   set('k2_vefa');
   set('son2');
   await A.jenerik([
-    ['YAREN', 'İkinci Kitap: Unutulan Fener'],
+    ['OTTOMON', 'İkinci Kitap: Unutulan Fener'],
     ['V', 'Var git karanlık, eşikte dur.'],
     ['E', 'Elimde fener, avcumda nur.'],
     ['F', 'Fısıldar rüzgâr, dağlar uyur.'],
     ['A', 'Abin yanında, sen de uyu.'],
-    ['Yarenlerin', S.team.map(c => c.nick || SPECIES[c.sp].n).join(', ')],
+    ['Ottomonların', S.team.map(c => c.nick || SPECIES[c.sp].n).join(', ')],
     ['Fenerci', S.name || ''],
     ['', 'Bu akşam bir bardak fazla koy. Birini hatırla. Belki kokusunu alır.'],
     ['SON', 'Ama çay hâlâ sıcak...'],
@@ -2133,7 +2133,7 @@ gorevEkle(
     alindi: () => fl({ ada: 'f_ada', derin: 'f_derin', kaf: 'f_kaf' }[z]),
     t,
     hedef: () => ({ z, x, y }),
-    odul: `${SPECIES[k].n} yarenin olur`,
+    odul: `${SPECIES[k].n} ottomonun olur`,
   })),
 );
 OZET.push(

@@ -722,9 +722,9 @@ export const Ark = {
           : m.s === 'mesgul'
             ? `${this.ad} şu an meşgul.`
             : m.s === 'yorgun'
-              ? `${this.ad}: yarenleri çok yorgun.`
+              ? `${this.ad}: ottomonları çok yorgun.`
               : m.s === 'yok'
-                ? `${this.ad} henüz yaren edinmedi.`
+                ? `${this.ad} henüz ottomon edinmedi.`
                 : `${this.ad} ${ne} geri çevirdi.`,
       icon('dost'),
       null,
@@ -753,7 +753,7 @@ export const Ark = {
     return ihramda()
       ? 'İhramdasın. Umreni tamamlamadan başka diyara geçilmez.'
       : !fl('starter') && o !== 'koy'
-        ? "Önce Nuri Dede'den ilk yarenini al."
+        ? "Önce Nuri Dede'den ilk ottomonunu al."
         : !fl('v_' + o)
           ? `Önce ${ZONES[o].name} diyarına yürüyerek ulaşmalısın.`
           : '';
@@ -873,7 +873,7 @@ export const Ark = {
       xpk: 1,
       yaz: D || c.nt ? 0 : 1,
       pay: Math.max(0, Math.round(+c.pay || 0)),
-      ara: c.nt && c.nt.i < c.nt.n - 1 ? `${c.nt.i + 1}. dalga dağıldı! Yarenler soluklanıyor...` : null,
+      ara: c.nt && c.nt.i < c.nt.n - 1 ? `${c.nt.i + 1}. dalga dağıldı! Ottomonlar soluklanıyor...` : null,
       hide: () => {
         this.P?.kapat();
         this.hap(null);
@@ -1056,7 +1056,7 @@ export const Ark = {
     }
     F.hud.refresh();
     await fade(0);
-    if (x.res === 'lose') toast('Arkadaşınla bir soluk aldınız. Yarenlerin dinlendi.', icon('can'), null);
+    if (x.res === 'lose') toast('Arkadaşınla bir soluk aldınız. Ottomonların dinlendi.', icon('can'), null);
     F.save();
   },
   sayac(k) {
@@ -1080,7 +1080,7 @@ export const Ark = {
     const N = dalga(z, kr),
       K = KURAL[kr] || {};
     if (!S.team.length || !alive()) {
-      toast('Önce yarenlerini dinlendir.', icon('pati'), 'hayir');
+      toast('Önce ottomonlarını dinlendir.', icon('pati'), 'hayir');
       return;
     }
     const id = rid();
@@ -1206,7 +1206,7 @@ export const Ark = {
     F.setFollow();
     F.hud.refresh();
     await fade(0);
-    if (x.res === 'lose') toast(`${i + 1}. dalgada geri çekildiniz. Yarenlerin sapasağlam; yeniden deneyin!`, icon('fener'), null);
+    if (x.res === 'lose') toast(`${i + 1}. dalgada geri çekildiniz. Ottomonların sapasağlam; yeniden deneyin!`, icon('fener'), null);
     else if (bozuk || (x.koptu && i < N - 1)) toast('Arkadaşının bağlantısı koptu, nöbet yarım kaldı.', icon('dost'), 'hayir');
     F.save();
   },
@@ -1220,7 +1220,7 @@ export const Ark = {
     if (
       !(await this.sor(m.id, {
         b: 'Sis Nöbeti',
-        y: `${this.ad} seni ${NOBET[z].ad} nöbetine çağırıyor: art arda ${N} dalga sisli yaren.${kr >= 0 ? ` Haftanın kuralı: ${KURAL[kr].ad}.` : ''}`,
+        y: `${this.ad} seni ${NOBET[z].ad} nöbetine çağırıyor: art arda ${N} dalga sisli ottomon.${kr >= 0 ? ` Haftanın kuralı: ${KURAL[kr].ad}.` : ''}`,
         e: 'Katıl',
         h: 'Şimdi değil',
         sn: 28,
@@ -1273,7 +1273,7 @@ export const Ark = {
   async duello(a) {
     if (!this.bagli || this.kilit) return;
     if (!a.s && !S.team.length) {
-      toast('Yarenin yok; "Sürpriz takım" ile oynayabilirsiniz.', icon('pati'), 'hayir');
+      toast('Ottomonun yok; "Sürpriz takım" ile oynayabilirsiniz.', icon('pati'), 'hayir');
       return;
     }
     const id = rid(),
@@ -1326,7 +1326,7 @@ export const Ark = {
       !this.karsi &&
       !(await this.sor(m.id, {
         b: 'Düello!',
-        y: `${this.ad} seni düelloya çağırıyor. ${a.s ? 'Sürpriz takım' : 'Kendi yarenlerinizle'}, ${a.n}'e ${a.n}${a.e && !a.s ? ', eşit seviye' : ''}.`,
+        y: `${this.ad} seni düelloya çağırıyor. ${a.s ? 'Sürpriz takım' : 'Kendi ottomonlarınızla'}, ${a.n}'e ${a.n}${a.e && !a.s ? ', eşit seviye' : ''}.`,
         e: 'Kabul et',
         h: 'Şimdi değil',
         sn: 28,
@@ -1416,7 +1416,7 @@ export const Ark = {
   },
   async paylas() {
     const u = this.baglanti(),
-      t = `Yaren'de birlikte oynayalım! Oda kodum: ${kodYaz(this.oda.kod)}\n${u}`;
+      t = `Ottomon'da birlikte oynayalım! Oda kodum: ${kodYaz(this.oda.kod)}\n${u}`;
     try {
       if (window.YarenApp?.paylas) {
         window.YarenApp.paylas(t);
@@ -1425,7 +1425,7 @@ export const Ark = {
     } catch {}
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Yaren', text: t });
+        await navigator.share({ title: 'Ottomon', text: t });
         return;
       }
     } catch (e) {

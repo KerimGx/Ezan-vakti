@@ -15,7 +15,7 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /** unutulan şeyin adı */
 const UNUT = {
   hamle: id => `<b>${MOVES[id]?.n || 'Bir hareket'}</b> hatırından silindi`,
-  uyum: () => 'Uyumunuzu unuttu, <b>Yaren Nefesi</b> uyuyor',
+  uyum: () => 'Uyumunuzu unuttu, <b>Ottomon Nefesi</b> uyuyor',
   element: () => 'Hangi elementten olduğunu unuttu',
 };
 const Ek = {

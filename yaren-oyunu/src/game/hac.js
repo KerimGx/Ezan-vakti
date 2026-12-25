@@ -350,7 +350,7 @@ export class Hac {
         F.folYer = this.bek;
         if (F.follow && !fl('harem_y')) {
           set('harem_y');
-          toast("Yarenin Harem'in kapısında seni bekliyor.", icon('cami'), null);
+          toast("Ottomonun Harem'in kapısında seni bekliyor.", icon('cami'), null);
         }
       } else if (!ic && f === this.bek) F.folYer = null;
     }

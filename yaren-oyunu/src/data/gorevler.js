@@ -54,7 +54,7 @@ const goster = (id, n, kim, dis, H, sp, t, odul) => ({
     !alindi(id)
       ? `${kim} seninle konuşmak istiyor.`
       : sp.some(has)
-        ? `Aradığı yaren sende. ${kim} seni bekliyor, git göster.`
+        ? `Aradığı ottomon sende. ${kim} seni bekliyor, git göster.`
         : `${t} bul, onunla bağ kur, sonra ${kim} görsün.`,
   hedef: () => (!alindi(id) || sp.some(has) ? H : yuva(...sp)),
 });
@@ -197,7 +197,7 @@ gorevEkle(
     acik: gor('vadi'),
     t: 'Çömlekçi Galip ile çarkın başına geç. Dört halkadan en az üçünü yakala.',
     hedef: () => yer('o_comlek', 1.3, 0.4),
-    odul: 'Çömlekten çıkan sürpriz bir yaren',
+    odul: 'Çömlekten çıkan sürpriz bir ottomon',
   },
   {
     id: 't_aras3',
@@ -266,7 +266,7 @@ gorevEkle(
             : 'Son işaret: "Taştan krallar nöbet tutar, hazine onların gölgesinde."',
     hedef: () => (!alindi('q_hazine') ? yer('o_reis', 0.3, 0.1) : !fl('haz1') ? yer('liman', 41, 32) : !fl('haz2') ? yer('orman', 0, 39.6) : yer('bozkir', 38, -45.6)),
     ileri: () => (alindi('q_hazine') ? [['haz1', 'haz2', 'haz3'].filter(fl).length, 3] : null),
-    odul: 'Hazinenin kendisi: nadir bir yaren, 3 Bilge Cevizi, 2 Gök Yağı, 1500 akçe',
+    odul: 'Hazinenin kendisi: nadir bir ottomon, 3 Bilge Cevizi, 2 Gök Yağı, 1500 akçe',
   },
   {
     id: 'q_kitap',
@@ -285,7 +285,7 @@ gorevEkle(
         ),
       ),
     ileri: () => [KITAP.filter(z => fl('ktp_' + z)).length, KITAP.length],
-    odul: 'Yıldızlardan gelen bir yaren: Evrencik',
+    odul: 'Yıldızlardan gelen bir ottomon: Evrencik',
   },
   {
     id: 'q_umre',
@@ -301,7 +301,7 @@ gorevEkle(
         : "Hicaz Yolu'nun ortasındaki beyaz mescitte, mîkatta ihrama gir."),
     hedef: () => umreAdim() || (uzak('yol_mekke') > 6 || (!fl('mk_kervan') && !fl('mk_giris')) ? yer('koy', 16, 26) : yer('yol_mekke', 19.6, -14)),
     ileri: () => (S.umre?.a > 0 ? [S.umre.a - 1, 5] : null),
-    odul: 'Gönül huzuru ve haber getiren bir yaren: Hüthüt',
+    odul: 'Gönül huzuru ve haber getiren bir ottomon: Hüthüt',
   },
   // ---------- uğraşlar
   {
@@ -351,7 +351,7 @@ gorevEkle(
           : `Farklı balık türleri tut. ${AKV.find(n => n > tur()) || 44} tür olunca Selin'e uğra.`,
     hedef: () => (!fl('selin') || AKV.some((n, i) => tur() >= n && !fl('akv_' + i)) ? yer('o_akvaryum', -2.2, 1.9) : balikYeri()),
     ileri: () => (fl('selin') ? [Math.min(44, tur()), 44] : null),
-    odul: '5, 12, 20, 32 ve 44 türde ayrı ayrı armağan, bir de yaren',
+    odul: '5, 12, 20, 32 ve 44 türde ayrı ayrı armağan, bir de ottomon',
   },
   {
     id: 'q_pazar',
@@ -464,12 +464,12 @@ gorevEkle(
   },
   {
     id: 'defter',
-    n: 'Yaren Defteri',
+    n: 'Ottomon Defteri',
     kim: 'Nuri Dede',
     grup: 'efsane',
     alindi: () => fl('son'),
     bitti: () => gotN() >= Object.keys(SPECIES).length,
-    t: 'Diyarlardaki bütün yarenlerle tanış.',
+    t: 'Diyarlardaki bütün ottomonlarla tanış.',
     hedef: () => null,
     ileri: () => [gotN(), Object.keys(SPECIES).length],
   },
@@ -483,7 +483,7 @@ function efsane(k, t, z, x, y, on) {
     alindi: on,
     t,
     hedef: () => yer(z, x, y),
-    odul: `${SPECIES[k].n} yarenin olur`,
+    odul: `${SPECIES[k].n} ottomonun olur`,
   };
 }
 /** henüz tutulmamış bir türün yaşadığı en yakın kıyı */
@@ -509,7 +509,7 @@ eski.tamamla = () => {
 };
 // ---------- hikâyenin özeti: "Şimdiye dek" ----------
 OZET.push(
-  { t: "Bir gece Çınaraltı'nın feneri de söndü. Nuri Dede sana hiç sönmeyen el fenerini ve bir yaren emanet etti.", if: () => fl('starter') },
+  { t: "Bir gece Çınaraltı'nın feneri de söndü. Nuri Dede sana hiç sönmeyen el fenerini ve bir ottomon emanet etti.", if: () => fl('starter') },
   { t: 'Çocukluk arkadaşın Aras da yola çıktı. İlk düellonuzu çınarın altında yaptınız.', if: () => fl('t_aras0') },
   { t: "Gelincik Ovası'nda üç değirmeni sisten kurtardın, Lale'nin fenerini yaktın. Gelincikler yeniden kızardı.", if: () => fl('f_ova') },
   { t: "Ak Teraslar'da üç inciyi bulup Poyraz'ın kırık merceğini onardın. Deniz turkuaz rengini geri aldı.", if: () => fl('f_teras') },

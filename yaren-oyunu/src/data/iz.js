@@ -8,17 +8,17 @@ export const BASAMAK = [
 /** [kimlik, ad, açıklama ({n} hedef), simge, [bronz, gümüş, altın], değer] */
 export const IZ = [
   // dostluk
-  ['dost', 'Gönül Eri', '{n} ayrı yarenle bağ kur.', 'can', [8, 40, 110], S => dolu(S.got)],
-  ['tanis', 'Meraklı Gözler', '{n} ayrı yareni gör.', 'goz', [25, 90, 220], S => dolu(S.seen)],
-  ['usta', 'Omuz Omuza', 'Bir yareni {n}. seviyeye çıkar.', 'guc', [15, 40, 65], (S, y) => y.enLv()],
-  ['parlak', 'Bir Başka Işık', '{n} parlak yarenle bağ kur.', 'yildiz', [1, 3, 8], (S, y) => y.parlak()],
-  ['ruh', 'Dokuz Ruhun Dili', '{n} ayrı ruhtan üçer yaren tanı.', 'isik', [3, 6, 9], (S, y) => y.ruh()],
-  ['bahce', 'Şenlikli Bahçe', 'Bahçende {n} yaren olsun.', 'pati', [4, 25, 70], S => S.box.length],
+  ['dost', 'Gönül Eri', '{n} ayrı ottomonla bağ kur.', 'can', [8, 40, 110], S => dolu(S.got)],
+  ['tanis', 'Meraklı Gözler', '{n} ayrı ottomonu gör.', 'goz', [25, 90, 220], S => dolu(S.seen)],
+  ['usta', 'Omuz Omuza', 'Bir ottomonu {n}. seviyeye çıkar.', 'guc', [15, 40, 65], (S, y) => y.enLv()],
+  ['parlak', 'Bir Başka Işık', '{n} parlak ottomonla bağ kur.', 'yildiz', [1, 3, 8], (S, y) => y.parlak()],
+  ['ruh', 'Dokuz Ruhun Dili', '{n} ayrı ruhtan üçer ottomon tanı.', 'isik', [3, 6, 9], (S, y) => y.ruh()],
+  ['bahce', 'Şenlikli Bahçe', 'Bahçende {n} ottomon olsun.', 'pati', [4, 25, 70], S => S.box.length],
   // savaş
   ['sav', 'Meydan Yolcusu', '{n} savaş yap.', 'duel', [15, 100, 350], S => S.n.sav || 0],
   ['rakip', 'Dişli Rakip', '{n} ustayı ya da yolcuyu yen.', 'duel', [5, 20, 50], (S, y) => y.bayrak('t_')],
-  ['sis', 'Sis Süpüren', '{n} sisli yareni ışığa kavuştur.', 'sis', [3, 20, 60], S => S.n.sisli || 0],
-  ['reis', 'Devlerin Dostu', '{n} reis yareni yatıştır.', 'kalkan', [1, 5, 14], S => S.n.reis || 0],
+  ['sis', 'Sis Süpüren', '{n} sisli ottomonu ışığa kavuştur.', 'sis', [3, 20, 60], S => S.n.sisli || 0],
+  ['reis', 'Devlerin Dostu', '{n} reis ottomonu yatıştır.', 'kalkan', [1, 5, 14], S => S.n.reis || 0],
   ['ikili', 'Yan Yana', 'Arkadaşınla {n} ikili savaş kazan.', 'dost', [1, 10, 30], S => S.n.ikili || 0],
   // yol
   ['fener', 'Işık Taşıyan', '{n} büyük feneri yak.', 'fener', [2, 6, 10], (S, y) => y.fener()],
@@ -32,9 +32,9 @@ export const IZ = [
   ['kitap', 'Defter Kurdu', 'Fener defterinin {n} sayfasını bul.', 'kitap', [2, 6, 10], (S, y) => y.bayrak('ktp_')],
   ['akce', 'Dolu Kese', 'Kesende {n} akçe birikmiş olsun.', 'akce', [2000, 12000, 50000], S => S.money],
   // su
-  ['balik', 'Sabırlı Olta', '{n} balık yaren tut.', 'olta', [5, 30, 120], S => S.n.balik || 0],
-  ['baliktur', 'Sular Defteri', '{n} ayrı balık yaren tut.', 'balik', [5, 15, 40], S => dolu(S.balik)],
-  ['iri', 'Kolum Kadar!', '{n} santimlik bir balık yaren tut.', 'balik', [40, 100, 200], S => S.n.enBalik || 0],
+  ['balik', 'Sabırlı Olta', '{n} balık ottomon tut.', 'olta', [5, 30, 120], S => S.n.balik || 0],
+  ['baliktur', 'Sular Defteri', '{n} ayrı balık ottomon tut.', 'balik', [5, 15, 40], S => dolu(S.balik)],
+  ['iri', 'Kolum Kadar!', '{n} santimlik bir balık ottomon tut.', 'balik', [40, 100, 200], S => S.n.enBalik || 0],
   ['kurek', 'Kürek Yarası', 'Kayıkla {n} metre yol al.', 'kurek', [300, 4000, 20000], S => Math.floor(S.n.kurek || 0)],
   ['yuzer', 'Dalganın Getirdiği', 'Sudan {n} parça topla.', 'kayik', [4, 25, 90], S => S.n.yuzer || 0],
   ['tur', 'Şamandıra Kurdu', '{n} kayık turunu bitir.', 'halka', [1, 5, 15], S => S.n.tur || 0],
@@ -63,5 +63,5 @@ export const IZ = [
   ['ilantur', 'Her İşe Koşan', '{n} ayrı türde ilan tamamla.', 'nisan', [4, 9, 14], S => dolu(S.ilan?.t)],
   ['ulak', 'Dört Nala', '{n} ulak koşusu ya da teslimat bitir.', 'saat', [2, 12, 40], S => (S.ilan?.t?.ulak || 0) + (S.ilan?.t?.teslim || 0)],
   ['nobet', 'Gece Nöbeti', '{n} devriye ya da sis ilanı bitir.', 'aksam', [2, 10, 30], S => (S.ilan?.t?.devriye || 0) + (S.ilan?.t?.sis || 0)],
-  ['kayip', 'İz Süren', '{n} kayıp yareni evine kavuştur.', 'ayakizi', [1, 5, 15], S => S.ilan?.t?.kayip || 0],
+  ['kayip', 'İz Süren', '{n} kayıp ottomonu evine kavuştur.', 'ayakizi', [1, 5, 15], S => S.ilan?.t?.kayip || 0],
 ];

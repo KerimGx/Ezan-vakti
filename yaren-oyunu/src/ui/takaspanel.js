@@ -43,7 +43,7 @@ export function takasAc(O) {
       dr = h('p', 'tkd', ''),
       tamam = btn('gold', 'Onayla', () => ver()),
       cik = btn('soft', 'Vazgeç', () => (kilit ? sfx('hayir') : O.kes('ben'))),
-      sh = h('div', 'shade tk', h('div', 'panel modal tkp', h('h2', '', 'Yaren Takası'), ust, g, dr, h('div', 'row', tamam, cik)));
+      sh = h('div', 'shade tk', h('div', 'panel modal tkp', h('h2', '', 'Ottomon Takası'), ust, g, dr, h('div', 'row', tamam, cik)));
     O.el.append(sh);
     const bitir = r => {
       if (bitti) return;
@@ -56,11 +56,11 @@ export function takasAc(O) {
     const yaz = () => {
       const e = onun && alinir(onun);
       dr.textContent = kilit
-        ? 'Yarenler yola çıktı...'
+        ? 'Ottomonlar yola çıktı...'
         : e
           ? e
           : !ben
-            ? 'Vermek istediğin yarene dokun.'
+            ? 'Vermek istediğin ottomona dokun.'
             : !onun
               ? `${A.ad} seçiyor...`
               : onay
@@ -123,12 +123,12 @@ export function takasAc(O) {
           bno++;
           ben = null;
           TK.ek.onay = null;
-          toast('Takas tamamlanmadı, yarenler yerinde.', icon('degis'), 'hayir');
+          toast('Takas tamamlanmadı, ottomonlar yerinde.', icon('degis'), 'hayir');
           O.yolla('sec', { n: bno, p: null });
           yaz();
           return;
         }
-        goster(r).then(() => bitir({ id: r.id, ev: r.ev, y: r.c ? `${nameOf(r.c)} artık seninle${r.c.ilk ? `. İlk dostu: ${r.c.ilk}` : ''}.` : 'Yarenin geri döndü.' }));
+        goster(r).then(() => bitir({ id: r.id, ev: r.ev, y: r.c ? `${nameOf(r.c)} artık seninle${r.c.ilk ? `. İlk dostu: ${r.c.ilk}` : ''}.` : 'Ottomonun geri döndü.' }));
       },
     };
     O.karsila('sec', v => {

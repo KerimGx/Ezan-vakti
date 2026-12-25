@@ -277,7 +277,7 @@ const ikram = z => async A => {
   g[z] = S.gun;
   const n = Kl().o[z] && Kl().z[z] ? 2 : 1;
   A.give(it, n);
-  await A.say(I, n > 1 ? 'Artık sen de bizdensin, sana iki tane. Yarenine de ver!' : 'Buyur, ikramımızdır. Para mara istemem!');
+  await A.say(I, n > 1 ? 'Artık sen de bizdensin, sana iki tane. Ottomonuna da ver!' : 'Buyur, ikramımızdır. Para mara istemem!');
   A.save();
 };
 /** hemşeriler: [x, z, yön, sözler…] */
@@ -389,9 +389,9 @@ const HM = {
 };
 /** Âşık Sefer: yolculuğa göre dörtlük söyler */
 const KOSMA = [
-  () => `Bir yolcu gördüm ki adı ${S.name},\nFeneri elinde, yareni yanı.\nBozkırın tuzunda ayak izi var,\nIsıtır gittiği her handa canı.`,
+  () => `Bir yolcu gördüm ki adı ${S.name},\nFeneri elinde, ottomonu yanı.\nBozkırın tuzunda ayak izi var,\nIsıtır gittiği her handa canı.`,
   () => `Boncuk toplamışsın, ${beadN()} tane,\nHer biri nazara bir küçük hane.\nKörü körüne de yürüyen varmış,\nSen baktın yıldıza, yol oldu bahane.`,
-  () => `Defterinde ${gotN()} yaren yazılı,\nKimi tüylü olur, kimi kanatlı.\nDost sayısı ile ölçülür insan,\nMalı mülkü sayma, onlar kaç adlı?`,
+  () => `Defterinde ${gotN()} ottomon yazılı,\nKimi tüylü olur, kimi kanatlı.\nDost sayısı ile ölçülür insan,\nMalı mülkü sayma, onlar kaç adlı?`,
   () => 'Bağlamamın teli üçtür, sözü bin,\nKırılırsa bağla, küsme, dönme kin.\nBir gönül yaptıysan bayram et, sevin,\nBir gönül yıktıysan ağlasın için.',
 ];
 async function asikla(A) {

@@ -227,7 +227,7 @@ const IHRAM = {
   son: 'Ellerini aç. Yol buradan sonra başka bir yol.',
   dua: [
     ['Kolay gelsin diye', 'Rabbim, bu yolculuğu bana kolay kıl, kalbimi de yol boyunca uyanık tut.'],
-    ['Geride kalanlar için', 'Rabbim, köyümü, ailemi, yarenlerimi sana emanet ettim.'],
+    ['Geride kalanlar için', 'Rabbim, köyümü, ailemi, dostlarımı sana emanet ettim.'],
   ],
 };
 export async function ihram(F, A, I) {
@@ -352,7 +352,7 @@ const ZIKIR = [
 const TEMA = [
   ['Şükür', 'Sağlığım, evim, yolum için sana şükürler olsun.'],
   ['Anne ve baba', 'Beni büyütenlere merhamet et, yüzlerini güldür.'],
-  ['Dostlar', 'Yol arkadaşlarımı ve yarenlerimi koru.'],
+  ['Dostlar', 'Yol arkadaşlarımı ve bütün dostlarımı koru.'],
   ['Çocuklar', 'Bütün çocukların geceleri aydınlık olsun.'],
   ['Hastalar', 'Hastalara şifa, dertlilere ferahlık ver.'],
   ['Barış', 'Yeryüzünden korkuyu ve savaşı kaldır.'],
@@ -678,7 +678,7 @@ export async function tavaf(F, A) {
         'div',
         'nod',
         h('p', 'sb', 'Nafile tavafını tamamladın.'),
-        h('div', 'osrs', satir(icon('can'), 'Yarenlerin dinlendi'), satir(icon('isik'), `Huzur: ${S.nam.huz} savaş`)),
+        h('div', 'osrs', satir(icon('can'), 'Ottomonların dinlendi'), satir(icon('isik'), `Huzur: ${S.nam.huz} savaş`)),
       ),
       'Âmin',
     );
@@ -800,9 +800,9 @@ export async function zemzem(F, A) {
     u.a = 4;
     u.n = 0;
     A.give('zemzem', 3);
-    toast('Yarenlerin için de şişene doldurdun.', icon('su'), null);
+    toast('Ottomonların için de şişene doldurdun.', icon('su'), null);
     await A.say(null, "Sıra sa'yde. Güneydeki kayalıklara, Safa'ya git.");
-  } else toast('Yarenlerin tazelendi.', icon('can'), null);
+  } else toast('Ottomonların tazelendi.', icon('can'), null);
   F.refresh();
   F.save();
 }

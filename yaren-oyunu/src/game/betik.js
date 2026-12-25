@@ -409,7 +409,7 @@ export const A = (F.A = {
         });
         return e;
       });
-      const b = btn('gold off', 'Bir yaren seç', () => {
+      const b = btn('gold off', 'Bir ottomon seç', () => {
         sh.remove();
         res(ch);
       });
@@ -442,15 +442,15 @@ export const A = (F.A = {
     F.muzik();
     const n = F.npcs.find(q => q.d.who === 'dede');
     F.two(n);
-    toast(`${SPECIES[S.st].n} yarenin oldu!`, icon('can'), 'gorev');
+    toast(`${SPECIES[S.st].n} ottomonun oldu!`, icon('can'), 'gorev');
     F.save();
   },
   async aras0() {
     await A.walkIn(P.aras, F.p.x + 3, F.p.z + 2.4);
-    if (S.yen?.aras0) await A.say(P.aras, 'Döndün demek! Yarenin de dinlenmiş. Haydi, bir daha!');
+    if (S.yen?.aras0) await A.say(P.aras, 'Döndün demek! Ottomonun da dinlenmiş. Haydi, bir daha!');
     else {
       await A.say(P.aras, 'Durun durun! Ben de geldim!');
-      await A.say(P.aras, `Dede bana da bir yaren verdi: ${SPECIES[arasSp(S.st, 0)].n}! İki fenerci bir fenerciden iyidir.`);
+      await A.say(P.aras, `Dede bana da bir ottomon verdi: ${SPECIES[arasSp(S.st, 0)].n}! İki fenerci bir fenerciden iyidir.`);
       await A.say(P.aras, 'Yola çıkmadan bir ısınalım mı {ad}? Hadi, ilk düellomuz!');
     }
     if (await A.duel('aras0')) await A.after0();
@@ -531,11 +531,11 @@ export const A = (F.A = {
     for (const l of [
       'Dinlemek mi? Sen beni hiç çağırmadın küçük kız. Ben hep buradaydım.',
       'Söylenmemiş her korkuda, yastığa gömülen her ağlamada büyüdüm.',
-      'Beş fener, bir avuç yaren... Gecenin kendisini nasıl yeneceksin?',
+      'Beş fener, bir avuç ottomon... Gecenin kendisini nasıl yeneceksin?',
     ])
       await A.say(P.kara, l);
     await A.say(P.gece, '{ad}, kaç! Bu benim hatam...');
-    if ((await A.ask(['Korkuyorum. Ama yalnız değilim!', 'Yarenlerim, birlikte!'])) >= 0) {
+    if ((await A.ask(['Korkuyorum. Ama yalnız değilim!', 'Ottomonlarım, birlikte!'])) >= 0) {
     }
     F.fx.update = u;
     F.W.scene.remove(k);
@@ -564,7 +564,7 @@ export const A = (F.A = {
     cine(true);
     music('huzur');
     await A.say(P.gece, 'Ne kadar da ufakmış. Bunca yıl... bundan mı korktum?');
-    await A.say(P.gece, 'O gece uyuyakaldım. Fenerim söndü, yarenim karanlıkta kayboldu. Kimseye söyleyemedim.');
+    await A.say(P.gece, 'O gece uyuyakaldım. Fenerim söndü, ottomonum karanlıkta kayboldu. Kimseye söyleyemedim.');
     await A.say(P.gece, 'Keşke biri bana "korkmak ayıp değil" deseydi.');
     await A.ask(['Korkmak ayıp değil.', 'Artık yalnız değilsin.']);
     const a = new Actor('anka');
@@ -658,7 +658,7 @@ export const A = (F.A = {
       const yer = addYaren(make(sp, lv));
       F.save();
       music('bag_jingle', { once: true });
-      await A.say(null, `${c.n} başını eğdi. Seni sınadı ve beğendi: artık o da senin yarenin!`);
+      await A.say(null, `${c.n} başını eğdi. Seni sınadı ve beğendi: artık o da senin ottomonun!`);
       toast(yeniYaren(c.n, yer), icon('can'), 'gorev');
       F.muzik();
     }
@@ -667,7 +667,7 @@ export const A = (F.A = {
   async tower() {
     await A.say(
       P.gece,
-      'Bin Bir Gece sınavına hoş geldin. Her gecede üç yaren, arada dinlenmek yok. Beş gecede bir gecenin reisi çıkar, sonra gecenin huyu değişir. En iyi derecen: ' +
+      'Bin Bir Gece sınavına hoş geldin. Her gecede üç ottomon, arada dinlenmek yok. Beş gecede bir gecenin reisi çıkar, sonra gecenin huyu değişir. En iyi derecen: ' +
         (S.tower || 0) +
         '.',
     );
@@ -709,7 +709,7 @@ export const A = (F.A = {
         A.give('ceviz', 2);
         A.give('mesir', 1);
         healAll();
-        await A.say(P.gece, 'Reisin gecesi bitti. Birer bardak çay için, yarenlerin soluklansın.');
+        await A.say(P.gece, 'Reisin gecesi bitti. Birer bardak çay için, ottomonların soluklansın.');
       }
       S.team.forEach(c => {
         if (c.hp > 0) c.hp = Math.min(stats(c).can, (c.hp + stats(c).can * 0.5) | 0);
@@ -740,7 +740,7 @@ const GECE = [
     { n: 'Dolunay', d: 'bütün vuruşlar güçlenir.', el: 'isik', k: 1, hepsi: 1.2 },
   ],
   GREIS = ['genel', 'yaprak', 'kaya', 'elvan', 'yildiz', 'ayaz', 'beste', 'gokce'];
-const yeniYaren = (n, yer) => (yer === 'box' ? `${n} yarenin oldu! Takımın dolu, Bakımevi'nin bahçesinde bekliyor.` : `${n} yarenin oldu!`);
+const yeniYaren = (n, yer) => (yer === 'box' ? `${n} ottomonun oldu! Takımın dolu, Bakımevi'nin bahçesinde bekliyor.` : `${n} ottomonun oldu!`);
 const ease = k => 1 - 0.08 * Math.min(4, S.yen?.[k] || 0),
   lost = k => {
     S.yen = S.yen || {};
@@ -753,7 +753,7 @@ const tut = (b, B) => {
       : B.round === 1
         ? 'Temel vuruş <b>Işık</b> doldurur, güçlü hareketler Işık harcar.'
         : B.round === 2
-          ? 'Alttaki renkli çubuk <b>Uyum</b>. Dolunca Yaren Nefesi açılır!'
+          ? 'Alttaki renkli çubuk <b>Uyum</b>. Dolunca Ottomon Nefesi açılır!'
           : null;
   if (m) b.say(m, 5);
 };
@@ -795,13 +795,13 @@ async function walkTo(n, x, z, ry, rm) {
 async function credits(M) {
   music('jenerik');
   const L = M || [
-    ['YAREN', 'Sönen Fenerler'],
-    ['Hikâye, dünya ve yarenler', 'Bu oyundaki her yaren, her ezgi ve her diyar bu masal için özgün olarak hazırlandı.'],
+    ['OTTOMON', 'Sönen Fenerler'],
+    ['Hikâye, dünya ve ottomonlar', 'Bu oyundaki her ottomon, her ezgi ve her diyar bu masal için özgün olarak hazırlandı.'],
     ['İlham', "Anadolu masalları, Kapadokya'nın bacaları, Pamukkale'nin suları, Karadeniz'in horonu, Van'ın kedileri, Kangal'ın sadakati"],
     ['Teşekkürler', 'three.js · Nunito · Baloo 2 · Lemonada'],
-    ['Yarenlerin', S.team.map(c => nameOf(c)).join(', ')],
+    ['Ottomonların', S.team.map(c => nameOf(c)).join(', ')],
     ['Fenerci', S.name],
-    ['', 'Korkmak ayıp değil. Yeter ki yanında bir ışık, bir de yaren olsun.'],
+    ['', 'Korkmak ayıp değil. Yeter ki yanında bir ışık, bir de ottomon olsun.'],
     ['SON', 'Ama fenerler hâlâ yanıyor...'],
   ];
   const d = h(

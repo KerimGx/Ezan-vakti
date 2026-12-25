@@ -207,7 +207,7 @@ export function panelAc(A) {
               yok
                 ? [[1, 'Sürpriz takım']]
                 : [
-                    [0, 'Kendi yarenlerim'],
+                    [0, 'Kendi ottomonlarım'],
                     [1, 'Sürpriz takım'],
                   ],
               AY.s,
@@ -235,7 +235,7 @@ export function panelAc(A) {
           ),
           sv,
         ),
-        h('p', 'dip', 'İkiniz de aynı anda seçersiniz; vuruş ve savunma halkalarını herkes kendi ekranında tutturur. Düelloda yarenlerin yorulmaz, çanta kullanılmaz.'),
+        h('p', 'dip', 'İkiniz de aynı anda seçersiniz; vuruş ve savunma halkalarını herkes kendi ekranında tutturur. Düelloda ottomonların yorulmaz, çanta kullanılmaz.'),
         h(
           'div',
           'row',
@@ -453,7 +453,7 @@ export function takimSec(a, team, sn) {
       h(
         'div',
         'panel modal tsm',
-        h('h2', '', a.s ? 'Sürpriz takım: ' + n + ' yaren seç' : n > 1 ? `Sırayla ${n} yaren seç` : 'Bir yaren seç'),
+        h('h2', '', a.s ? 'Sürpriz takım: ' + n + ' ottomon seç' : n > 1 ? `Sırayla ${n} ottomon seç` : 'Bir ottomon seç'),
         g,
         h(
           'div',

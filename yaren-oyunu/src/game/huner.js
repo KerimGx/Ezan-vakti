@@ -926,7 +926,7 @@ const T = {
       healAll();
       ses('sifa', 'sifa');
       F.fx.emit({ kind: 'heart', n: 8, p: V(F.p.x, F.p.y + 1.2, F.p.z), r: 0.6, v: [0, 0.8, 0], c: ['#ff9ab0', '#ffd98a'], s: [0.2, 0.36], life: 1.1 });
-      await say(null, 'Tavşan kanı bir bardak çay. Senin de yarenlerinin de içi ısındı, herkes dinlendi.');
+      await say(null, 'Tavşan kanı bir bardak çay. Senin de ottomonlarının da içi ısındı, herkes dinlendi.');
     },
   },
 };
@@ -1107,7 +1107,7 @@ const dene = async (F, e) => {
     ok = Array.isArray(t.ok) ? t.ok[i] : t.ok;
   if (!fl('huner0')) {
     set('huner0');
-    await say(null, 'Yarenler hünerlerini yalnız savaşta göstermez. Yolda da elinden tutarlar: yakar, kırar, üfler, büyütürler.');
+    await say(null, 'Ottomonlar hünerlerini yalnız savaşta göstermez. Yolda da elinden tutarlar: yakar, kırar, üfler, büyütürler.');
   }
   await say({ n: t.n }, t.bak);
   const c = hunerli(el);
@@ -1432,12 +1432,12 @@ STORY.vadi.npc.push({
       return;
     }
     if (!fl('g_huner_a')) {
-      await A.say(s, 'Yarenin var, feneri var, peki hüneri var mı? Hünerbaşı Sırma derler bana, kırk yıldır yarenlere bakarım.');
+      await A.say(s, 'Ottomonun var, feneri var, peki hüneri var mı? Hünerbaşı Sırma derler bana, kırk yıldır ottomonlara bakarım.');
       await A.say(
         s,
         'Köz yakar, Taş kırar, Yel üfler, Su doldurur, Yaprak büyütür. Işık gizliyi gösterir, Gölge kapı aralar, Buz basamak dizer, Şimşek uyuyanı uyandırır.',
       );
-      await A.say(s, 'Dünya kapalı köşelerle dolu. Üç tanesini yarenlerinle aç, gel anlat. Sana ustaların işaretini vereyim.');
+      await A.say(s, 'Dünya kapalı köşelerle dolu. Üç tanesini ottomonlarınla aç, gel anlat. Sana ustaların işaretini vereyim.');
       S.huner0 = hunerToplam();
       A.set('g_huner_a');
       A.quest('Hünerin Dili');
@@ -1445,7 +1445,7 @@ STORY.vadi.npc.push({
     }
     const k = hunerToplam() - S.huner0;
     if (k < 3) {
-      await A.say(s, `${k ? `${k} köşe açmışsın, ${3 - k} kaldı.` : 'Daha başlamamışsın.'} Takımında türlü türlü yaren gezdir, her birinin eli başka işe yatkın.`);
+      await A.say(s, `${k ? `${k} köşe açmışsın, ${3 - k} kaldı.` : 'Daha başlamamışsın.'} Takımında türlü türlü ottomon gezdir, her birinin eli başka işe yatkın.`);
       return;
     }
     await A.say(s, 'Gözlerinden belli, bir şeyler öğrenmişsin! Al bu nişanı, gittiğin yerde kaç kapalı köşe kaldığını sana fısıldar.');
@@ -1464,10 +1464,10 @@ gorevEkle({
   n: 'Hünerin Dili',
   t: () =>
     !fl('g_huner_a')
-      ? 'Peri Vadisi’nde yarenleri dikkatle süzen bir usta var.'
+      ? 'Peri Vadisi’nde ottomonları dikkatle süzen bir usta var.'
       : hunerToplam() >= (S.huner0 || 0) + 3
         ? "Hünerbaşı Sırma'ya dön."
-        : 'Yarenlerinin hünerleriyle üç kapalı köşe aç: diken yak, kaya kır, kuyu doldur...',
+        : 'Ottomonlarının hünerleriyle üç kapalı köşe aç: diken yak, kaya kır, kuyu doldur...',
   hedef: () => ({ z: 'vadi', x: HB.x, y: HB.z }),
   ileri: () => (fl('g_huner_a') && !fl('g_huner') ? [Math.min(3, hunerToplam() - (S.huner0 || 0)), 3] : null),
   acik: () => fl('v_vadi'),

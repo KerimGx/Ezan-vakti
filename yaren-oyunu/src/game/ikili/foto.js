@@ -95,7 +95,7 @@ export async function kare(A, o = {}) {
   return T;
 }
 async function kaydet(T) {
-  const ad = `yaren-${Date.now() % 1e8}.jpg`,
+  const ad = `ottomon-${Date.now() % 1e8}.jpg`,
     A = window.YarenApp;
   try {
     if (A?.resim) {
@@ -107,7 +107,7 @@ async function kaydet(T) {
     if (!b) return;
     const f = typeof File === 'function' ? new File([b], ad, { type: 'image/jpeg' }) : null;
     if (f && navigator.canShare?.({ files: [f] })) {
-      await navigator.share({ files: [f], title: 'Yaren' });
+      await navigator.share({ files: [f], title: 'Ottomon' });
       return;
     }
     const a = h('a');

@@ -60,14 +60,14 @@ export function ipucu(su) {
     const y = nerede(s.id).filter(([z, t]) => fl('v_' + z) && (su ? t !== 'kara' : t === 'kara'));
     if (y.length) L.push([s, y[(r() * y.length) | 0]]);
   }
-  if (!L.length) return su ? 'Bu suların bütün sakinleriyle tanışmışsın. Helal olsun!' : 'Gezdiğin yerlerde tanışmadığın yaren kalmamış. Yeni yollar seni bekler.';
+  if (!L.length) return su ? 'Bu suların bütün sakinleriyle tanışmışsın. Helal olsun!' : 'Gezdiğin yerlerde tanışmadığın ottomon kalmamış. Yeni yollar seni bekler.';
   const [s, [z, t]] = L[(r() * L.length) | 0];
   return t === 'dip'
     ? `${ZONES[z].name}, derin su... Orada "${s.t}" dedikleri ${s.n} yaşar. Ona ancak en iyi olta uzanır.`
-    : `${ZONES[z].name} tarafında ${s.n} adında bir yaren gezermiş. ${s.t} derler.`;
+    : `${ZONES[z].name} tarafında ${s.n} adında bir ottomon gezermiş. ${s.t} derler.`;
 }
 // ---- kalıplar ----
-const yat = (x, z, t = 'Yumuşacık... Biraz kestirdin. Yarenlerin de dinlendi.') => ({
+const yat = (x, z, t = 'Yumuşacık... Biraz kestirdin. Ottomonların da dinlendi.') => ({
   id: 'yatak',
   x,
   z,
@@ -76,7 +76,7 @@ const yat = (x, z, t = 'Yumuşacık... Biraz kestirdin. Yarenlerin de dinlendi.'
   ic: 'yatak',
   do: async A => {
     const u = await A.uyu();
-    if (u) await A.say(null, u === 2 ? 'Derin, deliksiz bir uyku... Yarenlerin de dinlendi.' : t);
+    if (u) await A.say(null, u === 2 ? 'Derin, deliksiz bir uyku... Ottomonların da dinlendi.' : t);
   },
 });
 const bak = (id, x, z, t, ic, L, R = 1.7) => ({
@@ -174,7 +174,7 @@ const kitap = (id, x = 2.3, z = -1.3) => ({
       await A.say(null, 'On fenerin on sayfası da tamam! Defterin son yaprağından minicik bir ışık süzüldü...');
       set('q_kitap');
       A.hediyeYaren('evrencik', lv(-2, 12, 50), 1);
-      await A.say(null, 'Evrencik yarenin oldu! Göz kırpınca içinde yıldızlar dönüyor.');
+      await A.say(null, 'Evrencik ottomonun oldu! Göz kırpınca içinde yıldızlar dönüyor.');
     }
     A.save();
   },
@@ -249,7 +249,7 @@ STORY.liman = {
         "Yakamoz Feneri'ni gemiler unuttu ama balıklar unutmadı. Her gece ışığın olduğu yere gelirler.",
         'Törenin usulünü bilirsin. Dalgalarım yaşlıdır ama hâlâ serttir!',
       ],
-      win: ['Ha ha! Kürek gibi yarenlerin var, akıntıya karşı bile gider!', 'Kaldır fenerini. Deniz yeniden parlasın.'],
+      win: ['Ha ha! Kürek gibi ottomonların var, akıntıya karşı bile gider!', 'Kaldır fenerini. Deniz yeniden parlasın.'],
       seal: 'Yakamoz Mührü',
       next: [
         'Bak hele... Balıklar sıçrıyor. Bayram ediyorlar.',
@@ -516,7 +516,7 @@ Object.assign(STORY, {
         f: 'q_simit',
         t: "Fırıncı Nazmi'ye bir Simitan göster.",
         ok: () => has('simitan'),
-        ask: ['Hamur kabarıyor, fırın yanıyor ama bir şey eksik: susamın sesi!', 'Simitan diye bir yaren varmış, kabuğu susamlı. Onu bir görsem simitlerim masal olur!'],
+        ask: ['Hamur kabarıyor, fırın yanıyor ama bir şey eksik: susamın sesi!', 'Simitan diye bir ottomon varmış, kabuğu susamlı. Onu bir görsem simitlerim masal olur!'],
         wait: 'Simitan köyün doğusunda ya da limanın batı yamacında gezermiş. Kokusundan tanırsın.',
         done: ['Aman da aman! Susamı yıldız gibi! Tarifi buldum, tarifi buldum!'],
         gift: [
@@ -959,7 +959,7 @@ STORY.bozkir = {
         A.sfx('hazine');
         await A.say(null, 'Taş kralın gölgesinden kocaman bir sandık çıktı. Kapağı... göz kırptı!');
         A.hediyeYaren('sandukkan', lv(0, 20, 52), 1);
-        await A.say(null, 'Meğer hazine bir yarenmiş! Sandukkan peşine takıldı. İçinden de bir avuç armağan döküldü.');
+        await A.say(null, 'Meğer hazine bir ottomonmuş! Sandukkan peşine takıldı. İçinden de bir avuç armağan döküldü.');
         A.give('ceviz', 3);
         A.give('gok_yag', 2);
         A.money(1500);
@@ -1071,7 +1071,7 @@ Object.assign(STORY, {
     obj: [
       bak('kitabe', -2, -0.5, 'Oku', 'kitap', [
         'Tablette çivi yazısı var. Yanına çevirisi iliştirilmiş:',
-        '"Bugün hava güzeldi. Yarenimle yürüdüm. Yazmaya değer başka bir şey olmadı."',
+        '"Bugün hava güzeldi. Ottomonumla yürüdüm. Yazmaya değer başka bir şey olmadı."',
         '"Not: Üç cemre, önce havaya, sonra suya, en son toprağa düştü."',
       ]),
     ],
@@ -1096,7 +1096,7 @@ Object.assign(STORY, {
         ic: 'can',
         do: async A => {
           await A.rest();
-          await A.say(null, 'Sıcacık tarhana! İçin ısındı, yarenlerin de tabağı yaladı.');
+          await A.say(null, 'Sıcacık tarhana! İçin ısındı, ottomonların da tabağı yaladı.');
         },
       },
     ],
@@ -1144,9 +1144,9 @@ Object.assign(STORY, {
         talk: async A => {
           await A.say(
             P.nergis,
-            S.box.length ? 'Hoş geldin! Yarenlerin burada mışıl mışıl. Seni görünce kuyruklar sallandı.' : 'Hoş geldin! Takımın dolunca yeni yarenlerine burada bakarım.',
+            S.box.length ? 'Hoş geldin! Ottomonların burada mışıl mışıl. Seni görünce kuyruklar sallandı.' : 'Hoş geldin! Takımın dolunca yeni ottomonlarına burada bakarım.',
           );
-          const k = await A.ask(['Takımımı düzenleyeyim', 'Yarenlerime bakar mısın?', 'Görüşürüz']);
+          const k = await A.ask(['Takımımı düzenleyeyim', 'Ottomonlarıma bakar mısın?', 'Görüşürüz']);
           if (k === 0) await A.bahce();
           else if (k === 1) {
             await A.rest();
@@ -1207,7 +1207,7 @@ Object.assign(STORY, {
         ok: () => has('kunduzan'),
         ask: [
           'Tahtanın iyisini ben bilirim sanırdım. Meğer bir ustası daha varmış!',
-          "Fısıltı Ormanı'nda Kunduzan diye bir yaren, dişiyle dolap yaparmış. Bir görsem, çırağı olurum!",
+          "Fısıltı Ormanı'nda Kunduzan diye bir ottomon, dişiyle dolap yaparmış. Bir görsem, çırağı olurum!",
         ],
         wait: 'Kunduzan ormandaki derenin kıyısında gezermiş. Orman, ovanın güney kapısından gidilir.',
         done: ['Şu işçiliğe bak! Çivi yok, tutkal yok! Usta, elini öpeyim!'],
@@ -1289,7 +1289,7 @@ Object.assign(STORY, {
         ic: 'su',
         do: async A => {
           await A.rest();
-          await A.say(null, 'Mavi suya ayaklarını soktun. Yarenlerin köpükten sakal yaptı. Hepiniz pamuk gibi oldunuz.');
+          await A.say(null, 'Mavi suya ayaklarını soktun. Ottomonların köpükten sakal yaptı. Hepiniz pamuk gibi oldunuz.');
         },
       },
     ],
@@ -1382,7 +1382,7 @@ Object.assign(STORY, {
           A.sfx('isilti');
           await A.say(
             null,
-            ["Yerin altından yıldızlara bakıyorsun. Biri göz kırptı. Belki de Evrencik'tir.", 'Teleskopun ucunda bir takımyıldız: tıpkı yarenine benziyor.'][
+            ["Yerin altından yıldızlara bakıyorsun. Biri göz kırptı. Belki de Evrencik'tir.", 'Teleskopun ucunda bir takımyıldız: tıpkı ottomonuna benziyor.'][
               (r() * 2) | 0
             ],
           );
@@ -1467,7 +1467,7 @@ STORY.koy.npc.push({
       return;
     }
     if (!S.olta) {
-      await A.say(P.can, 'Bak, göletin içinde yarenler yüzüyor! Balıklar karaya çıkmaz, onlarla dost olmanın tek yolu olta.');
+      await A.say(P.can, 'Bak, göletin içinde ottomonlar yüzüyor! Balıklar karaya çıkmaz, onlarla dost olmanın tek yolu olta.');
       await A.say(P.can, 'Dedemin eski oltası var. Ben kendiminkini yaptım, bu sende dursun. İncitmiyor, yalnızca "gel, konuşalım" diyor.');
       A.olta(1);
       await A.say(P.can, 'Suya dön, "Olta At"a dokun. Mantar dibe dalınca hemen bir daha dokun!');

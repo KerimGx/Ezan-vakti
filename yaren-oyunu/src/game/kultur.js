@@ -959,11 +959,11 @@ const PERDE = [
     ],
   ],
   [
-    'Yarenlik',
+    'Küs Ottomon',
     [
-      [1, "Karagöz'üm, yareninle aranız nasıl?"],
-      [0, 'Yaren mi, yarın mı? Yarın daha gelmedi!'],
-      [1, 'Yarın değil, yaren! Dost, arkadaş, yoldaş!'],
+      [1, "Karagöz'üm, ottomonunla aranız nasıl?"],
+      [0, 'Otuz mum mu? Akşama daha var, kim yakacak onca mumu!'],
+      [1, 'Otuz mum değil, ottomon! Dost, arkadaş, yoldaş!'],
       [0, 'Haa, o! Dün ona bağırdım, bugün küsmüş, mindere sırtını dönmüş.'],
       [1, 'Vah vah! Ne yapmalı dersiniz çocuklar?'],
       {
@@ -1043,5 +1043,5 @@ export async function semaIzle(F, A) {
   ]);
   S.nam.huz = Math.min(9, (S.nam.huz || 0) + 2);
   healAll();
-  await odul(F, A, 'o', 'bozkir', 3, 'Semâyı edeple izledin. Yarenlerin dinlendi.');
+  await odul(F, A, 'o', 'bozkir', 3, 'Semâyı edeple izledin. Ottomonların dinlendi.');
 }

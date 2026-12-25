@@ -204,10 +204,10 @@ const PAGES = {
             { sel: c === cur },
           ),
         ),
-        h('div', 'hint', S.team.length ? 'En üstteki yaren peşinden gelir ve savaşa ilk girer.' : "Henüz yarenin yok. Çınarın altındaki Nuri Dede'yi bul."),
+        h('div', 'hint', S.team.length ? 'En üstteki ottomon peşinden gelir ve savaşa ilk girer.' : "Henüz ottomonun yok. Çınarın altındaki Nuri Dede'yi bul."),
       );
       if (!cur) {
-        R.replaceChildren(h('h2', '', 'Yol seni bekliyor'), h('p', '', 'İlk yarenini Nuri Dede verecek.'));
+        R.replaceChildren(h('h2', '', 'Yol seni bekliyor'), h('p', '', 'İlk ottomonunu Nuri Dede verecek.'));
         return;
       }
       const k = S.team.indexOf(cur);
@@ -229,7 +229,7 @@ const PAGES = {
                 btn('soft sm', 'Bahçeye gönder', () => {
                   if (S.team.filter(x => x !== cur && x.hp > 0).length === 0) {
                     sfx('hayir');
-                    toast('Takımda ayakta bir yaren kalmalı.', icon('pati'), null);
+                    toast('Takımda ayakta bir ottomon kalmalı.', icon('pati'), null);
                     return;
                   }
                   S.team.splice(k, 1);
@@ -265,7 +265,7 @@ const PAGES = {
           }),
         ),
       );
-      L.replaceChildren(h('div', 'ph', h('h2', '', 'Yaren Bahçesi'), h('span', '', `${S.box.length} yaren dinleniyor`)), g);
+      L.replaceChildren(h('div', 'ph', h('h2', '', 'Ottomon Bahçesi'), h('span', '', `${S.box.length} ottomon dinleniyor`)), g);
       R.replaceChildren(
         ...(cur
           ? card(cur, {
@@ -301,7 +301,7 @@ const PAGES = {
             })
               .flat()
               .filter(Boolean)
-          : [h('h2', '', 'Bahçe boş'), h('p', '', 'Takımın doluyken bağ kurduğun yarenler burada dinlenir. Takımını buradan dilediğin gibi değiştirebilirsin.')]),
+          : [h('h2', '', 'Bahçe boş'), h('p', '', 'Takımın doluyken bağ kurduğun ottomonlar burada dinlenir. Takımını buradan dilediğin gibi değiştirebilirsin.')]),
       );
     };
     pg.append(L, R);
@@ -345,7 +345,7 @@ const PAGES = {
                 'div',
                 'hint2',
                 it.use === 'bag'
-                  ? 'Yabani yarenlerle savaşırken "Bağ Kur" ile kullanılır.'
+                  ? 'Yabani ottomonlarla savaşırken "Bağ Kur" ile kullanılır.'
                   : it.use === 'takas'
                     ? "Yakamoz Limanı'ndaki Oltacı'da takas edilir."
                     : 'Yalnızca savaşta kullanılır.',
@@ -414,8 +414,8 @@ const PAGES = {
       for (const [s, e] of cells) e.classList.toggle('sel', s === cur);
       if (!cur) {
         R.replaceChildren(
-          h('h2', '', 'Yaren Defteri'),
-          h('p', '', 'Tanıştığın her yaren bu sayfalara geçer. Toprakta yaşayanlar otların arasında, suda yaşayanlar göllerde ve denizde bulunur.'),
+          h('h2', '', 'Ottomon Defteri'),
+          h('p', '', 'Tanıştığın her ottomon bu sayfalara geçer. Toprakta yaşayanlar otların arasında, suda yaşayanlar göllerde ve denizde bulunur.'),
           h('div', 'dx', h('b', '', gotN()), ' bağ kuruldu'),
           h('div', 'dx', h('b', '', Object.keys(S.seen).length), ' görüldü'),
           h('div', 'dx', h('b', '', all.length), ' toplam'),
@@ -441,7 +441,7 @@ const PAGES = {
           wh.length
             ? h('div', 'ln', 'İpucu: ' + wh.slice(0, 2).join(', '))
             : pre
-              ? h('div', 'ln', `${S.seen[pre.id] ? pre.n : 'Bir yaren'} büyüyünce bu hâli alır.`)
+              ? h('div', 'ln', `${S.seen[pre.id] ? pre.n : 'Bir ottomon'} büyüyünce bu hâli alır.`)
               : null,
         );
         return;
@@ -472,13 +472,13 @@ const PAGES = {
                 ? 'Yalnızca efsanelerde geçer.'
                 : 'Nadiren görülür.',
         ),
-        wh.length && pre ? h('div', 'ln', `${S.seen[pre.id] ? pre.n : '???'} yareninin büyümüş hâli.`) : null,
+        wh.length && pre ? h('div', 'ln', `${S.seen[pre.id] ? pre.n : '???'} ottomonunun büyümüş hâli.`) : null,
         s.ev && h('div', 'ln', `Sv ${s.ev[0]} olunca değişir: ${S.seen[s.ev[1]] ? SPECIES[s.ev[1]].n : '???'}`),
         b && h('div', 'ln', icon('olta'), ` ${b.n} kez tutuldu, en büyüğü ${b.max} cm`),
       );
       R.scrollTop = 0;
     };
-    L.append(h('div', 'ph', h('h2', '', 'Yaren Defteri'), h('span', '', `${gotN()} / ${all.length}`)), fr, gr);
+    L.append(h('div', 'ph', h('h2', '', 'Ottomon Defteri'), h('span', '', `${gotN()} / ${all.length}`)), fr, gr);
     doldur();
     pg.append(L, R);
     draw();
@@ -767,7 +767,7 @@ export function openShop(z) {
   });
 }
 // ---- fener taşı ----
-export function openStone(F, ad = 'Fener Taşı', yz = 'Yarenlerin dinlendi, yolculuğun kaydedildi.') {
+export function openStone(F, ad = 'Fener Taşı', yz = 'Ottomonların dinlendi, yolculuğun kaydedildi.') {
   return new Promise(res => {
     const el = h('div', 'shade'),
       done = v => {

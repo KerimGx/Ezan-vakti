@@ -328,9 +328,9 @@ const dene = async (F, m) => {
   await say(
     null,
     yakin
-      ? 'Çok yaklaştın! Tadı bir şeyi andırıyor ama ya bir eksik ya bir fazla. Yarenler yine de tabağı sıyırdı.'
+      ? 'Çok yaklaştın! Tadı bir şeyi andırıyor ama ya bir eksik ya bir fazla. Ottomonlar yine de tabağı sıyırdı.'
       : [
-          'Adı yok, tadı da biraz tuhaf. Yarenler kibarlık edip yedi.',
+          'Adı yok, tadı da biraz tuhaf. Ottomonlar kibarlık edip yedi.',
           'Rengi mora döndü. Neyse ki karın doyuruyor.',
           'Karışık Güveç dedin, geçtin. Bir daha başka türlü dene.',
         ][(Math.random() * 3) | 0],

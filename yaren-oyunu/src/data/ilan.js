@@ -138,20 +138,20 @@ export const METIN = {
     ['{x} Nerede?', 'Kapı aralık kalmış, {x} kaçmış. {y} çevresinde izini süren olursa ömrüm onun olsun.'],
   ],
   goster: [
-    ['Ressam Aranıyor Değil', 'Ben ressamım, model arıyorum! {x} bir yaren getir, iki dakika kıpırdamasın yeter.'],
-    ['Okulda Tanışma Günü', 'Çocuklar {x} bir yaren görmek istiyor. Uslu duranından olsun.'],
-    ['Bir Bahse Girdik', 'Komşum {x} yaren kalmadı diyor. Getir göster de sussun.'],
+    ['Ressam Aranıyor Değil', 'Ben ressamım, model arıyorum! {x} bir ottomon getir, iki dakika kıpırdamasın yeter.'],
+    ['Okulda Tanışma Günü', 'Çocuklar {x} bir ottomon görmek istiyor. Uslu duranından olsun.'],
+    ['Bir Bahse Girdik', 'Komşum {x} ottomon kalmadı diyor. Getir göster de sussun.'],
   ],
   devriye: [
     ['Gece Devriyesi', '{y} sokak kandilleri sönmüş. Gece çökünce {n} kandili yakacak gözü pek biri lazım.'],
     ['Karanlıkta Kalmayalım', 'Akşamdan sonra göz gözü görmüyor. {n} kandil yakılsın, gerisi bizden.'],
   ],
   duello: [
-    ['Dostça Bir Düello', 'Yarenlerim paslandı, karşılarına dişli biri lazım. Yenilen çay ısmarlar. İmza: {k}'],
+    ['Dostça Bir Düello', 'Ottomonlarım paslandı, karşılarına dişli biri lazım. Yenilen çay ısmarlar. İmza: {k}'],
     ['Meydan Okuyorum!', 'Bu şehirde beni yenecek usta varsa çıksın karşıma! İmza: {k}'],
   ],
   sis: [
-    ['Sis Kırıntıları', '{y} tarafında {n} sis yumağı kalmış, içinde bir yaren ağlıyor. Fenerini al da gel.'],
+    ['Sis Kırıntıları', '{y} tarafında {n} sis yumağı kalmış, içinde bir ottomon ağlıyor. Fenerini al da gel.'],
     ['Kapımdaki Bulut', 'Kapının önüne gri bir bulut çöktü, kedi dışarı çıkamıyor. {n} tane saydım.'],
   ],
   ulak: [
@@ -163,8 +163,8 @@ export const METIN = {
     ['Şişedeki Not', 'Denize bir sır yazdım, dalga aldı götürdü. Yüzen {n} şeyi topla, belki içindedir.'],
   ],
   huner: [
-    ['Kapanmış Yol', '{y} tarafında yıllardır açılmayan yerler var. Yareninin hüneriyle birini açıver.'],
-    ['Eskilerden Kalma', 'Dedem {y} çevresinde saklı bir şey olduğunu söylerdi. Hünerli bir yaren bulur.'],
+    ['Kapanmış Yol', '{y} tarafında yıllardır açılmayan yerler var. Ottomonunun hüneriyle birini açıver.'],
+    ['Eskilerden Kalma', 'Dedem {y} çevresinde saklı bir şey olduğunu söylerdi. Hünerli bir ottomon bulur.'],
   ],
   dagilan: [
     ['Rüzgâr Dağıttı', 'Sepetim devrildi, {x} dört bir yana saçıldı. {n} tanesini bulsan yeter.'],

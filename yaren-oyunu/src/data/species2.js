@@ -1488,7 +1488,7 @@ export const YENI = [
     0.7,
     { t: 'Tatlı Söz', h: 'koy', ev: [23, 'lokumsah'] },
     '1:pirilti 3:isik_huzmesi 7:sifa_isigi 13:hortum 17:renk_cumbusu 24:yel_dansi 29:tuy_firtinasi 37:gunes_halkasi 49:safak 54:yel_bicagi 62:lodos',
-    'Tatlı yemeden tatlı konuşan tek yaren. Üstündeki pudra şekerini üfleyince hapşırır.',
+    'Tatlı yemeden tatlı konuşan tek ottomon. Üstündeki pudra şekerini üfleyince hapşırır.',
   ],
   [
     'lokumsah',

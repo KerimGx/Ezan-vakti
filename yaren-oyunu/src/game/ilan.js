@@ -195,7 +195,7 @@ export const ILT = {
       return { hz, sp: sec1(KAYIP, r), lk: sec1(LAKAP, r), p: zincir(hz, r, 5, b, 9, 26), n: 5 };
     },
     son: e => (e.a = { x: e.lk }),
-    t: e => (e.k < 4 ? `${Zn(e.hz)} bölgesinde ${e.lk} adlı yarenin ayak izlerini sür.` : `${e.lk} çok yakında. Usulca yaklaş.`),
+    t: e => (e.k < 4 ? `${Zn(e.hz)} bölgesinde ${e.lk} adlı ottomonun ayak izlerini sür.` : `${e.lk} çok yakında. Usulca yaklaş.`),
     h: e => yerH(e, e.p[Math.min(4, e.k)]),
   },
   goster: {
@@ -210,7 +210,7 @@ export const ILT = {
         lv = Math.max(5, Math.round(avgLv()) + 2);
       return b ? { el, a: { x: `${ELEM[el].n} ruhlu` } } : { lv, a: { x: `en az ${lv}. seviye` } };
     },
-    t: e => `${e.el ? ELEM[e.el].n + ' ruhlu' : `en az ${e.lv}. seviye`} bir yareni ${Zn(e.z)} ilan tahtasında göster.`.replace(/^e/, 'E'),
+    t: e => `${e.el ? ELEM[e.el].n + ' ruhlu' : `en az ${e.lv}. seviye`} bir ottomonu ${Zn(e.z)} ilan tahtasında göster.`.replace(/^e/, 'E'),
     h: e => pan(e),
     hazir: e => S.team.some(c => uygun(e, c)),
   },
@@ -274,7 +274,7 @@ export const ILT = {
     un: 3,
     o: z => fl('g_huner') && acikHuner(z).length,
     u: () => ({}),
-    t: e => `${Zn(e.hz)} bölgesinde yarenlerinin hüneriyle kapalı bir yeri aç.`,
+    t: e => `${Zn(e.hz)} bölgesinde ottomonlarının hüneriyle kapalı bir yeri aç.`,
     h: e => {
       const i = acikHuner(e.hz)[0],
         q = i != null ? HUNER[e.hz][i] : [0, ...PANO[e.hz]];
@@ -731,7 +731,7 @@ for (const z in PANO) {
       const e = E(),
         d = DUELLOCU[e.d],
         lv = Math.max(4, Math.round(avgLv()));
-      await A.say(P.ilan_d, 'İlanımı gören sen misin? Yarenlerinin gözünden belli, boş gelmemişsin.');
+      await A.say(P.ilan_d, 'İlanımı gören sen misin? Ottomonlarının gözünden belli, boş gelmemişsin.');
       if ((await A.ask(['Başlayalım!', 'Biraz hazırlanayım'])) !== 0) return void (await A.say(P.ilan_d, 'Acelem yok, buradayım. Çayım da var.'));
       TR.ilan_d = {
         n: d.n,

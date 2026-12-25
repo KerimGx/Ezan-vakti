@@ -17,10 +17,10 @@ export const DUZEY = [
   { p: 320, n: 'Yoldaş', o: 'Birlikte duruşlar: Çak ve El ele', v: ['borek', 3] },
   { p: 550, n: 'Sofradaş', o: 'Günde bir hediye daha', v: ['baklava', 3] },
   { p: 850, n: 'Sırdaş', o: 'İkili unvanlar', v: ['altin_yag', 3] },
-  { p: 1250, n: 'Omuzdaş', o: 'Yarenine dostluk renkleri', v: ['ceviz', 2] },
+  { p: 1250, n: 'Omuzdaş', o: 'Ottomonuna dostluk renkleri', v: ['ceviz', 2] },
   { p: 1750, n: 'Candaş', o: 'Yan yana yürürken yıldızlı izler', v: ['mesir', 2] },
   { p: 2400, n: 'Can Dostu', o: 'Gökkuşağı fener ve yeni unvanlar', v: ['gok_yag', 2] },
-  { p: 3200, n: 'Yaren', o: 'Altın ad ve “Yaren” unvanı', v: ['gok_yag', 5] },
+  { p: 3200, n: 'Gönüldaş', o: 'Altın ad ve “Gönüldaş” unvanı', v: ['gok_yag', 5] },
 ];
 const GUNLUK = 200;
 export const duzey = (p = S.on?.dost || 0) => {
@@ -48,7 +48,7 @@ export const UNVAN = [
   { n: 'Sis Avcısı' },
   { n: 'Söz Ustası', d: 8 },
   { n: 'Yıldız İkizi', d: 8 },
-  { n: 'Yaren', d: 9 },
+  { n: 'Gönüldaş', d: 9 },
 ];
 /** yaren kılığı: tüy rengi kayması */
 export const KILIK = [

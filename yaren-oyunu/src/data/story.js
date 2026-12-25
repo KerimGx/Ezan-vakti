@@ -112,7 +112,7 @@ function anaAdim() {
   }
   const e = EK.efsane.find(x => !fl('leg_' + x[0]));
   if (e) return g(e[1], e[2], e[3], e[4], 'Efsaneler');
-  return g(`Yaren Defteri\'ni tamamla. (${gotN()}/${DEX.length})`, null, 0, 0, 'Serbest yolculuk');
+  return g(`Ottomon Defteri\'ni tamamla. (${gotN()}/${DEX.length})`, null, 0, 0, 'Serbest yolculuk');
 }
 export const PEARL = [
     [35.5, 21],
@@ -431,9 +431,9 @@ export const STORY = {
             await A.say(P.dede, 'Yedi diyarın yedi feneri vardır. Yandıkları sürece Sis, dağların ardında kalır.');
             await A.say(P.dede, 'Altısı daha önce sönmüştü. Bizimki sonuncuydu... Renkler bile solmaya başladı.');
             await A.say(P.dede, 'Ben artık yol yürüyemem. Ama bu el fenerinin yağı hiç bitmez. Onu taşıyacak yürek ister.');
-            await A.say(P.dede, 'Tek başına da gidilmez elbet. Bak, üç küçük can seni bekliyor. Hangisi yarenin olsun?');
+            await A.say(P.dede, 'Tek başına da gidilmez elbet. Bak, üç küçük can seni bekliyor. Hangisi ottomonun olsun?');
             await A.starter();
-            await A.say(P.dede, 'Yaren, yol arkadaşı demektir. O seni korur, sen de onu. Unutma: güç dediğin, güvendir.');
+            await A.say(P.dede, 'Biz bunlara ottomon deriz, yol arkadaşı demektir. O seni korur, sen de onu. Unutma: güç dediğin, güvendir.');
             await A.aras0();
             return;
           }
@@ -457,7 +457,7 @@ export const STORY = {
             [
               'Doğudaki ovaya git evladım. Lale oranın bekçisidir, sana yol gösterir.',
               'Bir fener yandı bile! Gökyüzü gözüme daha mavi göründü.',
-              'İki fener! Yarenlerin de büyümüş, maşallah.',
+              'İki fener! Ottomonların da büyümüş, maşallah.',
               'Üçüncüyü duyunca nine oturduğu yerden halay çekti.',
               'Dört fener... Gece Hanım da bizim gibi bir bekçiydi, biliyor muydun?',
               'Bir tek kale kaldı. Oradaki fener, bizim köyünkinin kız kardeşidir.',
@@ -529,7 +529,7 @@ export const STORY = {
         f: 'q_ece',
         t: "Ece'ye bir Pırıl göster.",
         ok: () => has('piril') || has('pervane'),
-        ask: ['Geceleri artık hiç ateşböceği gelmiyor...', 'Ovada Pırıl diye bir yaren varmış, karnı fener gibi yanıyormuş! Bana bir tane gösterir misin?'],
+        ask: ['Geceleri artık hiç ateşböceği gelmiyor...', 'Ovada Pırıl diye bir ottomon varmış, karnı fener gibi yanıyormuş! Bana bir tane gösterir misin?'],
         wait: 'Pırıl buldun mu? Ovanın batısında, değirmenin oralarda gezerlermiş.',
         done: ['Aaa! Gerçekten parlıyor! Sanki yıldız avucuma kondu!'],
         gift: [
@@ -543,7 +543,7 @@ export const STORY = {
           ? ['Köyün rengi yerine geldi. Bu akşam düğün var, sen de gel!']
           : fl('starter')
             ? [
-                'Doğu kapısının ardı Gelincik Ovası. Yolda gezen yabani yarenlere dokunursan savaş başlar.',
+                'Doğu kapısının ardı Gelincik Ovası. Yolda gezen yabani ottomonlara dokunursan savaş başlar.',
                 'Arkasından sessizce yaklaşırsan gafil avlarsın, savaşa fazladan Işık ile girersin.',
               ]
             : ['Gökyüzü niye böyle soldu? İçim bir tuhaf.'],
@@ -551,7 +551,7 @@ export const STORY = {
       chat('zeynep', -4.5, 5.6, 2.4, () =>
         fl('son')
           ? ['Çeşmenin suyu bile daha tatlı akıyor sanki.']
-          : ['Bu çeşmenin suyu şifalıdır derler.', "Köşe başlarındaki Fener Taşı'na dokunursan yarenlerin dinlenir, yolculuğun da kaydedilir."],
+          : ['Bu çeşmenin suyu şifalıdır derler.', "Köşe başlarındaki Fener Taşı'na dokunursan ottomonların dinlenir, yolculuğun da kaydedilir."],
       ),
       shop('koy', 'hayri', 9.8, 2.9, -2.4),
       {
@@ -609,7 +609,7 @@ export const STORY = {
         await A.say(P.riza, 'Dur yolcu! Fener mi o elindeki? Şükürler olsun!');
         await A.say(P.riza, 'Ovayı sis bastı. Üç değirmenin kanadına kara bir şey dolandı, rüzgâr kesildi.');
         await A.say(P.riza, 'Bekçimiz Lale fenerin orada mahsur kaldı. Değirmenler dönerse rüzgâr sisi dağıtır, kemer açılır.');
-        await A.say(P.riza, "Yabani yarenlerle dost olmak istersen önce biraz yor, sonra Bağ Kur'a dokun. Al, şu yağlar da benden.");
+        await A.say(P.riza, "Yabani ottomonlarla dost olmak istersen önce biraz yor, sonra Bağ Kur'a dokun. Al, şu yağlar da benden.");
         A.give('yag', 5);
         A.set('ova_giris');
         A.refresh();
@@ -640,9 +640,9 @@ export const STORY = {
         pre: [
           'Rüzgâr geri geldi! Demek değirmenleri sen kurtardın.',
           'Ben Lale, ovanın bekçisi. Fenerimi yakmak için bir bekçinin onayı gerek.',
-          'Töre böyledir: yarenlerinle düelloda bana güveninizi gösterin!',
+          'Töre böyledir: ottomonlarınla düelloda bana güveninizi gösterin!',
         ],
-        win: ['Kazandın! Yarenlerin sana bakarken gözleri parlıyor.', 'Hadi, el fenerini kaldır. Bu ovaya renkleri birlikte geri verelim!'],
+        win: ['Kazandın! Ottomonların sana bakarken gözleri parlıyor.', 'Hadi, el fenerini kaldır. Bu ovaya renkleri birlikte geri verelim!'],
         seal: 'Gelincik Mührü',
         next: [
           'Bak... Gelincikler yeniden kıpkırmızı!',
@@ -723,7 +723,7 @@ export const STORY = {
         pre: async A => {
           await A.say(P.aras, 'Aa, {ad}! Ben de tam seni düşünüyordum.');
           await A.say(P.aras, 'Siyah pelerinlilerden birini kovaladım ama havuzların orada elimden kaçtı. Kendilerine Sis Loncası diyorlar.');
-          await A.say(P.aras, 'Her neyse! Yarenlerim epey büyüdü. Göster bakalım seninkileri!');
+          await A.say(P.aras, 'Her neyse! Ottomonlarım epey büyüdü. Göster bakalım seninkileri!');
         },
         odul: [
           ['borek', 2],
@@ -754,7 +754,7 @@ export const STORY = {
       shop('teras', 'murat', 24.3, 19.3, -0.4, 'Deniz havası iştah açar! Buyur, taze taze.'),
       chat('gulce', -10.5, 14.5, 2.2, [
         'Bu beyaz havuzlar bin yıldır insanların derdine derman olur.',
-        'Durum etkisi alan yarenine Gül Lokumu ver. Tatlı yiyen tatlı uyanır.',
+        'Durum etkisi alan ottomonuna Gül Lokumu ver. Tatlı yiyen tatlı uyanır.',
       ]),
     ],
     obj: [
@@ -825,9 +825,9 @@ export const STORY = {
         f: 'q_gulce',
         t: "Şifacı Gülce'ye bir Semavur göster.",
         ok: () => has('semavur'),
-        ask: ['Yaşlılara ilaç yapıyorum ama asıl eksik olan sıcak bir çay.', 'Vadide Semavur adında, çay demleyen bir yaren gezermiş. Bir görsem tarifini sorardım!'],
+        ask: ['Yaşlılara ilaç yapıyorum ama asıl eksik olan sıcak bir çay.', 'Vadide Semavur adında, çay demleyen bir ottomon gezermiş. Bir görsem tarifini sorardım!'],
         wait: "Semavur'u buldun mu? Kuzey yamacında, bacaların arasında dolaşırmış.",
-        done: ['Mmm, tavşan kanı! Tarifini de verdi, ne kibar yaren!'],
+        done: ['Mmm, tavşan kanı! Tarifini de verdi, ne kibar ottomon!'],
         gift: [
           ['cay', 3],
           ['ceviz', 1],
@@ -921,7 +921,7 @@ export const STORY = {
         f: 'f_magara',
         ready: () => kr() >= 4,
         wait: ['Kristaller henüz susuyor. Mavi, pembe, mor, yeşil. Gökyüzü, gül, menekşe, çimen.'],
-        pre: ['Şarkıyı duydun mu? Bin yıldır kimse çalmamıştı.', 'Hesaplarıma göre kazanma ihtimalin yüzde elli bir. O yüzde birin adı da yarenlerin. Başlayalım mı?'],
+        pre: ['Şarkıyı duydun mu? Bin yıldır kimse çalmamıştı.', 'Hesaplarıma göre kazanma ihtimalin yüzde elli bir. O yüzde birin adı da ottomonların. Başlayalım mı?'],
         win: ['Yüzde yüz... Yıldızlar yanılmaz, ama bazen şaşırtır.', 'Fenerini kaldır. Mağaranın da bir gökyüzü olsun.'],
         seal: 'Yıldız Mührü',
         next: [
@@ -1042,7 +1042,7 @@ export const STORY = {
           ['mesir', 1],
           ['ayran', 3],
         ],
-        after: 'Kale kuzeyde. İçeri girmeden önce yarenlerini dinlendir.',
+        after: 'Kale kuzeyde. İçeri girmeden önce ottomonlarını dinlendir.',
         again: 'Kalbim artık daha hızlı atıyor. Bir düello daha, lütfen.',
       }),
       shop('doruk', 'hayri', 25.5, 8, 1.2, 'Soğukta ticaret zor ama çay sıcak! Kaleye gitmeden stokla.'),
@@ -1054,7 +1054,7 @@ export const STORY = {
         if: () => fl('f_doruk') && !fl('f_kale'),
         talk: async A => {
           await A.say(P.aras, 'Söz verdiğim gibi buradayım. Kale şurada... İçim ürperiyor.');
-          await A.say(P.aras, 'Ben yarenlerini dinlendireyim, sen nefeslen.');
+          await A.say(P.aras, 'Ben ottomonlarını dinlendireyim, sen nefeslen.');
           await A.rest();
         },
       },
@@ -1128,7 +1128,7 @@ export const STORY = {
             await A.say(P.gece, 'Hayır diyeceksin. Biliyorum. O zaman beni durdurmayı dene!');
             if ((await A.ask(['Seni yalnız bırakmayacağım!', 'Önce hazırlanayım'])) !== 0) return;
             if (!(await A.duel('gece'))) return;
-            await A.say(P.gece, 'Yarenlerin yoruldu, yaralandı... ama hâlâ yanındalar. Benimki o gece... yanımda kimse yoktu.');
+            await A.say(P.gece, 'Ottomonların yoruldu, yaralandı... ama hâlâ yanındalar. Benimki o gece... yanımda kimse yoktu.');
             A.save();
           }
           await A.karabasan();

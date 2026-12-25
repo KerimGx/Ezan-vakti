@@ -11,7 +11,7 @@ export const MAX_LV = 80,
   KOL = 0.5;
 /** zorluk: 0 Masal, 1 Yolcu, 2 Usta. gelen: rakibin hasar çarpanı, odul: akçe ve tecrübe çarpanı */
 export const ZOR = [
-  { n: 'Masal', gelen: 0.72, odul: 1, d: 'Rahat bir yolculuk. Rakipler yumuşak vurur, yaren değiştirmez.' },
+  { n: 'Masal', gelen: 0.72, odul: 1, d: 'Rahat bir yolculuk. Rakipler yumuşak vurur, ottomon değiştirmez.' },
   { n: 'Yolcu', gelen: 1.1, odul: 1, d: 'Dengeli. Ustalar düşünür, reisler kendi oyununu oynar.' },
   { n: 'Usta', gelen: 1.25, odul: 1.25, d: 'Zorlu. Her hoca akıllı oynar; akçe ve tecrübe dörtte bir fazladır.' },
 ];

@@ -56,7 +56,7 @@ export const ortakBolge = z => {
 export function neden(e, a) {
   if (ihramda()) return 'İhramdasın. Umreni tamamlayınca oynarsınız.';
   if (F.W?.Z.id === 'mekke' || outer(F.zone) === 'mekke') return 'Mekke’de değil; diyarlardan birine dönünce oynarsınız.';
-  if (!S.fl.starter) return 'Önce Nuri Dede’den ilk yarenini al.';
+  if (!S.fl.starter) return 'Önce Nuri Dede’den ilk ottomonunu al.';
   return e.oynanir?.(a) || '';
 }
 export function kayit(id) {

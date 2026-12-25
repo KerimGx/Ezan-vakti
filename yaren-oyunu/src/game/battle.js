@@ -405,7 +405,7 @@ export class BattleScene {
         b.S[0],
       ),
     );
-    const u = b.nefes ? tap(h('button', 'mv ult', icon('yildiz'), 'Yaren Nefesi'), () => this.pickA?.({ t: 'ult' })) : null;
+    const u = b.nefes ? tap(h('button', 'mv ult', icon('yildiz'), 'Ottomon Nefesi'), () => this.pickA?.({ t: 'ult' })) : null;
     this.cm.replaceChildren(...[u, ...L].filter(Boolean));
     const ok = S.team.some(x => x !== c && x.hp > 0);
     this.k.sw.classList.toggle('off', !ok);
@@ -654,7 +654,7 @@ export class BattleScene {
     if (u) {
       const e = ELEM[m.el];
       sfx('cut');
-      const cu = h('div', 'cut', pic(c.sp), h('div', '', h('h1', '', m.n), h('p', '', nameOf(c) + ' · Yaren Nefesi')));
+      const cu = h('div', 'cut', pic(c.sp), h('div', '', h('h1', '', m.n), h('p', '', nameOf(c) + ' · Ottomon Nefesi')));
       cu.style.setProperty('--c', e.c);
       cu.style.setProperty('--d', e.d);
       root().append(cu);
@@ -881,7 +881,7 @@ export class BattleScene {
     const a = this.A[s];
     if (!a || !a.visible) return;
     if (!forced) {
-      this.say(s ? `${this.trainer.n} yarenini geri çağırdı.` : `Dinlen biraz, <b>${nameOf(this.B.cur(s))}</b>!`, 1.2);
+      this.say(s ? `${this.trainer.n} ottomonunu geri çağırdı.` : `Dinlen biraz, <b>${nameOf(this.B.cur(s))}</b>!`, 1.2);
       sfx('geri');
       this.F.emit({ kind: 'star', n: 14, p: this.mid(s), r: 0.6, sp: 1, c: '#fff0b8', s: 0.3, life: 0.5 });
       const k0 = a.scale.x;
@@ -978,7 +978,7 @@ export class BattleScene {
         add: false,
       });
       this.F.shock(V(a.position.x, a.position.y + 0.05, a.position.z), L, 4);
-      this.say(ad ? `<b>${ad}</b>, <b>${SPECIES[c.sp].n}</b> ile bağ kurdu!` : `<b>${SPECIES[c.sp].n}</b> artık senin yarenin!`, 2.6);
+      this.say(ad ? `<b>${ad}</b>, <b>${SPECIES[c.sp].n}</b> ile bağ kurdu!` : `<b>${SPECIES[c.sp].n}</b> artık senin ottomonun!`, 2.6);
       if (!ad) S.n.bag++;
       await wait(1.7);
     } else {
@@ -994,7 +994,7 @@ export class BattleScene {
     this.el.classList.add('busy');
     if (res === 'flee') return;
     if (res === 'lose') {
-      this.say('Yarenlerin çok yoruldu...', 2);
+      this.say('Ottomonların çok yoruldu...', 2);
       this.hero.anim.play('yenil');
       music(null);
       await wait(1.4);
@@ -1093,7 +1093,7 @@ export class BattleScene {
           p,
           h('h2', '', sp.n + (c.sh ? ' ✦' : '')),
           h('p', '', h('b', '', sp.t), h('br'), sp.d),
-          h('p', '', w === 'team' ? 'Takımına katıldı!' : "Takımın dolu; Yaren Bahçesi'ne gitti."),
+          h('p', '', w === 'team' ? 'Takımına katıldı!' : "Takımın dolu; Ottomon Bahçesi'ne gitti."),
           h(
             'div',
             'row',

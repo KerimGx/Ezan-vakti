@@ -3,10 +3,10 @@ const H = require('./h_ortak.cjs'), { TUM, kitap } = require('./h_gonul.cjs');
 module.exports = async (p, shot) => {
   const say = (ad, ok, ek = '') => console.log(ok ? 'tamam' : 'HATA ', ad, ek), adim = () => p.evaluate(() => { const o = __zincir.objective(); return `${o.s} | ${o.t} | ${o.z}`; });
   // 1 eski kayıt (son bayraklı) köyde açılınca başlar
-  await H.kur(p, { zone: 'koy' }); await p.adv(2.5, { stop: 'F.busy' }); say('eski kayıt köyde başlatır', await p.evaluate(() => !!F.busy)); 
+  const YOK = { k2_koy: null, k2_koy_a: null }; await H.kur(p, { zone: 'koy', fl: YOK }); await p.adv(2.5, { stop: 'F.busy' }); say('eski kayıt köyde başlatır', await p.evaluate(() => !!F.busy)); 
   let s = await H.oyna(p, shot, {}); say('önsöz ilk adım', await p.evaluate(() => S.gonul?.k2_koy?.a === 1), s + ' → ' + (await adim()));
   // 2 başka bölgede açılınca başlamaz, köye dönünce başlar
-  await H.kur(p, { zone: 'ova' }); await p.adv(2); say('ovada başlamaz', await p.evaluate(() => !F.busy && !S.fl.k2_koy_a), await adim());
+  await H.kur(p, { zone: 'ova', fl: YOK }); await p.adv(2); say('ovada başlamaz', await p.evaluate(() => !F.busy && !S.fl.k2_koy_a), await adim());
   await p.evaluate(() => { window.__y = 0; F.load('koy', { x: 30, z: 1, ry: -1.5 }).then(() => (window.__y = 1)); }); await p.until('window.__y&&!F.busy', 20); await p.adv(2.5, { stop: 'F.busy' }); say('köye dönünce başlar', await p.evaluate(() => !!F.busy));
   // 3 sahnenin ortasında sayfa kapanırsa baştan, takılmadan
   await p.adv(3); await p.evaluate(() => { F.save(); }); const K = JSON.parse(await p.evaluate(() => localStorage.getItem('yaren.kayit'))); await H.kur(p, { taban: K }); await p.adv(2.5, { stop: 'F.busy' }); s = await H.oyna(p, shot, {}); say('yarıda kesilen önsöz yeniden', await p.evaluate(() => S.gonul?.k2_koy?.a === 1), s);

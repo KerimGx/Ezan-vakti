@@ -110,7 +110,7 @@ oda('o_ece', 'koy', "Ece ile Can'ın Evi", ev(15, 13.5, -2.3, 4.4, 2.78), { w: 8
 oda(
   'o_bakim',
   'koy',
-  'Yaren Bakımevi',
+  'Ottomon Bakımevi',
   ev(-14.5, -7.5, 1.1, 4.4, 2.78),
   { w: 10, d: 7.6 },
   'ev',

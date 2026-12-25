@@ -1,16 +1,18 @@
-# Yaren: Sönen Fenerler
+# Ottomon: Sönen Fenerler
 
-Anadolu masallarından ilham alan, tamamen özgün, Türkçe bir yaren (yaratık) dostluğu macerası. Tek başına çevrimdışı oynanır; istenirse bir arkadaşla çevrim içi oynanır.
-On beş diyar (dördü İkinci Kitap'la açılır), aralarında uzun yollar, 323 yaren, girilebilen 64 iç mekân (13 büyük cami dâhil), sisin uğramadığı Mekke ve Kâbe, baştan sona umre, beş vakit namaz, her şehirde yöresel evler ve oyunlar.
+> Oyunun ilk adı "Yaren"di. Kodda, paket adında (`com.yaren.oyun`), kayıt anahtarlarında ve ağ adlarında `yaren` bilerek duruyor: değişirse eski kayıtlar ve üstüne kurma bozulur.
 
-2.0 ile gelenler: iki kitaplık hikâye, on üç gönül görevi, Vefa Postası, on dört fenerin kendine özgü sınavı, reis savaşları, yaren sırtında yolculuk, kayık, hüner engelleri, toplama ve ocak, ilan tahtası, izler (başarımlar), hava durumu, iki kişilik etkinlikler ve yol gösteren görev izi.
+Anadolu masallarından ilham alan, tamamen özgün, Türkçe bir ottomon (yaratık) dostluğu macerası. Tek başına çevrimdışı oynanır; istenirse bir arkadaşla çevrim içi oynanır.
+On beş diyar (dördü İkinci Kitap'la açılır), aralarında uzun yollar, 323 ottomon, girilebilen 64 iç mekân (13 büyük cami dâhil), sisin uğramadığı Mekke ve Kâbe, baştan sona umre, beş vakit namaz, her şehirde yöresel evler ve oyunlar.
+
+2.0 ile gelenler: iki kitaplık hikâye, on üç gönül görevi, Vefa Postası, on dört fenerin kendine özgü sınavı, reis savaşları, ottomon sırtında yolculuk, kayık, hüner engelleri, toplama ve ocak, ilan tahtası, izler (başarımlar), hava durumu, iki kişilik etkinlikler ve yol gösteren görev izi.
 
 ## Derleme
 
 ```bash
 npm install
 node tools/build-models.mjs      # 3B modeller        → assets/models.bin
-node tools/build-portraits.mjs   # yaren portreleri   → assets/portreler.webp
+node tools/build-portraits.mjs   # ottomon portreleri   → assets/portreler.webp
 python3 tools/build_audio.py     # müzik ve sesler    → assets/ses/   (numpy + ffmpeg)
 node tools/build-web.mjs         # web sürümü         → dist/
 ANDROID_HOME=... tools/build-apk.sh   # imzalı APK    → dist-apk/
@@ -28,9 +30,9 @@ Oyuncular altı harfli bir oda koduyla (ya da `#oda=KOD` bağlantısıyla) bulu�
 
 - **Bağlantı** (`src/net`): Oda kodundan türetilen anahtarla (PBKDF2 → AES-GCM) şifrelenen iletiler, herkese açık MQTT aktarıcıları (`oda.js` içindeki `AKTARICILAR`) üzerinden gider; ağ izin verirse WebRTC ile doğrudan bağlantıya geçilir. Aktarıcılar ücretsiz genel hizmetlerdir, süreklilik güvencesi vermezler; bu yüzden birkaçı birden kullanılır.
 - **Gezinti** (`arkadas.js`, `arkpanel.js`): aynı bölgede birbirini görme, yanına gitme, çağırma, hazır sözler, haritada yer.
-- **Savaş** (`meydan.js` kurallar, `kopru.js` eşitleme, `meydansahne.js` sahne): düello, iki kişilik ikili savaş (yabani, hoca, reis) ve Sis Nöbeti. İki cihaz aynı tohumla aynı kuralları yürütür, yalnızca seçimler ve halka sonuçları gider; her tur özet karşılaştırılır. Arkadaşın bağlantısı koparsa yarenini yapay oyuncu sürdürür.
+- **Savaş** (`meydan.js` kurallar, `kopru.js` eşitleme, `meydansahne.js` sahne): düello, iki kişilik ikili savaş (yabani, hoca, reis) ve Sis Nöbeti. İki cihaz aynı tohumla aynı kuralları yürütür, yalnızca seçimler ve halka sonuçları gider; her tur özet karşılaştırılır. Arkadaşın bağlantısı koparsa ottomonunu yapay oyuncu sürdürür.
 
-- **Birlikte** (`src/game/ikili`): yaren takası ve hediye, yarış, ikiz sınavlar, kartopu, saklambaç, olta yarışması, halay düeti, define, kamp. Yeni etkinlik `etkinlik({...})` ile kaydedilir.
+- **Birlikte** (`src/game/ikili`): ottomon takası ve hediye, yarış, ikiz sınavlar, kartopu, saklambaç, olta yarışması, halay düeti, define, kamp. Yeni etkinlik `etkinlik({...})` ile kaydedilir.
 
 Denemek için kendi aktarıcını verebilirsin: `window.YAREN_AG = { uc: ['ws://…'], rtc: false }`. Motorun denetimi: `node tools/dev/meydansim.mjs`.
 
@@ -39,7 +41,7 @@ Denemek için kendi aktarıcını verebilirsin: `window.YAREN_AG = { uc: ['ws://
 | Yol | İçerik |
 | --- | --- |
 | `src/game` | Kurallar, savaş, dünya gezintisi, olta (`olta.js`), vakitler (`vakit.js`), abdest ve namaz (`abdest.js`, `namaz.js`), cami hayatı (`camihayat.js`), su ve oda canlıları (`canli.js`), kayıt |
-| `src/data` | Yarenler, hareketler, rakipler, hikâye (`story.js`, `story2.js`, `kitap2.js`, `gonul.js`, `yan2.js`, `posta.js`, `ani.js`), reisler (`reisler.js`), tarifler, ilanlar, izler, görev kaydı (`gorevler.js`), yaşam alanları (`yasam.js`), eşya |
+| `src/data` | Ottomonlar, hareketler, rakipler, hikâye (`story.js`, `story2.js`, `kitap2.js`, `gonul.js`, `yan2.js`, `posta.js`, `ani.js`), reisler (`reisler.js`), tarifler, ilanlar, izler, görev kaydı (`gorevler.js`), yaşam alanları (`yasam.js`), eşya |
 | `src/world`, `src/gfx` | Arazi, bölgeler, yollar (`yollar.js`), camiler (`cami.js`, `camiic.js`), gün ışığı (`gun.js`), hava (`hava.js`), yeni diyarlar (`yeni/`), duruş ve hareket (`poz.js`, `insan.js`, `yaratik.js`, `jest.js`), iç mekânlar (`rooms.js`, `mobilya.js`), modeller, parçacıklar |
 | `src/net` | Arkadaş odası: aktarıcı bağlantısı, şifreleme, doğrudan bağlantı |
 | `src/ui` | Arayüz, menüler, harita |

@@ -105,7 +105,7 @@ window.yarenPause = on => {
 };
 async function boot() {
   const b = h('i'),
-    L = h('div', 'load', h('h1', '', 'Yaren'), h('div', 'bar', b));
+    L = h('div', 'load', h('h1', '', 'Ottomon'), h('div', 'bar', b));
   b.style.width = '4%';
   root().parentNode.append(L);
   loadSettings();
@@ -239,7 +239,7 @@ async function title() {
   const el = h(
     'div',
     'title',
-    h('div', 'logo', h('h1', '', 'Yaren'), h('p', '', 'Sönen Fenerler')),
+    h('div', 'logo', h('h1', '', 'Ottomon'), h('p', '', 'Sönen Fenerler')),
     h(
       'div',
       'tbtn uc',
@@ -407,7 +407,7 @@ async function intro() {
   F.camFix = { p: V(9, ly + 1.5, -6), l: V(0, ly - 1, -33), k: 0.25 };
   const L = [
     [null, 'Bir varmış, bir yokmuş... Yedi diyarın yedi feneri varmış.'],
-    [null, 'Fenerler yandıkça insanlar ve yarenler yan yana, korkusuzca yaşarmış.'],
+    [null, 'Fenerler yandıkça insanlar ve ottomonlar yan yana, korkusuzca yaşarmış.'],
   ];
   for (const [w, s] of L) if (!skip) await say(w, s);
   if (!skip) {

@@ -202,7 +202,7 @@ export function dostSayfa(A, ac) {
       'div',
       'dss',
       sus('Fener ışığı', 'ft', FENER, 2, x => renk(x.c)),
-      sus('Yaren rengi', 'yk', KILIK, 6, x => x.n),
+      sus('Ottomon rengi', 'yk', KILIK, 6, x => x.n),
       sus('Unvan', 'un', UNVAN, 5, x => x.n || 'Yok'),
     ),
     h(
