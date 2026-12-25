@@ -1,5 +1,6 @@
 // Sınav sahnesi araçları: zemine oturan halka ve koni, ışık çizgisi, rüzgâr çizgileri. Hepsi temizle() ile kalkar
 import * as THREE from 'three';
+import { hunerler } from '../huner.js';
 import { glowSprite, tex } from '../../gfx/fx.js';
 import { Actor } from '../../gfx/models.js';
 import { rng } from '../../world/kit.js';
@@ -101,7 +102,26 @@ export class Arac {
       }
     });
   }
+  /** hüner engelleri sınav alanını daraltmasın: sınav bitene dek kaldırılır, temizle() geri koyar */
+  kenaraAl() {
+    const W = this.W,
+      al = (L, P) => {
+        const q = P.filter(c => L.includes(c));
+        for (const c of q) L.splice(L.indexOf(c), 1);
+        return q;
+      };
+    this.kn = hunerler()
+      .filter(e => e.W === W && e.par)
+      .map(e => ({ c: al(W.cols, e.par[0]), b: al(W.boxes, e.par[1]), m: e.par[2].filter(m => m.visible) }));
+    for (const k of this.kn) for (const m of k.m) m.visible = false;
+  }
   temizle() {
+    for (const k of this.kn || []) {
+      this.W.cols.push(...k.c);
+      this.W.boxes.push(...k.b);
+      for (const m of k.m) m.visible = true;
+    }
+    this.kn = null;
     for (const o of this.L) this.at(o);
     for (const c of this.K) this.W.uncollide(c);
     this.L = [];

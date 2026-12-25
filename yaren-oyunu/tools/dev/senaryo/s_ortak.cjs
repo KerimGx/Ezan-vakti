@@ -78,6 +78,18 @@ exports.sinav = async (t, o) => {
         window.__r = await window.F.A.ceremony(f, null);
       });
     }, o.f);
+  const cev = () =>
+    a.evaluate(() =>
+      [
+        window.F.W.cols.length,
+        window.F.W.boxes.length,
+        window.__sinavlar
+          .hunerler()
+          .flatMap(e => e.par?.[2] || [])
+          .filter(m => m.visible).length,
+      ].join(),
+    );
+  const cev0 = await cev();
   // 1. yenilgi → bırak: fener yanmaz
   await oyna('kotu');
   await basla();
@@ -88,6 +100,8 @@ exports.sinav = async (t, o) => {
   await a.bekle(() => !window.F.busy, 30);
   ok('bırakınca fener yanmaz', await a.evaluate(f => window.__r === false && !window.S.fl[f] && !window.__sinav && !document.querySelector('.snv'), o.f), sure());
   ok('yenilgi hatırlanır', await a.evaluate(f => window.S.sinav[f]?.k === 1 && window.S.sinav[f].y === 0, o.f));
+  const cev1 = await cev();
+  ok('çevre eski hâline döner', cev1 === cev0, cev0 + ' → ' + cev1);
   // 2. duraklat → bırak
   await oyna(process.env.PROF || 'usta');
   await basla();
@@ -113,7 +127,16 @@ exports.sinav = async (t, o) => {
       await a.shot('s' + i++);
     }
   }
-  await a.bekle(() => !window.__sinav?.on && [...document.querySelectorAll('.shade .btn')].some(b => b.textContent.includes('Devam')), 80).catch(() => {});
+  // bot kendi de yenilebilir: oyuncu gibi yeniden dener (en çok 3 kez, sayısı yazılır)
+  const var_ = ad => [...document.querySelectorAll('.shade .btn')].some(b => b.textContent.includes(ad));
+  let yenik = 0;
+  for (; yenik < 4; yenik++) {
+    await a.bekle(() => !window.__sinav?.on && [...document.querySelectorAll('.shade .btn')].some(b => /Devam|Yeniden dene/.test(b.textContent)), 80).catch(() => {});
+    if (yenik === 3 || !(await a.evaluate(var_, 'Yeniden dene'))) break;
+    await dugme('Yeniden dene');
+    await a.bekle(() => window.__sinav?.on, 30);
+  }
+  if (yenik) console.log('not: bot', yenik, 'kez daha yenildi');
   const son = await a.evaluate(() => ({
     son: window.__sinav?.son,
     n: window.__sinav?.nokta,

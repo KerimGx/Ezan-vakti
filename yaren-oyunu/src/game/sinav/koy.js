@@ -75,7 +75,7 @@ sinavEkle('son', {
       s = (uy.length ? uy : L)[(E.rnd() * (uy.length || L.length)) | 0].q,
       yol = yolBul(E.W, [p.x, p.z], s, { r: 0.5 }),
       u = yol ? yol.reduce((a, k, j) => a + (j ? hyp(k[0] - yol[j - 1][0], k[1] - yol[j - 1][1]) : 0), 0) : hyp(s[0] - p.x, s[1] - p.z) * 1.4,
-      o = { i, x: s[0], z: s[1], y: E.W.height(...s), T: u / 5 + E.m(4, 1.15, 0.95) + (E.yk ? 0.4 : 0), t: 0, r: E.m(2.2, 1.7, 1.5) };
+      o = { i, x: s[0], z: s[1], y: E.W.height(...s), T: u / 5 + E.m(4, 0.22, 0.05) + (E.yk ? 0.4 : 0), t: 0, r: E.m(2.2, 1.4, 1.35) };
     d.son = [d.son?.[1], s];
     if (!E.hizli) {
       o.g = E.parilti(ISIK[i].c, 2.4, o.x, 40, o.z);
@@ -123,7 +123,7 @@ sinavEkle('son', {
       n = E.nokta;
     // sis bulutları usulca gezer
     for (const q of d.Q) {
-      q.f += dt * E.m(0.35, 0.55, 0.65);
+      q.f += dt * E.m(0.35, 0.68, 0.78);
       q.x = q.X + S(q.f) * 5;
       q.z = q.Z + S(q.f * 1.7 + q.a) * 4;
       if (q.bek > 0) q.bek -= dt;
@@ -132,7 +132,7 @@ sinavEkle('son', {
         d.yavas = 1.1;
         E.yanlisYap();
         E.soyle('Sis!', 'k');
-        E.hasar(E.m(0.08, 0.28, 0.3), 'Sis umudunu soldurdu. Bulutların çevresinden dolaş.');
+        E.hasar(E.m(0.08, 0.32, 0.35), 'Sis umudunu soldurdu. Bulutların çevresinden dolaş.');
         if (!E.on) return;
       }
     }
@@ -197,7 +197,7 @@ sinavEkle('son', {
     }
     if (d.al === 2 && !d.git) {
       d.git = 1;
-      d.kal = E.m(22, 10, 9);
+      d.kal = E.m(22, 7.5, 7.2);
       E.soyle('Kuleye götür!', 'u');
     }
   },

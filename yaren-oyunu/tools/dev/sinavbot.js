@@ -283,7 +283,7 @@
       bs = -1e9;
     for (let i = -1; i < 12; i++) {
       const a = (i / 12) * 2 * PI,
-        v = i < 0 ? 0 : 4.2,
+        v = i < 0 ? 0 : Math.min(4.2, Math.max(0.7, hyp(h[0] - p.x, h[1] - p.z) / 0.8)), // hedefin ötesine bakmasın
         x1 = p.x + S(a) * v * 0.35,
         z1 = p.z + C(a) * v * 0.35,
         x2 = p.x + S(a) * v * 0.8,
@@ -694,6 +694,7 @@
     for (let i = 0; i < n; i++) {
       const E = new Sinav(t, { hizli: 1, zor: o.zor ?? 1, kay: { k: 0 }, yar: o.yar ? { sp: 'x' } : null, tohum: (o.tohum || 1) * 977 + i * 31 });
       E.once = { x: p0.x, z: p0.z, ry };
+      E.kenaraAl();
       t.kur(E);
       let den = 1;
       const P = { ...PROF[prof] };

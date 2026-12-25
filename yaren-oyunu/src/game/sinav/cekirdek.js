@@ -13,6 +13,7 @@ import { eklenti, olay } from '../eklenti.js';
 import { btn, h, icon, pic, root, tap } from '../../ui/dom.js';
 import { IN, cine, closeDialog, fade, itemToast, say } from '../../ui/hud.js';
 import { music, muzikVar, sesVar, sfx } from '../../audio.js';
+import { hunerler } from '../huner.js';
 import { Arac } from './arac.js';
 import { acik, yolBul, yolda } from './yol.js';
 const hyp = Math.hypot,
@@ -455,6 +456,7 @@ export class Sinav extends Arac {
   kur() {
     const W = this.W;
     this.once = { x: F.p.x, z: F.p.z, ry: F.ry, lit: W.lit, d: F.cam.d, pitch: F.cam.pitch, yaw: F.cam.yaw, saat: GUN.h };
+    this.kenaraAl();
     if (!this.hizli) {
       if (W.lit && !this.t.hafif) {
         W.wave = null;
@@ -854,5 +856,5 @@ eklenti({
 export const TAS = { konus: null };
 const tasKonus = t => TAS.konus(t);
 window.__sinavDur = () => AKT?.duraklat();
-window.__sinavlar = { Sinav, SINAV, kayit: sinavKayit, yolBul, acik };
+window.__sinavlar = { Sinav, SINAV, kayit: sinavKayit, yolBul, acik, hunerler };
 export { ELEM, kis };

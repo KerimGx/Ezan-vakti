@@ -133,7 +133,7 @@ sinavEkle('f_kale', {
       }
     }
     d.G = GOZ[n].map((g, i) => {
-      const o = { ...g, v: g.v * E.m(0.72, 1, 1.18), q: i * 1.7 + E.rnd() * 3, R: E.m(6, 8, 8.8) * (E.yk ? 0.82 : 1), A: E.m(0.32, 0.43, 0.48), gor: 0 };
+      const o = { ...g, v: g.v * E.m(0.72, 1.15, 1.2), q: i * 1.7 + E.rnd() * 3, R: E.m(6, 8.8, 9) * (E.yk ? 0.82 : 1), A: E.m(0.32, 0.455, 0.48), gor: 0 };
       if (!E.hizli) {
         o.m = E.kisi('golge', 0, 0);
         o.m.scale.setScalar(1.15);
@@ -188,7 +188,7 @@ sinavEkle('f_kale', {
         // gören gözcü duraksar
         g.gor = Math.min(1, g.gor + dt * 3);
         gor = Math.max(gor, v);
-        g.q += dt * E.m(0.9, 0.45, 0.25);
+        g.q += dt * E.m(0.9, 0.35, 0.25);
       } else {
         g.gor = Math.max(0, g.gor - dt * 1.5);
         g.q += dt;
@@ -201,12 +201,12 @@ sinavEkle('f_kale', {
         E.soyle('Görüldün!', 'k');
         E.vur();
       }
-      E.can -= gor * E.m(0.28, 0.62, 0.74) * dt;
+      E.can -= gor * E.m(0.28, 0.68, 0.74) * dt;
       if (E.can <= 0) {
         E.can = 0;
         return E.yenil('Gözcünün bakışı ışığını emdi. Sütunun ardında bekle, sırtını dönünce geç.');
       }
-    } else if (E.can < 1) E.can = Math.min(1, E.can + dt * E.m(0.08, 0.035, 0.025));
+    } else if (E.can < 1) E.can = Math.min(1, E.can + dt * E.m(0.08, 0.03, 0.025));
     d.g0 = gor;
     if (!d.an && hyp(d.h[0] - p.x, d.h[1] - p.z) < 1.7) {
       d.an = true;
@@ -219,7 +219,7 @@ sinavEkle('f_kale', {
     E.tus(yak ? 'Çöz' : null, 'el');
     E.vk = yak && E.basili ? 0 : 1;
     if (yak && E.basili) {
-      m.k += dt / E.m(1.6, 3.3, 3.8);
+      m.k += dt / E.m(1.6, 3.6, 3.9);
       E.sayac = Math.round(Math.min(1, m.k) * 100) + '%';
       if (!(d.ses > E.zaman)) {
         d.ses = E.zaman + 0.35;
