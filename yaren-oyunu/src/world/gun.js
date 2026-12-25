@@ -161,6 +161,10 @@ export function gunUygula(W, h = GUN.h) {
     const e = 0.2 + 0.32 * Math.sin((((h + 24 - 19.95) % 24) / 9.5) * Math.PI);
     ay4.set((yon.x / yt) * Math.cos(e), Math.sin(e), (yon.z / yt) * Math.cos(e), g * (1 - K) * (1 - S * 0.5));
   } else ay4.w = 0;
+  const dk = U.uDisk.value;
+  if (ay4.w > 0.05) dk.set(ay4.x, ay4.y, ay4.z, ay4.w * 1.5);
+  else if (gun.w > 0.02) dk.set(gun.x, Math.max(0.03, gun.y), gun.z, gun.w * (0.75 + 0.9 * a));
+  else dk.set(yon.x, yon.y, yon.z, 0.5 * (1 - K));
   u.uEvre.value = GUN.evre ?? 0.5;
   u.uKusak.value = GH.x * (1 - g);
 }

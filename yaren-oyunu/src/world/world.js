@@ -6,7 +6,7 @@ import { ZONES, ARENAS, suArena } from './zones.js';
 import * as P from './props.js';
 import { rng, Geo, ss, lerp } from './kit.js';
 import { PLACES } from '../data/places.js';
-import { glowSprite } from '../gfx/fx.js';
+import { Isiltilar } from '../gfx/fx.js';
 import { GUN, gunUygula, gunK } from './gun.js';
 import { temasKur, haleKur } from './temas.js';
 import { havaKare, HAVA } from './hava.js';
@@ -187,6 +187,7 @@ export class World {
     SM = SM || statMat();
     this.odak = new THREE.Vector3();
     this.isik = [];
+    this.isilti = new Isiltilar();
     this.izg = [];
     this.id = id;
     this.arena = arena;
@@ -243,7 +244,7 @@ export class World {
       this.towerLamp = new THREE.Mesh(L, toon({ attr: 'acol' }));
       this.towerLamp.position.set(t.x, this.towerY, t.z);
       this.scene.add(this.towerLamp);
-      this.towerGlow = glowSprite('#ffd98a', 9);
+      this.towerGlow = this.isilti.ekle('#ffd98a', 9);
       this.towerGlow.position.copy(this.towerLamp.position);
       this.scene.add(this.towerGlow);
       this.beam = new THREE.Mesh(
@@ -282,7 +283,7 @@ export class World {
       );
       fl.position.set(Z.shrine.x, y + 1.46, Z.shrine.z);
       this.scene.add(fl);
-      const gl = glowSprite('#ffc46a', 3.4);
+      const gl = this.isilti.ekle('#ffc46a', 3.4);
       gl.position.set(Z.shrine.x, y + 1.72, Z.shrine.z);
       this.scene.add(gl);
       this.anim.push(t => {
@@ -330,11 +331,21 @@ export class World {
   damga() {
     const k = a => a.map(o => ({ o, d: { ...o } })),
       dizi = Object.entries(this).filter(([a, v]) => Array.isArray(v) && !['izg', 'cols', 'boxes', 'anim'].includes(a));
-    this.ilk = { cocuk: [...this.scene.children], anim: this.anim.length, cols: k(this.cols), boxes: k(this.boxes), dizi: dizi.map(([, v]) => [v, [...v]]), ad: null };
+    this.ilk = {
+      cocuk: [...this.scene.children],
+      anim: this.anim.length,
+      isil: this.isilti.L.length,
+      cols: k(this.cols),
+      boxes: k(this.boxes),
+      dizi: dizi.map(([, v]) => [v, [...v]]),
+      ad: null,
+    };
     this.ilk.ad = Object.fromEntries(Object.entries(this).filter(([a]) => !['ilk', 'izg'].includes(a)));
   }
   /** çizimden önce: uzaktaki hücrelerin küçük eşyası atlanır, çim yaması bakılan yöne kayar */
   ayikla(cam) {
+    if (this.isilti.ag.parent !== this.scene) this.scene.add(this.isilti.ag);
+    this.isilti.kare(this.scene);
     const p = cam.position,
       L = this.static.children;
     for (let i = 0; i < L.length; i++) {
@@ -375,7 +386,7 @@ export class World {
   }
   /** ateş ya da kandil parıltısı */
   glow(x, y, z, c = '#ffb04a', s = 2.4, k = 1) {
-    const g = glowSprite(c, s);
+    const g = this.isilti.ekle(c, s);
     g.position.set(x, y, z);
     this.scene.add(g);
     if (this.baker) this.isik.push([x, y - (this.Z.indoor ? 0 : this.T.h(x, z)), z, c, (s / 2.4) * k]);
@@ -890,6 +901,7 @@ export class World {
       }
     }
     for (const [v, k] of I.dizi) v.splice(0, v.length, ...k);
+    this.isilti.L.length = I.isil;
     for (const k of Object.keys(this)) if (!(k in I.ad) && k !== 'ilk') delete this[k];
     Object.assign(this, I.ad);
     this.izg = [];

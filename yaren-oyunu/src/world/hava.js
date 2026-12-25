@@ -46,6 +46,7 @@ let simsek = 0,
   sira = 9,
   Y = null,
   bagli = null,
+  isindi = 0,
   son = '';
 const ADET = [240, 420, 700, 1000];
 /** yağmur çizgileri, yerde sıçrayan damlalar, kar taneleri ve esinti çizgileri: her biri tek çizim */
@@ -177,7 +178,9 @@ export function havaKare(W, dt, t, odak, cam, sv = 2) {
   } else u.w = 0;
   // --- yağış ağları yalnız gerektiğinde sahnededir ---
   const var_ = !kapali && (D[2] > 0.01 || D[3] > 0.01 || D[6] > 1.7);
-  if (!var_) {
+  // ilk açık bölgede bir süre gizli olarak sahnede durur: gölgelendiricileri yükleme sırasında derlensin, yağmur başlarken takılmasın
+  const isin = !kapali && isindi < 40 && ++isindi;
+  if (!var_ && !isin) {
     if (bagli) {
       for (const o of [Y.yag, Y.sic, Y.kar, Y.es]) o.removeFromParent();
       bagli = null;

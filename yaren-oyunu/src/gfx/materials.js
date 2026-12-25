@@ -33,6 +33,7 @@ export const U = {
   uGolH: { value: bosGolge() }, // gölge kapalıyken de karşılaştırmalı bir doku bağlı kalmalı; yoksa kart çizimi reddeder
   uGolM: { value: new THREE.Matrix4() },
   uGolP: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uDisk: { value: new THREE.Vector4(0, 1, 0, 1) }, // gökte görünen güneş ya da ay: yön ve parlaklık (suya düşen yol)
   uGolT: { value: new THREE.Color(0.9, 0.95, 1.08) },
   // yere değen eşyanın gölgesi (A) ve gece ışık havuzları (RGB): kuş bakışı harita; (ölçek, ışık gücü, açık)
   uTemas: { value: bosDoku() },

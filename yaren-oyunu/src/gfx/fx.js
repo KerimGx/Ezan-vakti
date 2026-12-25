@@ -188,3 +188,87 @@ export function glowSprite(color, s, kind = 'glow') {
   p.renderOrder = 6;
   return p;
 }
+
+/** Işıltılar: bir bölgenin bütün kandil, ateş ve buhar parıltıları tek çizimde. ekle() Sprite gibi kullanılan bir vekil döndürür:
+ *  position, scale, visible, material.opacity, material.color, material.blending (1: buhar gibi örten, 2: ışık gibi eklenen) */
+export class Isiltilar {
+  constructor() {
+    this.L = [];
+    this.kur(24);
+  }
+  kur(n) {
+    const g = new THREE.InstancedBufferGeometry(),
+      q = [
+        [-0.5, -0.5],
+        [0.5, -0.5],
+        [0.5, 0.5],
+        [-0.5, 0.5],
+      ];
+    g.setAttribute('position', new THREE.Float32BufferAttribute(q.map(([x, y]) => [x, y, 0]).flat(), 3));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    this.y = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
+    this.c = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
+    g.setAttribute('yer', this.y);
+    g.setAttribute('renk', this.c);
+    g.instanceCount = 0;
+    this.n = n;
+    if (this.ag) {
+      this.ag.geometry.dispose();
+      this.ag.geometry = g;
+      return;
+    }
+    this.ag = new THREE.Mesh(
+      g,
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.OneFactor,
+        blendDst: THREE.OneMinusSrcAlphaFactor,
+        uniforms: { t: { value: tex('glow') } },
+        vertexShader:
+          'attribute vec4 yer,renk; varying vec2 u; varying vec4 c; void main(){ u=position.xy+.5; c=renk; vec4 v=viewMatrix*vec4(yer.xyz,1.); v.xy+=position.xy*yer.w; gl_Position=projectionMatrix*v; }',
+        fragmentShader:
+          'uniform sampler2D t; varying vec2 u; varying vec4 c; void main(){ vec4 m=texture2D(t,u); float a=m.a*abs(c.a); gl_FragColor=vec4(linearToOutputTexel(vec4(m.rgb*c.rgb,1.)).rgb*a,c.a<0.?a:0.); }',
+      }),
+    );
+    this.ag.frustumCulled = false;
+    this.ag.renderOrder = 6;
+    this.ag.matrixAutoUpdate = false;
+  }
+  ekle(renk, s) {
+    const o = new THREE.Object3D();
+    o.scale.setScalar(s);
+    o.material = { opacity: 1, color: new THREE.Color(renk), blending: THREE.AdditiveBlending, dispose() {} };
+    this.L.push(o);
+    return o;
+  }
+  /** her çizimden önce: görünenler sıraya yazılır */
+  kare(sahne) {
+    const L = this.L;
+    if (L.length > this.n) this.kur(L.length + 16);
+    const y = this.y.array,
+      c = this.c.array;
+    let n = 0;
+    for (const o of L) {
+      const m = o.material;
+      if (!(m.opacity > 0.004) || !o.visible) continue;
+      let p = o.parent;
+      while (p && p !== sahne && p.visible) p = p.parent;
+      if (p !== sahne) continue;
+      const e = o.matrixWorld.elements,
+        i = n++ * 4;
+      y[i] = e[12];
+      y[i + 1] = e[13];
+      y[i + 2] = e[14];
+      y[i + 3] = Math.sqrt(e[0] * e[0] + e[1] * e[1] + e[2] * e[2]);
+      c[i] = m.color.r;
+      c[i + 1] = m.color.g;
+      c[i + 2] = m.color.b;
+      c[i + 3] = m.blending === THREE.NormalBlending ? -m.opacity : m.opacity;
+    }
+    this.ag.visible = n > 0;
+    this.ag.geometry.instanceCount = n;
+    this.y.needsUpdate = this.c.needsUpdate = n > 0;
+  }
+}

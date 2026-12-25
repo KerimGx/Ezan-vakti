@@ -1,6 +1,7 @@
-// Hafif kalitede gölge haritası yokken canlıların ayağı yere bassın: altlarına yumuşak koyu lekeler, hepsi tek çizim.
+// Canlıların yere izi: hafif kalitede (gölge haritası yokken) altlarına yumuşak koyu lekeler, hepsi tek çizim; her kalitede ezdikleri çimin yeri.
 import * as THREE from 'three';
 import { KARE } from './kare.js';
+import { U } from './materials.js';
 const N = 40;
 let M = null;
 const kur = () => {
@@ -51,4 +52,39 @@ export function lekeKare(W, ac) {
   }
   M.count = n;
   M.instanceMatrix.needsUpdate = true;
+}
+/** çimi ezenler: kahramana en yakın üç canlının yeri çim gölgelendiricisine gider (kahramanınki ayrıca bilinir) */
+export function izKare(W) {
+  const P = U.uPlayer.value,
+    Z = U.uIz.value;
+  let a = 81,
+    b = 81,
+    c = 81;
+  Z[0].z = Z[1].z = Z[2].z = 0;
+  if (W.Z.indoor) return;
+  for (const o of W.scene.children) {
+    if (!o.body || !o.visible) continue;
+    const p = o.position,
+      dx = p.x - P.x,
+      dz = p.z - P.z,
+      d = dx * dx + dz * dz;
+    if (d >= c || d < 0.01) continue;
+    const r = Math.min(1.7, o.radius * o.scale.x * 1.3 + 0.3);
+    if (d < a) {
+      c = b;
+      b = a;
+      a = d;
+      Z[2].copy(Z[1]);
+      Z[1].copy(Z[0]);
+      Z[0].set(p.x, p.z, r, 0);
+    } else if (d < b) {
+      c = b;
+      b = d;
+      Z[2].copy(Z[1]);
+      Z[1].set(p.x, p.z, r, 0);
+    } else {
+      c = d;
+      Z[2].set(p.x, p.z, r, 0);
+    }
+  }
 }

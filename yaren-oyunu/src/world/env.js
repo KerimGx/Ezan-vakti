@@ -470,7 +470,7 @@ export function makeWater(T, w, size) {
       uEm: { value: w.em || 0 },
     },
     vertexShader: 'varying vec3 vWP; void main(){ vec4 p=modelMatrix*vec4(position,1.); vWP=p.xyz; gl_Position=projectionMatrix*viewMatrix*p; }',
-    fragmentShader: `${glCommon} ${glGolge} ${glTemas} varying vec3 vWP; uniform sampler2D uH; uniform vec2 uGP; uniform vec3 uA,uB,uFoam; uniform float uEm,uWind;
+    fragmentShader: `${glCommon} ${glGolge} ${glTemas} varying vec3 vWP; uniform sampler2D uH; uniform vec2 uGP; uniform vec3 uA,uB,uFoam; uniform vec4 uDisk; uniform float uEm,uWind;
     void main(){ vec2 p=vWP.xz, uv=(p+uGP.y+.5)/uGP.x; float inb=step(0.,uv.x)*step(uv.x,1.)*step(0.,uv.y)*step(uv.y,1.); float dep=mix(6.,vWP.y-texture2D(uH,clamp(uv,0.,1.)).x,inb);
       vec3 V=cameraPosition-vWP; float uz=length(V); V/=uz;
       vec4 a=texture2D(uGur,p*.045+vec2(uTime*.011,uTime*.006)), b=texture2D(uGur,p*.1-vec2(uTime*.013,-uTime*.017)), ince=texture2D(uGur,p*.33+vec2(uTime*.03,-uTime*.022));
@@ -482,11 +482,11 @@ export function makeWater(T, w, size) {
       vec3 c=mix(uA,uB,1.-exp(-max(dep,0.)*.85)); c=mix(c,uB*.72,smoothstep(3.,7.,dep)*.45); c*=(.5+.5*uSunCol)*mix(.72,1.,gl); c*=mix(1.,.62,uGece);
       /* dipte oynaşan ışık ağı */
       float ag=abs(a.g+b.g-1.); c+=uA*uSunCol*smoothstep(.09,.0,ag)*.34*smoothstep(2.4,.15,dep)*gl;
-      vec3 R=reflect(-V,N); R.y=abs(R.y); vec3 yns=gokYansi(R); yns=mix(yns,yns*1.12+.03,smoothstep(.55,.8,texture2D(uGur,R.xz/(R.y+.3)*.09).r));
+      vec3 R=reflect(-V,N); R.y=abs(R.y); vec3 yns=mix(gokYansi(R),uFogB,smoothstep(.45,.0,R.y)*.65); yns=mix(yns,yns*1.12+.03,smoothstep(.55,.8,texture2D(uGur,R.xz/(R.y+.3)*.09).r));
       c=mix(c,yns,clamp(fr*.8,0.,.78));
       /* güneşin ya da ayın su üstündeki yolu ve tek tek parıltılar */
-      vec3 H=normalize(V+uSun); float nh=max(dot(N,H),0.); c+=uSunCol*(pow(nh,240.)*2.2+pow(nh,40.)*.16)*gl;
-      float pr=step(.9,texture2D(uGur,p*.61+vec2(uTime*.021,uTime*.013)).a*texture2D(uGur,p*.47-vec2(uTime*.017,uTime*.024)).a*1.55)*pow(nh,9.)*yak; c+=uSunCol*pr*1.5*gl;
+      vec3 H=normalize(V+uDisk.xyz); float nh=max(dot(N,H),0.); c+=uSunCol*(pow(nh,240.)*2.2+pow(nh,40.)*.2)*gl*uDisk.w;
+      float pr=step(.9,texture2D(uGur,p*.61+vec2(uTime*.021,uTime*.013)).a*texture2D(uGur,p*.47-vec2(uTime*.017,uTime*.024)).a*1.55)*pow(nh,9.)*yak; c+=uSunCol*pr*1.5*gl*min(uDisk.w,1.);
       /* kıyı köpüğü: ince kenar, kıyıya yürüyen iki dalga, kopuk benekler */
       float kp=ince.r*.6+b.r*.4, w1=fract(uTime*.11+a.r*.35-dep*.9), dl=smoothstep(.0,.06,w1)*smoothstep(.34,.08,w1)*smoothstep(1.05,.12,dep);
       float fo=smoothstep(.2,.05,dep+(kp-.5)*.24)+dl*smoothstep(.36,.6,kp)*.85;
