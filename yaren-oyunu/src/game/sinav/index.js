@@ -10,6 +10,7 @@ import './liman.js';
 import './orman.js';
 import './bozkir.js';
 import './ada.js';
+import './derin.js';
 import './tas.js';
 export * from './cekirdek.js';
 export { hazirlik } from './hazirlik.js';

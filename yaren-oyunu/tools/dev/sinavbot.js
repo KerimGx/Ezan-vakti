@@ -432,6 +432,121 @@
       }
     } else git(E, y.x + S(E.zaman) * 0.1, y.z, 1.2, P.hiz);
   };
+  BOT.f_derin = (E, P) => {
+    const d = E.d,
+      sP = d.sP,
+      p = d.p,
+      k = d.K.find(k => !k.gec);
+    let w = 0.42,
+      hp = p - 0.03;
+    // taş: karşı şeride kaç
+    const T = d.T.filter(o => !o.vur && o.p < p + 0.012 && p - o.p < 0.1).sort((a, b) => b.p - a.p)[0];
+    if (T) {
+      if (P.T !== T) {
+        P.T = T;
+        P.Tt = E.zaman + P.tep * 1.4;
+        P.Tk = r() < P.hata * 1.2;
+      }
+      if (E.zaman > P.Tt && !P.Tk) w = T.w > 0.4 ? 0.17 : 0.64;
+    }
+    if (k) {
+      const u = (p - k.p) * 6.283 * (9 + 6.5 * (p + 0.42)); // kapıya metre
+      if (k.tur === 't') {
+        if (P.k !== k) {
+          P.k = k;
+          P.pay = 0.1 + g() * P.sap * 1.6 + P.tep * 0.5;
+        }
+        const s = (u + 1.2) / 4.7;
+        const gec = k.k < 0.4 && k.kal > s + P.pay - 0.12;
+        if (gec !== P.g0) {
+          P.g0 = gec;
+          P.gt = E.zaman + (gec ? P.tep * 0.45 : 0.05);
+        }
+        const gir = E.zaman > P.gt ? gec : !gec;
+        if (!gir && u < 2.6) {
+          if (E.basili) bas(E, 0);
+          return void (T && w !== 0.42 ? git(E, sP(p, w)[0], sP(p, w)[1], 0.2, 1) : dur());
+        }
+      } else {
+        const c = hyp(k.cx - E.p.x, k.cz - E.p.z);
+        if (P.c !== k) {
+          P.c = k;
+          P.kos = 0;
+        }
+        if (P.kos && k.ac < 0.35 && u > 1) P.kos = 0;
+        if (!P.kos) {
+          if (k.ac >= 1) {
+            P.kt = P.kt || E.zaman + P.tep * 0.8;
+            if (E.zaman > P.kt) {
+              P.kos = 1;
+              P.kt = 0;
+              bas(E, 0);
+            }
+            return dur();
+          }
+          P.kt = 0;
+          if (c < 1.25) {
+            bas(E, 1);
+            return dur();
+          }
+          if (E.basili) bas(E, 0);
+          if (u < 9 && !(T && w !== 0.42 && c > 3)) return void git(E, k.cx, k.cz, 0.5, P.hiz);
+        }
+      }
+    }
+    if (E.basili) bas(E, 0);
+    git(E, sP(hp, w)[0], sP(hp, w)[1], 0.2, P.hiz);
+  };
+  BOT.f_yayla = (E, P) => {
+    const d = E.d,
+      p = E.p;
+    if (E.basili) bas(E, 0);
+    if (d.n === 1) {
+      // gecikmeli denge
+      P.H = P.H || [];
+      P.H.push([d.a, d.v]);
+      const g0 = Math.round((P.tep * 0.42 + 0.04) * 30),
+        [a, v] = P.H[Math.max(0, P.H.length - 1 - g0)];
+      if (P.H.length > 60) P.H.shift();
+      if (!(P.nt > E.zaman)) {
+        P.nt = E.zaman + 0.4;
+        P.no = g() * P.sap * 1.6;
+        P.dl = r() < P.hata * 0.7 ? E.zaman + 0.5 : 0; // dalgınlık
+      }
+      IN.y = 0;
+      IN.x = P.dl > E.zaman ? 0 : Math.max(-1, Math.min(1, -(a * 3.2 + v * 1.1) + P.no));
+      if (Math.abs(IN.x) < 0.13) IN.x = 0;
+      return;
+    }
+    P.H = null;
+    const L = d.K.filter(k => !k.ic);
+    if (!L.length) return dur();
+    if (!L.includes(P.k) || E.zaman > (P.kt || 0)) {
+      P.kt = E.zaman + 5;
+      P.k = L.map(k => [k, hyp(k.x - p.x, k.z - p.z) * 0.6 + hyp(k.x - d.f[0], k.z - d.f[1])]).sort((a, b) => a[1] - b[1])[0][0];
+      P.bk = E.zaman + P.tep;
+    }
+    if (E.zaman < P.bk) return dur();
+    const k = P.k,
+      a = Math.atan2(k.x - d.f[0], k.z - d.f[1]),
+      ou = hyp(k.x - d.o[0], k.z - d.o[1]);
+    // kenara sıkışan: ıslık
+    if (ou > 9.6 && !d.is && hyp(k.x - p.x, k.z - p.z) < 7) bas(E, 1);
+    if (!(P.nt > E.zaman)) {
+      P.nt = E.zaman + 0.5;
+      P.no = g() * P.sap * 2.2;
+    }
+    const hx = k.x + S(a + P.no) * 1.9,
+      hz = k.z + C(a + P.no) * 1.9,
+      b = Math.atan2(p.x - k.x, p.z - k.z),
+      f = fark(b, a);
+    // önünde kalmışsa çevresinden dolan
+    if (Math.abs(f) > 1) {
+      const y = a + f - Math.sign(f) * 0.75;
+      return void git(E, k.x + S(y) * 3.9, k.z + C(y) * 3.9, 0.2, P.hiz);
+    }
+    git(E, hx, hz, 0.15, P.hiz);
+  };
   // ---- hazırlık adımları ----
   BOT.h_mesale = (E, P) => {
     const d = E.d;
