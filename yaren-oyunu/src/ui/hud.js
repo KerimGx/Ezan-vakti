@@ -21,10 +21,21 @@ export const toastSil = () => {
   TB?.replaceChildren();
   document.querySelectorAll('.zone').forEach(b => b.remove());
 };
+/** bildirimler görev kartının ve bölge adının altından başlar */
+const bildirimYeri = () => {
+  if (!TB || !TB.isConnected) return;
+  let t = 0;
+  for (const e of document.querySelectorAll('.hud:not(.hide) .quest, .zone:not(.oda)')) {
+    if (e.classList.contains('zone')) t = Math.max(t, e.offsetTop + e.offsetHeight + 8);
+    else if (e.offsetHeight) t = Math.max(t, e.getBoundingClientRect().bottom + 5);
+  }
+  TB.style.top = t ? Math.round(Math.min(t, innerHeight * 0.62)) + 'px' : '';
+};
 export function toast(t, ic, s = 'esya') {
   if (!TB || !TB.isConnected) root().append((TB = h('div', 'toasts')));
   const e = h('div', 'toast', ic, h('span', '', t));
   TB.append(e);
+  bildirimYeri();
   s && sfx(s);
   setTimeout(() => e.remove(), 2800);
 }
@@ -33,7 +44,11 @@ export function banner(a, b, oda) {
   for (const x of document.querySelectorAll('.zone')) x.remove();
   const e = h('div', oda ? 'zone oda' : 'zone', h('h1', '', a), h('p', '', b));
   root().append(e);
-  setTimeout(() => e.remove(), 3600);
+  bildirimYeri();
+  setTimeout(() => {
+    e.remove();
+    bildirimYeri();
+  }, 3600);
 }
 // ---- girdi ----
 export const IN = { x: 0, y: 0, yaw: 0, pitch: 0, on: false, drag: 0, act: false };
@@ -84,6 +99,8 @@ export class Hud {
       this.act,
     );
     this.pad = h('div', 'pad touch');
+    // kart bir satır uzayınca ekrandaki bildirim de aşağı kayar
+    if (window.ResizeObserver) new ResizeObserver(() => TB?.childElementCount && bildirimYeri()).observe(this.q);
     root().append(this.pad, this.el);
     this.home();
     this.input();
@@ -282,6 +299,7 @@ export class Hud {
   visible(v) {
     this.el.classList.remove('yuruyor');
     this.el.classList.toggle('hide', !v);
+    if (TB?.childElementCount) bildirimYeri();
     this.pad.classList.toggle('hide', !v);
     if (!v) this.stop();
     else if (this.qb) {
