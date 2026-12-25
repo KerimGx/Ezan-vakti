@@ -85,7 +85,7 @@ export const suYakin = F => {
   }
   return suYakin.v;
 };
-const kayikKur = (F, x, z, ry, c) => {
+export const kayikKur = (F, x, z, ry, c) => {
   const W = F.W,
     g = new THREE.Group(),
     m = W.mesh(sandal(c || '#3f8fc0'), 0, 0, 0),
@@ -102,7 +102,7 @@ const kayikKur = (F, x, z, ry, c) => {
   return b;
 };
 /** kürek hareketi: q 0..1 çekiş evresi (duruş kurek ile aynı), v güç */
-const kurekler = (b, q, v) => {
+export const kurekler = (b, q, v) => {
   const y = x => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x)),
     a = (p, r) => y((q - p) / (r - p)),
     cek = (a(0.04, 0.46) - a(0.56, 1)) * v,

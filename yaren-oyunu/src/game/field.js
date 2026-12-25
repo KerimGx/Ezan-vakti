@@ -78,9 +78,10 @@ export const F = {
     const Z = ZONES[zone],
       ic = !!Z.indoor,
       kp = typeof at === 'string' && (at === 'in' || at.startsWith('r_'));
-    S.zone = zone;
+    /* geçici bölge (iki kişilik etkinlik): kayıttaki yer değişmez */ this.gecici = !!o.gecici;
+    if (!o.gecici) S.zone = zone;
     this.zone = zone;
-    const W = (this.W = World.al(zone, { lit: ic ? true : zone === 'koy' ? !!fl('son') || !!o.lit : !!Z.aydin || !!fl(Z.lit) }));
+    const W = (this.W = World.al(zone, { lit: ic ? true : zone === 'koy' ? !!fl('son') || !!o.lit : !!Z.aydin || !!fl(Z.lit) || !!o.lit }));
     const sc = W.scene;
     this.fx = W.fx = new Particles(sc);
     const e = typeof at === 'string' ? Z.entry[at] : at || Z.spawn;
@@ -168,10 +169,12 @@ export const F = {
       });
     this.hud.refresh();
     this.refresh();
-    const once = this.sonBolge;
-    this.sonBolge = zone;
-    set('v_' + zone);
-    olay('bolge', { z: zone, once });
+    if (!o.gecici) {
+      const once = this.sonBolge;
+      this.sonBolge = zone;
+      set('v_' + zone);
+      olay('bolge', { z: zone, once });
+    }
     this.muzik(1);
     trimModels(ic ? 30 : 44);
     G.r.compile?.(sc, G.cam);
@@ -336,7 +339,7 @@ export const F = {
   },
   save() {
     const p = this.kiyi || this.p; // sudayken son basılan kıyı
-    S.pos = { x: +p.x.toFixed(2), z: +p.z.toFixed(2), ry: +this.ry.toFixed(2) };
+    if (!this.gecici) S.pos = { x: +p.x.toFixed(2), z: +p.z.toFixed(2), ry: +this.ry.toFixed(2) };
     save();
   },
   // ---------- etkileşim ----------
@@ -359,6 +362,7 @@ export const F = {
     f();
   },
   nearest() {
+    if (G.ark?.et) return G.ark.et.yakin();
     let b = null,
       bd = 9;
     const px = this.p.x + Math.sin(this.ry) * 0.5,
@@ -411,7 +415,8 @@ export const F = {
   action() {
     const a = this.near;
     if (!a || this.busy) return;
-    if (a.ark) G.ark.panel();
+    if (a.et) a.et();
+    else if (a.ark) G.ark.panel();
     else if (a.ek?.hizli) a.ek.hizli(this.A);
     else if (a.ek)
       this.run(async () => {
@@ -649,6 +654,7 @@ export const F = {
       );
   },
   menu(t) {
+    if (G.ark?.et) return void G.ark.et.cikSor();
     if (this.busy) return;
     this.busy++;
     G.paused = true;

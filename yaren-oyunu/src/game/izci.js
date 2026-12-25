@@ -30,7 +30,7 @@ export const Izci = {
     this.yollar = null;
     this.ob = umreAdim() || objective();
     const o = (this.adim = this.etkin());
-    this.yon = this.yonBul(o);
+    this.yon = G.ark?.et ? null : this.yonBul(o); // iki kişilik etkinlikte görev gösterilmez
     her('yenile', this);
     this.hud?.quest(o);
     this.hud?.refresh();
