@@ -65,6 +65,7 @@ export function birlikteSayfa(A, ac) {
     h(
       'div',
       'brb',
+      btn('soft sm', 'Geri', () => ac(null), 'geri'),
       h('h2', '', 'Birlikte'),
       dostRozet(() => ac('dost')),
     ),
@@ -82,11 +83,6 @@ export function birlikteSayfa(A, ac) {
         b.style.setProperty('--c', e.renk);
         return tap(b, () => ac(k));
       }),
-    ),
-    h(
-      'div',
-      'row',
-      btn('soft sm', 'Geri', () => ac(null), 'geri'),
     ),
   ];
 }

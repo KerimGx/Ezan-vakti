@@ -147,7 +147,7 @@ export function panelAc(A) {
           'div',
           'arkg',
           kutucuk('duel', 'Düello', o.gal || o.mag ? `Sen ${o.gal || 0} · ${e.ad} ${o.mag || 0}` : 'Birbirinizle savaşın', () => ac('duel'), 'kr'),
-          kutucuk('golge', 'Sis Nöbeti', 'İkili savaş, üç dalga', () => ac('nobet'), 'mr'),
+          kutucuk('golge', 'Sis Nöbeti', `Bu hafta: ${KURAL[haftaKural()].ad}`, () => ac('nobet'), 'mr'),
           kutucuk('pusula', 'Yanına git', e.zone ? ZONES[e.zone].name : '...', () => A.git()),
           kutucuk('el', 'Yanıma çağır', 'Ona haber gönder', () => {
             A.cagir();
