@@ -1,0 +1,6 @@
+// Hızlı doğrulama: görevler oynanabiliyor mu, kayıt/yükleme sağlam mı, yapay zekâ maçları çökmeden bitiyor mu
+import { build } from 'esbuild'; import { execFile } from 'node:child_process'; import os from 'node:os'; import path from 'node:path';
+const out = path.join(os.tmpdir(), 'cihangir-test'); await build({ entryPoints: ['tools/missiontest.ts', 'tools/simtest.ts'], bundle: true, platform: 'node', format: 'cjs', outExtension: { '.js': '.cjs' }, outdir: out, logLevel: 'error' });
+const jobs = ['egitim', 'otuken', 'lindisfarne', 'agincourt', 'okehazama', 'surlar', 'fetih'].map(m => ['missiontest', m, '14', '1']).concat([['simtest', 'osm', 'gok', 'nehir', 'anadolu', '1', '12'], ['simtest', 'vik', 'jap', 'gol', 'kuzey', '2', '12'], ['simtest', 'biz', 'ing', 'gecit', 'col', '3', '12']]);
+let bad = 0; const one = ([f, ...a]) => new Promise(r => execFile(process.execPath, [path.join(out, f + '.cjs'), ...a], { timeout: 120000 }, (e, so, se) => { const last = so.trim().split('\n').pop(); if (e) bad++; console.log(e ? '✗' : '✓', a.join(' '), '|', e ? (se || e.message).slice(0, 400) : last.slice(0, 150)); r(); }));
+const q = [...jobs]; await Promise.all(Array.from({ length: Math.max(1, os.cpus().length - 1) }, async () => { while (q.length) await one(q.shift()); })); process.exit(bad ? 1 : 0);
