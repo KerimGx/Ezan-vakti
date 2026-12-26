@@ -165,7 +165,10 @@ public class Ana extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (web != null) web.onResume();
+        if (web != null) {
+            web.onResume();
+            js("window.surdur&&surdur()");
+        }
         tamEkran();
     }
 

@@ -54,11 +54,11 @@ export const Dunya = {
 
   // ---------- kamp / kaynak
   kampSv(y) { return this.S.v[y.id]?.sv || y.sv; }, kampVar(y) { return !((this.S.v[y.id]?.o || 0) > this.S.t); },
-  kayMaks(y) { return y.kay === 'e' ? 40 + y.sv * 30 : Math.round(6000 * Math.pow(y.sv, 1.4) * (y.kay === 't' ? .75 : y.kay === 'a' ? .5 : 1) / 100) * 100; },
+  kayMaks(y) { return y.kay === 'e' ? 40 + y.sv * 30 : Math.round(9000 * Math.pow(y.sv, 1.4) * (y.kay === 't' ? .75 : y.kay === 'a' ? .5 : 1) / 100) * 100; },
   kayKalan(y) { const v = this.S.v[y.id]; return v?.m === undefined || v.o && v.o <= this.S.t ? this.kayMaks(y) : v.m; }, kayVar(y) { const v = this.S.v[y.id]; return !(v?.o > this.S.t); },
   toplayan(h) { return this.S.ordu.find(o => o.durum === 'topla' && o.gorev.h === h); },
   kampOdul(sv) {
-    const o = {}, q = () => .8 + R() * .45, m = 300 * Math.pow(sv, 1.35); o.y = Math.round(m * q()); o.k = Math.round(m * q()); if (sv >= 3) o.t = Math.round(m * .45 * q()); if (sv >= 5) o.a = Math.round(m * .2 * q());
+    const o = {}, q = () => .8 + R() * .45, m = 450 * Math.pow(sv, 1.38); o.y = Math.round(m * q()); o.k = Math.round(m * q()); if (sv >= 3) o.t = Math.round(m * .45 * q()); if (sv >= 5) o.a = Math.round(m * .2 * q());
     const e = (p, id, n = 1) => { if (R() < p) o[id] = (o[id] || 0) + n; }; e(.45, sv < 8 ? 'hiz1' : 'hiz5', 1 + (R() * 2 | 0)); e(.2, sv < 10 ? 'hiz5' : 'hiz15'); e(.3, sv < 10 ? 'kitap1' : 'kitap2'); e(.16, 'anahtar1'); e(.07 + sv * .003, 'yildiz'); e(.14, sec(['demir', 'deri', 'kemik', 'abanoz']), 1 + (sv / 6 | 0)); e(.02 + sv * .001, 'anahtar2'); e(.06, 'ap50'); if (sv > 9) e(.05, 'heykel3'); e(.05, 'e', 5 + sv); return o;
   },
 
@@ -113,7 +113,7 @@ export const Dunya = {
   ev(o) { return o.sahip === 'ben' ? this.S.sehir : o.ev || this.h.yer[o.sahip.slice(1)]; },
   kapas(o) { let n = 0; for (const b of o.br) if (!b.d) n += b.n * YUK[b.t]; return Math.round(n * (1 + (o.bonus.yuk || 0) / 100)); },
   yukN(o) { let n = 0; for (const k in o.yuk) n += o.yuk[k] * (k === 'e' ? 40 : 1); return n; },
-  toplaHiz(o, y) { const b = o.bonus; return (y.kay === 'e' ? .035 : 6) * (1 + .4 * (y.sv - 1)) * (y.kay === 'a' ? .5 : y.kay === 't' ? .75 : 1) * (1 + ((b.topla || 0) + (b['topla.' + y.kay] || 0)) / 100) * (this.S.olayCarp?.topla || 1); },
+  toplaHiz(o, y) { const b = o.bonus; return (y.kay === 'e' ? .035 : 9) * (1 + .4 * (y.sv - 1)) * (y.kay === 'a' ? .5 : y.kay === 't' ? .75 : 1) * (1 + ((b.topla || 0) + (b['topla.' + y.kay] || 0)) / 100) * (this.S.olayCarp?.topla || 1); },
 
   // ---------- izciler
   izciler() { return this.S.ordu.filter(o => o.sahip === 'ben' && !o.br); },
@@ -227,7 +227,7 @@ export const Dunya = {
     if (t.bitti) return; t.bitti = 1; this.sehirEsle(t); const z = t.zay || {}, f = [0, 0, 0]; for (const a in z) for (let i = 0; i < 3; i++) f[i] += z[a][i]; this.yaraliAl(z); const s = t.saldiran || {}; for (const k of t.kum) this.kumXp(k.id, 400 * this.S.b.merkez); const od = zafer ? { e: 20 + this.S.b.merkez * 3, hiz15: 1, anahtar1: 1 } : null; if (od) { this.ver(od, true); this.sayac('savun'); }
     this.postaKoy({ tur: 'savas', zafer, savunma: 1, baslik: zafer ? 'Şehir savunuldu' : 'Şehrin yağmalandı', saldiran: s.ad, n0: Math.round(t.n0), kalan: Math.round(say(t.br.filter(b => !b.d))), hafif: Math.round(f[0]), agir: Math.round(f[1]), olu: Math.round(f[2]), kes: Math.round(t.verilen || 0), kum: t.kum.map(k => ({ id: k.id, sv: k.sv })), dbr: s.br, dn: s.n, dk: s.kum, od, kay: t.kay, x: t.x, z: t.z }); this.ol('sehirBitti', zafer, od, t.kay); this.kir = true;
   },
-  sehirDustu(t, K) { const S = this.S, p = V.korunan(S.b.depo || 0), kap = K.reduce((a, o) => a + this.kapas(o), 0), kay = {}; let top = 0; for (const k of KAY) { kay[k] = Math.max(0, S.r[k] - p * (k === 'a' ? .4 : 1)) * .25; top += kay[k]; } const f = top ? Math.min(1, kap / top) : 0; for (const k of KAY) { kay[k] = Math.round(kay[k] * f); S.r[k] -= kay[k]; } t.kay = kay; S.yan = S.t + 180; S.kalkan = Math.max(S.kalkan, S.t + 1800); this.sehirBitti(t, false); for (const o of K) this.hedefBitti(o); this.ol('kalkan'); },
+  sehirDustu(t, K) { const S = this.S, p = V.korunan(S.b.depo || 0), kap = K.reduce((a, o) => a + this.kapas(o), 0), kay = {}; let top = 0; for (const k of KAY) { kay[k] = Math.max(0, S.r[k] - p * (k === 'a' ? .4 : 1)) * .12; top += kay[k]; } const f = top ? Math.min(1, kap / top) : 0; for (const k of KAY) { kay[k] = Math.round(kay[k] * f); S.r[k] -= kay[k]; } t.kay = kay; S.yan = S.t + 180; S.kalkan = Math.max(S.kalkan, S.t + 1800); this.sehirBitti(t, false); for (const o of K) this.hedefBitti(o); this.ol('kalkan'); },
   onizle(h, kum, br, sefer) { const S = this.S, t = this.taraf(h); if (!t) return null; kum = kum.filter(Boolean); const L = this.brYaz(br); if (!L.length || !kum.length) return { p: 0, ad: '—', biz: 0, on: say(t.br) }; if (sefer) for (const b of this.ittUye(0)) L.push(...this.aiBr(b.tk, V.yuruyusKap(b.sv) * .5, kademe(b.sv))); const a = { br: L, kum: this.kumYaz(kum), bonus: this.orduBonus(kum), etki: [] }; const p = tahmin(a, t); if (!this.S.ordu.some(o => o.gorev.h === h && o.durum === 'savas')) this.T.delete(h); return { p, ad: p > .8 ? 'Çok kolay' : p > .62 ? 'Kolay' : p > .5 ? 'Dengeli' : p > .36 ? 'Zor' : 'Çok zor', biz: brGuc(L), on: Math.round(brGuc(t.br)), n: Math.round(say(t.br)) }; },
 
   // ---------- her saniye
@@ -256,7 +256,7 @@ export const Dunya = {
     const S = this.S, m = S.b.merkez; for (const b of S.bey) { const h = sinir(2, 25, Math.round(m * .95 + b.of)); if (b.sv < h && R() < .3) b.sv++; const v = S.v[b.id]; if (v?.gar && !this.T.has('y' + b.id) && S.t - (v.gt || 0) > 600) v.gar = null; }
     for (const h in S.v) { const v = S.v[h]; if (v.gar && v.sahip !== undefined && !this.T.has(h) && !this.T.has('y' + h) && S.t - (v.gt || 0) > 5400) v.gar = null; }
     // baskın
-    if (m >= 6 && S.kalkan < S.t && !S.taht && S.t - S.sonBaskin > (S.baskinAra ||= 1500 + R() * 1500) && !S.ordu.some(o => o.gorev.h === this.benH)) { S.sonBaskin = S.t; S.baskinAra = 1800 + R() * 2100; this.baskinYap(); }
+    if (m >= 6 && S.kalkan < S.t && !S.taht && S.t - S.sonBaskin > (S.baskinAra ||= 2400 + R() * 1800) && !S.ordu.some(o => o.gorev.h === this.benH)) { S.sonBaskin = S.t; S.baskinAra = 3000 + R() * 3000; this.baskinYap(); }
     // toplayana saldırı
     if (m >= 9 && R() < .035) { const o = S.ordu.find(o => o.sahip === 'ben' && o.durum === 'topla' && this.h.bolge(o.x, o.z) !== this.h.bolge(S.sehir.x, S.sehir.z)); if (o) { const b = sec(this.S.bey.filter(b => b.itt !== 0 && b.itt === Math.min(5, this.h.bolge(o.x, o.z)))); if (b && this.aiOrdu(b, { tip: 'saldir', h: o.h }, say(o.br) * (.5 + R() * .5))) this.ol('uyari', `${b.ad} toplayan ordunun üzerine geliyor!`, o.h); } }
     // ittifak yapılarına saldırı

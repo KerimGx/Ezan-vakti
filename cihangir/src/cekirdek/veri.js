@@ -30,7 +30,7 @@ export const HIZ = { piyade: 3.0, okcu: 3.2, suvari: 4.4, kusatma: 2.2 };
 export const YUK = { piyade: 10, okcu: 10, suvari: 8, kusatma: 26 };
 export const GUC = [1, 2, 3.4, 6, 10];
 export const EGIT_SN = [.55, .95, 1.7, 3, 5.2];
-export const EGIT_BED = { piyade: [[24, 24, 0, 0], [42, 42, 0, 4], [70, 70, 0, 12], [120, 120, 0, 28], [210, 210, 0, 70]], okcu: [[20, 28, 0, 0], [36, 48, 0, 4], [60, 80, 0, 12], [105, 135, 0, 28], [185, 235, 0, 70]], suvari: [[30, 18, 0, 0], [52, 32, 0, 4], [88, 52, 0, 12], [150, 90, 0, 28], [260, 160, 0, 70]], kusatma: [[0, 30, 20, 0], [0, 54, 36, 4], [0, 90, 60, 12], [0, 150, 100, 28], [0, 265, 175, 70]] };
+export const EGIT_BED = { piyade: [[10, 10, 0, 0], [17, 17, 0, 2], [28, 28, 0, 5], [48, 48, 0, 11], [84, 84, 0, 28]], okcu: [[8, 11, 0, 0], [14, 19, 0, 2], [24, 32, 0, 5], [42, 54, 0, 11], [74, 94, 0, 28]], suvari: [[12, 7, 0, 0], [21, 13, 0, 2], [35, 21, 0, 5], [60, 36, 0, 11], [104, 64, 0, 28]], kusatma: [[0, 12, 8, 0], [0, 22, 14, 2], [0, 36, 24, 5], [0, 60, 40, 11], [0, 106, 70, 28]] };
 export const KADEME_SV = [1, 4, 9, 15, 21]; // kışla seviyesi
 export const OZEL_KADEME = [4, 5]; // medeniyet birliği bu kademelerde
 export const birlikAd = (med, tur, k) => (MED[med] && MED[med].ozel.tur === tur && k >= 4) ? (k === 5 ? 'Seçkin ' : '') + MED[med].ozel.ad : BIRLIK_AD[tur][k - 1];
@@ -62,11 +62,11 @@ export const MAKS_SV = 25;
 const SURE = [0, 3, 6, 14, 30, 60, 120, 210, 330, 480, 720, 1000, 1400, 1900, 2600, 3500, 4600, 6000, 7800, 10000, 13000, 16500, 20500, 25500, 31500, 38500];
 export const insaSure = (id, sv) => Math.max(2, Math.round(SURE[sv] * BINA[id].sr));
 const yuv = x => { const b = Math.pow(10, Math.max(0, Math.floor(Math.log10(Math.max(1, x))) - 1)); return Math.round(x / b) * b; };
-export const insaBedel = (id, sv) => { const c = 260 * Math.pow(1.44, sv - 1) * (sv === 1 ? .4 : 1); return BINA[id].ag.map(w => yuv(w * c)); };
+export const insaBedel = (id, sv) => { const c = 260 * Math.pow(1.44, Math.min(sv, 10) - 1) * Math.pow(1.33, Math.max(0, sv - 10)) * (sv === 1 ? .4 : 1); return BINA[id].ag.map(w => yuv(w * c)); };
 export const binaGuc = (id, sv) => Math.round(BINA[id].g * 12 * Math.pow(sv, 1.75));
-export const uretim = sv => sv ? Math.round(900 * Math.pow(1.2, sv - 1)) : 0; // saatte
+export const uretim = sv => sv ? Math.round(1500 * Math.pow(1.235, sv - 1)) : 0; // saatte
 export const uretimDepo = sv => uretim(sv) * 8;
-export const korunan = sv => Math.round(3000 * Math.pow(1.36, sv));
+export const korunan = sv => Math.round(5000 * Math.pow(1.36, sv));
 export const hastaneKap = sv => sv ? Math.round(120 + 90 * Math.pow(sv, 1.45)) : 0;
 export const egitimKap = sv => Math.round(40 + 32 * Math.pow(sv, 1.32));
 export const yuruyusKap = sv => Math.round(260 + 190 * Math.pow(sv, 1.42));
