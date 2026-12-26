@@ -7,3 +7,5 @@ export const saveOpts = () => put('opts', opts);
 export const prog: Record<string, number> = get('prog', {}); export const saveProg = () => put('prog', prog);
 export const saveGame = (d: any) => put('save', d); export const loadGame = (): any => { try { const v = localStorage.getItem('cihangir.save'); return v ? JSON.parse(v) : null; } catch { return null; } }; export const dropSave = () => { try { localStorage.removeItem('cihangir.save'); } catch { } }; export const hasSave = () => { try { return !!localStorage.getItem('cihangir.save'); } catch { return false; } };
 export const buzz = (ms: number | number[]) => { if (opts.vib) try { navigator.vibrate?.(ms); } catch { } };
+/** çok oyunculu kimliği: rastgele cihaz numarası, seçilen ad, süren maç */
+export const who = Object.assign(get('kim', { id: '', name: '', room: null as null | { code: string; at: number } }), { save() { put('kim', { id: who.id, name: who.name, room: who.room }); } });

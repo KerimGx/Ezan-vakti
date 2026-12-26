@@ -2,9 +2,11 @@ package com.gunesyazilim.cihangir;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.media.AudioManager;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.SystemClock;
@@ -29,6 +31,9 @@ import android.widget.TextView;
 
 import androidx.webkit.WebViewAssetLoader;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 /** Oyunu tam ekran bir WebView içinde, tamamen çevrimdışı çalıştırır. */
 public class MainActivity extends Activity {
     private static final String ORIGIN = "appassets.androidplatform.net";
@@ -37,11 +42,65 @@ public class MainActivity extends Activity {
     private int crashes;
     private long lastCrash;
 
+    private final ExecutorService work = Executors.newSingleThreadExecutor();
+    private final Lan lan = new Lan(this::lanEvent);
+    private WifiManager.MulticastLock wifi;
+
+    /** Yerel ağ olaylarını oyuna iletir; bütün değerler onaltılık ya da base64 metindir. */
+    private void lanEvent(String kind, String a, String b) {
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript("window.onLan&&window.onLan('" + kind + "','" + a + "','" + b + "')", null);
+        });
+    }
+
+    /** Bazı telefonlar ekran açıkken bile yayın paketlerini süzer; oda açıkken süzgeci kaldır. */
+    private void hold(boolean on) {
+        try {
+            if (wifi == null) {
+                WifiManager m = (WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                if (m == null) return;
+                wifi = m.createMulticastLock("cihangir");
+                wifi.setReferenceCounted(false);
+            }
+            if (on) wifi.acquire();
+            else if (wifi.isHeld()) wifi.release();
+        } catch (RuntimeException e) {
+            Log.w("Cihangir", "wifi", e);
+        }
+    }
+
     /** Oyunun Android tarafına açılan tek kapısı. */
     public final class Bridge {
         @JavascriptInterface
         public void exit() {
             runOnUiThread(() -> finishAndRemoveTask());
+        }
+
+        /** Oda kodunu paylaşma penceresini açar. */
+        @JavascriptInterface
+        public void share(String text) {
+            Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+            runOnUiThread(() -> startActivity(Intent.createChooser(i, null)));
+        }
+
+        @JavascriptInterface
+        public void lanStart(String topic, String id, String code, String name) {
+            work.execute(() -> { hold(true); lan.start(topic, id, code, name); });
+        }
+
+        @JavascriptInterface
+        public void lanSend(String id, String data) {
+            lan.send(id, data);
+        }
+
+        @JavascriptInterface
+        public void lanStop() {
+            work.execute(() -> { lan.stop(); hold(false); });
+        }
+
+        @JavascriptInterface
+        public void lanScan(boolean on) {
+            work.execute(() -> { hold(on); lan.scan(on); });
         }
     }
 
@@ -188,11 +247,14 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (web != null) web.onResume();
+        if (web != null) web.evaluateJavascript("window.onAndroidResume&&window.onAndroidResume()", null);
         immersive();
     }
 
     @Override
     protected void onDestroy() {
+        work.execute(() -> { lan.scan(false); lan.stop(); hold(false); });
+        work.shutdown();
         if (web != null) web.destroy();
         super.onDestroy();
     }

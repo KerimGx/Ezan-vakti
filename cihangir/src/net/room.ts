@@ -1,0 +1,26 @@
+/** Şifreli oda: birden çok yolu aynı anda açık tutar, her alıcı için o an en hızlı olanı seçer, biri kopunca diğerine geçer */
+import { type Chan, derive, type Keys, seal, unseal } from './wire'; import { BROKERS, Mqtt } from './mqtt'; import { hasRtc, Rtc } from './rtc'; import { lan } from './lan';
+export interface Peer { id: string; t: number; ch: Map<Chan, { t: number; ms: number }>; seen: Set<number>; rtc: Rtc | null }
+const now = () => performance.now(); const VIA = { mqtt: 'sunucu', rtc: 'doğrudan', lan: 'aynı ağ' };
+export class Room {
+  peers = new Map<string, Peer>(); chans: Chan[] = []; private k: Keys | null = null; private seq = Date.now() * 16 + Math.floor(Math.random() * 16); private tx: Promise<void> = Promise.resolve(); private rxq: Promise<void> = Promise.resolve(); private iv = 0 as any; private n = 0; closed = false; sent = 0; got = 0;
+  constructor(public code: string, public id: string, public name: string, private on: (from: string, m: any) => void, public direct = true) { }
+  async open(net = true) { this.k = await derive(this.code); if (this.closed) return; if (net) for (const u of BROKERS) this.chans.push(new Mqtt(u, 'cih/' + this.k.topic, this.id, this.rx, this.fresh)); lan.rx = this.rx; lan.onUp = c => { this.add(c); this.fresh(c); }; lan.start(this.k.topic, this.id, this.code, this.name); this.iv = setInterval(() => this.beat(), 1000); }
+  add(c: Chan) { this.chans = this.chans.filter(o => !(o.kind === c.kind && o.peer && o.peer === c.peer)); this.chans.push(c); }
+  /** hiç değilse bir yol açık mı */ get online() { return this.chans.some(c => c.up()); }
+  private fresh = (c: Chan) => { this.raw([c], { k: 'p', t: now() }, c.peer); };
+  private raw(cs: Chan[], m: any, to: string) { if (!this.k || this.closed || !cs.length) return; const s = this.seq++, k = this.k; this.tx = this.tx.then(async () => { const b = await seal(k, [this.id, to, s, m]); for (const c of cs) { c.send(b, to); this.sent += b.length; } }).catch(() => { }); }
+  readonly rx = (b: Uint8Array<ArrayBuffer>, c: Chan) => { const k = this.k; if (!k || this.closed || b.length < 30) return; this.got += b.length; this.rxq = this.rxq.then(async () => { let o: any; try { o = await unseal(k, b); } catch { return; } if (this.closed || !Array.isArray(o) || typeof o[0] !== 'string' || o[0] === this.id || (o[1] && o[1] !== this.id) || !o[3]) return; const [f, , s, m] = o as [string, string, number, any]; let P = this.peers.get(f); if (!P) { if (this.peers.size > 12) return; this.peers.set(f, P = { id: f, t: 0, ch: new Map(), seen: new Set(), rtc: null }); } const T = now(); P.t = T; const q = P.ch.get(c); if (q) q.t = T; else { P.ch.set(c, { t: T, ms: c.kind === 'mqtt' ? 300 : 40 }); this.raw([c], { k: 'p', t: T }, f); }
+    if (m.k === 'p') { this.raw([c], { k: 'q', t: m.t }, f); return; } if (m.k === 'q') { const e = P.ch.get(c)!, d = T - m.t; if (d >= 0 && d < 20000) e.ms += (d - e.ms) * (e.ms === 300 || e.ms === 40 ? 1 : .3); return; } if (P.seen.has(s)) return; P.seen.add(s); if (P.seen.size > 600) { const l = [...P.seen].sort((a, b) => a - b); for (let i = 0; i < 300; i++) P.seen.delete(l[i]); } if (m.k === 'r') { if (!P.rtc && !m.a) this.link(f); void P.rtc?.signal(m); return; } try { this.on(f, m); } catch (e) { console.error(e); } }); };
+  /** bu alıcı için şu an en iyi yol */
+  best(id: string): { c: Chan; ms: number } | null { const P = this.peers.get(id); if (!P) return null; let b: { c: Chan; ms: number } | null = null; const T = now(); for (const [c, q] of P.ch) { if (!c.up() || T - q.t > (c.kind === 'mqtt' ? 10000 : 3000)) continue; if (!b || q.ms < b.ms) b = { c, ms: q.ms }; } return b; }
+  via(id: string) { const b = this.best(id); return b ? { ms: Math.round(b.ms), via: VIA[b.c.kind], direct: b.c.kind !== 'mqtt' } : null; }
+  send(m: any, to = '') { if (this.closed) return; if (to) { const b = this.best(to); this.raw(b ? [b.c] : this.chans.filter(c => c.up() && (!c.peer || c.peer === to)), m, to); return; } const S = new Set<Chan>(); let all = !this.peers.size; for (const P of this.peers.values()) { if (now() - P.t > 25000) continue; const b = this.best(P.id); if (b) S.add(b.c); else all = true; } if (all) for (const c of this.chans) if (c.up()) S.add(c); this.raw([...S], m, ''); }
+  /** her yoldan birden: davet, veda, kurucu değişimi gibi kaçmaması gerekenler */
+  shout(m: any) { this.raw(this.chans.filter(c => c.up()), m, ''); }
+  /** oyuncuyla doğrudan bağlantı kur */
+  link(id: string) { const P = this.peers.get(id); if (!P || P.rtc || !this.direct || !hasRtc()) return; P.rtc = new Rtc(id, this.id < id, m => this.send(m, id), this.rx, this.fresh); this.add(P.rtc); }
+  private beat() { this.n++; for (const c of this.chans) if (c.up() && (c.kind !== 'mqtt' || this.n % 4 === 0)) this.raw([c], { k: 'p', t: now() }, c.peer); this.chans = this.chans.filter(c => c.kind !== 'lan' || c.up()); for (const P of this.peers.values()) for (const [c] of P.ch) if (c.kind === 'lan' && !c.up()) P.ch.delete(c); }
+  wake() { for (const c of this.chans) if (c instanceof Mqtt) c.wake(); }
+  close() { this.shout({ k: 'x' }); const f = () => { this.closed = true; clearInterval(this.iv); for (const c of this.chans) c.close(); for (const P of this.peers.values()) P.rtc?.close(); lan.stop(); }; void this.tx.then(() => setTimeout(f, 250)); this.on = () => { }; }
+}
