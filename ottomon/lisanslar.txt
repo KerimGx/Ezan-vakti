@@ -336,3 +336,68 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+
+==== Oyun havalarının kayıtları ====
+
+Kayıtlar kısaltıldı, temizlendi, vuruşu eşitlendi ve başa saracak biçimde kesildi. Öteki bütün müzikler bu oyun için yapıldı.
+
+Halay (y_koy.ogg)
+  Konya Binkonutlar düğünü, davul zurna (1997)
+  Kaydeden: ReBO42
+  CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+  https://commons.wikimedia.org/wiki/File:1997_y%C4%B1l%C4%B1_konya_binkonutlar_Part_1_Kent_sitesi_dugun_davul_zurna_eski_videolar-(480p).webm
+
+Karşılama (y_ova.ogg)
+  Rampi Rampi
+  Turku, Nomads of the Silk Road
+  CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+  https://freemusicarchive.org/music/Turku_Nomads_of_the_Silk_Road/Alleys_of_Istanbul/05_-Rampi_Rampi/
+
+Zeybek (y_teras.ogg)
+  Harmandalı
+  Turku, Nomads of the Silk Road
+  CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+  https://freemusicarchive.org/music/Turku_Nomads_of_the_Silk_Road/Alleys_of_Istanbul/12_-Harman_Dali/
+
+Kaşık oyunu (y_vadi.ogg)
+  Misket
+  Turku, Nomads of the Silk Road
+  CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+  https://freemusicarchive.org/music/Turku_Nomads_of_the_Silk_Road/Alleys_of_Istanbul/06_-Misket/
+
+Reyhani (y_magara.ogg)
+  Süt İçtim Dilim Yandı
+  Turku, Nomads of the Silk Road
+  CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+  https://freemusicarchive.org/music/Turku_Nomads_of_the_Silk_Road/Nomads_of_the_Silk_Road/11_-Sut_Ictim_Dilim_Yandi/
+
+Bar (y_doruk.ogg)
+  Halay Havası (Ağrı Dağından Uçtum), taş plak
+  Zurnacı Halil
+  Kamu malı
+  https://archive.org/details/HalayHavasiagriDagindanUctum-ZurnaciHalil
+
+Horon (y_liman.ogg)
+  Erkek Kadın Oyun Havası, taş plak
+  Rizeli Sadık, kemençe
+  Kamu malı
+  https://archive.org/details/RizeliSadik-ErkekKadinOyunHavasi
+
+Karagöz ve oymacılık (y_orman.ogg)
+  Aman Avcı Vurma Beni
+  Turku, Nomads of the Silk Road
+  CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+  https://freemusicarchive.org/music/Turku_Nomads_of_the_Silk_Road/Alleys_of_Istanbul/13_-Aman_Avci_Vurma_Mani/
+
+Semâ (y_bozkir.ogg)
+  Ney
+  avnonsen
+  CC0 https://creativecommons.org/publicdomain/zero/1.0/
+  https://freesound.org/people/avnonsen/sounds/440816/
+
+Semâ (y_bozkir.ogg)
+  Kudüm
+  xserra
+  CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+  https://freesound.org/people/xserra/sounds/115397/
