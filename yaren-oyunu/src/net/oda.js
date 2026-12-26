@@ -2,7 +2,7 @@
 // Herkese açık aktarıcılar yalnızca şifreli paketleri taşır (anahtar oda kodundan türetilir); mümkünse iki cihaz WebRTC ile doğrudan konuşur.
 import { Aktarici } from './mqtt.js';
 /** 1: 1.x · 2: 2.0 (birlikte etkinlikler) · 3: 2.2.0 (cevher, emek, huy) · 4: 2.2.1 (herkes kendi seviyesiyle). Değişirse eski ve yeni oyunlar birbirini görür ama oynayamaz */
-export const SURUM = 4,
+export const SURUM = 5,
   YAZI = '2.2.1',
   HARF = 'ABCDEFGHJKLMNPRSTUVYZ23456789',
   KODN = 6;

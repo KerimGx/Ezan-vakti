@@ -1,6 +1,7 @@
 // Ana menü: takım, bahçe, çanta, defter, harita, görevler, ayarlar. Ayrıca dükkân ve Fener Taşı.
 import { OYUNAD, ZANAAT, Kl, kulN } from '../game/kultur.js';
 import { h, html, tap, btn, icon, elTag, elIcon, itIcon, pic, root, fmt } from './dom.js';
+import { HAVA, HAVA_NOT } from '../data/havalar.js';
 import { S, SET, saveSettings, save, fl, inv, beadN, gotN, TEAM } from '../game/state.js';
 import { ZOR, stats, nameOf, need, canUse, applyItem, MAX_LV, addXp, canEvolve, evolve, heal } from '../game/rules.js';
 import { SPECIES } from '../data/species.js';
@@ -628,6 +629,7 @@ const PAGES = {
           [30, '30 (pil dostu)'],
           [60, '60'],
         ]),
+        h('div', 'set', 'Oyun havaları', btn('soft sm', 'Kimler çaldı?', kayitPanel)),
         F &&
           h(
             'div',
@@ -679,6 +681,31 @@ const sound = () =>
     };
     return h('div', 'set', n, i);
   });
+/** halk oyunlarının gerçek kayıtları ve sahipleri */
+function kayitPanel() {
+  const eski = window.__menuClose,
+    el = h(
+      'div',
+      'menu solo',
+      h(
+        'div',
+        'pg p-kayit',
+        sheet(
+          '',
+          h('h2', '', 'Oyun havaları'),
+          h('p', 'zrac', HAVA_NOT),
+          ...HAVA.map(([, oyun, eser, kim, izin, yer]) => h('div', 'hvk', h('b', '', oyun), h('p', '', `${eser} · ${kim}`), h('small', '', `${izin} · ${decodeURI(yer).replace('https://', '')}`))),
+        ),
+      ),
+    ),
+    c = () => {
+      el.remove();
+      window.__menuClose = eski;
+    };
+  window.__menuClose = c;
+  el.append(tap(h('div', 'key touch x', icon('kapat')), c, 'geri'));
+  root().append(el);
+}
 export const settingsPanel = () =>
   new Promise(r => {
     const pg = h('div', 'pg p-ayar'),

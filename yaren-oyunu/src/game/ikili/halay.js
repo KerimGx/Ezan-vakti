@@ -74,7 +74,7 @@ function notalar(Y, sd, tur) {
     az = K[0],
     ort = K[Math.min(1, K.length - 1)],
     sik = K[K.length - 1],
-    kis = B > 4,
+    kis = B > 3.3,
     L = [],
     fz = [];
   let o = Math.ceil(2.4 / B),
@@ -285,7 +285,7 @@ class Duet {
       } else if (Math.abs(d) < 0.6) this.kay = damp(this.kay, d, 5, dt);
     }
     const z = (this.z = t + this.kay),
-      zp = Math.max(0.6, z); // duruşların saati eksiye düşmez
+      zp = Math.max(0.6, z) * Y.hiz; // duruşların saati eksiye düşmez
     /* oyuncular */ const oy = z > this.bas - 0.4 && !this.bitti;
     this.yan[0] *= Math.exp(-dt * 1.8);
     this.yan[1] *= Math.exp(-dt * 1.8);

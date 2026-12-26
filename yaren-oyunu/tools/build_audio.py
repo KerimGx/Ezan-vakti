@@ -449,7 +449,8 @@ def is_(k):
     if k in ('kus', 'ruzgar', 'dalga_ses', 'damla', 'tipi', 'ocak', 'cami', 'gece_ses'): return k, yaz(k, ortam(k), '1')
     y = P[k](); return k, yaz(k, y, '1.4' if k in YENI else '2')
 if __name__ == '__main__':
-    os.makedirs(OUT, exist_ok=True); J = os.path.join(OUT, 'ses.json'); man = json.load(open(J)) if os.path.exists(J) else {}; man.setdefault('mus', {}); man.setdefault('fx', {}); man.setdefault('amb', {}); man['cry'] = 6; todo = sys.argv[1:] or list(P) + ['efekt', 'kus', 'ruzgar', 'dalga_ses', 'damla', 'tipi', 'ocak', 'cami', 'gece_ses']
+    os.makedirs(OUT, exist_ok=True); J = os.path.join(OUT, 'ses.json'); man = json.load(open(J)) if os.path.exists(J) else {}; man.setdefault('mus', {}); man.setdefault('fx', {}); man.setdefault('amb', {}); man['cry'] = 6; HV = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'havalar.json')))  # bunlar gerçek kayıt: hava_yap.py yapar, üstüne yazma
+    todo = sys.argv[1:] or [k for k in P if k not in HV] + ['efekt', 'kus', 'ruzgar', 'dalga_ses', 'damla', 'tipi', 'ocak', 'cami', 'gece_ses']
     with Pool(4) as pool:
         for k, r in pool.imap_unordered(is_, todo):
             if k == 'efekt': man['fx'] = r

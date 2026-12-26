@@ -1,4 +1,5 @@
 // Betik arayüzü: hikâye dosyalarının kullandığı komutlar (A)
+import { HAVA } from '../data/havalar.js';
 import * as THREE from 'three';
 import { E, G, toScreen, tween, wait } from '../core.js';
 import { ZONES } from '../world/zones.js';
@@ -813,8 +814,9 @@ async function credits(M) {
   music('jenerik');
   const L = M || [
     ['OTTOMON', 'Sönen Fenerler'],
-    ['Hikâye, dünya ve ottomonlar', 'Bu oyundaki her ottomon, her ezgi ve her diyar bu masal için özgün olarak hazırlandı.'],
+    ['Hikâye, dünya ve ottomonlar', 'Bu oyundaki her ottomon ve her diyar bu masal için özgün olarak hazırlandı.'],
     ['İlham', "Anadolu masalları, Kapadokya'nın bacaları, Pamukkale'nin suları, Karadeniz'in horonu, Van'ın kedileri, Kangal'ın sadakati"],
+    ['Oyun havaları', HAVA.map(([, oyun, eser, kim, izin]) => `${oyun}: ${eser}, ${kim} (${izin})`).join(' · ')],
     ['Teşekkürler', 'three.js · Nunito · Baloo 2 · Lemonada'],
     ['Ottomonların', S.team.map(c => nameOf(c)).join(', ')],
     ['Fenerci', S.name],

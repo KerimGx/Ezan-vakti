@@ -26,7 +26,7 @@ export const YORE = {
   koy: {
     ad: 'Halay',
     mus: 'y_koy',
-    adim: 0.3021,
+    adim: 0.250057,
     olcu: 8,
     poz: 'halay',
     renk: '#d8443a',
@@ -41,7 +41,7 @@ export const YORE = {
     L: [
       [3, [0, 4]],
       [3, [0, 2, 4]],
-      [3, [0, 2, 4, 6]],
+      [4, [0, 2, 4, 6]],
       [1, [0]],
     ],
     satir: ['Sağ ayak öne, bir iki...', 'Dizini kır, omuzdan ayrılma!', 'Mendil havaya, hızlanıyoruz!', 'Son tur, hep beraber!'],
@@ -49,7 +49,7 @@ export const YORE = {
   ova: {
     ad: 'Karşılama',
     mus: 'y_ova',
-    adim: 0.2618,
+    adim: 0.209949,
     olcu: 9,
     poz: 'karsilama',
     renk: '#e8702a',
@@ -62,17 +62,17 @@ export const YORE = {
     ],
     bas: 'mendil',
     L: [
-      [3, [0, 6]],
-      [3, [0, 4, 6]],
-      [4, [0, 2, 4, 6]],
+      [3, [0, 4]],
+      [4, [0, 4, 6]],
+      [5, [0, 2, 4, 6]],
     ],
     satir: ['Say bakalım: iki, iki, iki, üç!', 'Kollar yukarı, sekerek...', 'Üçte dur, sonra yine sek!', 'Haydi, ova çınlasın!'],
   },
   teras: {
     ad: 'Zeybek',
     mus: 'y_teras',
-    adim: 0.25865,
-    olcu: 18,
+    adim: 0.281414,
+    olcu: 12,
     poz: 'zeybek',
     renk: '#2f7fc0',
     ara: 1.34,
@@ -83,16 +83,16 @@ export const YORE = {
       ['yr_teras_e', 'davul', 'davul', 0.9, -1.8],
     ],
     L: [
-      [2, [0, 8]],
-      [2, [0, 4, 8]],
-      [2, [0, 4, 8, 12]],
+      [3, [0, 8]],
+      [3, [0, 4, 8]],
+      [3, [0, 2, 4, 8]],
     ],
     satir: ['Kollarını kartal gibi aç.', 'Ağır ol, acele etme.', 'Diz çök, toprağa dokun, kalk!', 'Başın dik, gözün ufukta.'],
   },
   vadi: {
     ad: 'Kaşık Oyunu',
     mus: 'y_vadi',
-    adim: 0.357,
+    adim: 0.385171,
     olcu: 8,
     poz: 'kasik',
     renk: '#e07a3a',
@@ -115,7 +115,7 @@ export const YORE = {
   magara: {
     ad: 'Reyhani',
     mus: 'y_magara',
-    adim: 0.33,
+    adim: 0.240512,
     olcu: 8,
     poz: 'reyhani',
     renk: '#8f5fd8',
@@ -127,9 +127,9 @@ export const YORE = {
       ['yr_magara_e', 'alkis', 'def', 0.9, -1.6],
     ],
     L: [
-      [3, [0, 4]],
-      [3, [0, 4, 6]],
-      [3, [0, 2, 4]],
+      [4, [0, 4]],
+      [4, [0, 4, 6]],
+      [4, [0, 2, 4]],
       [1, [0]],
     ],
     satir: ['Ellerin reyhan dalı gibi salınsın.', 'Omzundan bileğine bir dalga...', 'Yavaş, yıldızlar da böyle döner.', 'Bir selam, bir gülümseme.'],
@@ -137,7 +137,7 @@ export const YORE = {
   doruk: {
     ad: 'Bar',
     mus: 'y_doruk',
-    adim: 0.3021,
+    adim: 0.28912,
     olcu: 8,
     poz: 'bar',
     renk: '#3f6fa8',
@@ -184,7 +184,7 @@ export const YORE = {
   liman: {
     ad: 'Horon',
     mus: 'y_liman',
-    adim: 0.0976,
+    adim: 0.112043,
     olcu: 28,
     poz: 'horon',
     renk: '#2f8f8f',
@@ -201,6 +201,13 @@ export const YORE = {
     satir: ['Ellerini tut, omuzlar titresin.', 'Ağdaki hamsi gibi kıpır kıpır!', 'Alaşağı! Eğil, kalk, zıpla!', 'Uşağum sen bizdensun!'],
   },
 };
+/** kayıtların vuruşu: duruşların yere basma aralığı (π / hız) ezginin şu kadar adımına denk gelsin */
+const VURUS = { halay: [5.2, 2], karsilama: [6, 2], zeybek: [1.35, 8], kasik: [4.4, 2], reyhani: [2.38, 4], bar: [2.6, 4], mehter: [3.1, 4], horon: [9.2, 3.5], alkis: [5.2, 1] };
+export const hizi = Y => {
+  const [w, k] = VURUS[Y.poz] || VURUS.alkis;
+  return Math.PI / w / (k * Y.adim);
+};
+for (const z in YORE) YORE[z].hiz = hizi(YORE[z]);
 const ORTAK = { adim: 0.3021, olcu: 8 }; /** zanaatlar: kam: [ileri, yan, yukarı] kamera payı; hy: kahramanın ustaya göre yeri */
 export const ZANAAT = {
   koy: {
@@ -243,9 +250,9 @@ export const ZANAAT = {
     hy: [0, 1.1],
     ses: 's_tas',
     L: [
-      [2, [0, 8]],
-      [2, [0, 4, 8]],
-      [2, [0, 4, 8, 12]],
+      [3, [0, 8]],
+      [3, [0, 4, 8]],
+      [2, [0, 2, 4, 8]],
     ],
     satir: ['Zeytinleri taşın altına ser.', 'Taşı ağır ağır döndür.', 'Hamuru torbalara doldur, bastır.', 'Altın gibi damlıyor, bak!'],
   },
@@ -335,10 +342,10 @@ export const ZANAAT = {
     kam: [-2.4, 2.4, 1.9],
     hy: [0, 1.0],
     ses: 's_tas',
-    Y: { mus: 'y_orman', adim: 0.25, olcu: 8 },
+    Y: { mus: 'y_orman', adim: 0.204692, olcu: 12, hiz: 0.984 },
     L: [
-      [4, [0, 4]],
-      [4, [0, 4, 6]],
+      [3, [0, 6]],
+      [4, [0, 3, 6]],
       [1, [0]],
     ],
     satir: ['Damarına bak, ağaç sana yolu söyler.', 'Keseri hafif vur, çukurunu aç.', 'Sapına bir yaprak kondur.', 'Zımparala, cevizyağıyla parlat!'],
@@ -351,7 +358,7 @@ export const ZANAAT = {
     kam: [3.4, 1.4, 1.8],
     hy: [0, 1.0],
     ses: 'hali',
-    Y: { mus: 'y_bozkir', adim: 0.58, olcu: 4 },
+    Y: { mus: 'y_bozkir', adim: 0.579411, olcu: 4, hiz: 1.0427 },
     L: [
       [4, [0, 2]],
       [4, [0, 1, 2]],
@@ -383,6 +390,7 @@ export class Kultur {
     this.hazir = 1;
     const Y = (this.Y = YORE[this.id]);
     this.mus = Y?.mus || 'y_' + this.id;
+    this.hiz = (Y || ZANAAT[this.id]?.Y)?.hiz || 1;
     if (Y) this.ekip(Y);
     else if (this.id === 'orman') this.golge();
     else this.semaKur();
@@ -538,7 +546,7 @@ export class Kultur {
         a.position.z = z;
       }
       if (!gor) continue;
-      a.anim.t = this.T * (g.yavas || 1) - a.anim.seed - dt;
+      a.anim.t = this.T * this.hiz * (g.yavas || 1) - a.anim.seed - dt;
       a.update(dt);
     }
   }
@@ -686,7 +694,7 @@ export async function oyna(F, A) {
         bas = Math.ceil(2.6 / (Y.olcu * Y.adim)) * Y.olcu * Y.adim;
       H0.anim.pose = t > bas - 0.3 ? poz : 'dik';
       yan *= Math.exp(-dt * 1.8);
-      H0.anim.t = t - H0.anim.seed - yan * 0.35 - dt;
+      H0.anim.t = t * Y.hiz - H0.anim.seed - yan * 0.35 - dt;
       if (r() < dt * 1.5)
         F.fx.emit({
           kind: 'glow',
@@ -856,7 +864,7 @@ export async function zanaat(F, A) {
       kam(dt);
       H0.anim.pose = Z.poz;
       yan *= Math.exp(-dt * 2);
-      H0.anim.t = t - H0.anim.seed - yan * 0.3 - dt;
+      H0.anim.t = t * (Y.hiz || 1) - H0.anim.seed - yan * 0.3 - dt;
     },
     vurus: q => {
       if (!q) {
