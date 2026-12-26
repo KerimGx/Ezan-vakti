@@ -22,14 +22,16 @@ def jobs(g):
     if g == 'common':
         for n in nature.ITEMS: yield n, nature.make(n), dict(ao=(.9, True) if not n.startswith(('c_', 'arrow')) else (.2, False))
         for n in nature.THIN: yield n, nature.make(n), dict(thin=1)
-        for n in ('ram', 'cat', 'can', 'sahi', 'sheep', 'deer'): yield n, units.model('com', n).bake(), dict(ao=(.35, False), rig=1)
+        for n in ('sheep', 'deer'): yield n, units.model('com', n).bake(), dict(ao=(.35, False), rig=1)
         for n in ('waxe', 'hammer', 'pick', 'hoe', 'knife'): yield 'tool_' + n, units.model('com', 'tool_' + n).bake(), dict(rig=1)
         for c in ('osm', 'biz', 'ing'): m = M(); bld.sail(m, c); yield 'sail_' + c, m.bake(), dict(ao=(.4, False)) if c == 'osm' else None
     else:
         for n, (f, s) in bld.BLD.items(): m = M(tess=.85); f(m, g); yield n, m.bake(), dict(ao=(1.3, True), size=s)
         for n in units.UN:
-            if (g, n) == ('osm', 'u2'): continue
+            if units.siege.kind(g, n): continue
             for l, q in (('', 1.), ('~', .55)): yield n + l, units.model(g, n, q).bake(), dict(ao=(.22, False), rig=1, clips=units.clips(g, n))
+        for n in units.MACHINES:
+            if units.siege.kind(g, n): yield n, units.model(g, n).bake(), dict(ao=(.35, False), rig=1, clips=units.clips(g, n))
 def run(g):
     import bl; meta = {}; blob = []; off = 0; t = time.time()
     for n, d, o in jobs(g):

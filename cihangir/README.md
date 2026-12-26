@@ -1,11 +1,12 @@
 # Cihangir
 
-Altı tarihsel devletin (Osmanlı, Göktürk, Viking, Bizans, İngiltere, Japonya) çarpıştığı, dokunmatik ekran için tasarlanmış gerçek zamanlı 3B strateji oyunu. Tek kişilik oyun tamamen çevrimdışıdır; arkadaşlarla internetten ya da aynı Wi‑Fi'de oynanır. Android 8 ve üzeri.
+Altı tarihsel devletin (Osmanlı, Göktürk, Viking, Bizans, İngiltere, Japonya) çarpıştığı, dokunmatik ekran için tasarlanmış gerçek zamanlı 3B strateji oyunu. Tek kişilik oyun tamamen çevrimdışıdır; arkadaşlarla internetten ya da aynı Wi‑Fi'de oynanır. Android 8 ve üzeri; tarayıcıda: <https://kerimgx.github.io/Ezan-vakti/cihangir/>
 
 ## Oyun
 
 - **Dört çağ**: Oba, Beylik, Kale, Cihan. Köylülerle yiyecek, odun, altın ve taş toplayın; kurun, araştırın, savaşın.
-- **Her devletin kendi karakteri**: farklı artı ve eksiler, iki özgün birlik, kahraman ve onun gücü, kendi mimarisi, müziği ve Harikası.
+- **Her devletin kendi karakteri**: farklı artı ve eksiler, dört özgün birlik, tarihine uygun kuşatma araçları (şahi topu, warwolf, helepolis, kuşatma kulesi…), kendi mimarisi, müziği ve Harikası.
+- **Komutanlar**: her devletin üç tarihsel komutanı vardır (Osmanlı'da Fatih, Kanuni, Yavuz). Kale Çağı'nda biri seçilir; aynı anda tek komutan sahada olur, her birinin ayrı etkisi ve yeteneği vardır.
 - **Sefer**: Söğüt'ten Fetih'e yedi görev. **Hızlı Savaş**: beş harita türü, beş iklim, 1–3 rakip, dört zorluk.
 - **Arkadaşınla Oyna**: altı haneli oda koduyla 2–4 oyuncu, karşı karşıya ya da birlikte yapay zekâya karşı. Kopan oyuncu geri döner; kurucu giderse maç sürer.
 - **Dört harita boyu** (112–208 kare), ele geçirilen köyler, haydut kampları ve hazine sandıkları.
@@ -35,6 +36,10 @@ npm test                            # görevler, yapay zekâ maçları, eşitlik
 node tools/build.mjs --android      # dist/ ve android varlıkları
 cd android && gradle assembleRelease
 ```
+
+## Tarayıcı sürümü
+
+`node tools/build.mjs` çıktısı olan `dist/` sunucu gerektirmeyen bir sitedir ve `main` dalındaki `cihangir/` klasöründe yayınlanır. Bütün yollar görelidir. `?oda=KOD` bağlantısı katılma ekranını kodla açar. Aynı Wi‑Fi'de internetsiz oyun yalnız Android'dedir; tarayıcı ve telefon aynı internet odasında buluşabilir.
 
 ## Çok oyunculu nasıl çalışır?
 

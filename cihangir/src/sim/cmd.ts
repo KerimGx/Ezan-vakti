@@ -17,7 +17,7 @@ export function exec(g: Game, p: number, c: Cmd): void {
     case 'lv': { const b = bl(c[1]); if (b) g.leave(b); break; }
     case 'bl': if (g.time - (g.mem['bl' + p] ?? -9) > 1) { g.mem['bl' + p] = g.time; g.bell(p, c[1] === 1); } break;
     case 'b': { if (!own(BLDS, c[1]) || !Array.isArray(c[2])) break; const t = c[1] as BType, L = (c[2] as number[]).slice(0, 160).map(v => num(v, 0, n) | 0), V = us(c[4]).filter(u => u.t === 'vil'); let k = 0; for (let i = 0; i + 1 < L.length; i += 2) { const b = g.place(p, t, L[i], L[i + 1], num(c[3], 0, 1) | 0, k ? [] : V); if (b && ++k > 1) for (const v of V) v.q.push({ k: 'build', x: b.x, z: b.z, id: b.id }); } break; }
-    case 't': { const b = bl(c[1]); if (b && own(UNITS, c[2]) && g.makes(b, c[2] as UType)) g.train(b, c[2] as UType); break; }
+    case 't': { const b = bl(c[1]); if (b && own(UNITS, c[2]) && g.makes(b, c[2] as UType)) g.train(b, c[2] as UType, Number.isInteger(c[3]) ? c[3] as number : -1); break; }
     case 'r': { const b = bl(c[1]); if (b && own(TECHS, c[2]) && TECHS[c[2] as string].at === b.t && (!TECHS[c[2] as string].civ || TECHS[c[2] as string].civ === P.civ)) g.research(b, c[2] as string); break; }
     case 'a': { const b = bl(c[1]); if (b && b.t === 'tc') g.ageUp(b); break; }
     case 'c': { const b = bl(c[1]), i = num(c[2], 0, 7) | 0; if (b && b.q[i] && b.q[i].t === c[3]) g.cancel(b, i); break; }

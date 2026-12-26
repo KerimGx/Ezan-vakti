@@ -1,6 +1,6 @@
 /** Lobi ve oyun oturumu: oda kur, katıl, hazır ol, başlat, geri dön */
 import { CIVS, type CivId } from '../sim/data'; import { BIOMES, MAPS, SIZES } from '../sim/map'; import { DIF } from '../sim/ai'; import type { GSetup, PSetup } from '../sim/sim'; import { Room } from './room'; import { Lock } from './lock'; import { clean, newCode, newId } from './wire';
-/** ağ sürümü: simülasyon ya da paket biçimi değişince artmalı */ export const NETV = 110;
+/** ağ sürümü: simülasyon ya da paket biçimi değişince artmalı */ export const NETV = 120;
 export interface Slot { k: 0 | 1 | 2; id: string; n: string; civ: CivId; team: number; diff: number; ok: boolean }
 export interface Lob { v: number; h: string; st: 0 | 1 | 2; type: string; biome: string; n: number; seed: number; rich: boolean; s: Slot[]; set: GSetup | null; pid: string[]; r: number }
 const COL = [0, 1, 3, 2], now = () => performance.now(); const slot = (k: 0 | 1 | 2, i: number, o: Partial<Slot> = {}): Slot => ({ k, id: '', n: '', civ: CIVS[(i * 2 + 1) % 6], team: i + 1, diff: 1, ok: false, ...o });

@@ -269,22 +269,43 @@ def rcheer(arms):
     def f(t): u = abs(S2(t)); return mrg(BR(), dict(hb=(-.1 * u, 0, 0), hbo=(0, .03 * u, 0), legs=[(-.5 * u, 1. * u), (-.1 * u, .2 * u), (.1 * u, 0), (.1 * u, 0)], hn=(-.1 * u, .1 * S2(t), 0), tail=(.3 * u, .2 * S2(t), 0), hR=(-.28, 1.14 + .14 * u, .06), wR=((-.12, 1, .1), (0, -.1, 1)), pR=(-1, .1, -.4), chest=(-.08, 0, 0), head=(-.15, 0, 0), cape=.2 + .15 * u), {k: v for k, v in arms.items() if k in ('hL', 'wL')})
     return f
 # --- makineler: HIPS=gövde, CHEST=kol/koç/namlu, TH_R=ön dingil, TH_L=arka dingil  (pivotlar modele göre)
-MACH = dict(ram=dict(piv={CHEST: V(0, 1.05, 0), TH_R: V(0, .2, .55), TH_L: V(0, .2, -.55)}), cat=dict(piv={CHEST: V(0, .62, .28), TH_R: V(0, .22, .5), TH_L: V(0, .22, -.5)}), can=dict(piv={CHEST: V(0, .46, .1), TH_R: V(0, .34, .08), TH_L: V(0, .34, .08)}))
+_c = lambda x, z, k=.92: ((-x, z, k), (x, z, k))
+MACH = dict(ram=dict(piv={CHEST: V(0, 1.05, 0), TH_R: V(0, .2, .55), TH_L: V(0, .2, -.55)}, crew=((-.25, .22, .84), (.25, -.3, .84))), cat=dict(piv={CHEST: V(0, .62, .28), TH_R: V(0, .22, .5), TH_L: V(0, .22, -.5)}, crew=_c(.64, -.34)), can=dict(piv={CHEST: V(0, .46, .1), TH_R: V(0, .34, .08), TH_L: V(0, .34, .08)}, crew=_c(.44, -.62)),
+    bal=dict(piv={CHEST: V(0, .62, 0), TH_R: V(0, .34, .08), TH_L: V(0, .34, .08)}, crew=_c(.46, -.62)), tow=dict(piv={CHEST: V(0, 1., 0), TH_R: V(0, .24, .46), TH_L: V(0, .24, -.46)}),
+    tre=dict(piv={CHEST: V(0, 1.72, .1), TH_R: V(0, .2, .72), TH_L: V(0, .2, -.72)}, L=1.72, S=.5, a0=.8, sl=.75, crew=_c(.7, -.5)), tra=dict(piv={CHEST: V(0, 1.42, .1), TH_R: V(0, .2, .5), TH_L: V(0, .2, -.5)}, L=1.32, S=.42, a0=.72, sl=.5, crew=_c(.6, -.42)))
+LEGS = ((L0, L1), (L2, L3))
 def mach(kind, clip, n):
-    out = np.zeros((n, NB, 3, 4)); out[:, :, :, :3] = np.eye(3); pv = MACH[kind]['piv']
-    def rot(f, b, R, T=V(0, 0, 0)): out[f, b, :, :3] = R; out[f, b, :, 3] = pv[b] - R @ pv[b] + T
+    out = np.zeros((n, NB, 3, 4)); out[:, :, :, :3] = np.eye(3); K_ = MACH[kind]; pv = K_['piv']; cart = kind in ('can', 'bal')
+    def rot(f, b, R, T=V(0, 0, 0), p=None): p = pv[b] if p is None else p; out[f, b, :, :3] = R; out[f, b, :, 3] = p - R @ p + T
     for f in range(n):
         t = f / n if clip == 'roll' else f / (n - 1)
         if clip == 'roll':
-            for b in (TH_R, TH_L): rot(f, b, rx(t * 2 * pi / (8 if kind == 'can' else 4) * 1.))
-            out[f, HIPS, 1, 3] = .008 * S2(t * 2); out[f, CHEST, 1, 3] = .008 * S2(t * 2)
+            for b in (TH_R, TH_L): rot(f, b, rx(t * 2 * pi / (8 if cart else 4) * (2. if cart else 1.)))
+            for b in (HIPS, CHEST, SH_R, SH_L, FORE_L): out[f, b, 1, 3] = .008 * S2(t * 2)
             if kind == 'ram': rot(f, CHEST, rx(.05 * S2(t)))
+            if kind == 'tow': rot(f, HIPS, rz(.008 * S2(t)), p=V(0, 0, 0))
+            if kind in ('tre', 'tra'): a = K_['a0']; s0 = pv[CHEST] + V(0, sin(a), cos(a)) * K_['S']; rot(f, SH_R, rx(.05 * S2(t)), p=s0)
+            out[f, HB, 1, 3] = .012 * abs(S2(t * 2, .1))
+            for i, ((x, z, k), lg) in enumerate(zip(K_.get('crew', ()), LEGS)):
+                for q, b in enumerate(lg): rot(f, b, rx(.55 * S2(t * 2, i * .25 + q * .5)), p=V(x, .58 * k, z))
         elif clip == 'fire':
             if kind == 'ram': a = keys((0, dict(z=0.), 'l'), (.4, dict(z=-.42), 's'), (.52, dict(z=.45), 'h'), (.62, dict(z=.3), 'o'), (1, dict(z=0.), 's'))(t)['z']; rot(f, CHEST, rx(-a * .9))
-            elif kind == 'cat': a = keys((0, dict(z=0.), 'l'), (.3, dict(z=-.06), 's'), (.42, dict(z=1.75), 'i'), (.5, dict(z=1.62), 'o'), (.58, dict(z=1.7), 's'), (1, dict(z=0.), 's'))(t)['z']; rot(f, CHEST, rx(a)); out[f, HIPS, 1, 3] = .03 * max(0, sin((t - .4) * 18)) * (.4 < t < .57)
-            else:
+            elif kind == 'cat':
+                a = keys((0, dict(z=0.), 'l'), (.3, dict(z=-.06), 's'), (.42, dict(z=1.75), 'i'), (.5, dict(z=1.62), 'o'), (.58, dict(z=1.7), 's'), (1, dict(z=0.), 's'))(t)['z']; R = rx(a); rot(f, CHEST, R); rot(f, FORE_L, R if t < .42 or t > .97 else R * 0, p=pv[CHEST]); out[f, HIPS, 1, 3] = .03 * max(0, sin((t - .4) * 18)) * (.4 < t < .57)
+                if .42 <= t <= .97: out[f, FORE_L, :, 3] = R @ (V(0, .69, -.72) - pv[CHEST]) + pv[CHEST]
+            elif kind in ('tre', 'tra'):
+                q = keys((0, dict(a=0., s=0.), 'l'), (.12, dict(a=-.03, s=0.), 's'), (.42, dict(a=2.05, s=4.75), 'i'), (.52, dict(a=2.55, s=6.1), 'o'), (.62, dict(a=2.3, s=5.6), 's'), (.7, dict(a=2.42, s=5.9), 's'), (.96, dict(a=0., s=6.2832), 's'), (1, dict(a=0., s=6.2832), 'l'))(t); a, sw = q['a'], q['s']; R = rx(a); P0 = pv[CHEST]; d = V(0, sin(K_['a0']), cos(K_['a0'])); rot(f, CHEST, R)
+                s0 = P0 + d * K_['S']; out[f, SH_R, :, 3] = R @ (s0 - P0) + P0 - s0; e0 = P0 - d * K_['L']; e1 = R @ (e0 - P0) + P0; Q = rx(sw); rot(f, SH_L, Q, e1 - e0, e0); p0 = V(0, .46, e0[2] + (max(.01, K_['sl'] ** 2 - (e0[1] - .42) ** 2)) ** .5)
+                if t < .42 or t > .965: rot(f, FORE_L, Q, e1 - e0, e0)
+                else: out[f, FORE_L, :, :3] = 0; out[f, FORE_L, :, 3] = Q @ (p0 - e0) + e1
+                j = .02 * sin((t - .42) * 40) * (.42 < t < .58); out[f, HIPS, 1, 3] = abs(j)
+            elif kind == 'bal':
+                z = keys((0, dict(z=0.), 'l'), (.34, dict(z=0.), 's'), (.39, dict(z=-.1), 'o'), (1, dict(z=0.), 's'))(t)['z']; rot(f, CHEST, rx(z * .3), V(0, 0, z))
+                if .35 <= t < .86: out[f, FORE_L, :, :3] = 0; out[f, FORE_L, :, 3] = (0, .72, .3)
+            elif kind == 'can':
                 z = keys((0, dict(z=0.), 'l'), (.3, dict(z=0.), 's'), (.36, dict(z=-.3), 'o'), (.5, dict(z=-.3), 'l'), (1, dict(z=0.), 's'))(t)['z']
-                for b in range(NB): out[f, b, 2, 3] = z
+                for b in range(NB):
+                    if b not in (HB, L0, L1, L2, L3): out[f, b, 2, 3] = z
                 for b in (TH_R, TH_L): rot(f, b, rx(z / .34), V(0, 0, z))
                 rot(f, CHEST, rx(-.12 * (z / -.3) * max(0, 1 - (t - .3) * 3)), V(0, 0, z))
     return out
@@ -310,7 +331,7 @@ def allclips():
     for n, a in dict(sword=R_SW, spear=R_SP, bow=R_BW).items(): reg('ri_' + n, 24, rstand(a), True, True); reg('rw_' + n, 18, gallop(R_LC if n == 'spear' else a), True, True); reg('rt_' + n, 18, trot(a), True, True); reg('rc_' + n, 16, rcheer(a), True, True)
     for n, f, k in (('rslash', rslash(), 22), ('rslash2', rslash2(), 22), ('rthrust', rlance(), 22), ('rthrust2', rlance2(), 22), ('rshoot', rshoot(), 26), ('rdie', rdie(), 24), ('rdie2', rdie2(), 24)): reg(n, k, f, False, True)
     dup = lambda a: np.concatenate([a, a[:1]])
-    for k in ('ram', 'cat', 'can'): CL[k + '_roll'] = (dup(mach(k, 'roll', 12)), True); CL[k + '_fire'] = (mach(k, 'fire', 24), False)
+    for k in MACH: CL[k + '_roll'] = (dup(mach(k, 'roll', 12)), True); CL[k + '_fire'] = (mach(k, 'fire', 24), False)
     for c, n in (('idle', 40), ('walk', 16), ('die', 14)): q = quad(c, n); CL['q_' + c] = (q if c == 'die' else dup(q), c != 'die')
     return CL
 def skin(d, Mx):
