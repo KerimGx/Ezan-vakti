@@ -81,6 +81,41 @@ def small(m, n):
         with m.on(units.CHEST), m.at(0, .68, .26):
             if n == 'c_food': m.lathe([(.1, 0), (.15, .12), (.14, .13), (0, .1)], 10, K.HAY, .9); [m.ball(.045, math.sin(a) * .07, .14, math.cos(a) * .07, 6, 5, K.FLAT, t) for a, t in ((0, 'd8402c'), (1.6, 'e8b040'), (3.1, 'd8402c'), (4.6, '8ab040'))]
             else: m.box(.28, .06, .2, 0, 0, 0, K.PLANK, 1.); [m.ball(.065, x, .1, z, 6, 5, K.ORE if n == 'c_gold' else K.ROCK, 1.2, noise=.25, seed=int(9 + x * 90)) for x, z in ((-.07, 0), (.06, .03), (0, -.05), (.0, .06))]
-ITEMS = dict(oak0=lambda m: oak(m, 0), oak1=lambda m: oak(m, 3, 'e8f0c0'), autumn=lambda m: oak(m, 2, 'ffb060', K.BLOSSOM), pine0=pine, pine1=lambda m: pine(m, 4), spruce0=spruce, spruce1=lambda m: spruce(m, 1), snow0=lambda m: spruce(m, 0, True), snow1=lambda m: spruce(m, 1, True), birch0=birch, birch1=lambda m: birch(m, 2, 'fff090'), cypress0=cypress, olive0=olive, palm0=palm, sakura0=sakura, sakura1=lambda m: sakura(m, 3), bamboo0=bamboo, bush=bush, shrub=lambda m: bush(m, False), gold=gold, stone=stone, rock0=lambda m: rock(m, 0), rock1=lambda m: rock(m, 1), stump=stump, fence=fence, **{f'scaf{n}': (lambda m, n=n: scaffold(m, n)) for n in (1, 2, 3, 4, 5, 6)}, **{f'rub{n}': (lambda m, n=n: rubble(m, n)) for n in (1, 2, 3, 4, 5, 6)}, **{n: (lambda m, n=n: small(m, n)) for n in ('arrow', 'boulder', 'ball', 'bigball', 'axep', 'rally', 'c_wood', 'c_food', 'c_gold', 'c_stone')})
+def hut(m, x, z, w, d, h, ry=0, tint='f2e6cc', roof=K.THATCH, rt=1.):
+    with m.at(x, 0, z, ry):
+        m.box(w + .08, .1, d + .08, mat=K.RUBBLE); m.box(w, h, d, y=.06, mat=K.PLASTER, tint=tint, bev=.02); m.gable(w, d, w * .52, 0, h + .04, 0, roof, rt, .13, .08, sag=.02)
+        for X in (-w / 2, w / 2):
+            for Z in (-d / 2, d / 2): m.box(.07, h, .07, X, .06, Z, K.BEAM, .8, bev=.01)
+        m.box(w + .04, .06, .05, 0, h * .55, d / 2, K.BEAM, .8, bev=0); m.box(.24, .42, .04, -w * .15, .08, d / 2 + .02, K.PLANK, '8a5a34', bev=.01); m.box(.17, .15, .04, w * .26, h * .52, d / 2 + .02, K.WINDOW, 1., bev=0, fl=1)
+def village(m, r):
+    """tarafsız köy: üç kulübe, ortada bayrak direği, işine göre avlu"""
+    hut(m, -.82, -.78, 1.15, .95, .62); hut(m, .85, -.85, 1., .9, .56, -.25, 'e9d8b6'); hut(m, -.95, .78, .9, .8, .52, .35, 'efe0c4', K.SHINGLE)
+    m.lathe([(.26, 0), (.22, .08), (.12, .12), (.1, .2), (0, .2)], 10, K.RUBBLE, 1.1, sharp=True); m.flag(0, .1, 0, 2.5, .95, .55, .78)
+    if r == 'f': m.hay(.95, .55, 0, .5, .3); m.hay(.62, 1.05, 0, .42, -.4); m.hay(.9, .6, .3, .4, .9); m.sack(1.25, 1.0); m.sack(1.05, 1.2, 0, .11); m.barrel(.35, 1.35)
+    if r == 'w': m.logs(.9, .75, 4, .95, .09, .3); m.logs(.55, 1.3, 2, .7, .08, -.5); m.cyl(.13, .22, 1.35, 0, 1.2, 9, K.BARK); m.rod((1.35, .2, 1.2), (1.5, .55, 1.12), .018, K.BEAM); m.box(.12, .08, .03, 1.5, .52, 1.12, K.STEEL)
+    if r == 'g': [m.ball(q, x, q * .55, z, 8, 6, K.ORE, (1.3, 1.05, .45), noise=.28, seed=i) for i, (x, z, q) in enumerate(((.95, .7, .24), (.68, 1.05, .17), (1.25, 1.0, .19), (1.0, 1.32, .13)))]; m.crate(.4, 1.35, 0, .26)
+    if r == 's': [m.box(a, a * .7, a * .8, x, y, z, K.ASHLAR, 1.1, ry=q, bev=.03) for x, y, z, a, q in ((.9, 0, .7, .42, .3), (.6, 0, 1.1, .34, -.3), (1.25, 0, 1.05, .36, .8), (.88, .29, .74, .32, .9))]
+    m.box(.05, .3, .05, 1.42, 0, .2, K.BEAM); m.box(.05, .3, .05, 1.42, 0, -.3, K.BEAM); m.rod((1.42, .22, .2), (1.42, .22, -.3), .02, K.BEAM)
+def tent(m, x, z, ry, t, w=1.15, h=.95, d=1.35):
+    with m.at(x, 0, z, ry):
+        for sg in (-1, 1): m.quad((0, h, -d / 2), (0, h, d / 2), (sg * w / 2, 0, d / 2 + .04), (sg * w / 2, 0, -d / 2 - .04), K.CLOTH, tint=t, out=(sg, .6, 0)); m.quad((0, h - .02, -d / 2 + .02), (0, h - .02, d / 2 - .02), (sg * w / 2 - sg * .02, 0, d / 2), (sg * w / 2 - sg * .02, 0, -d / 2), K.CLOTH, tint=col(t) * .4, out=(-sg, -.6, 0))
+        m.quad((0, h, -d / 2), (0, h, -d / 2), (w / 2, 0, -d / 2), (-w / 2, 0, -d / 2), K.CLOTH, tint=col(t) * .8, out=(0, 0, -1)); m.quad((0, h, d / 2 - .04), (0, h, d / 2 - .04), (-w * .14, 0, d / 2 + .02), (-w / 2, 0, d / 2), K.CLOTH, tint=col(t) * .85, out=(0, 0, 1)); m.quad((0, h * .92, d / 2 - .05), (0, h * .92, d / 2 - .05), (w / 2, 0, d / 2 - .03), (-w * .14, 0, d / 2 - .03), K.CLOTH, tint='1a1410', out=(0, 0, 1)); m.rod((0, h + .06, -d / 2 - .1), (0, h + .06, d / 2 + .12), .022, K.BEAM)
+def camp(m, big=0):
+    """haydut konağı: çadırlar, ateş, sivri kazıklar, kurukafalı sancak"""
+    tent(m, -1.3, -1.25, .55, '8a6a48'); tent(m, 1.45, -1.3, -.6, '6e5a44', 1.05, .85, 1.2)
+    if big: tent(m, -1.6, 1.0, 1.7, '7a4a3a', 1.1, .9, 1.2)
+    for i in range(8): a = i / 8 * 2 * pi; m.ball(.07, math.sin(a) * .3, .03, math.cos(a) * .3, 6, 5, K.ROCK, .8, noise=.2, seed=i)
+    for i in range(4): a = i / 4 * pi + .3; m.rod((-math.sin(a) * .22, .03, -math.cos(a) * .22), (math.sin(a) * .22, .1, math.cos(a) * .22), .035, K.BARK, .5, seg=5)
+    m.rod((-.42, 0, 0), (-.4, .55, 0), .02, K.BEAM); m.rod((.42, 0, 0), (.4, .55, 0), .02, K.BEAM); m.rod((-.44, .53, 0), (.44, .53, 0), .018, K.BEAM); m.lathe([(.1, .26), (.13, .33), (.11, .42), (0, .4)], 9, K.STEEL, .35)
+    for i in range(13 if big else 9):
+        a = 2.2 + i * .3; r = 2.55; x, z = math.sin(a) * r, math.cos(a) * r; m.rod((x, 0, z), (x * 1.12, .75 + (i % 3) * .08, z * 1.12), .055, K.BARK, 1., r2=.008, seg=5)
+    m.rod((.1, 0, -1.75), (.1, 1.9, -1.75), .035, K.BEAM, .7); m.rod((-.28, 1.72, -1.75), (.48, 1.72, -1.75), .022, K.BEAM, .7); [m.swaygrid(lambda u, v: np.stack([-.24 + u * .68, 1.7 - v * (.75 + .1 * np.sin(u * 19)), -1.75 + .03 * np.sin(u * 5 + v * 3)], 1), 5, 4, K.CLOTH, sg, tint='3a1614') for sg in (-1, 1)]; m.ball(.1, .1, 1.98, -1.75, 9, 7, K.FLAT, 'e8dcc4', sy=1.1); [m.ball(.024, .1 + x, 1.98, -1.66, 5, 4, K.FLAT, '120c08') for x in (-.04, .04)]
+    m.barrel(-.5, -1.75); m.crate(.75, -1.75, 0, .28); m.sack(-.85, .55); m.rack(2.05, .1, -1.2, 'sword') if big else m.logs(1.5, .35, 3, .6, .07, 1.1)
+def chest(m):
+    m.box(.52, .24, .34, 0, 0, 0, K.PLANK, 'a8703c', bev=.02)
+    with m.at(0, .24, -.17, 0, -.75): m.loft([(0, 0, .0, .26, .01), (0, .0, .17, .26, .12)], 4, K.PLANK, 'a8703c') if False else m.box(.52, .09, .34, 0, 0, .17, K.PLANK, 'b87c44', bev=.035); [m.box(.05, .1, .36, X, 0, .17, K.GOLD, 1., bev=.01) for X in (-.2, .2)]
+    for X in (-.2, .2): m.box(.05, .25, .36, X, 0, 0, K.GOLD, 1., bev=.01)
+    m.box(.09, .1, .03, 0, .13, .18, K.GOLD, 1.2, bev=.01); rs = np.random.default_rng(3); [m.lathe([(.035, 0), (.035, .012), (0, .012)], 7, K.GOLD, 1.35) if False else m.ball(.035, rs.uniform(-.2, .2), .25 + rs.uniform(0, .045), rs.uniform(-.12, .12), 6, 4, K.GOLD, 1.5, sy=.45) for _ in range(22)]; [m.ball(.03, X, .02, Z, 6, 4, K.GOLD, 1.5, sy=.4) for X, Z in ((.3, .22), (.2, .3), (-.28, .26), (.36, .05))]; m.ball(.035, .08, .29, .06, 6, 5, K.FLAT, 'd02a3a'); m.ball(.03, -.1, .29, .03, 6, 5, K.FLAT, '2a70d0')
+ITEMS = dict(oak0=lambda m: oak(m, 0), oak1=lambda m: oak(m, 3, 'e8f0c0'), autumn=lambda m: oak(m, 2, 'ffb060', K.BLOSSOM), pine0=pine, pine1=lambda m: pine(m, 4), spruce0=spruce, spruce1=lambda m: spruce(m, 1), snow0=lambda m: spruce(m, 0, True), snow1=lambda m: spruce(m, 1, True), birch0=birch, birch1=lambda m: birch(m, 2, 'fff090'), cypress0=cypress, olive0=olive, palm0=palm, sakura0=sakura, sakura1=lambda m: sakura(m, 3), bamboo0=bamboo, bush=bush, shrub=lambda m: bush(m, False), gold=gold, stone=stone, rock0=lambda m: rock(m, 0), rock1=lambda m: rock(m, 1), stump=stump, fence=fence, **{f'koy_{r}': (lambda m, r=r: village(m, r)) for r in 'fwgs'}, kamp1=camp, kamp2=lambda m: camp(m, 1), sandik=chest, **{f'scaf{n}': (lambda m, n=n: scaffold(m, n)) for n in (1, 2, 3, 4, 5, 6)}, **{f'rub{n}': (lambda m, n=n: rubble(m, n)) for n in (1, 2, 3, 4, 5, 6)}, **{n: (lambda m, n=n: small(m, n)) for n in ('arrow', 'boulder', 'ball', 'bigball', 'axep', 'rally', 'c_wood', 'c_food', 'c_gold', 'c_stone')})
 THIN = dict(tuft0=lambda m: tuft(m, 0), tuft1=lambda m: tuft(m, 1, 9, .36), tuftdry=lambda m: tuft(m, 2, 10, .34, ('a08c40', 'e0cc80')), flowerr=lambda m: flower(m, 3, 'e04838'), flowerw=lambda m: flower(m, 4, 'fffaf0'), flowerb=lambda m: flower(m, 5, '7a6ae0'), reeds=reeds, crops=crops)
 def make(n, bake=True): m = M(tess=1.); ({**ITEMS, **THIN})[n](m); return m.bake() if bake else m

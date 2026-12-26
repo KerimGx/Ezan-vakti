@@ -7,7 +7,7 @@ HR = dict(osm='3a2a20', gok='1c1816', vik='c88a3c', biz='4a3020', ing='8a5a30', 
 def weights(m, n0, fn):
     for p in m.parts[n0:]: p[5][:] = fn(p[0] - m.T[-1][:3, 3])
 def skirtw(P):
-    d = np.clip((.62 - P[:, 1]) / .26, 0, 1); s = np.clip(np.abs(P[:, 0]) / .07, 0, 1); w = 1 - d * .8 * (.35 + .65 * s); return np.stack([np.full(len(P), HIPS), np.where(P[:, 0] < 0, TH_R, TH_L), w], 1)
+    d = np.clip((.635 - P[:, 1]) / .17, 0, 1); s = np.clip(np.abs(P[:, 0]) / .055, 0, 1); f = np.clip(P[:, 2] / .06, 0, 1); w = 1 - d * (.82 + .14 * f) * (.42 + .58 * s); return np.stack([np.full(len(P), HIPS), np.where(P[:, 0] < 0, TH_R, TH_L), w], 1)
 def body(m, skin, torso=(K.CLOTH, 1., 1), sleeve=None, pants=(K.CLOTH, 'b09a7a', 0), boots='5a3a24', skirt=None, belt=('6a4022', K.LEATHER), pad=None, brace=None, fat=1., fem=False, gloves=None, over=None, neck=True, bare=False, ride=False):
     fat *= 1.1; s = 12; t = torso if not bare else (K.SKIN, skin, 0); sl = sleeve or t; kw = lambda x: dict(mat=x[0], tint=x[1], team=x[2]); C, H = CHEST, HIPS; f = fat; w = .92 if fem else 1.
     m.loft([(0, .53, 0, .115 * f, .088 * f, H), (0, .6, 0, .13 * f, .1 * f, H), (0, .68, .004, (.108 if fem else .122) * f, .09 * f, H, C, .5), (0, .78, .008, .142 * f * w, .102 * f, C), (0, .88, .008, .162 * f * w, .106 * f, C), (0, .945, .0, .145 * w, .088, C), (0, .985, 0, .075, .065, C)], s, sq=2.3, **kw(t))

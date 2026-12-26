@@ -41,7 +41,7 @@ def run(g):
     open(f'{OUT}/{g}.bin', 'wb').write(b''.join(blob)); json.dump(meta, open(f'{OUT}/{g}.json', 'w'), separators=(',', ':')); print(g, len(meta), 'model', round(off / 1e6, 2), 'MB', sum(m['i'] // 3 for m in meta.values()), 'üçgen', round(time.time() - t, 1), 's', flush=True)
 def anims():
     import anim; cl = anim.allclips(); rows = []; meta = {}; r = 0
-    for n, (f, loop) in cl.items(): meta[n] = [r, len(f), int(loop)]; rows.append(f); r += len(f)
+    for n, (f, loop) in cl.items(): meta[n] = [r, len(f) - int(loop), int(loop)]; rows.append(f); r += len(f)
     A = np.concatenate(rows).astype(np.float32); open(f'{OUT}/anim.bin', 'wb').write(A.astype(np.float16).tobytes()); json.dump(dict(nb=anim.NB, rows=r, clips=meta), open(f'{OUT}/anim.json', 'w'), separators=(',', ':')); print('anim', r, 'kare', A.nbytes // 2)
 if __name__ == '__main__':
     for g in sys.argv[1:]: anims() if g == 'anim' else run(g)

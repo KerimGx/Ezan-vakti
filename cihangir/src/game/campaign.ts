@@ -3,7 +3,7 @@ import { type BType, type CivId, type UType } from '../sim/data'; import { spot 
 export interface Mission { id: string; civ: CivId; year: string; name: string; text: string; tip: string; setup: () => GSetup; hero?: Record<number, string>; begin: (g: Game) => void; tick: (g: Game, M: any) => void }
 // ---- yardımcılar ----
 const pl = (civ: CivId, name: string, team: number, ai: number, col: number, rate = 1): PSetup => ({ civ, name, team, ai, col, rate });
-const map = (type: string, biome: string, seed: number, players = 2, n = 96) => ({ n, type, biome, seed, players });
+const map = (type: string, biome: string, seed: number, players = 2, n = 120) => ({ n, type, biome, seed, players });
 const say = (g: Game, t: string, who: string) => g.ev.push({ k: 'msg', t, s: who }); const fly = (g: Game, x: number, z: number) => g.ev.push({ k: 'fly', x, z });
 const obj = (g: Game, ...l: { t: string; done?: boolean; opt?: boolean }[]) => g.mem.obj = l; const of = (g: Game, p: number, t?: UType) => g.units.filter(u => u.p === p && (!t || u.t === t)); const blds = (g: Game, p: number, ...t: BType[]) => g.blds.filter(b => b.p === p && (!t.length || t.includes(b.t)));
 const near = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);

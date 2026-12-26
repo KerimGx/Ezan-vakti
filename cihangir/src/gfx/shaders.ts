@@ -25,7 +25,9 @@ uniform mat4 projectionMatrix, viewMatrix; uniform float uPS, uTime; uniform vec
 in vec4 aP; in vec4 aN; in vec2 aU; in vec4 aC; in vec4 aX; in vec4 iA, iB, iC;
 #ifdef SKIN
 uniform sampler2D uAnim; 
-mat4 bone(float b, float row){ int x = int(b + .5) * 3; int y = int(row + .5); vec4 a = texelFetch(uAnim, ivec2(x, y), 0), c = texelFetch(uAnim, ivec2(x + 1, y), 0), d = texelFetch(uAnim, ivec2(x + 2, y), 0); return mat4(a.x, c.x, d.x, 0., a.y, c.y, d.y, 0., a.z, c.z, d.z, 0., a.w, c.w, d.w, 1.); }
+mat4 bone(float b, float row){ int x = int(b + .5) * 3; int y = int(row); float f = fract(row); vec4 a = texelFetch(uAnim, ivec2(x, y), 0), c = texelFetch(uAnim, ivec2(x + 1, y), 0), d = texelFetch(uAnim, ivec2(x + 2, y), 0); if (f > .002) { a = mix(a, texelFetch(uAnim, ivec2(x, y + 1), 0), f); c = mix(c, texelFetch(uAnim, ivec2(x + 1, y + 1), 0), f); d = mix(d, texelFetch(uAnim, ivec2(x + 2, y + 1), 0), f); } return mat4(a.x, c.x, d.x, 0., a.y, c.y, d.y, 0., a.z, c.z, d.z, 0., a.w, c.w, d.w, 1.); }
+/* iC.x: oynayan klibin (kesirli) karesi, iC.y: önceki klip, iC.z: önceki klibin payı, iC.w: yana yatma, iB.z - 1: öne eğilme */
+mat4 sk(float b, float w){ mat4 m = bone(b, iC.x); return iC.z > .004 ? m * (1. - iC.z) + bone(b, iC.y) * iC.z : m; }
 #endif
 #ifdef DEPTH
 uniform mat4 uShadowM;
@@ -35,9 +37,8 @@ out vec3 vW, vN; out vec2 vU; out vec4 vC; out vec3 vTeam; flat out vec4 vF; out
 void main(){
   vec3 p = aP.xyz * uPS; vec3 n = aN.xyz; float w0 = aP.w / 255.;
   #ifdef SKIN
-  mat4 m = bone(aX.z, iC.x) * (1. - iC.z) + bone(aX.z, iC.y) * iC.z;
-  if (w0 < .99) { mat4 m2 = bone(aX.w, iC.x) * (1. - iC.z) + bone(aX.w, iC.y) * iC.z; m = m * w0 + m2 * (1. - w0); }
-  p = (m * vec4(p, 1.)).xyz; n = mat3(m) * n;
+  mat4 m = sk(aX.z, w0); if (w0 < .99) m = m * w0 + sk(aX.w, w0) * (1. - w0);
+  p = (m * vec4(p, 1.)).xyz; n = mat3(m) * n; { float a = iC.w, c = cos(a), s = sin(a); mat2 rz = mat2(c, s, -s, c); p.xy = rz * p.xy; n.xy = rz * n.xy; a = iB.z - 1.; c = cos(a); s = sin(a); mat2 rx = mat2(c, s, -s, c); p.yz = rx * p.yz; n.yz = rx * n.yz; }
   #else
   if (iC.x != 0. || iC.y != 0.) { float c = cos(iC.y), s = sin(iC.y); mat2 rz = mat2(c, s, -s, c); p.xy = rz * p.xy; n.xy = rz * n.xy; c = cos(iC.x); s = sin(iC.x); mat2 rx = mat2(c, s, -s, c); p.yz = rx * p.yz; n.yz = rx * n.yz; }
   #endif
@@ -45,9 +46,15 @@ void main(){
   float fl = aX.y; if (fl >= 100.) { float sw = (fl - 100.) / 100.; float ph = iA.x * .35 + iA.z * .28; float g = sin(uTime * 1.7 + ph) * .6 + sin(uTime * 3.9 + ph * 2.3 + p.y * 2.) * .3; p.xz += vec2(.8, .5) * g * sw * WIND; }
   vec3 wp = p + iA.xyz;
   #ifdef DEPTH
-  gl_Position = uShadowM * vec4(wp, 1.); if (iB.z < 1. && lh > iB.z * iC.w) gl_Position = vec4(2., 2., 2., 1.);
+  gl_Position = uShadowM * vec4(wp, 1.);
+  #ifndef SKIN
+  if (iB.z < 1. && lh > iB.z * iC.w) gl_Position = vec4(2., 2., 2., 1.);
+  #endif
   #else
   vW = wp; vN = n; vU = aU / 1024.; vC = vec4(pow(aC.rgb * 1.6, vec3(2.2)), aC.a); int t = int(iB.y + .5); vTeam = mix(vec3(1.), uTeams[t], aN.w); vF = vec4(aX.x, fl, iB.w, iC.z); vH = lh; vB = vec2(iB.z, iC.w);
+  #ifdef SKIN
+  vF.w = 0.; vB = vec2(1., 0.);
+  #endif
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.);
   #endif
 }`;
@@ -120,8 +127,8 @@ export const RING_FS = /* glsl */`precision highp float; in vec2 vU; in vec4 vC;
 void main(){ float a = 0.; if (vK.x < .5) { float r = length(vU); float w = fwidth(r) * 1.4 + .035 / vK.z; a = smoothstep(1., 1. - w, r) * smoothstep(.93 - w - .05 / vK.z, .93, r); a = max(a, smoothstep(1., .5, r) * .13); } else if (vK.x < 1.5) { vec2 q = abs(vU); float d = max(q.x, q.y); float w = .07 / min(vK.z, vK.w); a = step(d, 1.) * smoothstep(1. - w * 2.2, 1. - w, d); float c = step(.62, min(q.x, q.y) + .0); a *= mix(.45, 1., c); a = max(a, step(d, 1.) * .08); } else if (vK.x < 2.5) { float r = length(vU); float t = vK.y; float R = mix(1., .25, t); a = smoothstep(.09, .0, abs(r - R)) * (1. - t) + smoothstep(.16, .1, r) * (1. - t); } else { float r = length(vU), an = atan(vU.y, vU.x); float w = .06 / vK.z; a = smoothstep(1., 1. - w, r) * smoothstep(1. - w * 3., 1. - w * 2., r) * step(.4, fract(an * vK.z * .5 + uTime * .4)); }
   if (a < .01) discard; o = vec4(pow(vC.rgb, vec3(.8)), vC.a * a); }`;
 /** can çubukları (ekrana dönük) */
-export const BAR_VS = /* glsl */`precision highp float; uniform mat4 projectionMatrix, viewMatrix; uniform vec2 uRes; in vec3 position; in vec4 iA, iB; out vec2 vU; flat out vec4 vK; flat out float vS; void main(){ vec4 c = projectionMatrix * viewMatrix * vec4(iA.xyz, 1.); vec2 px = vec2(iA.w, max(4., iA.w * .11)); c.xy += position.xz * px / uRes * c.w; vU = position.xz * .5 + .5; vK = iB; vS = px.x / px.y; gl_Position = c; }`;
-export const BAR_FS = /* glsl */`precision highp float; in vec2 vU; flat in vec4 vK; flat in float vS; out vec4 o; void main(){ vec2 b = vec2(.16 / vS, .2); if (vU.x < b.x || vU.x > 1. - b.x || vU.y < b.y || vU.y > 1. - b.y) { o = vec4(.05, .04, .03, .8); return; } float x = (vU.x - b.x) / (1. - 2. * b.x); vec3 g = vK.x > .6 ? vec3(.36, .82, .28) : vK.x > .3 ? vec3(.95, .75, .2) : vec3(.92, .26, .18); g = mix(g, vec3(.35, .68, .98), vK.y); o = x < vK.x ? vec4(g * (.75 + .5 * vU.y), 1.) : vec4(.14, .1, .09, .85); }`;
+export const BAR_VS = /* glsl */`precision highp float; uniform mat4 projectionMatrix, viewMatrix; uniform vec2 uRes; in vec3 position; in vec4 iA, iB; out vec2 vU; flat out vec4 vK; flat out float vS; void main(){ vec4 c = projectionMatrix * viewMatrix * vec4(iA.xyz, 1.); vec2 px = iB.w > .5 ? vec2(iA.w * (.5 + iB.w * .5), iA.w) : vec2(iA.w, max(4., iA.w * .11)); c.xy += (position.xz * px + vec2(0., iB.w > .5 ? iB.z : 0.)) / uRes * c.w; vU = position.xz * .5 + .5; vK = iB; vS = px.x / px.y; gl_Position = c; }`;
+export const BAR_FS = /* glsl */`precision highp float; in vec2 vU; flat in vec4 vK; flat in float vS; out vec4 o; void main(){ if (vK.w > .5) { float n = vK.w, x = vU.x * (n + 1.) - .5, i = clamp(floor(x), 0., n - 1.), q = abs(x - i - .5), y = vU.y; float d = y - (.78 - q * .95); float a = step(q, .5) * step(-.34, d) * step(d, 0.), e = step(q, .62) * step(-.48, d) * step(d, .14); if (e < .5) discard; o = vec4(mix(vec3(.1, .06, .02), vec3(1., .8, .3) * (.7 + .5 * y), a), 1.); return; } vec2 b = vec2(.16 / vS, .2); if (vU.x < b.x || vU.x > 1. - b.x || vU.y < b.y || vU.y > 1. - b.y) { o = vec4(.05, .04, .03, .8); return; } float x = (vU.x - b.x) / (1. - 2. * b.x); vec3 g = vK.x > .6 ? vec3(.36, .82, .28) : vK.x > .3 ? vec3(.95, .75, .2) : vec3(.92, .26, .18); g = mix(g, vec3(.35, .68, .98), vK.y); o = x < vK.x ? vec4(g * (.75 + .5 * vU.y), 1.) : vec4(.14, .1, .09, .85); }`;
 /** parçacıklar */
 export const PAR_VS = /* glsl */`precision highp float; uniform mat4 projectionMatrix, viewMatrix; uniform float uMap, uFowOn; uniform sampler2D uFow; in vec3 position; in vec4 iA, iB, iC; out vec2 vU; out vec4 vC; flat out float vK; void main(){ vec4 v = viewMatrix * vec4(iA.xyz, 1.); float c = cos(iC.y), s = sin(iC.y); vec2 p = mat2(c, s, -s, c) * position.xz * vec2(1., iC.z); v.xy += p * iA.w; vU = position.xz; vC = iB; vK = iC.x; float f = mix(1., smoothstep(.2, .8, texture(uFow, iA.xz / uMap).g), uFowOn); vC.a *= f; gl_Position = projectionMatrix * v; }`;
 export const PAR_FS = /* glsl */`precision highp float; in vec2 vU; in vec4 vC; flat in float vK; out vec4 o; uniform sampler2D uNoise; void main(){ float r = length(vU); float a; if (vK < .5) { float n = texture(uNoise, vU * .22 + vC.rg).r; a = smoothstep(1., .15, r + (n - .5) * .9); o = vec4(vC.rgb * vC.a * a, vC.a * a); } else if (vK < 1.5) { float n = texture(uNoise, vU * .2 + vC.gb).r; a = smoothstep(.95, .0, r + (n - .5) * .7); o = vec4(vC.rgb * vC.a * a * a * 1.6, vC.a * a * .25); } else { a = smoothstep(1., .75, max(abs(vU.x), abs(vU.y))); o = vec4(vC.rgb * vC.a * a, vC.a * a); } }`;
