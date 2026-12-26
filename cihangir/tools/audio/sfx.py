@@ -60,6 +60,18 @@ def birds():
     y = fftconvolve(np.concatenate([y, y]), np.concatenate([[1], np.zeros(900), flt(R.randn(SR), 1000, 6000) * np.exp(-T(SR) * 5) * .02]))[n:2 * n]; return y / np.abs(y).max() * .5 + wind(14, 3, 250, 1100) * .22
 def cold(): return wind(14, 5, 160, 620) * .8 + wind(14, 9, 700, 1500) * .22
 def surf(x, dbl=1.): return x
+def loop(y, f=1.): k = sec(f); w = np.linspace(0, 1, k); z = y[:-k].copy(); z[:k] = z[:k] * np.sqrt(w) + y[-k:] * np.sqrt(1 - w); return z
+def rain():
+    r = np.random.RandomState(31); n = sec(11); y = flt(r.randn(n), 900, 7500) * .5 + flt(r.randn(n), 250, 900) * .28; y *= 1 + .12 * np.sin(2 * np.pi * np.arange(n) / n * 3); d = np.zeros(n)
+    for _ in range(900): o = r.randint(0, n - 900); m = r.randint(120, 700); d[o:o + m] += np.sin(2 * np.pi * r.uniform(900, 4200) * np.arange(m) / SR) * np.exp(-np.arange(m) / (m * .22)) * r.uniform(.1, 1) ** 2.5
+    y = loop(y / np.abs(y).max() * .55 + d / np.abs(d).max() * .4); return y / np.abs(y).max() * .6
+def night():
+    r = np.random.RandomState(17); n = sec(13); t = T(n); y = np.zeros(n)
+    for f, p, w, g, o in ((4300, .62, .3, .5, 0), (3750, .85, .42, .32, .27), (4900, 1.27, .25, .22, .6)): k = ((t + o) % p) / p; y += np.sin(2 * np.pi * f * t) * np.clip(np.sin(np.pi * np.clip(k / w, 0, 1)), 0, 1) * (.5 + .5 * np.sign(np.sin(2 * np.pi * 31 * t))) * g
+    for o in (3.1, 8.4): # baykuş
+        for q, d in ((0, .16), (.34, .5)): m = sec(d); u = T(m); y[sec(o + q):sec(o + q) + m] += np.sin(2 * np.pi * (410 - 25 * u / d) * u) * np.sin(np.pi * u / d) ** .8 * .3
+    y = loop(fftconvolve(y, np.concatenate([[1], np.zeros(700), flt(r.randn(SR), 700, 5000) * np.exp(-T(SR) * 4) * .02]))[:n] + wind(13, 6, 160, 700) * .25); return y / np.abs(y).max() * .5
+def thunder(): r = np.random.RandomState(5); n = sec(4.2); t = T(n); e = np.exp(-t * 1.1) * np.minimum(t / .02, 1) * (1 + .8 * np.clip(flt(r.randn(n), 1, 7) * 6, -1, 1.5)); y = flt(r.randn(n), 28, 260) * e * 3 + flt(r.randn(n), 200, 1500) * np.exp(-t * 3.2) * .7 + flt(r.randn(n), 900, 6000) * np.exp(-t * 16) * .8; return room(y, 1.6, .4, 900)
 D = {}
 def A(n, x, g=1.): x = np.asarray(x, float); k = np.abs(x) > np.abs(x).max() * .004; x = x[:len(k) - k[::-1].argmax()]; x = x * env(len(x), .0005, min(.04, len(x) / SR / 3)); D[n] = x / np.abs(x).max() * g
 for i, f in enumerate((1250, 1480, 1700, 1050, 1900)): A(f'clash{i}', clash(f), .75)
@@ -78,7 +90,7 @@ A('click0', click(), .35); A('err0', mixs((pluck(note('d3'), .3, 1, .3), 1, 0), 
 A('tech0', pl(['d4', 'f#4', 'a4', 'd5'], .075, **H), .6); A('age0', room(mixs((voice('d3 .4 a3 .4 d4 1.8', 1., 'boru'), 1, 0), (voice('d3 .4 a3 .4 f#4 1.8', 1., 'horn', seed=3), .9, 0), (voice('r .8 a4 1.8', 1., 'aah', seed=4), .5, 0), (kos(), .9, 0), (kos(), .9, .8), (zil(), .5, .8)), 1.6, .5), 1.)
 A('page0', mixs((nz(.16, 1500, 7000, 16, .04), 1, 0), (nz(.09, 2500, 9000, 30, .01), .6, .1)), .35); A('coin0', coin(), .4); A('queue0', mixs((soft(190), 1, 0), (click(1200), .4, .01)), .5); A('place0', room(mixs((drum(100, .3, dec=13, nz=.4), 1, 0), (hammer(400), .5, .02)), .3, .2), .7); A('attack0', room(mixs((armor(), 1, 0), (voice('d3 .35', 1., 'boru'), .6, .02)), .5, .3), .6); A('work0', mixs((soft(210), 1, 0), (hammer(700), .35, .07)), .42); A('move0', mixs((soft(150), 1, 0), (soft(170), .7, .1)), .5)
 A('selvil0', mixs((soft(230), 1, 0), (pluck(note('a3'), .5, 1, .45), .5, 0)), .42); A('selmil0', armor(), .42); A('selcav0', mixs((hoof(), 1, 0), (armor(), .3, .05)), .5); A('selsiege0', mixs((hammer(210), 1, 0), (tones(.4, [140, 211, 283], 9), .5, .03)), .5); A('selbld0', mixs((soft(120), 1, 0), (pluck(note('d3'), .6, 1, .4), .6, 0)), .45)
-D['birds'] = birds(); D['cold'] = cold()
+D['birds'] = birds(); D['cold'] = cold(); D['rain'] = rain(); D['night'] = night(); A('thunder0', thunder(), .9)
 def main():
     J = {}; out = []; p = 0
     for n, x in D.items(): J[n] = [round(p / SR, 4), round(len(x) / SR, 4)]; pad = sec(.06); out += [x, np.zeros(pad)]; p += len(x) + pad

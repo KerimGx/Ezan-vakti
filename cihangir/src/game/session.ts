@@ -1,5 +1,5 @@
 /** Süren bir oyun: simülasyon döngüsü, kamera, seçim, emirler */
-import { BLDS, type BType, RES, RES_NAME } from '../sim/data'; import { aiThink, spot } from '../sim/ai'; import { type Bld, DT, type Ent, type Ev, Game, type GSetup, GAIA, GARCAP, RANK_NAME, SITE_NAME, type Unit, distE } from '../sim/sim'; import { type Cmd, exec, intent } from '../sim/cmd'; import type { Lock } from '../net/lock'; import { View } from '../gfx/view'; import type { Stage } from '../gfx/stage'; import { Hud } from '../ui/hud'; import { Input } from '../ui/input'; import { snd } from '../audio/audio'; import { buzz, opts, saveGame } from './store'; import { missionHook } from './campaign';
+import { Sky } from '../gfx/sky'; import { BLDS, type BType, RES, RES_NAME } from '../sim/data'; import { aiThink, spot } from '../sim/ai'; import { type Bld, DT, type Ent, type Ev, Game, type GSetup, GAIA, GARCAP, RANK_NAME, SITE_NAME, type Unit, distE } from '../sim/sim'; import { type Cmd, exec, intent } from '../sim/cmd'; import type { Lock } from '../net/lock'; import { View } from '../gfx/view'; import type { Stage } from '../gfx/stage'; import { Hud } from '../ui/hud'; import { Input } from '../ui/input'; import { snd } from '../audio/audio'; import { buzz, opts, saveGame } from './store'; import { missionHook } from './campaign';
 export interface Place { t: BType; x0: number; z0: number; rot: number; ax: number; az: number; list: [number, number][] }
 const r2 = (v: number) => Math.round(v * 100) / 100; const idsOf = (l: { id: number }[]) => l.map(e => e.id);
 export const FORM = ['Saf', 'Kama', 'Hilal', 'Dağınık'], STANCE = ['Saldırgan', 'Savunma', 'Mevzi'];
@@ -10,7 +10,7 @@ export class Session {
   }
   /** bütün emirlerin tek kapısı: tek kişilikte hemen, çok oyunculuda bütün cihazlarda aynı adımda işlenir */
   do(c: Cmd) { if (this.ended || this.g.spec) return; if (this.net) this.net.cmd(c); else exec(this.g, this.g.me, c); this.hud.dirty = true; }
-  dispose() { this.input.dispose(); this.hud.dispose(); this.v.dispose(); }
+  sky: Sky | null = null; dispose() { this.sky?.dispose(); this.input.dispose(); this.hud.dispose(); this.v.dispose(); }
   // --- kamera ---
   look(x: number, z: number) { const n = this.g.n, t = this.st.target; t.x = Math.max(3, Math.min(n - 3, x)); t.z = Math.max(3, Math.min(n - 3, z)); }
   fly(x: number, z: number) { this.go = { x, z }; }
@@ -80,7 +80,8 @@ export class Session {
   frame(dt: number) {
     const st = this.st, g = this.g; this.input.frame(dt); if (this.go) { const t = st.target, k = 1 - Math.exp(-dt * 9), dx = this.go.x - t.x, dz = this.go.z - t.z; this.look(t.x + dx * k, t.z + dz * k); if (Math.hypot(dx, dz) < .2) this.go = null; } this.dist += (this.dT - this.dist) * (1 - Math.exp(-dt * 12)); st.dist = this.dist; const z = (this.dist - 11) / 35; st.pitch = .6 + Math.sqrt(Math.max(0, z)) * .36; st.target.y += (g.map.heightAt(st.target.x, st.target.z) - st.target.y) * (1 - Math.exp(-dt * 6));
     const run = !this.paused && !(g.over && this.endT <= 0); if (this.net) this.acc = this.net.step(dt, this.acc); else if (run) { this.acc += Math.min(dt, .1) * this.speed; let n = 0; while (this.acc >= DT && n < 4) { g.update(); this.acc -= DT; n++; } if (this.acc > DT) this.acc = DT; } for (const id of this.sel) if (!g.ents.has(id)) { this.sel.delete(id); this.hud.dirty = true; }
-    this.v.frame(this.paused || this.net?.still ? 0 : dt, Math.min(1, this.acc / DT)); snd.ear(st.target.x, st.target.z, this.dist); this.combat *= Math.exp(-dt * .25); snd.tension(this.combat); this.hud.frame(dt); if (this.endT > 0) { this.endT -= dt; if (this.endT <= 0) this.onEnd(this); } this.tSave += dt; if (this.tSave > 60 && !g.over && !this.paused) { this.tSave = 0; this.save(); }
+    if (opts.sky && !this.sky) this.sky = new Sky(this.v); else if (!opts.sky && this.sky) { this.sky.dispose(); this.sky = null; this.v.night = 0; const B = g.map.biome; st.U.uSunCol.value.set(...B.sun); st.U.uSky.value.set(...B.sky); st.U.uGround.value.set(...B.ground); }
+    const vd = this.paused || this.net?.still ? 0 : dt; this.v.eco = st.eco; this.sky?.frame(vd, g.time + this.acc); this.v.frame(vd, Math.min(1, this.acc / DT)); snd.ear(st.target.x, st.target.z, this.dist); this.combat *= Math.exp(-dt * .25); snd.tension(this.combat); this.hud.frame(dt); if (this.endT > 0) { this.endT -= dt; if (this.endT <= 0) this.onEnd(this); } this.tSave += dt; if (this.tSave > 60 && !g.over && !this.paused) { this.tSave = 0; this.save(); }
   }
   save() { if (this.g.over || this.ended || this.net) return false; const t = this.st.target; return saveGame({ g: this.g.save(), cam: [t.x, t.z, this.dT], groups: this.groups, when: Date.now() }); }
   /** bu yapıda birlik barınabilir mi */ holds(b: Bld) { return (GARCAP[b.t] ?? 0) > 0; }

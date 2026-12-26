@@ -1,6 +1,13 @@
-// Hızlı doğrulama: görevler oynanabiliyor mu, kayıt/yükleme sağlam mı, yapay zekâ maçları çökmeden bitiyor mu
+// Doğrulama: görevler, yapay zekâ maçları, belirlenimcilik (iki cihaz aynı savaşı görüyor mu), ağ kopmaları.
+// node tools/test.mjs [gorev|mac|esit|ag ...]  (boş: hepsi)
 import { build } from 'esbuild'; import { execFile } from 'node:child_process'; import os from 'node:os'; import path from 'node:path';
-const out = path.join(os.tmpdir(), 'cihangir-test'); await build({ entryPoints: ['tools/missiontest.ts', 'tools/simtest.ts'], bundle: true, platform: 'node', format: 'cjs', outExtension: { '.js': '.cjs' }, outdir: out, logLevel: 'error' });
-const jobs = ['egitim', 'otuken', 'lindisfarne', 'agincourt', 'okehazama', 'surlar', 'fetih'].map(m => ['missiontest', m, '14', '1']).concat([['simtest', 'osm', 'gok', 'nehir', 'anadolu', '1', '12'], ['simtest', 'vik', 'jap', 'gol', 'kuzey', '2', '12'], ['simtest', 'biz', 'ing', 'gecit', 'col', '3', '12']]);
-let bad = 0; const one = ([f, ...a]) => new Promise(r => execFile(process.execPath, [path.join(out, f + '.cjs'), ...a], { timeout: 120000 }, (e, so, se) => { const last = so.trim().split('\n').pop(); if (e) bad++; console.log(e ? '✗' : '✓', a.join(' '), '|', e ? (se || e.message).slice(0, 400) : last.slice(0, 150)); r(); }));
-const q = [...jobs]; await Promise.all(Array.from({ length: Math.max(1, os.cpus().length - 1) }, async () => { while (q.length) await one(q.shift()); })); process.exit(bad ? 1 : 0);
+const out = path.join(os.tmpdir(), 'cihangir-test'), want = process.argv.slice(2); await build({ entryPoints: ['missiontest', 'simtest', 'synctest', 'nettest'].map(f => `tools/${f}.ts`), bundle: true, platform: 'node', format: 'cjs', outExtension: { '.js': '.cjs' }, outdir: out, logLevel: 'error' });
+const G = {
+  gorev: ['egitim', 'otuken', 'lindisfarne', 'agincourt', 'okehazama', 'surlar', 'fetih'].map(m => ['missiontest', m, '14', '1']),
+  mac: [['simtest', 'osm', 'gok', 'nehir', 'anadolu', '1', '12'], ['simtest', 'vik', 'jap', 'gol', 'kuzey', '2', '12'], ['simtest', 'biz', 'ing', 'gecit', 'col', '3', '12']],
+  esit: [['synctest', 'nehir', 'anadolu', '3', '144', '10', '2'], ['synctest', 'gecit', 'bozkir', '5', '176', '8', '4'], ['synctest', 'orman', 'kuzey', '8', '112', '9', '3']],
+  ag: ['duz', 'kopma', 'yeniden', 'kurucu'].map(s => ['nettest', s]),
+};
+let bad = 0; const one = ([f, ...a]) => new Promise(r => execFile(process.execPath, [path.join(out, f + '.cjs'), ...a], { timeout: 150000 }, (e, so, se) => { const last = so.trim().split('\n').pop(); if (e) bad++; console.log(e ? '✗' : '✓', f, a.join(' '), '|', e ? (se || so || e.message).slice(-400) : last.slice(0, 170)); r(); }));
+const cpu = [], net = []; for (const k in G) if (!want.length || want.includes(k)) (k === 'ag' ? net : cpu).push(...G[k]);
+await Promise.all([...net.map(one), ...Array.from({ length: Math.max(1, os.cpus().length - 1) }, async () => { while (cpu.length) await one(cpu.shift()); })]); process.exit(bad ? 1 : 0);
