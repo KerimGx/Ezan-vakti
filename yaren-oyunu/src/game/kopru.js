@@ -31,7 +31,7 @@ export const paketle = (c, tam) => [
 ];
 /** altılı sayı dizisi: bozuksa varsayılan */
 const alti = (L, y, en) => OZ.map((_, i) => (Array.isArray(L) && Number.isFinite(+L[i]) ? cl(Math.round(+L[i]), 0, en) : y));
-/** kısa dizi → savaş kopyası. Ağdan geldiği için her alan süzülür; lo-hi: seviye eşitleme, es: cevher ve emek de eşitlenir */
+/** kısa dizi → savaş kopyası. Ağdan geldiği için her alan süzülür; lo-hi: sürpriz takımın seviyesi, es: cevher ve emek de eşitlenir */
 export function coz(d, o = {}) {
   if (!Array.isArray(d) || !SPECIES[d[1]]) return null;
   const lv0 = cl(Math.round(+d[2]) || 1, 1, MAX_LV),

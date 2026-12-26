@@ -16,7 +16,7 @@ module.exports = async t => {
   await a.evaluate(() => window.__menuClose?.());
   await bek(400);
   const duel = async g => {
-    await a.evaluate(g => { window.ARK.duello({ n: 3, e: 1, g, s: 0 }); }, g);
+    await a.evaluate(g => { window.ARK.duello({ n: 3, g, s: 0 }); }, g);
     await b.bekle(() => document.querySelector('.dvt'), 15);
     await bek(200);
     if (g) await b.shot('davet');

@@ -21,7 +21,7 @@ Kurallar `src/data/ozellik.js` (özellikler, huylar, marifetler, yaradılış), 
 - **Marifet:** 14 küçük hüner.
 - **Talim eşyaları:** altı macun (10 emek), Arınma Şerbeti (emeği siler), Cevher Cilası (+6 cevher), Huy Çayı (huyu değiştirir).
 
-2.2'den önceki kayıtlar açılırken `gelistir()` her ottomona seviyesine göre emek, ortalamanın üstünde cevher ve yaradılışına uygun bir huy verir. Ağ sürümü (`SURUM`) 3 oldu: 2.2 ile eski sürümler birlikte oynayamaz. Denge ölçümü: `node tools/dev/sim.mjs [koşu] [zorluk]`.
+2.2'den önceki kayıtlar açılırken `gelistir()` her ottomona seviyesine göre emek, ortalamanın üstünde cevher ve yaradılışına uygun bir huy verir. Arkadaşla oyunda herkes kendi seviyesiyle savaşır (2.2.1); yalnız sürpriz takım Sv 40'tır. Ağ sürümü (`SURUM`) 4: 2.2.1 ile eski sürümler birlikte oynayamaz. Denge ölçümü: `node tools/dev/sim.mjs [koşu] [zorluk]`.
 
 ## Derleme
 

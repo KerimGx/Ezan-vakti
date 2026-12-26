@@ -904,11 +904,12 @@ export const Ark = {
       if (this.kopru === K) this.kopru = null;
     }
   },
-  denge(foes) {
-    const a = avgLv(),
-      t = S.team.map(c => c.lv),
-      f = Math.max(...foes.map(c => c.lv));
-    return { lo: Math.max(1, Math.round(a) - 2), hi: Math.min(MAX_LV, Math.max(...t, f) + 1) };
+  /** nöbette sislilerin seviyesi: herkes kendi seviyesiyle savaştığı için yüksek olana biraz daha yakın bir orta */
+  nobetLv(T) {
+    const L = cozL(T).map(c => c.lv),
+      a = avgLv(),
+      b = L.length ? L.reduce((x, y) => x + y, 0) / L.length : a;
+    return Math.round(0.65 * Math.max(a, b) + 0.35 * Math.min(a, b));
   },
   // ---------- ikili savaş ----------
   /** tek kişilik savaş başlarken çağrılır; arkadaş katılmazsa null döner ve savaş her zamanki gibi oynanır */
@@ -987,7 +988,6 @@ export const Ark = {
         cf,
         A: S.team.map(x => paketle(x)),
         B: m.T,
-        lb: this.denge(foes),
         ay: [S.name, kilik()],
         by: [m.ad, m.hr],
         ua: Math.round(S.uyum || 0),
@@ -1103,8 +1103,7 @@ export const Ark = {
         if (!iptal) this.red(m);
         return;
       }
-      const L = Math.round(avgLv()),
-        lb = this.denge([{ lv: cl(L + NOBET[z].k, 3, MAX_LV) }]);
+      const L = this.nobetLv(m.T);
       let A = S.team.map(x => paketle(x, 1)),
         B = m.T,
         onceki = [],
@@ -1137,7 +1136,6 @@ export const Ark = {
             cf: dev ? 1 : 0,
             A,
             B,
-            lb: i ? undefined : lb,
             ay: [S.name, kilik()],
             by: [m.ad, m.hr],
             ua,
@@ -1269,7 +1267,7 @@ export const Ark = {
     }
   },
   // ---------- düello ----------
-  /** a: {n: yaren sayısı, e: eşit seviye, g: eşit cevher ve emek, s: sürpriz takım} */
+  /** a: {n: yaren sayısı, g: eşit cevher ve emek, s: sürpriz takım}. Herkes kendi seviyesiyle savaşır */
   async duello(a) {
     if (!this.bagli || this.kilit) return;
     if (!a.s && !S.team.length) {
@@ -1307,7 +1305,7 @@ export const Ark = {
     await this.duelloya(id, a, sd, ar, 0);
   },
   async duelDavet(m) {
-    const a = { n: [1, 3, 5].includes(m.a?.n) ? m.a.n : 3, e: m.a?.e ? 1 : 0, g: m.a?.g ? 1 : 0, s: m.a?.s ? 1 : 0 },
+    const a = { n: [1, 3, 5].includes(m.a?.n) ? m.a.n : 3, g: m.a?.g ? 1 : 0, s: m.a?.s ? 1 : 0 },
       no = s => this.yolla({ t: 'd-', id: m.id, s });
     /* rövanş: sonuç ekranı kapanana dek bekle */ for (let i = 0; i < 100 && this.dsn && this.bagli; i++) {
       window.__dson?.yaz(`${this.ad} rövanş istiyor!`);
@@ -1326,7 +1324,7 @@ export const Ark = {
       !this.karsi &&
       !(await this.sor(m.id, {
         b: 'Düello!',
-        y: `${this.ad} seni düelloya çağırıyor. ${a.s ? 'Sürpriz takım' : 'Kendi ottomonlarınızla'}, ${a.n}'e ${a.n}${a.e && !a.s ? ', eşit seviye' : ''}${a.g && !a.s ? ', eşit cevher ve emek' : ''}.`,
+        y: `${this.ad} seni düelloya çağırıyor. ${a.s ? 'Sürpriz takım' : 'Kendi ottomonlarınızla'}, ${a.n}'e ${a.n}${a.s ? '' : ', herkes kendi seviyesiyle'}${a.g && !a.s ? ', eşit cevher ve emek' : ''}.`,
         e: 'Kabul et',
         h: 'Şimdi değil',
         sn: 28,
@@ -1367,7 +1365,7 @@ export const Ark = {
         if (!iptal) toast(m ? `${this.ad} düellodan vazgeçti.` : 'Düello başlamadı.', icon('dost'), 'hayir');
         return;
       }
-      const lv = { ...(a.e || a.s ? { lo: 40, hi: 40 } : {}), es: a.g || a.s ? 1 : 0 },
+      const lv = a.s ? { lo: 40, hi: 40, es: 1 } : { es: a.g },
         ben2 = [S.name, kilik()],
         o2 = [this.ad, this.E?.hr],
         c = { id, tur: 'duello', sd, ar, A: ben ? m.T.slice(0, a.n) : P, B: ben ? P : m.T.slice(0, a.n), la: lv, lb: lv, ay: ben ? o2 : ben2, by: ben ? ben2 : o2 };

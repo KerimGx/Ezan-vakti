@@ -40,7 +40,7 @@ export function kodKutu(f) {
   i.addEventListener('keyup', e => e.stopPropagation());
   return [i, git];
 }
-const AY = { n: 3, e: 1, g: 0, s: 0 };
+const AY = { n: 3, g: 0, s: 0 };
 let haftalik = 1; // nöbet haftanın kuralıyla mı
 export function panelAc(A) {
   return new Promise(r => {
@@ -178,21 +178,6 @@ export function panelAc(A) {
     const duel = () => {
       const yok = !S.team.length;
       if (yok) AY.s = 1;
-      const sv = h(
-        'div',
-        'set',
-        h('span', '', 'Seviye'),
-        seg(
-          [
-            [1, 'Eşit (Sv 40)'],
-            [0, 'Kendi seviyesi'],
-          ],
-          AY.e,
-          k => {
-            AY.e = k;
-          },
-        ),
-      );
       const gv = h(
         'div',
         'set',
@@ -208,7 +193,6 @@ export function panelAc(A) {
           },
         ),
       );
-      show(sv, !AY.s);
       show(gv, !AY.s);
       return [
         h('h2', '', 'Düello'),
@@ -229,7 +213,6 @@ export function panelAc(A) {
               AY.s,
               k => {
                 AY.s = k;
-                show(sv, !k);
                 show(gv, !k);
               },
             ),
@@ -250,10 +233,9 @@ export function panelAc(A) {
               },
             ),
           ),
-          sv,
           gv,
         ),
-        h('p', 'dip', 'İkiniz de aynı anda seçersiniz; vuruş ve savunma halkalarını herkes kendi ekranında tutturur. Düelloda ottomonların yorulmaz, çanta kullanılmaz.'),
+        h('p', 'dip', 'Her ottomon kendi seviyesiyle savaşır. İkiniz de aynı anda seçersiniz; vuruş ve savunma halkalarını herkes kendi ekranında tutturur. Düelloda ottomonların yorulmaz, çanta kullanılmaz.'),
         h(
           'div',
           'row',
@@ -442,7 +424,7 @@ export function takimSec(a, team, sn) {
       g.replaceChildren(
         ...L.map(c => {
           const i = sec.indexOf(c),
-            t = a.s || a.e ? { ...c, lv: 40, hp: 1 } : c,
+            t = a.s ? { ...c, lv: 40, hp: 1 } : c,
             e = yarenRow(
               { ...t, st: null },
               () => {
