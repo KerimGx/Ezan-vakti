@@ -1,0 +1,9 @@
+// Müzik künyelerini src/audio/pieces.ts'ten public/LISANSLAR.txt dosyasına yazar. Kullanım: node tools/audio/kunye.mjs
+import { build } from 'esbuild'; import fs from 'node:fs'; import path from 'node:path';
+const root = path.resolve(import.meta.dirname, '../..'), r = await build({ entryPoints: [path.join(root, 'src/audio/pieces.ts')], bundle: true, format: 'esm', write: false, logLevel: 'warning' });
+const { PIECES, LICS } = await import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64'));
+const AD = { osm: 'Osmanlı', gok: 'Göktürk', vik: 'Viking', biz: 'Bizans', ing: 'İngiltere', jap: 'Japonya' }, A = '=== MÜZİK KAYITLARI ===', Z = '=== MÜZİK KAYITLARI SONU ===';
+const eksik = PIECES.filter(p => !fs.existsSync(path.join(root, 'public/muzik', p.f + '.mp3'))), fazla = fs.readdirSync(path.join(root, 'public/muzik')).filter(f => !PIECES.some(p => p.f + '.mp3' === f)); if (eksik.length || fazla.length) { console.error('dosya uyuşmuyor; eksik:', eksik.map(p => p.f), 'fazla:', fazla); process.exitCode = 1; }
+const y = [A, '', 'Oyundaki müziklerin hepsi gerçek kayıttır. Kayıtlar kesildi, giriş ve çıkışları yumuşatıldı, ses düzeyleri eşitlendi,', 'eski plaklarda ve bazı saha kayıtlarında hışırtı azaltıldı ve dosyalar MP3 olarak sıkıştırıldı. Kayıtların sahipleri bu oyunu desteklediklerini bildirmiş değildir.', ''];
+for (const c in AD) { y.push(`-- ${AD[c]} --`); for (const p of PIECES.filter(p => p.civ === c)) y.push(`${p.ad}${p.war ? ' (savaş)' : ''}`, `  Çalan/söyleyen: ${p.kim}`, `  ${p.yer}`, `  Kaynak: ${p.url}`, `  Lisans: ${LICS[p.lis][0]} (${LICS[p.lis][1]})`); y.push(''); }
+y.push(Z, '', ''); const f = path.join(root, 'public/LISANSLAR.txt'); let s = fs.readFileSync(f, 'utf8'); const i = s.indexOf(A), j = s.indexOf(Z); if (i >= 0) s = s.slice(0, i) + s.slice(j + Z.length).replace(/^\n+/, ''); fs.writeFileSync(f, y.join('\n') + s); console.log(PIECES.length, 'kayıt yazıldı');

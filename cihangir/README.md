@@ -22,9 +22,10 @@ Altı tarihsel devletin (Osmanlı, Göktürk, Viking, Bizans, İngiltere, Japony
 | `src/net` | Oda, şifreli kanallar (MQTT, WebRTC, yerel ağ) ve eşzamanlı oyun |
 | `src/gfx` | three.js üzerinde özel gölgelendiriciler, örneklemeli çizim, arazi ve su, parçacıklar |
 | `src/game`, `src/ui` | Oturum, sefer senaryoları, kayıt, arayüz ve dokunmatik girdi |
-| `src/audio` | Çift katmanlı müzik (sakin + savaş) ve konumsal efektler |
-| `public/gfx`, `public/snd` | Üretilmiş modeller, dokular ve sesler |
-| `tools/art`, `tools/audio` | Bütün modelleri, dokuları, müziği ve efektleri üreten betikler (Blender Python, NumPy) |
+| `src/audio` | Müzik çalar (sakin + savaş parçaları, künyeler) ve konumsal efektler |
+| `public/gfx`, `public/snd` | Üretilmiş modeller, dokular ve efektler |
+| `public/muzik` | Medeniyetlere özgü gerçek müzik kayıtları (kaynak ve lisanslar: `public/LISANSLAR.txt`) |
+| `tools/art`, `tools/audio` | Bütün modelleri, dokuları ve efektleri üreten, müzik kayıtlarını kesip düzeyleyen betikler (Blender Python, NumPy, FFmpeg) |
 | `android` | WebView kabuğu |
 
 ## Derleme
