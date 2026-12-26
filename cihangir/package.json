@@ -1,0 +1,17 @@
+{
+  "name": "cihangir",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cihangir: Tahtlar Çağı — çevrimdışı 3B strateji oyunu",
+  "scripts": {
+    "derle": "node araclar/derle.mjs",
+    "test": "node --test testler/*.test.js"
+  },
+  "dependencies": {
+    "@fontsource/alegreya-sans": "^6.0.0",
+    "@fontsource/alegreya-sc": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}
