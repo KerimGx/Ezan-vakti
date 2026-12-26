@@ -1,0 +1,1 @@
+export const snd = { music(_t: string) { }, ui(_n: string) { }, at(_n: string, _x: number, _z: number, _v = 1) { }, ear(_x: number, _z: number, _d: number) { }, vol(_m: number, _s: number) { }, resume() { }, pause() { }, tension(_v: number) { } };

@@ -1,0 +1,34 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.gunesyazilim.cihangir'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.gunesyazilim.cihangir'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    signingConfigs {
+        release {
+            def ks = System.getenv('CIHANGIR_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('CIHANGIR_KEYSTORE_PASS')
+                keyAlias 'cihangir'
+                keyPassword System.getenv('CIHANGIR_KEYSTORE_PASS')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (System.getenv('CIHANGIR_KEYSTORE')) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    androidResources { noCompress 'bin', 'webp', 'ogg', 'woff2' }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }

@@ -1,0 +1,44 @@
+/** Doku dizileri, model paketleri ve animasyon tablosunun yüklenmesi */
+import * as T from 'three';
+export interface Model { name: string; geo: T.InstancedBufferGeometry; scale: number; min: number[]; max: number[]; rig: boolean; thin: boolean; size: number; anchors: Record<string, number[]>; clips?: string[]; index: T.BufferAttribute; attrs: Record<string, T.BufferAttribute> }
+export type Clip = { row: number; n: number; loop: boolean };
+export const packs: Record<string, Record<string, Model>> = {};
+export const anim = { tex: null as T.DataTexture | null, clips: {} as Record<string, Clip> };
+export const tex = { matA: null as any, matN: null as any, terA: null as any, terN: null as any, noise: null as any };
+const base = 'gfx/';
+const get = async (u: string) => { const r = await fetch(base + u); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+const LAYERS = { mat: [44, 8], ter: [10, 5] } as const;
+async function arrayTex(file: string, count: number, cols: number, srgb: boolean, half: boolean, aniso: number) {
+  const bmp = await createImageBitmap(await (await get(file)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const S = half ? 256 : 512, data = new Uint8Array(S * S * 4 * count); const cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d', { willReadFrequently: true })!;
+  for (let i = 0; i < count; i++) { cx.drawImage(bmp, (i % cols) * 512, Math.floor(i / cols) * 512, 512, 512, 0, 0, S, S); data.set(cx.getImageData(0, 0, S, S).data, i * S * S * 4); if (i % 6 === 5) await new Promise(r => setTimeout(r)); }
+  bmp.close(); const t = new T.DataArrayTexture(data, S, S, count); t.format = T.RGBAFormat; t.type = T.UnsignedByteType; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; t.onUpdate = () => { (t.image as any).data = null; (t.source as any).dataReady = false; }; return t;
+}
+/** 256² döşenebilir gürültü (bulut, köpük, çözünme) */
+function noiseTex() {
+  const N = 256, out = new Uint8Array(N * N * 4); let s = 1234; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let ch = 0; ch < 4; ch++) { const f = new Float32Array(N * N); for (let o = 4, a = 1; o <= 128; o *= 2, a *= .55) { const g = Float32Array.from({ length: o * o }, rnd); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const u = x / N * o, v = y / N * o, i = u | 0, j = v | 0; let p = u - i, q = v - j; p = p * p * (3 - 2 * p); q = q * q * (3 - 2 * q); const i1 = (i + 1) % o, j1 = (j + 1) % o; f[y * N + x] += a * ((g[j * o + i] * (1 - p) + g[j * o + i1] * p) * (1 - q) + (g[j1 * o + i] * (1 - p) + g[j1 * o + i1] * p) * q); } }
+    let lo = 1e9, hi = -1e9; for (const v of f) { if (v < lo) lo = v; if (v > hi) hi = v; } for (let i = 0; i < f.length; i++) out[i * 4 + ch] = (f[i] - lo) / (hi - lo) * 255; }
+  const t = new T.DataTexture(out, N, N); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+}
+export async function loadCore(half: boolean, aniso: number, tick: (f: number) => void) {
+  let d = 0; const w = <X>(p: Promise<X>) => p.then(x => { tick(++d / 7); return x; }); tex.noise = noiseTex();
+  await Promise.all([w(arrayTex('mat_a.webp', 44, 8, true, half, aniso)).then(t => tex.matA = t), w(arrayTex('mat_n.webp', 44, 8, false, half, 1)).then(t => tex.matN = t), w(arrayTex('ter_a.webp', 10, 5, true, half, aniso)).then(t => tex.terA = t), w(arrayTex('ter_n.webp', 10, 5, false, half, 1)).then(t => tex.terN = t), w(loadAnim()), w(loadPack('common')), w(Promise.resolve())]);
+}
+async function loadAnim() {
+  const [m, b] = await Promise.all([get('anim.json').then(r => r.json()), get('anim.bin').then(r => r.arrayBuffer())]); const W = m.nb * 3; const t = new T.DataTexture(new Uint16Array(b), W, m.rows, T.RGBAFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; anim.tex = t; for (const k in m.clips) anim.clips[k] = { row: m.clips[k][0], n: m.clips[k][1], loop: !!m.clips[k][2] };
+}
+const loading: Record<string, Promise<void> | undefined> = {};
+export function loadPack(g: string): Promise<void> {
+  return loading[g] ??= (async () => {
+    const [m, b] = await Promise.all([get(g + '.json').then(r => r.json()), get(g + '.bin').then(r => r.arrayBuffer())]); const out: Record<string, Model> = {};
+    for (const k in m) {
+      const e = m[k], n = e.n; let o = e.o; const attrs: any = { aP: new T.BufferAttribute(new Int16Array(b, o, n * 4), 4), aN: new T.BufferAttribute(new Int8Array(b, o + n * 8, n * 4), 4, true), aU: new T.BufferAttribute(new Int16Array(b, o + n * 12, n * 2), 2), aC: new T.BufferAttribute(new Uint8Array(b, o + n * 16, n * 4), 4, true), aX: new T.BufferAttribute(new Uint8Array(b, o + n * 20, n * 4), 4) }; o += n * 24;
+      const index = new T.BufferAttribute(e.w === 2 ? new Uint16Array(b, o, e.i) : new Uint32Array(b, o, e.i), 1); const geo = new T.InstancedBufferGeometry(); geo.setIndex(index); for (const a in attrs) geo.setAttribute(a, attrs[a]);
+      if (k === 'gold') { const c = attrs.aC.array as Uint8Array; for (let i = 0; i < c.length; i += 4) { c[i + 1] *= .8; c[i + 2] *= .3; } }
+      out[k] = { name: g + ':' + k, geo, scale: e.s, min: e.b[0], max: e.b[1], rig: !!e.rig, thin: !!e.thin, size: e.size || 1, anchors: e.a || {}, clips: e.clips, index, attrs };
+    }
+    packs[g] = out;
+  })();
+}
+export function unloadPack(g: string) { const p = packs[g]; if (!p) return; for (const k in p) p[k].geo.dispose(); delete packs[g]; delete loading[g]; }
