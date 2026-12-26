@@ -1,12 +1,16 @@
 # Cihangir
 
-Altı tarihsel devletin (Osmanlı, Göktürk, Viking, Bizans, İngiltere, Japonya) çarpıştığı, dokunmatik ekran için tasarlanmış gerçek zamanlı 3B strateji oyunu. Tamamen çevrimdışı çalışır; Android 8 ve üzeri.
+Altı tarihsel devletin (Osmanlı, Göktürk, Viking, Bizans, İngiltere, Japonya) çarpıştığı, dokunmatik ekran için tasarlanmış gerçek zamanlı 3B strateji oyunu. Tek kişilik oyun tamamen çevrimdışıdır; arkadaşlarla internetten ya da aynı Wi‑Fi'de oynanır. Android 8 ve üzeri.
 
 ## Oyun
 
 - **Dört çağ**: Oba, Beylik, Kale, Cihan. Köylülerle yiyecek, odun, altın ve taş toplayın; kurun, araştırın, savaşın.
 - **Her devletin kendi karakteri**: farklı artı ve eksiler, iki özgün birlik, kahraman ve onun gücü, kendi mimarisi, müziği ve Harikası.
 - **Sefer**: Söğüt'ten Fetih'e yedi görev. **Hızlı Savaş**: beş harita türü, beş iklim, 1–3 rakip, dört zorluk.
+- **Arkadaşınla Oyna**: altı haneli oda koduyla 2–4 oyuncu, karşı karşıya ya da birlikte yapay zekâya karşı. Kopan oyuncu geri döner; kurucu giderse maç sürer.
+- **Dört harita boyu** (112–208 kare), ele geçirilen köyler, haydut kampları ve hazine sandıkları.
+- **Ordu yönetimi**: dört düzen, üç duruş, devriye, kuleye sığınma, tehlike çanı, kıdem, yandan ve arkadan vuruş.
+- **Gece ve gündüz**, yağmur, kar, kum fırtınası; ağaç ve bina arkasındaki birlikler siluet olarak görünür.
 - Surlar, kapılar, kuşatma araçları, savaş sisi, birlik grupları, otomatik kayıt.
 
 ## Klasörler
@@ -14,6 +18,7 @@ Altı tarihsel devletin (Osmanlı, Göktürk, Viking, Bizans, İngiltere, Japony
 | Yol | İçerik |
 | --- | --- |
 | `src/sim` | Ekrandan bağımsız oyun mantığı: harita, yol bulma, savaş, ekonomi, yapay zekâ |
+| `src/net` | Oda, şifreli kanallar (MQTT, WebRTC, yerel ağ) ve eşzamanlı oyun |
 | `src/gfx` | three.js üzerinde özel gölgelendiriciler, örneklemeli çizim, arazi ve su, parçacıklar |
 | `src/game`, `src/ui` | Oturum, sefer senaryoları, kayıt, arayüz ve dokunmatik girdi |
 | `src/audio` | Çift katmanlı müzik (sakin + savaş) ve konumsal efektler |
@@ -26,10 +31,16 @@ Altı tarihsel devletin (Osmanlı, Göktürk, Viking, Bizans, İngiltere, Japony
 ```sh
 npm install
 npm run check                       # tür denetimi
-npm test                            # görevler + yapay zekâ maçları
+npm test                            # görevler, yapay zekâ maçları, eşitlik ve ağ kopması senaryoları
 node tools/build.mjs --android      # dist/ ve android varlıkları
 cd android && gradle assembleRelease
 ```
+
+## Çok oyunculu nasıl çalışır?
+
+Her cihaz aynı simülasyonu çalıştırır; ağdan yalnız emirler geçer. Kurucu emirleri adımlara dizer, diğerleri aynı adımda işler. Bunun için oyun mantığı bütün cihazlarda bit bit aynı sonucu vermelidir: `src/sim` içinde `Math.random`, `Math.sin` ve benzerleri kullanılmaz (`dm.ts`). Durum özetleri düzenli karşılaştırılır, fark çıkarsa kurucunun durumu yeniden yüklenir.
+
+Paketler oda kodundan türetilen anahtarla (AES‑GCM) şifrelenir. İnternette herkese açık MQTT aracıları buluşma noktasıdır, olabiliyorsa bağlantı WebRTC ile doğrudan kurulur. Aynı Wi‑Fi'de `Lan.java` UDP duyurusu ve TCP kullanır, internet gerekmez.
 
 İmzalı sürüm için `CIHANGIR_KEYSTORE` ve `CIHANGIR_KEYSTORE_PASS` ortam değişkenlerini verin. İmza anahtarı depoda **yoktur**.
 

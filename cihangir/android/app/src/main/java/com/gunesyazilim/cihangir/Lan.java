@@ -191,7 +191,7 @@ final class Lan {
             byte[] h = frame(in, 200);
             String[] f = new String(h, StandardCharsets.UTF_8).split("\\|");
             if (g != gen || f.length != 3 || !"CIH1".equals(f[0]) || !f[1].equals(topic) || f[2].equals(id) || !f[2].matches("[0-9a-f]{4,32}") || want != null && !want.equals(f[2])) return;
-            s.setSoTimeout(15000);
+            s.setSoTimeout(30000);
             l = new Link(s, f[2]);
             Link old = links.put(f[2], l);
             if (old != null) old.close();

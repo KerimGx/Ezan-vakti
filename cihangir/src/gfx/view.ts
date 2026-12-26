@@ -25,7 +25,7 @@ export class View {
   }
   dispose() { for (const p of this.pools.values()) this.s.drop(p); this.pools.clear(); this.s.drop(this.fx.pool); this.s.drop(this.ring); this.s.drop(this.glow); this.s.drop(this.bar); if (this.ghost) this.s.drop(this.ghost); this.ter.dispose(); }
   mdl(g: string, m: string): Model { return packs[g]?.[m] ?? packs.common[m] ?? packs.common.stump; }
-  pool(g: string, m: string, mat?: string): Pool { const k = g + ':' + m; let p = this.pools.get(k); if (!p) { const M = this.mdl(g, m); const G = packs[g], low = G?.[m + '~~'] ?? G?.[m + '~']; p = this.s.pool(M, 8, { sm: low, mat, shadow: m.startsWith('tuft') || m.startsWith('flower') || m === 'reeds' ? false : undefined, order: M.thin ? 14 : m.startsWith('oak') ? 11 : 10 }); this.pools.set(k, p); p.begin(); } return p; }
+  pool(g: string, m: string, mat?: string): Pool { const k = g + ':' + m; let p = this.pools.get(k); if (!p) { const M = this.mdl(g, m); const G = packs[g], low = G?.[m + '~~'] ?? G?.[m + '~']; p = this.s.pool(M, 8, { sm: low, mat, shadow: m.startsWith('tuft') || m.startsWith('flower') || m === 'reeds' ? false : undefined, order: M.thin ? 14 : M.rig ? 13 : m.startsWith('oak') ? 11 : 10, xray: !!M.rig && g !== 'common' }); this.pools.set(k, p); p.begin(); } return p; }
   h(x: number, z: number) { return this.g.map.heightAt(x, z); }
   civ(p: number) { return p < 8 ? this.g.pl[p].civ : 'common'; } col(p: number) { return p < 8 ? this.g.pl[p].col : 8; }
   /** bina zemini: gölge, toprak, taş döşeme */

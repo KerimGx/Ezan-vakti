@@ -3,7 +3,7 @@
 import { build } from 'esbuild'; import { execFile } from 'node:child_process'; import os from 'node:os'; import path from 'node:path';
 const out = path.join(os.tmpdir(), 'cihangir-test'), want = process.argv.slice(2); await build({ entryPoints: ['missiontest', 'simtest', 'synctest', 'nettest'].map(f => `tools/${f}.ts`), bundle: true, platform: 'node', format: 'cjs', outExtension: { '.js': '.cjs' }, outdir: out, logLevel: 'error' });
 const G = {
-  gorev: ['egitim', 'otuken', 'lindisfarne', 'agincourt', 'okehazama', 'surlar', 'fetih'].map(m => ['missiontest', m, '14', '1']),
+  gorev: ['egitim', 'otuken', 'lindisfarne', 'agincourt', 'okehazama', 'surlar', 'fetih'].map(m => ['missiontest', m, '22', '1']),
   mac: [['simtest', 'osm', 'gok', 'nehir', 'anadolu', '1', '12'], ['simtest', 'vik', 'jap', 'gol', 'kuzey', '2', '12'], ['simtest', 'biz', 'ing', 'gecit', 'col', '3', '12']],
   esit: [['synctest', 'nehir', 'anadolu', '3', '144', '10', '2'], ['synctest', 'gecit', 'bozkir', '5', '176', '8', '4'], ['synctest', 'orman', 'kuzey', '8', '112', '9', '3']],
   ag: ['duz', 'kopma', 'yeniden', 'kurucu'].map(s => ['nettest', s]),

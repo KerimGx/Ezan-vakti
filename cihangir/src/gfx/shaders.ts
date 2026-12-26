@@ -55,9 +55,14 @@ void main(){
   #ifdef SKIN
   vF.w = 0.; vB = vec2(1., 0.);
   #endif
+  #ifdef XRAY
+  vTeam = uTeams[t]; wp += normalize(uEye - wp) * .5;
+  #endif
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.);
   #endif
 }`;
+/** ağaç ya da bina arkasında kalan birliğin gölgesi */
+export const XRAY_FS = `precision highp float; in vec3 vTeam; out vec4 o; void main(){ o = vec4(pow(vTeam * 1.2 + .015, vec3(1. / 2.2)), .44); }`;
 export const DEPTH_FS = `precision mediump float; out vec4 o; void main(){ o = vec4(1.); }`;
 export const OBJ_FS = COMMON + /* glsl */`
 uniform sampler2DArray uAlb, uNrm; uniform vec3 uEye; uniform vec4 uGhost;
