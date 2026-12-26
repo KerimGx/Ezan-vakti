@@ -21,6 +21,7 @@ def jobs(g):
     from kit import M
     if g == 'common':
         for n in nature.ITEMS: yield n, nature.make(n), dict(ao=(.9, True) if not n.startswith(('c_', 'arrow')) else (.2, False))
+        for n in nature.TREES: yield n + '~', nature.make(n, q=.5), dict(ao=(.9, True))
         for n in nature.THIN: yield n, nature.make(n), dict(thin=1)
         for n in ('sheep', 'deer'):
             for l, q in (('', 1.), ('~', .42)): yield n + l, units.model('com', n, q).bake(), dict(ao=(.35, False), rig=1)
@@ -38,9 +39,15 @@ def run(g):
     for n, d, o in list(jobs(g)): # önce bütün modeller kurulur, sonra AO pişirilir (Blender sahnesi AO'da sıfırlanır)
         if o is None: continue
         weld(d)
-        if 'ao' in o: bl.ao(d, o['ao'][0], 32 if o.get('rig') else 40, o['ao'][1]); d['AO'] = np.clip(d['AO'], 0, 1) ** (.8 if o.get('rig') else 1.)
+        cd = (d['X'][:, 0] >= 44) & (d['X'][:, 0] < 52) | (d['AO'] < .999)
+        if (d['X'][:, 0] >= 44).any() and ((d['X'][:, 0] >= 44) & (d['X'][:, 0] < 52)).any(): o['card'] = 1
+        if cd.any(): # yaprak kartlarının gölgelemesi elle verilir; gövde kartlardan bağımsız pişirilir
+            A0 = d['AO'].copy(); F0 = d['F']; d['F'] = F0[~cd[F0].any(1)]
+            if len(d['F']): bl.ao(d, o['ao'][0], 24, o['ao'][1])
+            d['F'] = F0; d['AO'] = np.where(cd, A0, np.clip(d['AO'], 0, 1))
+        elif 'ao' in o: bl.ao(d, o['ao'][0], 32 if o.get('rig') else 40, o['ao'][1]); d['AO'] = np.clip(d['AO'], 0, 1) ** (.8 if o.get('rig') else 1.)
         v, s = quant(d); F = d['F'].astype(np.uint16 if len(v) < 65536 else np.uint32); a = v[:, :8].tobytes() + v[:, 8:12].tobytes() + v[:, 12:16].tobytes() + v[:, 16:20].tobytes() + v[:, 20:].tobytes(); b = F.tobytes(); b += b'\0' * (-len(b) % 4); P = d['P']
-        meta[n] = dict(o=off, n=len(v), i=len(F) * 3, s=float(s), w=F.itemsize, b=[[round(float(x), 3) for x in P.min(0)], [round(float(x), 3) for x in P.max(0)]], **({'a': d['anchors']} if d.get('anchors') else {}), **{k: v2 for k, v2 in o.items() if k in ('rig', 'thin', 'size', 'clips')}); blob += [a, b]; off += len(a) + len(b)
+        meta[n] = dict(o=off, n=len(v), i=len(F) * 3, s=float(s), w=F.itemsize, b=[[round(float(x), 3) for x in P.min(0)], [round(float(x), 3) for x in P.max(0)]], **({'a': d['anchors']} if d.get('anchors') else {}), **{k: v2 for k, v2 in o.items() if k in ('rig', 'thin', 'size', 'clips', 'card')}); blob += [a, b]; off += len(a) + len(b)
     open(f'{OUT}/{g}.bin', 'wb').write(b''.join(blob)); json.dump(meta, open(f'{OUT}/{g}.json', 'w'), separators=(',', ':')); print(g, len(meta), 'model', round(off / 1e6, 2), 'MB', sum(m['i'] // 3 for m in meta.values()), 'üçgen', round(time.time() - t, 1), 's', flush=True)
 def anims():
     import anim; cl = anim.allclips(); rows = []; meta = {}; r = 0

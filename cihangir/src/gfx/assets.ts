@@ -1,13 +1,12 @@
 /** Doku dizileri, model paketleri ve animasyon tablosunun yüklenmesi */
 import * as T from 'three';
-export interface Model { name: string; geo: T.InstancedBufferGeometry; scale: number; min: number[]; max: number[]; rig: boolean; thin: boolean; size: number; anchors: Record<string, number[]>; clips?: string[]; index: T.BufferAttribute; attrs: Record<string, T.BufferAttribute> }
+export interface Model { name: string; geo: T.InstancedBufferGeometry; scale: number; min: number[]; max: number[]; rig: boolean; thin: boolean; card: boolean; size: number; anchors: Record<string, number[]>; clips?: string[]; index: T.BufferAttribute; attrs: Record<string, T.BufferAttribute> }
 export type Clip = { row: number; n: number; loop: boolean };
 export const packs: Record<string, Record<string, Model>> = {};
 export const anim = { tex: null as T.DataTexture | null, clips: {} as Record<string, Clip> };
 export const tex = { matA: null as any, matN: null as any, terA: null as any, terN: null as any, noise: null as any };
 const base = 'gfx/';
 const get = async (u: string) => { const r = await fetch(base + u); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
-const LAYERS = { mat: [44, 8], ter: [10, 5] } as const;
 async function arrayTex(file: string, count: number, cols: number, srgb: boolean, half: boolean, aniso: number) {
   const bmp = await createImageBitmap(await (await get(file)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const S = half ? 256 : 512, data = new Uint8Array(S * S * 4 * count); const cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d', { willReadFrequently: true })!;
@@ -21,9 +20,9 @@ function noiseTex() {
     let lo = 1e9, hi = -1e9; for (const v of f) { if (v < lo) lo = v; if (v > hi) hi = v; } for (let i = 0; i < f.length; i++) out[i * 4 + ch] = (f[i] - lo) / (hi - lo) * 255; }
   const t = new T.DataTexture(out, N, N); t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
 }
-export async function loadCore(half: boolean, aniso: number, tick: (f: number) => void) {
+export async function loadCore(half: boolean, halfN: boolean, aniso: number, tick: (f: number) => void) {
   let d = 0; const w = <X>(p: Promise<X>) => p.then(x => { tick(++d / 7); return x; }); tex.noise = noiseTex();
-  await Promise.all([w(arrayTex('mat_a.webp', 44, 8, true, half, aniso)).then(t => tex.matA = t), w(arrayTex('mat_n.webp', 44, 8, false, half, 1)).then(t => tex.matN = t), w(arrayTex('ter_a.webp', 10, 5, true, half, aniso)).then(t => tex.terA = t), w(arrayTex('ter_n.webp', 10, 5, false, half, 1)).then(t => tex.terN = t), w(loadAnim()), w(loadPack('common')), w(Promise.resolve())]);
+  await Promise.all([w(arrayTex('mat_a.webp', 64, 8, true, half, aniso)).then(t => tex.matA = t), w(arrayTex('mat_n.webp', 64, 8, false, halfN, half ? 1 : 2)).then(t => tex.matN = t), w(arrayTex('ter_a.webp', 10, 5, true, half, aniso)).then(t => tex.terA = t), w(arrayTex('ter_n.webp', 10, 5, false, halfN, 1)).then(t => tex.terN = t), w(loadAnim()), w(loadPack('common')), w(Promise.resolve())]);
 }
 async function loadAnim() {
   const [m, b] = await Promise.all([get('anim.json').then(r => r.json()), get('anim.bin').then(r => r.arrayBuffer())]); const W = m.nb * 3; const t = new T.DataTexture(new Uint16Array(b), W, m.rows, T.RGBAFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; anim.tex = t; for (const k in m.clips) anim.clips[k] = { row: m.clips[k][0], n: m.clips[k][1], loop: !!m.clips[k][2] };
@@ -44,9 +43,9 @@ export function loadPack(g: string): Promise<void> {
       const e = m[k], n = e.n; let o = e.o; const attrs: any = { aP: new T.BufferAttribute(new Int16Array(b, o, n * 4), 4), aN: new T.BufferAttribute(new Int8Array(b, o + n * 8, n * 4), 4, true), aU: new T.BufferAttribute(new Int16Array(b, o + n * 12, n * 2), 2), aC: new T.BufferAttribute(new Uint8Array(b, o + n * 16, n * 4), 4, true), aX: new T.BufferAttribute(new Uint8Array(b, o + n * 20, n * 4), 4) }; o += n * 24;
       const index = new T.BufferAttribute(e.w === 2 ? new Uint16Array(b, o, e.i) : new Uint32Array(b, o, e.i), 1); const geo = new T.InstancedBufferGeometry(); geo.setIndex(index); for (const a in attrs) geo.setAttribute(a, attrs[a]);
       if (k === 'gold') { const c = attrs.aC.array as Uint8Array; for (let i = 0; i < c.length; i += 4) { c[i + 1] *= .8; c[i + 2] *= .3; } }
-      out[k] = { name: g + ':' + k, geo, scale: e.s, min: e.b[0], max: e.b[1], rig: !!e.rig, thin: !!e.thin, size: e.size || 1, anchors: e.a || {}, clips: e.clips, index, attrs };
+      out[k] = { name: g + ':' + k, geo, scale: e.s, min: e.b[0], max: e.b[1], rig: !!e.rig, thin: !!e.thin, card: !!e.card, size: e.size || 1, anchors: e.a || {}, clips: e.clips, index, attrs };
     }
-    for (const k in out) if (TREE.test(k)) { out[k + '~'] = coarse(out[k], .3); out[k + '~~'] = coarse(out[k], .46); }
+    for (const k in out) if (TREE.test(k) && !out[k + '~']) { out[k + '~'] = coarse(out[k], .3); out[k + '~~'] = coarse(out[k], .46); }
     packs[g] = out;
   })();
 }

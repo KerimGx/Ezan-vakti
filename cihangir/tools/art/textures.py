@@ -322,7 +322,7 @@ def GRASS(): a, h = grassy(500, '4f7a2c', '638c33', '7ba23e'); return a, h, 2.2
 def STEPPE(): a, h = grassy(510, '9c8f4b', 'b3a259', 'c4b26c', dry='c2a56b', dryamt=.5); return a, h, 2.2
 @ter
 def DIRT():
-    d, e, i = vor(520, 300, 1); n = noise(521, 1.5); m = noise(522, 2.3, 1, 14); st = (rnd(i, 3) > .72) * ss(.004, .014, e); h = n * .55 + st * .4 + m * .2; a = ramp(n * .5 + m * .5, '7c5f3f', '9a7a52', 'b39268'); a = mix(a, rgb('a99b86') * (.8 + .3 * n)[..., None], st * .8); return paint(a, h, .6), h, 3.
+    d, e, i = vor(520, 900, 1); n = noise(521, 1.5); m = noise(522, 2.3, 1, 14); st = (rnd(i, 3) > .84) * ss(.003, .01, e); h = n * .55 + st * .4 + m * .2; a = ramp(n * .5 + m * .5, '7c5f3f', '9a7a52', 'b39268'); a = mix(a, rgb('94846c') * (.75 + .35 * n)[..., None], st * .75); return paint(a, h, .6), h, 3.
 @ter
 def SAND():
     w = noise(530, 2.4, 1, 20); n = noise(531, 1.2); rip = .5 + .5 * np.sin((yy * 9 + w * .9) * 6.283); f = noise(532, .6, 20, 256); h = rip * .16 + n * .5 + f * .3; a = ramp(rip * .06 + n * .44 + w * .5, 'b99c6c', 'cdb285', 'dcc59a'); return paint(a, h, .2), h, 1.5
@@ -349,6 +349,7 @@ def norm(h, s):
     h = h.astype(np.float32); dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * s * 2; dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * s * 2; l = np.sqrt(dx * dx + dy * dy + 1); return -dx / l * .5 + .5, -dy / l * .5 + .5
 def job(k):
     kind, n = k
+    if n not in T and n not in G: import textures2; T.update(textures2.T2())
     if kind == 'M':
         a, h, r, s = T[n](); 
         if np.isscalar(r): r = np.clip(r + (.5 - h.clip(0, 1)) * .12, 0, 1)
@@ -358,7 +359,7 @@ def job(k):
     nx, ny = norm(gaussian_filter(h, .7, mode='wrap'), s * 1.6)
     return (np.clip(a, 0, 1) * 255).astype(np.uint8), (np.clip(np.stack([nx, ny, third], -1), 0, 1) * 255).astype(np.uint8)
 if __name__ == '__main__':
-    out = sys.argv[1]; os.makedirs(out, exist_ok=True)
+    import textures2; T.update(textures2.tex.__globals__['T']); out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     jobs = [('M', n) for n in mats.NAMES] + [('T', n) for n in mats.TERRAIN]
     with ProcessPoolExecutor(4) as ex: res = list(ex.map(job, jobs))
     def grid(items, cols, name, q):
@@ -369,4 +370,4 @@ if __name__ == '__main__':
     a = grid([r[0] for r in res[:m]], 8, 'mat_a', 86); grid([r[1] for r in res[:m]], 8, 'mat_n', 88)
     b = grid([r[0] for r in res[m:]], 5, 'ter_a', 88); grid([r[1] for r in res[m:]], 5, 'ter_n', 88)
     if len(sys.argv) > 2:
-        Image.fromarray(a).resize((1600, 1000)).save(sys.argv[2] + '/sheet_mat.jpg'); Image.fromarray(b).resize((1500, 600)).save(sys.argv[2] + '/sheet_ter.jpg')
+        Image.fromarray(a).resize((1600, 1600)).save(sys.argv[2] + '/sheet_mat.jpg'); Image.fromarray(b).resize((1500, 600)).save(sys.argv[2] + '/sheet_ter.jpg')

@@ -1,5 +1,6 @@
 """Bina tarifleri: ortak ekonomik/askerî yapılar + medeniyete özel anıtlar."""
 from halls import *
+import nature
 def S(id): return KITS[id]
 def house(m, c, v=0):
     k = S(c)
@@ -13,8 +14,8 @@ def house(m, c, v=0):
     elif c == 'jap': k.hall(m, 1.9, .85, 1.5, .75, 0, 0, door=-.32) if v == 0 else k.hall(m, 1.5, .85, 1.8, .75, 0, 0, door=0); bonsai(m, 1.2, 1.2); k.lantern(m, -1.2, 1.2, k=.8)
 def amph(m, x, z, k=1.): 
     with m.at(x, 0, z, sc=k): m.lathe([(.03, 0), (.12, .16), (.13, .28), (.05, .4), (.045, .46), (.07, .48)], 9, K.BRICK, 'f0b088')
-def bonsai(m, x, z, k=1., t='c8e0a0', y=0):
-    with m.at(x, y, z, sc=k): m.rod((0, 0, 0), (.05, .3, 0), .05, K.BARK, 1., .035); m.rod((.05, .3, 0), (-.06, .5, .03), .035, K.BARK, 1., .02); m.ball(.2, .08, .42, .04, 8, 6, K.NEEDLE, t, sy=.5, noise=.2, seed=3); m.ball(.17, -.1, .56, 0, 8, 6, K.NEEDLE, t, sy=.5, noise=.2, seed=4)
+def bonsai(m, x, z, k=1., t=(.98, 1., .86), y=0):
+    with m.at(x, y, z, sc=k): nature.limb(m, (0, 0, 0), (.06, .32, 0), .05, .035, .9, 2, .1, 1); nature.limb(m, (.05, .3, 0), (-.1, .56, .03), .035, .02, .9, 2, .1, 2); nature.crown(m, [(.09, .46, .04, .19), (-.12, .62, .02, .18), (.02, .74, -.03, .14)], K.PINEC, t, 1.2, 8, 1.5, K.NEEDLE, .5, .5, y0=.2, sway=.25, tilt=.45)
 def awning(m, x, z, w=1., d=.7, h=.8, ry=0, team=1, tint=1., goods=0, seed=0):
     with m.at(x, 0, z, ry):
         for X in (-w / 2, w / 2): m.rod((X, 0, d / 2), (X, h, d / 2), .025, K.BEAM, seg=5); m.rod((X, 0, -d / 2), (X, h + .22, -d / 2), .025, K.BEAM, seg=5)
@@ -142,17 +143,17 @@ def balbal(m, x, z, ry, k=1.):
     with m.at(x, 0, z, ry, sc=k): m.box(.32, .72, .2, mat=K.ROCK, tint=1.05, bev=.06); m.ball(.15, 0, .84, 0, 9, 7, K.ROCK, 1.08, sz=.8); m.box(.04, .09, .05, 0, .8, .12, K.ROCK, 1.0, bev=.01); m.box(.2, .035, .04, 0, .9, .1, K.ROCK, .9, bev=.01); m.box(.17, .04, .04, 0, .74, .1, K.ROCK, .85, bev=.01); m.box(.28, .06, .06, 0, .42, .1, K.ROCK, 1.12, bev=.02); m.cyl(.045, .09, .0, .47, .13, 7, K.ROCK, 1.15)
 def tree_sacred(m, x, z):
     with m.at(x, 0, z):
-        m.rod((0, 0, 0), (.05, .7, 0), .11, K.BARK, 1.3, .08, 8); [m.rod((.05, .62, 0), (math.sin(a) * .5, 1.25 + .1 * i, math.cos(a) * .5), .05, K.BARK, 1.3, .02) for i, a in enumerate((0, 1.7, 3.3, 4.8))]; [m.ball(.36, math.sin(a) * .45, 1.4 + .12 * i, math.cos(a) * .45, 9, 7, K.LEAF, 'd8e8a8', noise=.2, seed=i) for i, a in enumerate((0, 1.7, 3.3, 4.8))]; m.ball(.42, .05, 1.75, 0, 9, 7, K.LEAF, 'e0f0b0', noise=.2, seed=8)
-        for i in range(9): a = i * .7; c = ('d04030', '3f8fc4', 'f0e0b0', 'e0a030')[i % 4]; X, Z = math.sin(a) * .42, math.cos(a) * .42; m.box(.05, .3, .012, X, .85 + .08 * (i % 3), Z, K.CLOTH, c, ry=a, bev=0, fl=2, sway=.5)
+        nature.oak(m, 1, (1.06, 1.02, .82))
+        for i in range(9): a = i * .7; c = ('d04030', '3f8fc4', 'f0e0b0', 'e0a030')[i % 4]; X, Z = math.sin(a) * .42, math.cos(a) * .42; m.box(.05, .3, .012, X * 1.3, .95 + .08 * (i % 3), Z * 1.3, K.CLOTH, c, ry=a, bev=0, fl=2, sway=.5)
 def runestone(m, x, z, ry=.5):
     with m.at(x, 0, z, ry): m.box(.5, .95, .16, mat=K.ROCK, tint=1.05, bev=.07, taper=.05); m.box(.34, .7, .02, 0, .12, .075, K.CARVED, (1.5, 1.45, 1.5), bev=0); m.pebbles(5, .4, 3, (.06, .1))
-def cyp(m, x, z, k=1.): 
-    with m.at(x, 0, z, sc=k): m.cyl(.05, .3, seg=6, mat=K.BARK); m.lathe([(.05, .15), (.2, .4), (.22, .8), (.13, 1.4), (0, 1.9)], 9, K.NEEDLE, 'b8d090')
+def cyp(m, x, z, k=1.):
+    with m.at(x, 0, z, sc=k * .72): m.cyl(.06, .35, seg=6, mat=K.BARK); nature.crown(m, [(0, .5 + i * .3, 0, r) for i, r in enumerate((.26, .32, .33, .31, .27, .21, .14))], K.FIRC, 'd4e4c0', 2.6, 8, 1.5, K.NEEDLE, .55, 1.1, c0=(0, 1.4, 0), sway=.4, tilt=.5)
 def rose(m, x, y, z, r):
     with m.at(x, y, z): a = np.linspace(0, 2 * pi, 17); m.ribbon([(math.cos(t) * r * .8, math.sin(t) * r * .8) for t in a], [(math.cos(t) * r, math.sin(t) * r) for t in a], .06, K.ASHLAR, 'f0eee6'); m.plate([(math.cos(t) * r * .8, math.sin(t) * r * .8) for t in a[:-1]], .012, K.WINDOW, (1.5, .8, .7), fl=1); [m.rod((0, 0, .03), (math.cos(t) * r * .8, math.sin(t) * r * .8, .03), .014, K.ASHLAR, 'f0eee6', seg=4) for t in a[:-1:2]]
 def grave(m, x, z): m.box(.18, .3, .06, x, 0, z, K.ROCK, 1.1, ry=.2, bev=.03)
-def sakura(m, x, z, k=1., t=(1.55, 1.05, 1.25)):
-    with m.at(x, 0, z, sc=k): m.rod((0, 0, 0), (.08, .55, 0), .07, K.BARK, .9, .05); m.rod((.08, .5, 0), (-.2, .9, .1), .045, K.BARK, .9, .02); m.rod((.08, .5, 0), (.32, .95, -.06), .04, K.BARK, .9, .02); [m.ball(r, X, Y, Z, 9, 7, K.BLOSSOM, 'ffb4cc', noise=.25, seed=i, uvk=1.2) for i, (r, X, Y, Z) in enumerate(((.32, -.22, 1.05, .1), (.36, .3, 1.1, -.05), (.3, .05, 1.3, .1), (.24, .1, .95, .3)))]
+def sakura(m, x, z, k=1., t=None):
+    with m.at(x, 0, z, sc=k * .78): nature.sakura(m, int(abs(x) * 10))
 def tower(m, c):
     k = S(c); r = .62 if c in ('osm', 'ing') else .52; k.tower(m, r, 3.0 if c != 'jap' else 2.7, seg=12) if c in ('osm', 'ing') else k.tower(m, r, 3.0 if c != 'jap' else 2.8); m.flag(.0, 3.6 if c in ('gok', 'vik') else 3.1, .0, .1, .1, .1) if False else None
     k.dr(m, 0, r * 1.12 if c in ('osm', 'ing') else {'gok': .5, 'vik': .56, 'biz': .47, 'jap': .62}[c], y=.02, w=.36, h=.66); m.banner({'osm': .45, 'ing': .45}.get(c, .0), 2.6, {'osm': .46, 'ing': .47, 'gok': .74, 'vik': .52, 'biz': .5, 'jap': .5}[c], .3, .8, ry=.78 if c in ('osm', 'ing') else 0); m.anchor('fire', 0, 3.2, 0); m.torch(.4, .9, .6)

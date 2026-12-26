@@ -7,7 +7,8 @@ pi = math.pi
 SC = dict(PLASTER=2.4, ASHLAR=1.4, RUBBLE=1.7, BRICK=1.5, ALMASIK=1.5, PLANK=1.1, BEAM=.7, ROOFTILE=1.5, SHINGLE=1.7, THATCH=1.6,
           LEAD=1.8, TURF=1.6, FELT=2.2, KILIM=1.1, GOLD=.8, STEEL=.6, LEATHER=.6, CLOTH=1., SKIN=.5, HAIR=.3, KAWARA=1.7, MARBLE=1.6,
           SOIL=1.6, HAY=.9, LEAF=1.3, BARK=1., ROCK=1.6, ORE=1.2, CHAIN=.42, LAMELLAR=.42, IZNIK=1.0, WINDOW=.8, RUMI=.6, CARVED=.7,
-          NEEDLE=1., SHOJI=1.3, COBBLE=1.7, FLAT=1., LOGWALL=1.25, STRAWWALL=1.6, BLOSSOM=1.1, SLATE=1.5, CROP=.6, BANNERCLOTH=1.)
+          NEEDLE=1., SHOJI=1.3, COBBLE=1.7, FLAT=1., LOGWALL=1.25, STRAWWALL=1.6, BLOSSOM=1.1, SLATE=1.5, CROP=.6, BANNERCLOTH=1., LEAFC=1., BIRCHC=1., PINEC=1., FIRC=1., PALMC=1., BLOSSOMC=1., BAMBOOC=1., WHEATC=1.,
+          TURKUAZ=1.1, TASOYMA=.95, SIRLI=1.5, LAKE=1.05, BOYALI=.8, KUMTASI=1.6, PIETRA=1.2, JALI=.7, KECENAK=1.1, KUMAS=.5, BRIGAN=.42, FILDERI=.9)
 SCALE = [SC[n] for n in K.NAMES]
 def col(c):
     if isinstance(c, str):
@@ -21,7 +22,7 @@ def rotm(ax, a):
 
 class M:
     def __init__(s, q=1.0, tess=.8):
-        s.parts = []; s.T = [np.eye(4)]; s.q = q; s.tess = tess; s.bone = (0, 0, 1.); s.rs = np.random.default_rng(7); s.anchors = {}
+        s.parts = []; s.T = [np.eye(4)]; s.q = q; s.tess = tess; s.bone = (0, 0, 1.); s.rs = np.random.default_rng(7); s.anchors = {}; s.aos = {}
     # --- dönüşüm yığını
     @contextmanager
     def at(s, x=0, y=0, z=0, ry=0, rx=0, rz=0, sc=1):
@@ -300,4 +301,4 @@ class M:
     def bake(s):
         P, N, U, C, X, B, F = [], [], [], [], [], [], []; o = 0
         for p in s.parts: P.append(p[0]); N.append(p[1]); U.append(p[2]); C.append(p[3]); X.append(p[4]); B.append(p[5]); F.append(p[6] + o); o += len(p[0])
-        return dict(P=np.concatenate(P), N=np.concatenate(N), UV=np.concatenate(U), C=np.concatenate(C), X=np.concatenate(X), B=np.concatenate(B), F=np.concatenate(F), AO=np.ones(o), anchors=s.anchors)
+        return dict(P=np.concatenate(P), N=np.concatenate(N), UV=np.concatenate(U), C=np.concatenate(C), X=np.concatenate(X), B=np.concatenate(B), F=np.concatenate(F), AO=np.concatenate([s.aos.get(i, np.ones(len(p[0]))) for i, p in enumerate(s.parts)]), anchors=s.anchors)
