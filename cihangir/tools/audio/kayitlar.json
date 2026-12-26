@@ -1,5 +1,5 @@
 {
- "osm": {"src": "fs246334.mp3", "bas": 79.3, "son": 226, "gir": 0.4, "cik": 2, "alt": 50, "lufs": -17},
+ "osm": {"bol": [{"src": "mehter.ogg", "bas": 0, "son": 21.011, "tekrar": 3}, {"src": "fs246334.mp3", "bas": 79.3, "son": 141, "alt": 50}], "gir": 0.3, "cik": 1.5, "lufs": -17.5},
  "gok": {"src": "fs110333.mp3", "bas": 0, "son": 165.8, "gir": 0.3, "cik": 2.5, "alt": 60},
  "vik": {"src": "fs197113.mp3", "bas": 4.4, "son": 136.2, "gir": 0.4, "cik": 1.2},
  "biz": {"src": "sakiz.mp3", "bas": 1.2, "son": 168.5, "gir": 0.4, "cik": 2.5, "alt": 110, "ust": 6500, "temiz": 12, "taban": -40, "mono": 1},

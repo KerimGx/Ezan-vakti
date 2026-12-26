@@ -4,11 +4,15 @@ Her medeniyetin tek ve sözsüz bir müziği vardır; hepsi gerçek kayıttır. 
 eski plaklarda ve Tokyo kaydında hışırtı azaltıldı, Tokyo kaydındaki kısa bir konuşma çıkarıldı ve dosyalar MP3 olarak sıkıştırıldı. Kayıtların sahipleri bu oyunu desteklediklerini bildirmiş değildir.
 
 -- Osmanlı --
-Davul ve Zurna
-  Çalan: Davul-zurna ekibi
+Mehter
+  Çalan: Mehter takımı ve bir davul-zurna ekibi
+  Kayıt: Pibwl, Kielce, 2013
+  Kaynak: https://commons.wikimedia.org/wiki/File:Mehteran_military_band_MSPO2.webm
+  Lisans: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)
   Kayıt: klankbeeld (freesound.org), 2014
   Kaynak: https://freesound.org/people/klankbeeld/sounds/246334/
   Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+  İki kayıt birleştirildi; ortaya çıkan osm.mp3 dosyası da CC BY-SA 4.0 iznini taşır.
 
 -- Göktürk --
 Tambura Doğaçlaması
