@@ -611,8 +611,8 @@ export const F = {
           x0 = n.x;
         this.W.uncollide(n.col);
         n.col = null;
-        a.anim.speed = 0.5;
-        await tween(0.9, k => {
+        a.anim.speed = 0.4;
+        await tween(1.8, k => {
           n.x = x0 + k * 3;
           a.position.x = n.x;
           a.position.y = this.W.height(n.x, n.z);

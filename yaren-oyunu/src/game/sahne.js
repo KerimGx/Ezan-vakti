@@ -5,7 +5,7 @@ import { Actor } from '../gfx/models.js';
 import { glowSprite } from '../gfx/fx.js';
 import { S, SET, buzz } from './state.js';
 import { P } from '../data/story.js';
-import { GEC, ask, cine, closeDialog, fade, gecDur, gecKur, say, toast } from '../ui/hud.js';
+import { GEC, ask, cine, closeDialog, fade, gecDur, gecKare, gecKur, say, toast } from '../ui/hud.js';
 import { icon } from '../ui/dom.js';
 import { ring } from '../ui/ring.js';
 import { music, sfx } from '../audio.js';
@@ -66,9 +66,9 @@ export const Sahne = {
   },
   /** o bölgede duran kişi (P anahtarıyla) */
   bul: who => F.npcs.find(n => n.d.who === who || n.who === P[who]),
-  /** yürütür. n: kişi ya da 'ben'. o: { hiz: m/sn, yol: [[x, z]...] ara duraklar, ry: varınca bakacağı yön, bak: [x, z] } */
+  /** yürütür. n: kişi ya da 'ben'. o: { hiz: m/sn (en çok 3,8; yarışta kosu: 1 sınırı kaldırır), yol: [[x, z]...] ara duraklar, ry: varınca bakacağı yön, bak: [x, z] } */
   async yuru(n, x, z, o = {}) {
-    for (const [a, b] of [...(o.yol || []), [x, z]]) await adimla(n, a, b, o);
+    for (const [a, b] of [...(o.yol || []), [x, z]]) if (await adimla(n, a, b, o)) return; // yolu değişti
     if (o.bak) Sahne.bak(n, o.bak);
     else if (o.ry != null) n === 'ben' ? (F.ry = o.ry) : (n.want = n.ry = o.ry);
   },
@@ -631,7 +631,7 @@ export const Sahne = {
       dx = tx - a.position.x,
       dz = tz - a.position.z,
       d = hyp(dx, dz),
-      hz = d < 0.18 ? 0 : Math.min(d * 3.2, 6.4);
+      hz = d < 0.18 ? 0 : Math.min(d * 2.6, Math.max(2.8, F.spd * 1.15)); // yanına yürüyerek gelir, yalnız sen koşarken koşar
     n.want = null;
     if (d > 14) a.position.set(tx, F.W.height(tx, tz), tz);
     else if (hz) {
@@ -714,15 +714,18 @@ async function adimla(n, x, z, o) {
   if (n === 'ben') {
     const d = hyp(x - F.p.x, z - F.p.z);
     if (d < 0.25) return;
-    if (GEC.v) {
+    const koy = () => {
       F.p.set(x, W.height(x, z), z);
       F.hero.position.copy(F.p);
-      return;
-    }
+    };
+    if (GEC.v) return koy();
     await new Promise(res => {
       const q = (F.auto = Object.assign([x, z], { done: res }));
-      wait(d / 2.1 + 1.4).then(() => {
-        if (F.auto === q) F.auto = null;
+      tween(d / 2.1 + 1.4, null, E.lin, 1).then(() => {
+        if (F.auto === q) {
+          F.auto = null;
+          if (GEC.v && F.W === W) koy();
+        }
         res();
       });
     });
@@ -744,7 +747,8 @@ async function adimla(n, x, z, o) {
     a.anim.pose = null;
     a.anim.bekle = true;
   }
-  const hz = o.hiz || 1.9,
+  const hz = o.kosu ? o.hiz : Math.min(3.8, o.hiz || 1.9),
+    tur = (n.adim = (n.adim || 0) + 1), // aynı kişiye yeni yol verilirse eskisi bırakılır
     yon = Math.atan2(x - x0, z - z0),
     ry0 = a.rotation.y;
   let dr = (yon - ry0) % 6.2832;
@@ -755,7 +759,7 @@ async function adimla(n, x, z, o) {
     await tween(
       L / hz,
       k => {
-        if (F.W !== W || !F.npcs.includes(n)) return;
+        if (F.W !== W || n.adim !== tur || !F.npcs.includes(n)) return;
         const X = x0 + (x - x0) * k,
           Z = z0 + (z - z0) * k;
         a.rotation.y = ry0 + dr * Math.min(1, (k * L) / 0.7);
@@ -764,8 +768,9 @@ async function adimla(n, x, z, o) {
         n.z = Z;
       },
       E.lin,
+      1,
     );
-  if (F.W !== W) return;
+  if (F.W !== W || n.adim !== tur) return true;
   a.position.set(x, W.height(x, z), z);
   a.rotation.y = yon;
   n.x = x;
@@ -786,6 +791,8 @@ F.toparla = () => {
 eklenti({
   ani: 1,
   kare(_, dt) {
+    gecKare(dt);
+    if (F.tik) gecDur(); // namaz, umre, olta... sıra oyuncuda
     F.serbest?.kare(dt);
     for (const f of KARE) f(dt);
   },

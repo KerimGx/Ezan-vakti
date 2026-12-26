@@ -11,7 +11,7 @@ import { S, SET, buzz, give, save } from '../state.js';
 import { F } from '../field.js';
 import { eklenti, olay } from '../eklenti.js';
 import { btn, h, icon, pic, root, tap } from '../../ui/dom.js';
-import { IN, cine, closeDialog, fade, itemToast, say } from '../../ui/hud.js';
+import { IN, cine, closeDialog, fade, gecDur, itemToast, say } from '../../ui/hud.js';
 import { music, muzikVar, sesVar, sfx } from '../../audio.js';
 import { hunerler } from '../huner.js';
 import { Arac } from './arac.js';
@@ -318,6 +318,7 @@ export class Sinav extends Arac {
   }
   // ---- gösterge ----
   arayuz() {
+    gecDur();
     const t = this.t;
     this.gb = h('i');
     this.gn = h('div', 'sn', ...Array.from({ length: t.ara }, () => icon('fener')));

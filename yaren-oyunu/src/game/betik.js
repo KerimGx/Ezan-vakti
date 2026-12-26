@@ -12,7 +12,7 @@ import { REISLER, TR, reisPay, arasSp, starters, teamOf } from '../data/trainers
 import { P, STORY } from '../data/story.js';
 import { MACUN } from '../data/items.js';
 import { btn, elTag, h, icon, pic, root } from '../ui/dom.js';
-import { ask, cine, closeDialog, fade, itemToast, modal, say, toast } from '../ui/hud.js';
+import { ask, cine, closeDialog, fade, gecDur, itemToast, modal, say, toast } from '../ui/hud.js';
 import { ring } from '../ui/ring.js';
 import { yeniKart } from '../ui/gelisim.js';
 import { runBattle } from './battle.js';
@@ -314,6 +314,7 @@ export const A = (F.A = {
     return true;
   },
   async walkIn(who, x, z) {
+    gecDur(); // yeni biri geliyor: atlama burada biter, geldiği görülür
     cine(true);
     let n = F.npcs.find(q => (q.d.who && P[q.d.who] === who) || (q.d.tr && TR[q.d.tr].n === who.n));
     await wait(0.5);
@@ -344,9 +345,10 @@ export const A = (F.A = {
     F.two(n);
     n.want = Math.atan2(p.x - ex, p.z - ez);
     n.a.rotation.y = n.want;
-    n.a.anim.speed = 0.7;
+    n.a.anim.speed = 0.55;
+    n.adim = (n.adim || 0) + 1;
     await tween(
-      1.1,
+      hyp(ex - sx, ez - sz) / 2.6,
       q => {
         const X = sx + (ex - sx) * q,
           Z = sz + (ez - sz) * q;
@@ -779,19 +781,20 @@ async function walkTo(n, x, z, ry, rm) {
     W = F.W;
   n.want = null;
   a.rotation.y = Math.atan2(x - x0, z - z0);
-  a.anim.speed = 0.55;
-  const T = Math.min(4, L / 3.2);
+  a.anim.speed = 0.5;
+  const tur = (n.adim = (n.adim || 0) + 1);
   await tween(
-    T,
+    L / 2.4,
     k => {
-      if (F.W !== W) return;
+      if (F.W !== W || n.adim !== tur) return;
       a.position.set(x0 + (x - x0) * k, W.height(x0 + (x - x0) * k, z0 + (z - z0) * k), z0 + (z - z0) * k);
       n.x = a.position.x;
       n.z = a.position.z;
     },
     E.lin,
+    1,
   );
-  if (F.W !== W) return;
+  if (F.W !== W || n.adim !== tur) return;
   a.anim.speed = 0;
   if (rm) {
     F.drop(n);

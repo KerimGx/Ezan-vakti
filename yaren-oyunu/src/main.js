@@ -40,7 +40,7 @@ import { GOREV } from './data/gorev.js';
 import { Ark } from './game/arkadas.js';
 import { kodYaz } from './net/oda.js';
 import { kodKutu } from './ui/arkpanel.js';
-import { fade, say, cine, closeDialog } from './ui/hud.js';
+import { fade, say, cine, GEC, gecKur } from './ui/hud.js';
 import { settingsPanel } from './ui/menu.js';
 import { initAudio, music, sfx, cry, amb, duck } from './audio.js';
 import { applyQuality, yumusak } from './quality.js';
@@ -396,11 +396,13 @@ async function intro() {
   F.camUp(1, true);
   music('koy');
   const sk = btn('soft sm', 'Geç', () => {
-    skip = true;
-    closeDialog();
-    window.__dlg?.();
+    gecKur(1);
+    window.__dlg?.(); // yazı akıyorsa tamamlar
+    window.__dlg?.(); // satırı kapatır
   });
+  // konuşma kutusundaki "Geç" de bu sahneyi atlar
   let skip = false;
+  const gecti = () => (skip = skip || !!GEC.v);
   sk.style.cssText = 'position:absolute;right:1.4rem;top:11vh;z-index:9';
   root().append(sk);
   await fade(0);
@@ -409,8 +411,8 @@ async function intro() {
     [null, 'Bir varmış, bir yokmuş... Yedi diyarın yedi feneri varmış.'],
     [null, 'Fenerler yandıkça insanlar ve ottomonlar yan yana, korkusuzca yaşarmış.'],
   ];
-  for (const [w, s] of L) if (!skip) await say(w, s);
-  if (!skip) {
+  for (const [w, s] of L) if (!gecti()) await say(w, s);
+  if (!gecti()) {
     F.camFix = { p: V(7, ly + 0.5, -20), l: V(0, ly, -33), k: 1.2 };
     await wait(1.2);
   }
@@ -418,7 +420,7 @@ async function intro() {
   sfx('gurle');
   G.shake = 0.3;
   const gl = W.towerGlow;
-  for (let i = 0; i < 5 && !skip; i++) {
+  for (let i = 0; i < 5 && !gecti(); i++) {
     gl.visible = W.towerLamp.visible = false;
     await wait(0.09 + Math.random() * 0.1);
     gl.visible = W.towerLamp.visible = true;
@@ -428,13 +430,14 @@ async function intro() {
   sfx('fener_son');
   gl.visible = W.towerLamp.visible = W.beam.visible = false;
   F.fx.stream(1.4, 40, () => ({ kind: 'smoke', p: V(t.x, ly, t.z), r: 0.8, v: [0, 1, 0.4], c: ['#5a4a88', '#8f7fc0'], s: 1.2, s1: 4, life: 2, a: 0.6, add: false }));
-  W.darken(skip ? 0.1 : 3.6);
+  W.darken(gecti() ? 0.1 : 3.6);
   if (!skip) {
     F.camFix = { p: V(-3, W.height(-3, 20) + 6.5, 22), l: V(-4, 1, -4), k: 0.8 };
     await wait(3);
     await say(null, "Ta ki bir akşamüstü, Çınaraltı Köyü'nün feneri de sönene dek...");
   }
   sk.remove();
+  gecKur(0); // atlama açılışla biter; ne yapılacağını söyleyen satır hep görünür
   F.hero.anim.play('scared');
   F.camFix = null;
   await fade(1);

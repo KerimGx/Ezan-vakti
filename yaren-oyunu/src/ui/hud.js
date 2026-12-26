@@ -310,15 +310,20 @@ export class Hud {
   }
 }
 // ---- konuşma ----
-/** hızlı geçme. 1: bir sonraki seçime, oyuna ya da düelloya dek satırları atla; 2: sahneyi bütünüyle bitir */
-export const GEC = { v: 0 };
+/** hızlı geçme. 1: bir sonraki seçime, oyuna, düelloya ya da yeni gelen kişiye dek satırları atla; 2: sahneyi bütünüyle bitir. bos: son atlanan satırdan bu yana geçen süre */
+export const GEC = { v: 0, bos: 0 };
 export const gecKur = v => {
   GEC.v = v;
-  G.speed = v > 1 ? 40 : v ? 6 : 1;
+  GEC.bos = 0;
+  G.atla = v > 1 ? 40 : v ? 5 : 1;
 };
 /** oyuncunun karar vereceği yere gelindi: atlamayı durdur (sahneden çıkılıyorsa durmaz) */
 export const gecDur = () => {
   if (GEC.v === 1) gecKur(0);
+};
+/** her kare: epeydir atlanacak satır gelmediyse atlama biter; unutulup açık kalmaz */
+export const gecKare = dt => {
+  if (GEC.v === 1 && (GEC.bos += dt) > 3) gecKur(0);
 };
 let D = null;
 export function closeDialog() {
@@ -328,6 +333,7 @@ export function closeDialog() {
 /** who: { n, m, pt } kişi · { anlat: 1 } anlatıcı · null düz bilgi. who.sil: yüzü ve adı silik, who.solgun: hatıradaki solgun yüz */
 export function say(who, text, o = {}) {
   if (GEC.v) {
+    GEC.bos = 0;
     closeDialog();
     o.onDone?.();
     return pause(0);

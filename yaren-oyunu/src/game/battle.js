@@ -20,7 +20,7 @@ import { ring, yerBul } from '../ui/ring.js';
 import { strike, aura, burst, LOOK, charge } from './moveanim.js';
 import { sfx, music, cry } from '../audio.js';
 import { pickYaren, learnDialog } from '../ui/pick.js';
-import { fade } from '../ui/hud.js';
+import { fade, gecDur } from '../ui/hud.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export { BN };
 const HOME = [V(-1, 0, 1.3), V(1.6, 0, -1.1)];
@@ -155,7 +155,7 @@ export class BattleScene {
     G.speed = o * k;
     setTimeout(() => {
       // savaş bu arada bittiyse hız çoktan geri verilmiştir
-      if (Math.abs(G.speed - o * k) < 1e-6) G.speed = o;
+      if (SAHNE === this && Math.abs(G.speed - o * k) < 1e-6) G.speed = o;
       this.yvs = 0;
     }, ms);
   }
@@ -1200,18 +1200,20 @@ export class BattleScene {
   }
 }
 reisEkle(BattleScene.prototype);
+let SAHNE = null; // süren savaş
 export async function runBattle(o, Sahne = BattleScene) {
+  gecDur();
   await fade(1);
-  const b = new Sahne(o);
+  const b = (SAHNE = new Sahne(o));
   const keep = { scene: G.scene, update: G.update, fov: G.cam.fov, p: G.cam.position.clone(), q: G.cam.quaternion.clone() };
   o.hide?.(true);
-  const old = G.speed;
   G.speed = [1, 1.35, 1.8][SET.hiz] || 1;
   let r;
   try {
     r = await b.run();
   } finally {
-    G.speed = old;
+    SAHNE = null;
+    G.speed = 1; // savaş dışında oyun hep gerçek zamanda akar
   }
   await fade(1);
   b.dispose();

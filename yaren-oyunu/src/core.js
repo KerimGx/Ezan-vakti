@@ -6,12 +6,14 @@ import { kareBas, KARE } from './gfx/kare.js';
 import { lekeKare, izKare } from './gfx/leke.js';
 import { parlat } from './gfx/parlama.js';
 import { SET } from './game/state.js';
-export const G = { t: 0, dt: 0, scene: null, cam: new THREE.PerspectiveCamera(44, 2, 0.1, 420), update: null, paused: false, speed: 1, shake: 0, don: 0 };
+export const G = { t: 0, dt: 0, scene: null, cam: new THREE.PerspectiveCamera(44, 2, 0.1, 420), update: null, paused: false, speed: 1, atla: 1, shake: 0, don: 0 };
+// speed: yalnız savaşın hızı (ayarlardan). atla: konuşma "Geç" ile atlanırken boş bekleyişler bu kadar kısalır;
+// dünyanın saati hiç hızlanmaz, yoksa herkes koşturur
 const jobs = new Set();
-/** süre boyunca f(k) çağırır (k 0→1), bitince çözülür */
-export const tween = (d, f, e = k => k * k * (3 - 2 * k)) =>
+/** süre boyunca f(k) çağırır (k 0→1), bitince çözülür. yol: 1 bir yürüyüştür; atlanırken hızlanmaz, doğruca varır */
+export const tween = (d, f, e = k => k * k * (3 - 2 * k), yol = 0) =>
   new Promise(res => {
-    const j = { t: 0, d: Math.max(0.001, d), f, e, res };
+    const j = { t: 0, d: Math.max(0.001, d), f, e, res, yol };
     jobs.add(j);
     f && f(e(0));
   });
@@ -87,7 +89,8 @@ export function step(raw, draw = true) {
     G.t += dt;
     for (const j of [...jobs]) {
       if (!jobs.has(j)) continue;
-      j.t += dt;
+      // atlarken: yürüyüş biter, bekleyiş kısalır, gözle görülen hareket kendi hızında kalır (sahneden bütünüyle çıkılırken o da geçer)
+      j.t += G.atla > 1 && j.yol ? j.d : !j.f || G.atla > 9 ? dt * G.atla : dt;
       const k = Math.min(1, j.t / j.d);
       j.f && j.f(j.e(k));
       if (k >= 1) {

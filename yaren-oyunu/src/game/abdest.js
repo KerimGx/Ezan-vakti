@@ -79,7 +79,7 @@ export async function abdest(F, A, q) {
   }
   const git = async (x, z, y) => {
     const a = F.p.clone(),
-      t = Math.min(0.9, hyp(x - a.x, z - a.z) * 0.3 + 0.15);
+      t = Math.min(2.4, hyp(x - a.x, z - a.z) * 0.6 + 0.15);
     F.ry = Math.atan2(x - a.x, z - a.z);
     H.anim.speed = 0.4;
     await tween(t, k => {

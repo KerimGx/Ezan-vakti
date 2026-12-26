@@ -486,7 +486,7 @@ export async function tavaf(F, A) {
     if (E.vaz) return 'ara';
     const erkek3 = um && !kd && n < 3,
       up = Math.max(-1, Math.min(1, -IN.y)),
-      hz = gst ? 0.25 : (erkek3 ? 3.5 : 3) * (E.oto ? 1.12 : 1 + (up > 0 ? up * 0.5 : up * 0.72));
+      hz = gst ? 0.25 : (erkek3 ? 3 : 2.5) * (E.oto ? 1.12 : 1 + (up > 0 ? up * 0.4 : up * 0.72));
     v = damp(v, hz, 5, dt);
     let dr = IN.x * 2.2;
     if (E.oto) {
@@ -944,7 +944,7 @@ export async function say7(F, A) {
       ey += dt;
       E.husu(0.04 * dt);
     }
-    const hz = hv ? 6 : 3.7 * (E.oto ? 1.15 : 1 + (up > 0 ? up * 0.42 : up * 0.75));
+    const hz = hv ? 4.2 : 2.6 * (E.oto ? 1.12 : 1 + (up > 0 ? up * 0.38 : up * 0.75));
     v = damp(v, hz, 5, dt);
     let dx = -d * IN.x * 2.4;
     const yk = H0?.yakin(F.p.x, F.p.z);

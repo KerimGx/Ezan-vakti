@@ -129,7 +129,7 @@ export const ANI = [
         'nuri: Bak hele, yine peşimde. Tamam, yarışalım. Fenere son varan bulaşıkları yıkar!',
       );
       A.jest(nuri, 'happy');
-      A.yuru(nuri, 29.4, 12.4, { hiz: 5.4, yol: [[19, 22.5]], bak: [40, 12] });
+      A.yuru(nuri, 29.4, 12.4, { hiz: 4.8, kosu: 1, yol: [[19, 22.5]], bak: [40, 12] });
       await A.es(0.5);
       await A.konus('k: Abi! Abi bekle! Pabucumun biri kaldı!');
       await A.gez({ t: 'Abine yetiş! Kumsala doğru koştu.', hedef: [28, 13.6], r: 2 });
@@ -161,7 +161,8 @@ export const ANI = [
         'nuri: Hepsini. Ama önce bacakların uzasın. Hadi, son düzlük!',
       );
       A.yuru(nuri, 18, -19, {
-        hiz: 5.2,
+        hiz: 4.8,
+        kosu: 1,
         yol: [
           [19, 0],
           [9, -13],

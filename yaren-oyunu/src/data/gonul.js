@@ -937,7 +937,7 @@ zincir({
         yer: [
           ['ova', -22, 33],
           ['ova', 18, 38],
-          ['ova', 26, -14],
+          ['ova', 30, -7],
         ],
         esya: 'cuvalcik',
         ne: [
