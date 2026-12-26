@@ -10,8 +10,8 @@ import { MOVES } from '../data/moves.js';
 import { SPECIES, suda } from '../data/species.js';
 import { savasHavuz } from '../world/props2.js';
 import { ELEM, STATUS, eff } from '../data/elements.js';
-import { BN, TUR, HUY, MARIFET } from '../data/ozellik.js';
-import { savasAyrinti, emekSatir, cevherTag } from '../ui/gelisim.js';
+import { BN, TUR } from '../data/ozellik.js';
+import { savasAyrinti, emekSatir, yeniKart } from '../ui/gelisim.js';
 import { ITEMS } from '../data/items.js';
 import { reisEkle } from './reissahne.js';
 import { S, SET, buzz, see, addYaren, kilik } from './state.js';
@@ -1089,33 +1089,7 @@ export class BattleScene {
     }
   }
   newCard(c, w) {
-    return new Promise(r => {
-      const sp = SPECIES[c.sp],
-        sh = h('div', 'shade');
-      sh.style.background = 'rgba(26,16,48,.3)';
-      const p = pic(c.sp, 'disc', { sh: c.sh });
-      p.style.cssText += 'width:7rem;height:7rem;margin:0 auto .3rem';
-      sh.append(
-        h(
-          'div',
-          'panel modal',
-          p,
-          h('h2', '', sp.n + (c.sh ? ' ✦' : '')),
-          h('p', '', h('b', '', sp.t), h('br'), sp.d),
-          h('div', 'ykr', cevherTag(c), h('span', '', h('b', '', HUY[c.huy].n), ' huylu'), h('span', '', h('b', '', MARIFET[c.mr].n))),
-          h('p', '', w === 'team' ? 'Takımına katıldı!' : "Takımın dolu; Ottomon Bahçesi'ne gitti."),
-          h(
-            'div',
-            'row',
-            btn('gold', 'Hoş geldin!', () => {
-              sh.remove();
-              r();
-            }),
-          ),
-        ),
-      );
-      root().append(sh);
-    });
+    return yeniKart(c, w === 'team' ? 'Takımına katıldı!' : "Takımın dolu; Ottomon Bahçesi'ne gitti.");
   }
   async evolveScene(c, to) {
     const old = c.sp,

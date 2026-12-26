@@ -14,6 +14,7 @@ import { MACUN } from '../data/items.js';
 import { btn, elTag, h, icon, pic, root } from '../ui/dom.js';
 import { ask, cine, closeDialog, fade, itemToast, modal, say, toast } from '../ui/hud.js';
 import { ring } from '../ui/ring.js';
+import { yeniKart } from '../ui/gelisim.js';
 import { runBattle } from './battle.js';
 import { MeydanSahne } from './meydansahne.js';
 import { ciftKur } from './cift.js';
@@ -431,7 +432,7 @@ export const A = (F.A = {
       root().append(sh);
     });
     S.st = starters[pick];
-    const c = make(S.st, 5, { mr: 'sicak', huy: SPECIES[S.st].eg === 'f' ? 'cesur' : 'hayalci', cv: [22, 24, 24, 20, 20, 22].map(v => v + Math.floor(Math.random() * 7)) });
+    const c = make(S.st, 5); // cevheri, huyu ve marifeti herkes gibi şansına
     addYaren(c);
     set('starter');
     music('bag_jingle', { once: true });
@@ -452,8 +453,8 @@ export const A = (F.A = {
     F.muzik();
     const n = F.npcs.find(q => q.d.who === 'dede');
     F.two(n);
-    toast(`${SPECIES[S.st].n} ottomonun oldu!`, icon('can'), 'gorev');
     F.save();
+    await yeniKart(c, 'Artık yol arkadaşın!');
   },
   async aras0() {
     await A.walkIn(P.aras, F.p.x + 3, F.p.z + 2.4);

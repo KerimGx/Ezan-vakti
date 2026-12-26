@@ -46,7 +46,7 @@ export const HUY = {
   kanaatkar: { n: 'Kanaatkâr' },
   mutevazi: { n: 'Mütevazı' },
 };
-/** altı cevherin toplamına göre derece (ortalama 90) */
+/** altı cevherin toplamına göre derece (ortalama 78) */
 const CVAD = [
   [165, 'Kusursuz', '#d8482f'],
   [140, 'Eşsiz', '#c2388f'],

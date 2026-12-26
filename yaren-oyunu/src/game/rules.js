@@ -120,10 +120,10 @@ export function emekKazan(c, f, k = 1) {
 export const ciftPay = lv => 1 + 0.13 * Math.max(0, Math.min(1, (lv - 14) / 34));
 /** [en az, en çok cevher, 54. seviyedeki emek] */
 const YETIS = [
-  [6, 22, 50],
-  [6, 22, 50],
-  [8, 22, 75],
-  [8, 22, 70],
+  [5, 20, 50],
+  [5, 20, 50],
+  [6, 21, 75],
+  [6, 21, 70],
 ];
 /** hocaların ve reislerin yetiştirilmiş ottomonu: sev 1 acemi, 2 usta, 3 bekçi */
 export function yetistir(c, sev, r = Math.random) {
@@ -191,6 +191,8 @@ export function defaultMoves(sp, lv) {
   for (const m of all) if (out.length < 4 && !out.includes(m)) out.push(m);
   return out.slice(0, 4);
 }
+/** doğuştan bir cevher (0-30). Düşük değerler daha sık gelir: 23 ottomondan ancak biri Nadide ya da üstü doğar */
+const cvZar = r => Math.floor(r() ** 1.3 * (CV_MAX + 1));
 export function make(sp, lv, o = {}) {
   const r = o.rnd || Math.random;
   const c = {
@@ -200,17 +202,17 @@ export function make(sp, lv, o = {}) {
     xp: 0,
     huy: o.huy || pick(Object.keys(HUY), r),
     mr: o.mr || pick(Object.keys(MARIFET), r),
-    cv: o.cv ? [...o.cv] : OZ.map(() => Math.floor(r() * (CV_MAX + 1))),
+    cv: o.cv ? [...o.cv] : OZ.map(() => cvZar(r)),
     em: o.em ? [...o.em] : [0, 0, 0, 0, 0, 0],
     mv: o.mv || defaultMoves(sp, lv),
     kn: learnable(sp, lv),
     st: null,
     stT: 0,
   };
-  // ışıltılılar, sürü başları ve efsaneler parlak cevherle doğar
+  // efsanelerin üç, ışıltılıların iki, sürü başlarının bir cevheri tamdır
   if (!o.cv && (o.shiny || o.basi || SPECIES[sp].leg)) {
     const L = [0, 1, 2, 3, 4, 5].sort((a, b) => c.cv[b] - c.cv[a]);
-    for (const i of L.slice(0, o.basi && !o.shiny ? 2 : 3)) c.cv[i] = CV_MAX;
+    for (const i of L.slice(0, SPECIES[sp].leg ? 3 : o.shiny ? 2 : 1)) c.cv[i] = CV_MAX;
   }
   if (o.boss && !o.basi) yetistir(c, 3, r);
   else if (o.mist) yetistir(c, 1, r);

@@ -1,5 +1,5 @@
 // Ottomonun gelişimi: cevher, emek, huy ve marifet sayfası; savaştaki ayrıntı paneli; talim eşyaları
-import { h, tap, btn, icon, elIcon, root, simgeEkle } from './dom.js';
+import { h, tap, btn, icon, elIcon, pic, root, simgeEkle } from './dom.js';
 import { S, inv } from '../game/state.js';
 import { stats, stage, nameOf, asil, cevherTop, emekTop, emekVer } from '../game/rules.js';
 import { SPECIES } from '../data/species.js';
@@ -60,6 +60,36 @@ export function gelisimSayfa(c) {
     btn('soft sm', [icon('bilgi'), ' Bunlar ne demek?'], () => gelisimYardim()),
   );
 }
+/** yeni dost: resmi, cevher derecesi, huyu ve marifeti */
+export function yeniKart(c, soz) {
+  return new Promise(r => {
+    const sp = SPECIES[c.sp],
+      sh = h('div', 'shade'),
+      p = pic(c.sp, 'disc', { sh: c.sh });
+    sh.style.background = 'rgba(26,16,48,.3)';
+    p.style.cssText += 'width:7rem;height:7rem;margin:0 auto .3rem';
+    sh.append(
+      h(
+        'div',
+        'panel modal',
+        p,
+        h('h2', '', sp.n + (c.sh ? ' ✦' : '')),
+        h('p', '', h('b', '', sp.t), h('br'), sp.d),
+        h('div', 'ykr', cevherTag(c), h('span', '', h('b', '', HUY[c.huy].n), ' huylu'), h('span', '', h('b', '', MARIFET[c.mr].n))),
+        h('p', '', soz),
+        h(
+          'div',
+          'row',
+          btn('gold', 'Hoş geldin!', () => {
+            sh.remove();
+            r();
+          }),
+        ),
+      ),
+    );
+    root().append(sh);
+  });
+}
 /** her şeyi bir ekranda anlatan pencere */
 export function gelisimYardim() {
   return new Promise(r => {
@@ -75,7 +105,7 @@ export function gelisimYardim() {
           'col',
           s('fiz', TUR.f.c, 'Fiziksel hareketler', 'Güç ile vurur, rakibin Savunmasıyla karşılanır.'),
           s('yet', TUR.y.c, 'Yetenek hareketleri', 'Yetenek ile vurur, rakibin Direnciyle karşılanır.'),
-          s('cevher', '#c08a1e', 'Cevher', `doğuştan gelir. Her özellikte 0 ile ${CV_MAX} arasındadır; aynı türden iki ottomon bile aynı değildir.`),
+          s('cevher', '#c08a1e', 'Cevher', `doğuştan gelir. Her özellikte 0 ile ${CV_MAX} arasındadır ve şansa bağlıdır; Nadide ve üstü çok seyrek çıkar.`),
           s('emek', '#1f8d80', 'Emek', `savaştıkça birikir. Yendiğin ottomon hangi yanıyla güçlüyse o özelliğe eklenir. Bir özellikte en çok ${EM_MAX}, toplamda ${EM_TOP}.`),
           s('can', '#e2574c', 'Huy', 'bir özelliği %10 artırır, bir başkasını %10 azaltır.'),
           s('yildiz', '#8a5fc8', 'Marifet', 'savaşta kendiliğinden işleyen küçük bir hünerdir.'),

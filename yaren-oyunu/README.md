@@ -15,7 +15,7 @@ Kurallar `src/data/ozellik.js` (özellikler, huylar, marifetler, yaradılış), 
 
 - **Altı özellik:** Can, Güç, Yetenek, Savunma, Direnç, Hız. Fiziksel hareketlerde Güç ile Savunma, yetenek hareketlerinde Yetenek ile Direnç karşılaşır.
 - **Yaradılış:** her tür fiziksele, yeteneğe ya da ikisine birden yatkındır; soy boyunca değişmez. Hareketlerin çoğunun öbür türden bir eşi vardır, tür kendine uyanı öğrenir.
-- **Cevher:** doğuştan gelir, özellik başına 0-30 (±%9). Toplamına göre Ham, Sıradan, Parlak, Nadide, Eşsiz, Kusursuz.
+- **Cevher:** doğuştan gelir, özellik başına 0-30 (±%9). Toplamına göre Ham, Sıradan, Parlak, Nadide, Eşsiz, Kusursuz. Tamamen şansa bağlıdır (ilk ottomon dahil) ve düşük değerler daha sıktır: yaklaşık 23 ottomondan biri Nadide ya da üstü doğar. Efsanelerin üç, ışıltılıların iki, sürü başlarının bir cevheri tamdır.
 - **Emek:** savaşa giren ottomon, yendiğinin güçlü yanından emek kazanır; özellik başına en çok 100, toplam 240 (100 emek +%16).
 - **Huy:** 25 huy; yirmisi bir özelliği %10 artırıp başkasını %10 azaltır.
 - **Marifet:** 14 küçük hüner.
