@@ -28,6 +28,14 @@ export async function loadCore(half: boolean, aniso: number, tick: (f: number) =
 async function loadAnim() {
   const [m, b] = await Promise.all([get('anim.json').then(r => r.json()), get('anim.bin').then(r => r.arrayBuffer())]); const W = m.nb * 3; const t = new T.DataTexture(new Uint16Array(b), W, m.rows, T.RGBAFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; anim.tex = t; for (const k in m.clips) anim.clips[k] = { row: m.clips[k][0], n: m.clips[k][1], loop: !!m.clips[k][2] };
 }
+const TREE = /^(oak|autumn|pine|birch|olive|palm|sakura|bamboo|snow)\d?$/;
+/** uzak görünüm ve gölge için: köşeleri ızgarada birleştirip aynı tampon üzerinde seyrek bir dizin üretir */
+function coarse(m: Model, cell: number): Model {
+  const P = m.attrs.aP.array as Int16Array, N = m.attrs.aN.array as Int8Array, X = m.attrs.aX.array as Uint8Array, I = m.index.array, n = P.length / 4, c = cell / m.scale, rep = new Map<string, number>(), to = new Uint32Array(n);
+  for (let i = 0; i < n; i++) { const o = i * 4, k = `${Math.round(P[o] / c)},${Math.round(P[o + 1] / c)},${Math.round(P[o + 2] / c)},${P[o + 3]},${X[o]},${N[o + 1] < -40 ? 1 : 0}`; let r = rep.get(k); if (r === undefined) rep.set(k, r = i); to[i] = r; }
+  const out: number[] = [], seen = new Set<string>(); for (let i = 0; i < I.length; i += 3) { const a = to[I[i]], b = to[I[i + 1]], d = to[I[i + 2]]; if (a === b || b === d || a === d) continue; const k = [a, b, d].sort((x, y) => x - y).join(); if (seen.has(k)) continue; seen.add(k); out.push(a, b, d); }
+  const index = new T.BufferAttribute(n > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1), geo = new T.InstancedBufferGeometry(); geo.setIndex(index); for (const a in m.attrs) geo.setAttribute(a, m.attrs[a]); return { ...m, name: m.name + '~', geo, index };
+}
 const loading: Record<string, Promise<void> | undefined> = {};
 export function loadPack(g: string): Promise<void> {
   return loading[g] ??= (async () => {
@@ -38,6 +46,7 @@ export function loadPack(g: string): Promise<void> {
       if (k === 'gold') { const c = attrs.aC.array as Uint8Array; for (let i = 0; i < c.length; i += 4) { c[i + 1] *= .8; c[i + 2] *= .3; } }
       out[k] = { name: g + ':' + k, geo, scale: e.s, min: e.b[0], max: e.b[1], rig: !!e.rig, thin: !!e.thin, size: e.size || 1, anchors: e.a || {}, clips: e.clips, index, attrs };
     }
+    for (const k in out) if (TREE.test(k)) { out[k + '~'] = coarse(out[k], .3); out[k + '~~'] = coarse(out[k], .46); }
     packs[g] = out;
   })();
 }

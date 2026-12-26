@@ -1,6 +1,6 @@
 /** Oyun modellerinden arayüz ikonu üretir */
 import * as T from 'three'; import { anim, packs, type Model } from './assets'; import { Pool, type Stage } from './stage';
-const S = 144; const cache = new Map<string, string>(); let rt: T.WebGLRenderTarget | null = null; const cam = new T.PerspectiveCamera(18, 1, .5, 90), scene = new T.Scene(); const buf = new Uint8Array(S * S * 4); let cv: HTMLCanvasElement;
+let S = 144; const cache = new Map<string, string>(); let rt: T.WebGLRenderTarget | null = null; const cam = new T.PerspectiveCamera(18, 1, .5, 90), scene = new T.Scene(); let buf = new Uint8Array(S * S * 4); let cv: HTMLCanvasElement;
 /** g: paket, m: model, tm: takım rengi; kind: unit | bld | item */
 export function icon(st: Stage, g: string, m: string, tm: number, kind: 'unit' | 'bld' | 'item' = 'bld'): string {
   const key = g + m + tm + kind, hit = cache.get(key); if (hit) return hit; const M: Model | undefined = packs[g]?.[m] ?? packs.common?.[m]; if (!M) return ''; rt ??= new T.WebGLRenderTarget(S, S, { samples: 4, format: T.RGBAFormat, type: T.UnsignedByteType, depthBuffer: true }); cv ??= Object.assign(document.createElement('canvas'), { width: S, height: S });
@@ -12,4 +12,6 @@ export function icon(st: Stage, g: string, m: string, tm: number, kind: 'unit' |
   const x = cv.getContext('2d', { willReadFrequently: true })!, im = x.createImageData(S, S); for (let y = 0; y < S; y++) im.data.set(buf.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4); for (let i = 0; i < im.data.length; i += 4) { const a = im.data[i + 3]; if (a > 0 && a < 255) { const k = 255 / a; im.data[i] *= k; im.data[i + 1] *= k; im.data[i + 2] *= k; } } x.putImageData(im, 0, 0); U.uFowOn.value = sv.f; U.uShadowM.value.copy(sv.m); U.uEye.value.copy(sv.e); U.uSunCol.value.copy(sv.sc); U.uSky.value.copy(sv.sk); U.uGround.value.copy(sv.gr); U.uSunDir.value.copy(sv.d);
   const url = cv.toDataURL('image/png'); cache.set(key, url); return url;
 }
+/** ikon çözünürlüğünü değiştirir (mağaza görselleri için) */
+export function iconSize(n: number) { S = n; buf = new Uint8Array(n * n * 4); rt?.dispose(); rt = null; cv = Object.assign(document.createElement('canvas'), { width: n, height: n }); cache.clear(); }
 export function clearIcons(g?: string) { if (!g) cache.clear(); else for (const k of [...cache.keys()]) if (k.startsWith(g)) cache.delete(k); }
