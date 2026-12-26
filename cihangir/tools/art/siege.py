@@ -15,9 +15,10 @@ def whl(m, x, y, z, r, b, w=.07, n=8, tint=.85, solid=False):
             if solid: m.ribbon([(0, 0)] * 15, [(math.cos(t) * r, math.sin(t) * r) for t in a], w, K.PLANK, tint)
             else: m.ribbon([(math.cos(t) * r * .8, math.sin(t) * r * .8) for t in a], [(math.cos(t) * r, math.sin(t) * r) for t in a], w, K.BEAM, tint); [m.rod((0, 0, w / 2), (math.cos(t) * r * .85, math.sin(t) * r * .85, w / 2), .024, K.BEAM, tint * 1.15, seg=4) for t in np.linspace(0, 2 * pi, n + 1)[:-1]]
             m.rod((0, 0, -.01), (0, 0, w + .03), .05, K.STEEL, .7, seg=8)
+def units_lift(s): import units; units.lift(s)
 def figure(m, fn, Mx, x, y, z, ry=0, sc=.94, q=.55, base=HIPS, legs=None, drop=0):
     """başka bir insanı poza oturtup bu modele ekler; legs verilirse bacakları kendi kemiğinde sallanır"""
-    s = M(min(q, m.q)); s.civ = m.civ; fn(s); f = lambda i, X, h: np.einsum('nij,nj->ni', Mx[i][:, :, :3], X) + (Mx[i][:, :, 3] if h else 0)
+    s = M(min(q, m.q)); s.civ = m.civ; fn(s); units_lift(s); f = lambda i, X, h: np.einsum('nij,nj->ni', Mx[i][:, :, :3], X) + (Mx[i][:, :, 3] if h else 0)
     with m.at(x, y, z, ry, sc=sc): T = m.T[-1]
     for P, N, UV, C, ex, B, F in s.parts:
         a, b, w = B[:, 0].astype(int), B[:, 1].astype(int), B[:, 2][:, None]; P2 = f(a, P, 1) * w + f(b, P, 1) * (1 - w); N2 = f(a, N, 0) * w + f(b, N, 0) * (1 - w); P2 = P2 @ T[:3, :3].T + T[:3, 3]; N2 = nrm(N2 @ np.linalg.inv(T[:3, :3])); B2 = np.zeros_like(B); B2[:, 0] = base; B2[:, 1] = base; B2[:, 2] = 1.

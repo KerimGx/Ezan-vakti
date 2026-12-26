@@ -1,60 +1,52 @@
 """Asker, at, kuşatma aracı modelleri."""
 from kit import *
 import anim as A
+import heads
+from heads import HY, HS, eye
 from anim import HIPS, CHEST, HEAD, ARM_R, FORE_R, ARM_L, FORE_L, TH_R, SH_R, TH_L, SH_L, WR, WL, CAPE, HB, HN, HH, L0, L0b, L1, L1b, L2, L2b, L3, L3b, TAIL, SEAT
-SK = dict(osm='e8b48c', gok='e2ac7e', vik='f6cdb0', biz='e6b48c', ing='f6cdb2', jap='f0c49a')
+SKN = lambda h: tuple(col(h) * (1.05, 1.32, 1.7))  # ten dokusunun turuncusunu dengeler
+SK = {k: SKN(v) for k, v in dict(osm='e0ae88', gok='d8a478', vik='f2cab0', biz='deae88', ing='f2cab2', jap='eabf98').items()}
 HR = dict(osm='3a2a20', gok='1c1816', vik='c88a3c', biz='4a3020', ing='8a5a30', jap='1a1614')
 def weights(m, n0, fn):
     for p in m.parts[n0:]: p[5][:] = fn(p[0] - m.T[-1][:3, 3])
 def skirtw(P):
     d = np.clip((.635 - P[:, 1]) / .17, 0, 1); s = np.clip(np.abs(P[:, 0]) / .055, 0, 1); f = np.clip(P[:, 2] / .06, 0, 1); w = 1 - d * (.82 + .14 * f) * (.42 + .58 * s); return np.stack([np.full(len(P), HIPS), np.where(P[:, 0] < 0, TH_R, TH_L), w], 1)
 def body(m, skin, torso=(K.CLOTH, 1., 1), sleeve=None, pants=(K.CLOTH, 'b09a7a', 0), boots='5a3a24', skirt=None, belt=('6a4022', K.LEATHER), pad=None, brace=None, fat=1., fem=False, gloves=None, over=None, neck=True, bare=False, ride=False):
-    fat *= 1.1; s = 12; t = torso if not bare else (K.SKIN, skin, 0); sl = sleeve or t; kw = lambda x: dict(mat=x[0], tint=x[1], team=x[2]); C, H = CHEST, HIPS; f = fat; w = .92 if fem else 1.
-    m.loft([(0, .53, 0, .115 * f, .088 * f, H), (0, .6, 0, .13 * f, .1 * f, H), (0, .68, .004, (.108 if fem else .122) * f, .09 * f, H, C, .5), (0, .78, .008, .142 * f * w, .102 * f, C), (0, .88, .008, .162 * f * w, .106 * f, C), (0, .945, .0, .145 * w, .088, C), (0, .985, 0, .075, .065, C)], s, sq=2.3, **kw(t))
-    if fem: m.ball(.058, -.055, .85, .075, 8, 6, bone=(C, C, 1), **kw(t)); m.ball(.058, .055, .85, .075, 8, 6, bone=(C, C, 1), **kw(t))
-    if neck: m.loft([(0, .96, 0, .05, .05, C), (0, 1.04, .005, .046, .048, HEAD)], 8, K.SKIN, skin, cap=False)
+    fat *= 1.05; s = 12; t = torso if not bare else (K.SKIN, skin, 0); sl = sleeve or t; kw = lambda x: dict(mat=x[0], tint=x[1], team=x[2]); C, H = CHEST, HIPS; f = fat; heads.trunk(m, fat, fem, bare, t, sl)
+    w = .86 if fem else 1.
+    if neck: m.loft([(0, .95, -.012, .078, .06, C), (0, .985, -.008, .058 * w, .058 * w, C), (0, 1.02, -.002, .051 * w, .053 * w, C, HEAD, .5), (0, 1.06, .002, .049 * w, .051 * w, HEAD)], 10, K.SKIN, skin, cap=False)
     for sg, a, b in ((-1, ARM_R, FORE_R), (1, ARM_L, FORE_L)):
-        X = lambda y: sg * (.17 + (.93 - y) * .075); 
-        m.loft([(X(.965) - sg * .01, .965, 0, .035, .04, a), (X(.935), .935, 0, .062 * f, .064 * f, a), (X(.85), .85, 0, .055 * f, .056 * f, a), (X(.76), .76, 0, .047 * f, .05 * f, a, b, .8), (X(.71), .71, 0, .045 * f, .048 * f, a, b, .2), (X(.6), .6, .004, .042 * f + (.012 if sl[0] == K.CLOTH and not bare else 0), .044 * f, b)], 9, **kw(sl)); 
-        g = gloves or (K.SKIN, skin); m.ball(.046, X(.545), .545, .006, 8, 6, g[0], g[1], sy=1.15, bone=(b, b, 1))
-        if brace: m.loft([(X(.7), .7, 0, .054 * f, .056 * f, b), (X(.59), .59, .003, .049 * f, .051 * f, b)], 9, brace[0], brace[1])
-        if pad:
-            with m.on(a): m.ball(pad[2] if len(pad) > 2 else .085, X(.94), .94, 0, 9, 6, pad[0], pad[1], sy=.85, team=pad[3] if len(pad) > 3 else 0)
+        X = lambda y: sg * (.17 + (.93 - y) * .075); g = gloves or (K.SKIN, skin); heads.fist(m, sg * .2, .54, 0, WR if sg < 0 else WL, g[0], g[1], .88 if fem else 1.)
+        if brace: m.loft([(X(.71), .708, 0, .05, .052, b), (X(.66), .66, .003, .0485, .05, b), (X(.585), .585, .005, .041, .043, b)], 10, brace[0], brace[1])
+        if pad: heads.pad(m, X(.93), pad[2] if len(pad) > 2 else .085, pad[0], pad[1], pad[3] if len(pad) > 3 else 0, a)
         # bacaklar
         th, sh = (TH_R, SH_R) if sg < 0 else (TH_L, SH_L); q = lambda y: sg * (.075 + (.6 - y) * .018)
-        m.loft([(q(.59), .59, 0, .076 * f, .082 * f, HIPS, th, .3), (q(.48), .48, 0, .07 * f, .076 * f, th), (q(.37), .37, .004, .057 * f, .06 * f, th, sh, .8), (q(.31), .31, .004, .054 * f, .057 * f, th, sh, .2), (q(.22), .22, 0, .053 * f, .056 * f, sh), (q(.13), .13, 0, .045, .047, sh)], 9, **kw(pants))
+        m.loft([(q(.6), .6, 0, .062 * f, .074 * f, HIPS, th, .4), (q(.5), .5, 0, .067 * f, .077 * f, th), (q(.37), .37, .004, .057 * f, .06 * f, th, sh, .8), (q(.31), .31, .004, .054 * f, .057 * f, th, sh, .2), (q(.22), .22, 0, .053 * f, .056 * f, sh), (q(.13), .13, 0, .045, .047, sh)], 9, **kw(pants))
         m.loft([(q(.24), .25, -.002, .06, .062, sh), (q(.2), .2, 0, .056, .059, sh), (q(.1), .1, 0, .049, .053, sh), (q(.06), .055, .008, .05, .062, sh)], 9, K.LEATHER, boots)
         with m.on(sh): m.ball(.052, q(.05), .036, .052, 8, 5, K.LEATHER, boots, sy=.72, sz=1.75)
     if skirt:
-        L, sm, st, tm = skirt[:4]; fl = skirt[4] if len(skirt) > 4 else .05; n0 = len(m.parts); Y = .66; m.loft([(0, .69, .004, .122 * f, .095 * f), (0, .63, 0, .136 * f, .108 * f), (0, Y - L * .5, 0, (.142 + fl * .5) * f, (.12 + fl * .5) * f), (0, Y - L, 0, (.15 + fl) * f, (.13 + fl) * f)], 14, sm, st, team=tm, cap=False); m.loft([(0, Y - L * .3, 0, .135 * f, .11 * f), (0, Y - L - .002, 0, (.146 + fl) * f, (.126 + fl) * f)], 14, sm, col(st) * .45, team=tm, cap=False); weights(m, n0, skirtw)
+        L, sm, st, tm = skirt[:4]; fl = skirt[4] if len(skirt) > 4 else .05; n0 = len(m.parts); Y = .66
+        for k, sh in ((0, 1), (1, .45)): # astar dış kumaşla aynı halkalarda: bacak açılınca dışarı taşmaz
+            e = k * .009; R = [(.69, .122, .097), (.62, .144, .115), (Y - L * .5, .15 + fl * .5, .12 + fl * .5), (Y - L, .15 + fl, .13 + fl)][k:]
+            m.loft([(0, y + k * .001, .004 if y > .65 else 0, (rx - e) * f, (rz - e) * f) for y, rx, rz in R], 14, sm, col(st) * sh if k else st, team=tm, cap=False)
+        weights(m, n0, skirtw)
     if over: # önü açık kaftan / tabard
-        n0 = len(m.parts); L, sm, st, tm = over; m.loft([(0, .9, .01, .166 * f, .115 * f), (0, .7, .008, .13 * f, .106 * f), (0, .6, .0, .15 * f, .122 * f), (0, .66 - L, 0, .2 * f, .17 * f)], 14, sm, st, team=tm, cap=False, arc=(.1, .9)); weights(m, n0, lambda P: np.where((P[:, 1] > .68)[:, None], np.array([[CHEST, CHEST, 1.]]), skirtw(P)))
-    if belt: m.loft([(0, .655, .004, .134 * f, .107 * f, HIPS), (0, .695, .004, .13 * f, .104 * f, HIPS)], 12, belt[1], belt[0], team=belt[2] if len(belt) > 2 else 0); m.box(.05, .045, .02, 0, .652, .105 * f, K.GOLD, bone=(HIPS, HIPS, 1), bev=.008) if m.q > .6 else None
-def eye(m, X, x, y, z, skin, fem=False):
-    """göz: yüze gömülü yassı badem, küçük koyu bebek, üstte kapak (dışarı taşmaz)"""
-    with m.at(X * x, y, z, X * .36):
-        m.ball(.0172, 0, 0, 0, 8, 5, K.FLAT, 'e2d8c6', sy=.56, sz=.3); m.ball(.0092, -X * .001, .0002, .0033, 7, 5, K.FLAT, '2a1a10', sy=.95, sz=.3); m.ball(.0198, 0, .0102, -.0008, 8, 5, K.SKIN, col(skin) * (.62 if fem else .84), sy=.32 if fem else .36, sz=.38)
+        L, sm, st, tm = over; heads.vest(m, fat, fem, sm, st, tm); n0 = len(m.parts); 
+        for k, sh in ((0, 1), (1, .5)):
+            e = k * .009; R = [(.68, .134, .108), (.6, .158, .13), (.66 - L * .6, .196, .17), (.66 - L, .222, .194)][k:]
+            m.loft([(0, y + k * .001, .004 if y > .65 else 0, (rx - e) * f, (rz - e) * f) for y, rx, rz in R], 16, sm, col(st) * sh if k else st, team=tm, cap=False, arc=(.075, .925))
+        weights(m, n0, skirtw)
+    if belt: m.loft([(0, .65, .004, (.147 if over else .143) * f, (.119 if over else .115) * f, HIPS), (0, .695, .004, (.138 if over else .133) * f, (.112 if over else .107) * f, HIPS)], 14, belt[1], belt[0], team=belt[2] if len(belt) > 2 else 0); m.box(.05, .045, .02, 0, .652, .112 * f, K.GOLD, bone=(HIPS, HIPS, 1), bev=.008) if m.q > .6 else None
 def face(m, skin, hair=None, beard=None, must=None, fem=False, brow=True, style='short'):
-    with m.on(HEAD), m.at(0, 1.145, .012, sc=1.12):
-        m.ball(.108, 0, 0, 0, 14, 10, K.SKIN, skin, sy=1.12, sz=1.02); m.ball(.07, 0, -.062, .032, 10, 7, K.SKIN, skin, sy=.8)
-        if m.q > .6:
-            m.ball(.02, 0, -.008, .114, 6, 5, K.SKIN, col(skin) * .97, sy=1.35)
-            for X in (-1, 1): eye(m, X, .04, .016, .1, skin, fem); m.ball(.022, X * .106, -.005, .0, 6, 5, K.SKIN, col(skin) * .95, sy=1.3)
-            if brow: [m.box(.042, .012, .014, X * .042, .036, .096, K.HAIR, col(hair or '3a2a20') * .7, bev=.003, ry=X * .36) for X in (-1, 1)]
-            m.box(.034, .008, .008, 0, -.06, .098, K.FLAT, 'a85848', bev=0) if not (beard or must) or fem else None
-        h = hair
-        if h and style != 'none':
-            m.ball(.114, 0, .018, -.016, 12, 8, K.HAIR, h, sy=1.08, sz=1.)
-            if style == 'long': m.loft([(0, .04, -.05, .11, .07), (0, -.08, -.06, .115, .062), (0, -.19, -.075, .085, .04)], 10, K.HAIR, h)
-            if style == 'bun': m.ball(.045, 0, .06, -.115, 7, 6, K.HAIR, h)
-            if style == 'braid': [m.ball(.03 - i * .003, X * .085, -.06 - i * .045, -.03, 6, 5, K.HAIR, h) for X in (-1, 1) for i in range(5)]
-            if style == 'top': m.rod((0, .1, -.03), (0, .155, -.01), .022, K.HAIR, h)
-        if must: [m.ball(.024, X * .024, -.042, .104, 6, 5, K.HAIR, must, sy=.55, sz=.6) for X in (-1, 1)]; [m.rod((X * .035, -.044, .1), (X * .068, -.06, .08), .01, K.HAIR, must, .004, 5) for X in (-1, 1)] if m.q > .6 else None
-        if beard: m.ball(.076, 0, -.072, .046, 10, 7, K.HAIR, beard[0], sy=beard[1], sz=.92); m.ball(.05, 0, -.085 - .05 * beard[1], .06, 8, 6, K.HAIR, beard[0], sy=beard[1] * 1.1) if beard[1] > .9 else None
-HX = lambda m: (m.on(HEAD), m.at(0, 1.135, .008))
+    with m.on(HEAD), heads.seat(m):
+        heads.head(m, skin, fem, hair, stubble=0. if fem else (.3 if beard or must else .16), lips=not beard or beard[1] < .9)
+        if hair is not None and style != 'none': heads.hair(m, hair, style, fem)
+        if beard: heads.beard(m, beard[0], beard[1])
+        if must: heads.mustache(m, must)
+from sculpt import cone as cone3
 def hat(m, kind, tint=1., team=0, team2=1):
     if kind == 'plumed': hat(m, 'spangen', tint); kind = 'gilt'
-    with m.on(HEAD), m.at(0, 1.145, .006, sc=1.12):
+    with m.on(HEAD), heads.seat(m):
         q = m.q > .6
         if kind == 'turban': m.ball(.128, 0, .072, -.004, 14, 8, K.CLOTH, tint, sy=.68, team=team); [m.loft([(X, Y, Z, .02, .02) for X, Y, Z in ()], 5) for _ in ()]; m.ball(.075, 0, .145, 0, 10, 6, K.CLOTH, 'b83a2a', sy=.9); q and [m.lathe([(.118, .02 + i * .034), (.136 - abs(i - 1) * .006, .037 + i * .034), (.118, .054 + i * .034)], 14, K.CLOTH, col(tint) * (1.04 if i % 2 else .93), team=team, rot=.1 * i) for i in range(3)]
         elif kind == 'kavuk': # büyük sultan kavuğu
@@ -88,8 +80,7 @@ def hat(m, kind, tint=1., team=0, team2=1):
             m.lathe([(.122, .02), (.128, .08), (.115, .15), (.07, .195), (0, .205)], 14, K.GOLD, 1.05); m.lathe([(.122, .02), (.152, .035), (.128, .06)], 12, K.GOLD, .8, u0=-.2, u1=.2); [m.loft([(0, .03 - i * .045, -.012, .126 + i * .018, .124 + i * .014), (0, -.02 - i * .045, -.014, .15 + i * .018, .146 + i * .014)], 14, K.LAMELLAR, (1.3, 1.02, .5), arc=(.15, .85), cap=False) for i in range(3 if q else 2)]
             for X in (-1, 1): p = [(X * (.02 + .16 * t), .08 + .2 * t - .09 * t * t, .128 - .03 * t) for t in np.linspace(0, 1, 6)]; [m.rod(a, b, .008, K.GOLD, 1.2, seg=5) for a, b in zip(p, p[1:])]; q and [m.rod(a, (a[0] + X * .012 * sg, a[1] + .036 * sg, a[2]), .008, K.GOLD, 1.2, .002, 4) for a in p[1:] for sg in (-1, 1)]
             m.ball(.03, 0, .09, .13, 8, 6, K.GOLD, 1.25, sz=.4)
-        elif kind == 'kato': # savaşçı keşişin sarılı başlığı
-            m.ball(.13, 0, .02, -.012, 12, 9, K.CLOTH, 1.08, sy=1.08, sz=1.02); m.loft([(0, -.07, -.0, .108, .1), (0, -.15, 0, .16, .125)], 12, K.CLOTH, 1.05, cap=False); m.ball(.092, 0, .012, .046, 10, 7, K.SKIN, SK['jap'], sy=.62); m.lathe([(.125, .066), (.134, .082), (.125, .098)], 12, K.CLOTH, 1., team=1); q and ([eye(m, X, .036, .014, .131, SK['jap']) for X in (-1, 1)], [m.box(.04, .011, .012, X * .038, .034, .126, K.HAIR, '1a1614', bev=.003, ry=X * .3) for X in (-1, 1)])
+        elif kind == 'kato': heads.head(m, SK['jap'], False, '1a1614'); heads.hood(m, 'kato', K.CLOTH, 1.08, 0, .024, hole=((0, .004, .13), (.074, .044, .09)), low=.19); m.lathe([(.128, .06), (.137, .076), (.128, .092)], 12, K.CLOTH, 1., team=1)
         elif kind == 'gilt': m.lathe([(.12, .09), (.128, .1), (.116, .125)], 14, K.GOLD, 1.15)
         elif kind == 'furcap': m.lathe([(.12, .02), (.142, .045), (.142, .085), (.118, .1)], 14, K.HAIR, tint); m.lathe([(.118, .09), (.1, .17), (.045, .27), (0, .3)], 12, K.FELT, 1., team=team2); m.ball(.02, 0, .305, 0, 6, 5, K.GOLD)
         elif kind == 'lamhelm': m.lathe([(.121, .0), (.121, .07), (.105, .14), (.06, .2), (.016, .24), (0, .245)], 12, K.LAMELLAR, tint); m.lathe([(.124, .0), (.133, .02), (.124, .04)], 12, K.GOLD); m.loft([(0, .01, -.01, .123, .123), (0, -.06, -.015, .135, .13), (0, -.12, -.015, .15, .14)], 12, K.LAMELLAR, tint, arc=(.15, .85), cap=False); m.rod((0, .23, 0), (0, .3, 0), .008, K.GOLD, 1., seg=5); m.loft([(0, .3, 0, .012, .012), (0, .34, -.02, .035, .035), (0, .28, -.09, .03, .03), (0, .19, -.12, .01, .01)], 7, K.HAIR, 1.2, team=team2)
@@ -99,9 +90,9 @@ def hat(m, kind, tint=1., team=0, team2=1):
         elif kind == 'bear': m.ball(.14, 0, .05, -.02, 12, 8, K.HAIR, tint, sy=.95, sz=1.05); m.rod((0, .07, .08), (0, .05, .2), .07, K.HAIR, col(tint) * 1.15, .045, 8); m.ball(.022, 0, .065, .205, 6, 5, K.FLAT, '141010'); [m.ball(.036, X, .165, -.0, 7, 5, K.HAIR, col(tint) * .9) for X in (-.09, .09)]; q and [m.cone(.009, -.035, X, .02, .185, 4, K.FLAT, 1.1) for X in (-.03, .03)]
         elif kind == 'crest': m.lathe([(.12, .0), (.123, .05), (.112, .12), (.07, .175), (0, .195)], 14, K.STEEL, tint); m.lathe([(.123, .0), (.132, .02), (.123, .04)], 14, K.GOLD); m.loft([(0, .0, -.01, .121, .121), (0, -.09, -.01, .142, .13)], 12, K.CHAIN, 1.05, arc=(.15, .85), cap=False); m.box(.02, .03, .16, 0, .18, -.01, K.GOLD, bev=.005); n = 7 if q else 4; [m.box(.028, .1, .24 / n + .01, 0, .19 - .035 * abs(i / (n - 1) - .45) * 2, .1 - .24 * i / (n - 1), K.HAIR, (1.3, .4, .35) if not team2 else 1.2, bev=.006, team=team2) for i in range(n)]
         elif kind == 'kettle': m.lathe([(.18, .035), (.175, .045), (.122, .075), (.115, .13), (.07, .175), (0, .19)], 14, K.STEEL, tint); m.lathe([(.12, .06), (.18, .033)], 14, K.STEEL, .7); m.lathe([(.126, -.09), (.122, .05)], 12, K.CHAIN, 1.05, u0=.14, u1=.86)
-        elif kind == 'hood': m.ball(.13, 0, .012, -.012, 12, 8, K.CLOTH, tint, sy=1.08, sz=1.0, team=team); m.rod((0, .1, -.06), (0, .02, -.19), .05, K.CLOTH, tint, .012, 7, team=team); m.loft([(0, -.09, .0, .1, .09), (0, -.16, 0, .165, .125)], 12, K.CLOTH, tint, team=team, cap=False); m.ball(.092, 0, -.004, .046, 10, 8, K.SKIN, SK['ing'], sy=1.05); face_bits(m, 'ing') if q else None
+        elif kind == 'hood': heads.head(m, SK['ing'], False, HR['ing'], .2); heads.hood(m, 'hood', K.CLOTH, tint, team, .02, low=.17, hole=((0, -.024, .125), (.076, .094, .095)), extra=cone3((0, .07, -.09), (0, -.0, -.2), .06, .018))
         elif kind == 'great': m.lathe([(.125, -.11), (.13, .0), (.128, .1), (.1, .15), (0, .16)], 14, K.STEEL, tint, sharp=False); m.box(.19, .02, .03, 0, .015, .112, K.FLAT, '100c0a', bev=0); m.box(.024, .2, .03, 0, -.08, .118, K.GOLD, bev=.004); m.box(.17, .02, .03, 0, .04, .114, K.GOLD, bev=.004); q and [m.ball(.007, X, -.05 - j * .024, .122, 4, 3, K.FLAT, '100c0a') for X in (-.05, -.075, .05, .075) for j in range(2)]
-        elif kind == 'coif': m.ball(.126, 0, .01, -.01, 12, 8, K.CHAIN, 1.1, sy=1.1); m.loft([(0, -.09, 0, .1, .095), (0, -.15, 0, .16, .12)], 12, K.CHAIN, 1.1, cap=False); m.ball(.092, 0, -.004, .042, 10, 8, K.SKIN, SK['ing'], sy=1.02); face_bits(m, 'ing') if q else None
+        elif kind == 'coif': heads.head(m, SK['ing'], False, HR['ing'], .25); heads.hood(m, 'coif', K.CHAIN, 1.1, low=.175, hole=((0, -.024, .12), (.074, .092, .09)))
         elif kind == 'crown': m.lathe([(.119, .05), (.123, .1)], 14, K.GOLD, 1.1); [m.cone(.022, .055, math.sin(a) * .12, .095, math.cos(a) * .12, 4, K.GOLD, 1.15) for a in np.linspace(0, 5.5, 8)]
         elif kind == 'jingasa': m.cone(.2, .13, 0, .05, 0, 16, K.FLAT, tint); m.lathe([(.12, .04), (.2, .042)], 14, K.FLAT, .25); m.plate([(-.03, 0), (0, .035), (.03, 0), (0, -.035)], .01, K.GOLD) if False else None; m.ball(.024, 0, .09, .14, 7, 5, K.GOLD, sz=.4)
         elif kind == 'kasa': m.cone(.21, .13, 0, .05, 0, 14, K.HAY, tint); m.lathe([(.1, .05), (.21, .045)], 14, K.HAY, .5)
@@ -110,16 +101,13 @@ def hat(m, kind, tint=1., team=0, team2=1):
             for X in (-1, 1): m.rod((X * .03, .07, .115), (X * .085, .15, .125), .014, K.GOLD, 1.1, .012, 6); m.rod((X * .085, .15, .125), (X * .1, .25, .11), .012, K.GOLD, 1.1, .003, 6)
             m.ball(.024, 0, .07, .125, 7, 5, K.GOLD, 1.1, sz=.5)
         elif kind == 'straw': m.lathe([(.23, .05), (.22, .06), (.125, .08), (.115, .15), (.08, .175), (0, .18)], 14, K.HAY, 1.05); m.lathe([(.12, .055), (.23, .049)], 14, K.HAY, .5); m.lathe([(.126, .08), (.122, .105)], 14, K.CLOTH, 1., team=1)
-        elif kind == 'scarf': m.ball(.122, 0, .015, -.014, 12, 8, K.CLOTH, tint, sy=1.1, team=team); m.ball(.09, 0, -.012, .046, 10, 8, K.SKIN, SK.get(m.civ, 'e8b48c'), sy=1.05); face_bits(m, m.civ, True) if q else None; m.loft([(0, -.06, -.07, .07, .05), (0, -.17, -.09, .1, .035)], 8, K.CLOTH, tint, team=team)
+        elif kind == 'scarf': heads.head(m, SK.get(m.civ, SK['osm']), True, HR.get(m.civ, '3a2a20')); heads.hood(m, 'scarf', K.CLOTH, tint, team, .015, hole=((0, -.026, .12), (.076, .098, .092)), extra=cone3((0, -.1, -.07), (0, -.26, -.1), .07, .06))
         elif kind == 'cap': m.ball(.119, 0, .03, -.01, 12, 7, tint if False else K.FELT, tint, sy=.95, team=team); m.lathe([(.12, .02), (.13, .035), (.12, .055)], 12, K.FELT, col(tint) * .8, team=team)
-        elif kind == 'ninja': m.ball(.123, 0, .005, -.004, 12, 9, K.CLOTH, tint, sy=1.12, sz=1.04); m.ball(.09, 0, .02, .048, 10, 6, K.SKIN, SK['jap'], sy=.42); q and [eye(m, X, .034, .016, .134, SK['jap']) for X in (-1, 1)]; m.lathe([(.123, .052), (.131, .068), (.123, .084)], 12, K.CLOTH, 1., team=1); m.box(.075, .03, .012, 0, .053, .122, K.STEEL, bev=.003); [m.rod((X * .02, .06, -.12), (X * .06, -.04, -.22), .016, K.CLOTH, 1., .01, 5, team=1) for X in (-1, 1)]
+        elif kind == 'ninja': heads.head(m, SK['jap'], False, '1a1614'); heads.hood(m, 'ninja', K.CLOTH, tint, team, .014, hole=((0, .008, .13), (.078, .028, .09))); m.lathe([(.121, .046), (.129, .062), (.121, .078)], 12, K.CLOTH, 1., team=1); m.box(.075, .03, .012, 0, .047, .121, K.STEEL, bev=.003); [m.rod((X * .02, .06, -.12), (X * .06, -.04, -.22), .016, K.CLOTH, 1., .01, 5, team=1) for X in (-1, 1)]
         elif kind == 'antler': m.lathe([(.12, .02), (.127, .05), (.12, .08)], 12, K.LEATHER, .9); [(m.rod((X * .09, .08, 0), (X * .17, .2, -.02), .013, K.BEAM, 1.3, .01, 5), m.rod((X * .17, .2, -.02), (X * .15, .32, .02), .01, K.BEAM, 1.3, .004, 5), m.rod((X * .17, .2, -.02), (X * .25, .28, 0), .009, K.BEAM, 1.3, .003, 5)) for X in (-1, 1)]
         elif kind == 'mitre': m.loft([(0, .04, 0, .118, .118), (0, .12, 0, .125, .105), (0, .26, 0, .06, .05), (0, .33, 0, .012, .012)], 12, K.CLOTH, 1.08); m.box(.024, .24, .02, 0, .05, .11, K.GOLD, bev=.004); m.lathe([(.12, .04), (.127, .065), (.121, .09)], 14, K.GOLD)
         elif kind == 'veil': m.lathe([(.1, .03), (.105, .17), (0, .18)], 12, K.CLOTH, tint); m.loft([(0, .16, -.02, .106, .1), (0, .0, -.05, .125, .1), (0, -.2, -.075, .15, .08)], 12, K.CLOTH, tint, arc=(.2, .8), cap=False)
         elif kind == 'brimhat': m.lathe([(.119, .05), (.127, .1), (.12, .16), (.05, .2), (0, .2)], 12, K.FELT, tint, team=team); m.lathe([(.2, .06), (.12, .055)], 14, K.FELT, col(tint) * .9, team=team)
-def face_bits(m, c, fem=False):
-    for X in (-1, 1): eye(m, X, .036, .016, .1265, SK.get(c, 'e8b48c'), fem); m.box(.04, .009 if fem else .011, .012, X * .038, .036, .1215, K.HAIR, col(HR.get(c, '3a2a20')) * .7, bev=.003, ry=X * .3)
-    m.ball(.019, 0, -.006, .142, 6, 5, K.SKIN, col(SK.get(c, 'e8b48c')) * .97, sy=1.3); m.box(.034, .009, .008, 0, -.052, .13, K.FLAT, 'b05a4c', bev=0)
 # --- silahlar: elde +z ileri
 def weapon(m, kind, hand='R', tint=1.):
     b = WR if hand == 'R' else WL; x = -.2 if hand == 'R' else .2; Q = m.q > .6
@@ -187,29 +175,7 @@ def cape(m, mat=K.CLOTH, tint=1., team=1, L=.62, w=.17, fur=None):
         with m.on(CHEST): [m.ball(.062, math.sin(a) * .13, .955, math.cos(a) * .075 - .015, 7, 5, K.HAIR, fur, noise=.15, seed=i) for i, a in enumerate(np.linspace(1.0, 5.28, 8))]
 def quiver(m, tint='8a5a34'):
     with m.on(CHEST), m.at(.06, .72, -.135, 0, 0, .35): m.cyl(.042, .3, seg=8, mat=K.LEATHER, tint=tint, cap=False); m.lathe([(.044, .25), (.048, .28)], 8, K.GOLD); [m.rod((x, .2, z), (x, .38, z), .006, K.BEAM, 1.1, seg=4) for x, z in ((-.015, 0), (.015, .012), (.0, -.015))]; [m.box(.028, .06, .004, x, .33, z, K.CLOTH, 1.1, bev=0) for x, z in ((-.015, 0), (.015, .012), (0, -.015))]
-def horse(m, coat='8a5a38', mane='2a1c14', barding=None, saddle='7a2c22', blanket=True, armor=None, sock=False, k=1.):
-    c = dict(mat=K.HAIR, tint=coat)
-    m.loft([(0, .86, -.55, .06, .1, HB), (0, .84, -.47, .135, .16, HB), (0, .83, -.3, .158, .172, HB), (0, .81, -.05, .16, .172, HB), (0, .82, .2, .158, .176, HB), (0, .86, .38, .13, .16, HB, HN, .7), (0, .92, .49, .085, .12, HB, HN, .4)], 12, uoff=0, **c)
-    m.loft([(0, .84, .34, .12, .17, HB, HN, .7), (0, .98, .46, .09, .135, HN), (0, 1.12, .55, .07, .1, HN), (0, 1.25, .6, .062, .08, HN, HH, .5), (0, 1.31, .62, .045, .06, HH)], 10, **c)
-    with m.on(HH):
-        m.loft([(0, 1.29, .56, .05, .055), (0, 1.27, .64, .062, .075), (0, 1.21, .74, .05, .058), (0, 1.14, .84, .04, .046), (0, 1.11, .885, .036, .038)], 9, **c); m.ball(.04, 0, 1.115, .88, 8, 6, K.HAIR, col(coat) * .72, sy=.9)
-        for X in (-1, 1): m.cone(.024, .1, X * .038, 1.32, .58, 5, K.HAIR, coat); m.ball(.013, X * .054, 1.25, .68, 6, 5, K.FLAT, '120c0a'); m.ball(.008, X * .022, 1.12, .915, 5, 4, K.FLAT, '140e0c')
-        if m.q > .6: [m.rod((X * .05, 1.13, .84), (X * .06, 1.27, .62), .008, K.LEATHER, '5a2a1c', seg=4) for X in (-1, 1)]; m.lathe_ = 0; [m.rod((-.045, 1.155, .8), (.045, 1.155, .8), .008, K.LEATHER, '5a2a1c', seg=4)]
-        m.loft([(0, 1.35, .6, .02, .03), (0, 1.3, .7, .018, .03), (0, 1.24, .74, .008, .012)], 6, K.HAIR, mane)
-    n = 6 if m.q > .6 else 4
-    for i in range(n): t = i / (n - 1); y, z = 1.34 - t * .36, .56 - t * .22; b = (HH, HH, 1) if i == 0 else (HN, HN, 1); m.ball(.05, .012 * (-1) ** i, y - .02, z - .06, 7, 5, K.HAIR, mane, sy=1.5, sz=.9, bone=b)
-    m.loft([(0, .95, -.52, .03, .03, HB, TAIL, .5), (0, .9, -.6, .045, .045, TAIL), (0, .72, -.66, .055, .05, TAIL), (0, .52, -.66, .035, .035, TAIL), (0, .42, -.65, .01, .01, TAIL)], 7, K.HAIR, mane)
-    for x, zt, zk, zf, a, b, fr in ((-.1, .33, .35, .34, L0, L0b, 1), (.1, .33, .35, .34, L1, L1b, 1), (-.1, -.38, -.44, -.42, L2, L2b, 0), (.1, -.38, -.44, -.42, L3, L3b, 0)):
-        m.loft([(x * .85, .84, zt, .07, .1 if fr else .13, HB, a, .5), (x, .66, zt, .062, .078 if fr else .105, a), (x * 1.2, .48, (zt + zk) / 2, .045, .055, a), (x * 1.28, .4, zk, .042, .047, a, b, .5), (x * 1.28, .3, zk, .031, .034, b), (x * 1.28, .14, zf, .029, .032, b), (x * 1.28, .09, zf + .01, .036, .042, b)], 8, K.HAIR, coat); 
-        if sock: m.loft([(x * 1.28, .24, zk, .034, .037, b), (x * 1.28, .1, zf, .037, .043, b)], 8, K.HAIR, 1.2)
-        with m.on(b): m.lathe_ = 0; m.loft([(x * 1.28, .09, zf + .012, .037, .043), (x * 1.28, .0, zf + .025, .047, .055)], 8, K.LEATHER, '2a201a')
-    with m.on(HB):
-        if blanket and not barding: m.loft([(0, .83, -.27, .168, .184), (0, .815, -.05, .17, .184), (0, .825, .17, .168, .188)], 14, K.CLOTH, 1., team=1, arc=(.2, .8) if False else (-.33, .33), cap=False) ; m.loft([(0, .83, -.3, .165, .181), (0, .83, -.255, .172, .188)], 14, K.GOLD, arc=(-.33, .33), cap=False); m.loft([(0, .825, .155, .172, .19), (0, .825, .2, .164, .182)], 14, K.GOLD, arc=(-.33, .33), cap=False)
-        m.loft([(0, 1.03, -.19, .08, .05), (0, .985, -.12, .1, .045), (0, .98, 0, .1, .04), (0, 1.0, .1, .07, .045), (0, 1.045, .14, .04, .04)], 9, K.LEATHER, saddle); [m.rod((X * .15, .92, .02), (X * .235, .62, .08), .009, K.LEATHER, .7, seg=4) for X in (-1, 1)]; [m.box(.06, .02, .08, X * .245, .585, .09, K.STEEL, .8, bev=0) for X in (-1, 1)]
-    if barding:
-        bm, bt, tm = barding; n0 = len(m.parts); f = 1.
-        m.loft([(0, .87, -.6, .08, .12), (0, .81, -.5, .175, .245), (0, .78, -.3, .2, .275), (0, .77, -.02, .2, .275), (0, .78, .22, .2, .275), (0, .82, .42, .16, .23), (0, .92, .52, .1, .15)], 16, bm, bt, team=tm, arc=(-.36, .36), cap=False); weights(m, n0, lambda P: np.tile((HB, HB, 1.), (len(P), 1))); m.loft([(0, .92, .4, .125, .175, HB, HN, .5), (0, 1.03, .5, .1, .14, HN), (0, 1.15, .565, .082, .11, HN), (0, 1.26, .6, .072, .09, HN)], 12, bm, bt, team=tm, arc=(-.42, .42), cap=False)
-        with m.on(HH): m.loft([(0, 1.285, .63, .066, .08), (0, 1.22, .74, .054, .062), (0, 1.15, .84, .044, .05)], 10, K.STEEL if armor else bm, 1. if armor else bt, arc=(-.3, .3), cap=False, team=0 if armor else tm)
+from beasts import horse, sheep, deer
 COAT = dict(osm=('d8d0c4', '8a8078'), gok=('b07a48', '2a1c14'), vik=('9a6a40', 'e0c890'), biz=('5a3a28', '1c1410'), ing=('ece6dc', 'c8c0b4'), jap=('4a3024', '16100e'))
 # --- tarifler
 def infantry(m, c, role, t):
@@ -318,7 +284,7 @@ def elite(m, c, n):
     elif c == 'gok': body(m, sk, (K.LAMELLAR, .85, 0), sleeve=(K.CLOTH, 1., 1), pants=S('6a5a48'), boots='4a2c1c', skirt=(.4, K.LEATHER, '7a4a2a', 0, .03), belt=('b8862c', K.LEATHER), brace=(K.STEEL, .8), gloves=(K.LEATHER, .8), fat=1.1); m.loft([(0, .9, .012, .172, .118), (0, .7, .01, .136, .11), (0, .62, .004, .15, .124)], 14, K.LEATHER, '7a4a2a', arc=(-.14, .14), cap=False, bone=(CHEST, HIPS, .8)) if False else None; face(m, sk, hr, must=hr, beard=(hr, 1.05), style='braid'); m.on; _band(m, 'b8862c'); weapon(m, 'maul'); _hammer(m)
     elif c == 'vik' and n == 3: body(m, sk, CH, sleeve=CH, pants=S('5a5048'), boots='4a3020', skirt=(.34, K.CHAIN, 1.05, 0), fat=1.1, pad=(K.HAIR, '3a2e28', .1), brace=(K.GOLD, .8), belt=('6a4022', K.LEATHER)); face(m, sk, 'a86a34', beard=('a86a34', 1.3), must='a86a34', style='long'); hat(m, 'plumed', .9); cape(m, L=.52, fur='3a2e28'); weapon(m, 'daneaxe')
     elif c == 'vik': body(m, sk, (K.LEATHER, 1., 0), sleeve=(K.CLOTH, 1., 1), pants=S('6a5a50'), boots='5a3a22', skirt=(.26, K.CLOTH, 1., 1, .06), fem=True, pad=(K.HAIR, '8a6a50', .078), brace=(K.LEATHER, .8), belt=('8a5a2a', K.LEATHER)); face(m, sk, 'd8a04c', fem=True, style='braid'); _band(m, 'd8b060'); weapon(m, 'spear'); shield(m, 'viking'); cape(m, K.HAIR, '7a5a44', 0, .34, fur='8a6a50')
-    elif c == 'biz' and n == 3: body(m, sk, (K.LAMELLAR, (1.25, 1.0, .55), 0), sleeve=CH, pants=S('7a2a2a'), boots='4a2a1c', skirt=(.34, K.CLOTH, 1., 1), fat=1.12, pad=(K.GOLD, 1., .095), brace=(K.GOLD, .9), belt=('d8a030', K.GOLD)); face(m, 'f0c0a0', 'c07a34', beard=('c07a34', 1.3), must='c07a34', style='long'); hat(m, 'plumed', 1.05); cape(m, L=.56, fur='6a4a34'); weapon(m, 'daneaxe')
+    elif c == 'biz' and n == 3: body(m, sk, (K.LAMELLAR, (1.25, 1.0, .55), 0), sleeve=CH, pants=S('7a2a2a'), boots='4a2a1c', skirt=(.34, K.CLOTH, 1., 1), fat=1.12, pad=(K.GOLD, 1., .095), brace=(K.GOLD, .9), belt=('d8a030', K.GOLD)); face(m, SKN('f0c4a8'), 'c07a34', beard=('c07a34', 1.3), must='c07a34', style='long'); hat(m, 'plumed', 1.05); cape(m, L=.56, fur='6a4a34'); weapon(m, 'daneaxe')
     elif c == 'biz': body(m, sk, (K.CLOTH, 1., 1), sleeve=(K.CLOTH, 'efe4d0', 0), pants=S('8a7a5a'), boots='7a3a24', skirt=(.24, K.CLOTH, 1., 1), pad=(K.LEATHER, 1., .078), brace=(K.LEATHER, .9), belt=('8a5a2a', K.LEATHER)); face(m, sk, hr, beard=(hr, .7), must=hr); hat(m, 'cap', 'c8a878'); weapon(m, 'jav'); shield(m, 'round'); _javs(m)
     elif c == 'ing' and n == 3: body(m, sk, (K.CLOTH, 1., 1), sleeve=CH, pants=S('7a6a54'), boots='4a3020', skirt=(.24, K.CLOTH, 1., 1), pad=(K.STEEL, 1.05, .09), brace=(K.STEEL, 1.), belt=('6a4022', K.LEATHER)); hat(m, 'coif'); hat(m, 'kettle'); m.box(.2, .3, .02, 0, .66, .112, K.LEATHER, 1.05, bone=(CHEST, CHEST, 1), bev=.01) if False else None; weapon(m, 'bill')
     elif c == 'ing': body(m, sk, (K.CHAIN, 1.05, 0), sleeve=S('b89a70'), pants=S('6a5a44'), boots='4a3020', skirt=(.26, K.CLOTH, 1., 1), over=(.22, K.CLOTH, 1., 1), brace=(K.LEATHER, .9), belt=('6a4022', K.LEATHER)); hat(m, 'coif'); hat(m, 'kettle', .95); weapon(m, 'xbow'); _pavise(m)
@@ -328,7 +294,7 @@ def _bag(m): m.rod((-.15, .95, .06), (.14, .68, .1), .014, K.LEATHER, .8, seg=5,
 def _coil(m):
     with m.on(HIPS), m.at(.17, .6, .04, pi / 2): a = np.linspace(0, 2 * pi, 11); [m.rod((math.cos(u) * r, math.sin(u) * r, k * .015), (math.cos(v) * r, math.sin(v) * r, k * .015), .011, K.HAY, 1.1, seg=4) for k, r in enumerate((.09, .1)) for u, v in zip(a, a[1:])]
 def _band(m, t):
-    with m.on(HEAD), m.at(0, 1.145, .006, sc=1.12): m.lathe([(.119, .045), (.124, .058), (.118, .072)], 14, K.GOLD, col(t) * 1.5)
+    with m.on(HEAD), heads.seat(m): m.lathe([(.119, .045), (.124, .058), (.118, .072)], 14, K.GOLD, col(t) * 1.5)
 def _hammer(m):
     with m.on(HIPS), m.at(.15, .42, .03): m.rod((0, 0, 0), (0, .24, 0), .012, K.BEAM, '8a6038', seg=5); m.box(.05, .05, .11, 0, .2, 0, K.STEEL, .8, bev=.008)
 def _javs(m):
@@ -372,7 +338,7 @@ def hero2(m, c, n):
         with mounted(): body(m, sk, (K.LAMELLAR, RD, 0), sleeve=S('e8dcc0'), pants=S('2c2a34'), boots='2a1c18', skirt=(.22, K.LAMELLAR, RD, 0, .06), pad=(K.LAMELLAR, RD, .12), brace=(K.GOLD, .9), belt=('e0b040', K.GOLD), fat=1.08); face(m, sk, '2a201c', must='2a201c', beard=('2a201c', .8)); hat(m, 'shaguma'); weapon(m, 'katana'); weapon(m, 'fan', 'L'); cape(m, L=.46); sashimono(m)
     else: GD = (1.38, 1.08, .52); body(m, sk, (K.LAMELLAR, GD, 0), sleeve=(K.CLOTH, 1., 1), pants=S('4a3a2a'), boots='2a1c18', skirt=(.3, K.LAMELLAR, GD, 0, .09), pad=(K.LAMELLAR, GD, .12), brace=(K.GOLD, .95), belt=('7a1c1c', K.CLOTH), fat=1.2); face(m, sk, '3a302a', must='3a302a', beard=('3a302a', .75)); hat(m, 'shida'); cape(m, L=.6, tint=1.); weapon(m, 'katana'); m.rod((.14, .66, .1), (.18, .56, -.38), .018, K.LEATHER, '1a1614', .014, 6, bone=(HIPS, HIPS, 1))
 def _mustache(m, t):
-    with m.on(HEAD), m.at(0, 1.145, .012, sc=1.12): [(m.rod((X * .02, -.042, .112), (X * .07, -.05, .1), .014, K.HAIR, t, .01, 6), m.rod((X * .07, -.05, .1), (X * .115, -.018, .075), .01, K.HAIR, t, .002, 6)) for X in (-1, 1)]
+    with m.on(HEAD), heads.seat(m): heads.mustache(m, t, True)
 def _raven(m):
     with m.on(CHEST): m.rod((.1, .7, -.14), (.1, 1.72, -.18), .013, K.BEAM, .8, seg=5); m.ball(.03, .1, 1.74, -.18, 6, 5, K.GOLD, 1.1); [m.swaygrid(lambda u, v: np.stack([.11 + u * .4, 1.68 - v * .36 * np.cos(u * 1.35), -.18 - .03 * np.sin(u * 4)], 1), 5, 3, K.CLOTH, sg, tint=1.08) for sg in (-1, 1)]; [m.box(.13 - i * .03, .035, .012, .2 + i * .015, 1.5 + i * .035, -.19, K.FLAT, '1a1618', bev=0) for i in range(3)]
 def hero(m, c):
@@ -387,25 +353,17 @@ def hero(m, c):
     elif c == 'biz': body(m, sk, (K.GOLD, 1., 0), sleeve=(K.CLOTH, 1., 1), pants=(K.CLOTH, 'efe4d0', 0), boots='8a2a24', skirt=(.32, K.LAMELLAR, (1.35, 1.08, .55), 0), pad=(K.GOLD, 1.05, .092), brace=(K.GOLD, 1.), fat=1.04); face(m, sk, hr, beard=(hr, .85), must=hr); hat(m, 'crest', 1.1); cape(m, L=.64); weapon(m, 'sword'); shield(m, 'kite')
     elif c == 'jap': body(m, sk, (K.LAMELLAR, .55, 0), sleeve=(K.CLOTH, 1., 1), pants=(K.CLOTH, '2a2a34', 0), boots='1c1618', skirt=(.3, K.LAMELLAR, .55, 0, .09), pad=(K.LAMELLAR, .55, .12), brace=(K.GOLD, .9), belt=('e0b040', K.GOLD), fat=1.04); face(m, sk, hr, must=hr, beard=(hr, .6)); hat(m, 'kabuto', .4); cape(m, L=.64); weapon(m, 'katana'); m.rod((.13, .66, .1), (.17, .56, -.38), .018, K.LEATHER, '7a1c1c', .014, 6, bone=(HIPS, HIPS, 1))
 import siege
-ANIMAL = dict(sheep=.62, deer=.86)
-def animal(m, kind):
-    if kind == 'sheep':
-        w = 'f2ead8'; k = '3a2e28'
-        m.ball(.24, 0, .78, -.02, 12, 9, K.FELT, w, sy=.92, sz=1.55, noise=.16, seed=4, bone=(HB, HB, 1)); [m.ball(.12, math.sin(a) * .16, .82 + .1 * math.cos(a), z, 8, 6, K.FELT, w, noise=.2, seed=int(a * 7), bone=(HB, HB, 1)) for a in (0, 1.4, -1.4) for z in (-.22, .02, .24)]; m.loft([(0, .9, .36, .09, .1, HB, HN, .4), (0, 1.02, .46, .08, .09, HN), (0, 1.12, .54, .06, .07, HN, HH, .5)], 8, K.FELT, w); m.on
-        with m.on(HH): m.loft([(0, 1.17, .52, .06, .07), (0, 1.14, .62, .06, .065), (0, 1.07, .74, .042, .045)], 8, K.HAIR, k); m.ball(.075, 0, 1.2, .52, 8, 6, K.FELT, w); [m.rod((X * .05, 1.18, .54), (X * .15, 1.13, .52), .025, K.HAIR, k, .012, 5) for X in (-1, 1)]; [m.ball(.012, X * .05, 1.15, .65, 5, 4, K.FLAT, 'f0e8d0') for X in (-1, 1)]
-        leg = k; r = .75
-        m.ball(.06, 0, .84, -.42, 7, 5, K.FELT, w, bone=(HB, TAIL, .5))
-    else:
-        w = 'b8784a'; leg = 'a06a40'; r = .72; m.loft([(0, .86, -.5, .05, .08, HB), (0, .84, -.42, .11, .14, HB), (0, .82, -.2, .125, .15, HB), (0, .81, .05, .125, .15, HB), (0, .84, .28, .115, .15, HB), (0, .9, .42, .07, .1, HB, HN, .5)], 10, K.HAIR, w); m.loft([(0, .84, .32, .09, .13, HB, HN, .6), (0, 1.0, .46, .06, .08, HN), (0, 1.16, .55, .05, .06, HN), (0, 1.27, .6, .045, .05, HN, HH, .4)], 9, K.HAIR, w); m.loft([(0, .9, -.5, .03, .03, HB, TAIL, .5), (0, .85, -.58, .035, .03, TAIL), (0, .78, -.6, .01, .01, TAIL)], 6, K.HAIR, 1.2)
-        with m.on(HH):
-            m.loft([(0, 1.28, .56, .045, .05), (0, 1.26, .64, .05, .055), (0, 1.2, .76, .034, .036), (0, 1.17, .82, .026, .028)], 8, K.HAIR, w); m.ball(.024, 0, 1.175, .83, 6, 5, K.FLAT, '1a1210'); [m.cone(.025, .12, X * .055, 1.28, .57, 5, K.HAIR, w) for X in (-1, 1)]; [m.ball(.012, X * .046, 1.255, .68, 5, 4, K.FLAT, '120c0a') for X in (-1, 1)]
-            for X in (-1, 1): p = [(X * .03, 1.31, .58), (X * .13, 1.42, .52), (X * .2, 1.56, .5), (X * .17, 1.7, .56)]; [m.rod(a, b, .014, K.BEAM, 1.35, .01, 5) for a, b in zip(p, p[1:])]; m.rod(p[1], (X * .12, 1.54, .62), .01, K.BEAM, 1.35, .003, 5); m.rod(p[2], (X * .29, 1.68, .48), .01, K.BEAM, 1.35, .003, 5)
-    for x, zt, zk, a, b, fr in ((-.1, .33, .35, L0, L0b, 1), (.1, .33, .35, L1, L1b, 1), (-.1, -.36, -.42, L2, L2b, 0), (.1, -.36, -.42, L3, L3b, 0)): m.loft([(x * .85, .8, zt, .055, .075, HB, a, .5), (x, .6, zt, .045 * r / .7, .06, a), (x * 1.05, .4, zk, .032, .036, a, b, .5), (x * 1.05, .2, zk, .025, .028, b), (x * 1.05, .06, zk + .01, .028, .032, b), (x * 1.05, 0, zk + .02, .034, .04, b)], 7, K.HAIR, leg)
+ANIMAL = dict(sheep=(sheep, 's_'), deer=(deer, 'd_'))
+UPPER = (CHEST, HEAD, ARM_R, FORE_R, ARM_L, FORE_L, WR, WL, CAPE)
+def lift(m, seat=0.):
+    """modeller eski ölçüyle kurulur; bacaklar burada LIFT kadar uzar, gövde ve silahlar birlikte yükselir"""
+    up = np.zeros(A.NB, bool); up[list(UPPER)] = True; lo = np.zeros(A.NB, bool); lo[[HIPS, TH_R, SH_R, TH_L, SH_L]] = True
+    for p in m.parts: a, b, w = p[5][:, 0].astype(int), p[5][:, 1].astype(int), p[5][:, 2]; k = np.clip((p[0][:, 1] - seat - .07) / .53, 0, 1); s = lambda i: np.where(up[i], 1., np.where(lo[i], k, 0.)); p[0][:, 1] += A.LIFT * (s(a) * w + s(b) * (1 - w))
 def model(c, n, q=1.):
     m = M(q); m.civ = c; r = 'human'
     if c == 'com':
         if n in ANIMAL:
-            with m.at(sc=1): animal(m, n)
+            ANIMAL[n][0](m)
             r = 'quad'
         elif n.startswith('tool_'): weapon(m, n[5:]); 
     elif siege.kind(c, n): siege.build(m, c, n)
@@ -421,12 +379,13 @@ def model(c, n, q=1.):
         if c == 'gok' and k == 2: hero(m, c)
         elif k == 1 and c != 'gok': hero(m, c)
         else: hero2(m, c, k)
+    if n not in ANIMAL and not siege.kind(c, n): lift(m, SEAT if c != 'com' and clips(c, n)[0].startswith('r') else 0.)
     return m
 # birlik -> (bekleme, yürüme, saldırı) klipleri
 def clips(c, n):
     R = lambda w, a: ('ri_' + w, 'rw_' + w, a, 'rdie'); F = lambda w, a: ('i_' + w, 'w_' + w, a, 'die')
     if siege.kind(c, n): k = siege.CLIP[siege.kind(c, n)]; return (k + '_roll', k + '_roll', k + '_fire', k + '_roll')
-    if n in ANIMAL: return ('q_idle', 'q_walk', 'q_idle', 'q_die')
+    if n in ANIMAL: k = ANIMAL[n][1]; return (k + 'idle', k + 'walk', k + 'run', k + 'die')
     if n[:4] == 'spea': return F('spear', 'thrust')
     if n[:4] == 'arch': return F('bow', 'shoot')
     if n[:4] == 'swor': return F('two', 'heavy') if c == 'jap' and n == 'sword2' else F('sword', 'slash')

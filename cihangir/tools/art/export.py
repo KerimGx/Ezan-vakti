@@ -15,14 +15,15 @@ def weld(d):
     """aynı köşeleri birleştir"""
     k = np.round(np.concatenate([d['P'] * 2000, d['N'] * 60, d['UV'] * 500, d['C'] * 200, d['X'] * 100, d['B'] * 100], 1)).astype(np.int64); _, i, inv = np.unique(k, axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); o = np.argsort(i, kind='stable'); r = np.empty_like(o); r[o] = np.arange(len(o)); i = i[o]
     for q in ('P', 'N', 'UV', 'C', 'X', 'B', 'AO'): d[q] = d[q][i]
-    d['F'] = r[inv[d['F']]]; return d
+    F = r[inv[d['F']]]; d['F'] = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]; return d # birleşince çizgiye dönen üçgenler Blender'ı çökertir
 def jobs(g):
     import bld, units, nature
     from kit import M
     if g == 'common':
         for n in nature.ITEMS: yield n, nature.make(n), dict(ao=(.9, True) if not n.startswith(('c_', 'arrow')) else (.2, False))
         for n in nature.THIN: yield n, nature.make(n), dict(thin=1)
-        for n in ('sheep', 'deer'): yield n, units.model('com', n).bake(), dict(ao=(.35, False), rig=1)
+        for n in ('sheep', 'deer'):
+            for l, q in (('', 1.), ('~', .42)): yield n + l, units.model('com', n, q).bake(), dict(ao=(.35, False), rig=1)
         for n in ('waxe', 'hammer', 'pick', 'hoe', 'knife'): yield 'tool_' + n, units.model('com', 'tool_' + n).bake(), dict(rig=1)
         for c in ('osm', 'biz', 'ing'): m = M(); bld.sail(m, c); yield 'sail_' + c, m.bake(), dict(ao=(.4, False)) if c == 'osm' else None
     else:
@@ -34,7 +35,7 @@ def jobs(g):
             if units.siege.kind(g, n): yield n, units.model(g, n).bake(), dict(ao=(.35, False), rig=1, clips=units.clips(g, n))
 def run(g):
     import bl; meta = {}; blob = []; off = 0; t = time.time()
-    for n, d, o in jobs(g):
+    for n, d, o in list(jobs(g)): # önce bütün modeller kurulur, sonra AO pişirilir (Blender sahnesi AO'da sıfırlanır)
         if o is None: continue
         weld(d)
         if 'ao' in o: bl.ao(d, o['ao'][0], 32 if o.get('rig') else 40, o['ao'][1]); d['AO'] = np.clip(d['AO'], 0, 1) ** (.8 if o.get('rig') else 1.)

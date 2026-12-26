@@ -4,10 +4,18 @@ from math import sin, cos, pi
 V = lambda *a: np.array(a, float)
 HIPS, CHEST, HEAD, ARM_R, FORE_R, ARM_L, FORE_L, TH_R, SH_R, TH_L, SH_L, WR, WL, CAPE, HB, HN, HH, L0, L0b, L1, L1b, L2, L2b, L3, L3b, TAIL = range(26)
 NB = 26
-SEAT = .47  # binicinin yükselme payı
-REST = {HIPS: V(0, .6, 0), CHEST: V(0, .7, 0), HEAD: V(0, 1.0, 0), ARM_R: V(-.17, .93, 0), FORE_R: V(-.185, .735, 0), ARM_L: V(.17, .93, 0), FORE_L: V(.185, .735, 0), TH_R: V(-.075, .6, 0), SH_R: V(-.08, .335, 0), TH_L: V(.075, .6, 0), SH_L: V(.08, .335, 0), WR: V(-.2, .54, 0), WL: V(.2, .54, 0), CAPE: V(0, .95, -.09)}
+SEAT = .45  # binicinin yükselme payı
+LIFT = .05  # bacak uzatması: pozlar eski boyla yazılır, hedefler burada yükselir
+REST = {HIPS: V(0, .65, 0), CHEST: V(0, .75, 0), HEAD: V(0, 1.05, 0), ARM_R: V(-.17, .98, 0), FORE_R: V(-.185, .785, 0), ARM_L: V(.17, .98, 0), FORE_L: V(.185, .785, 0), TH_R: V(-.075, .65, 0), SH_R: V(-.08, .36, 0), TH_L: V(.075, .65, 0), SH_L: V(.08, .36, 0), WR: V(-.2, .59, 0), WL: V(.2, .59, 0), CAPE: V(0, 1.0, -.09)}
 ANK = {0: V(-.085, .07, 0), 1: V(.085, .07, 0)}
-HREST = {HB: V(0, .8, 0), HN: V(0, .95, .38), HH: V(0, 1.27, .62), L0: V(-.13, .72, .34), L0b: V(-.13, .38, .36), L1: V(.13, .72, .34), L1b: V(.13, .38, .36), L2: V(-.13, .74, -.36), L2b: V(-.13, .4, -.42), L3: V(.13, .74, -.36), L3b: V(.13, .4, -.42), TAIL: V(0, .95, -.5)}
+HREST = {HB: V(0, .78, 0), HN: V(0, .88, .35), HH: V(0, 1.27, .615), L0: V(-.105, .7, .25), L0b: V(-.11, .315, .258), L1: V(.105, .7, .25), L1b: V(.11, .315, .258), L2: V(-.1, .78, -.35), L2b: V(-.116, .42, -.495), L3: V(.1, .78, -.35), L3b: V(.116, .42, -.495), TAIL: V(0, .94, -.5)}
+SREST = {HB: V(0, .66, 0), HN: V(0, .7, .27), HH: V(0, 1.04, .53), L0: V(-.11, .52, .235), L0b: V(-.11, .25, .25), L1: V(.11, .52, .235), L1b: V(.11, .25, .25), L2: V(-.12, .55, -.31), L2b: V(-.12, .285, -.4), L3: V(.12, .55, -.31), L3b: V(.12, .285, -.4), TAIL: V(0, .76, -.49)}
+DREST = {HB: V(0, .8, 0), HN: V(0, .86, .27), HH: V(0, 1.27, .56), L0: V(-.085, .7, .2), L0b: V(-.092, .335, .23), L1: V(.085, .7, .2), L1b: V(.092, .335, .23), L2: V(-.09, .78, -.33), L2b: V(-.1, .45, -.48), L3: V(.09, .78, -.33), L3b: V(.1, .45, -.48), TAIL: V(0, .92, -.48)}
+FOOT = lambda H: [V(H[L0b][0], 0, H[L0b][2] + .03), V(H[L1b][0], 0, H[L1b][2] + .03), V(H[L2b][0], 0, H[L2b][2] + .07), V(H[L3b][0], 0, H[L3b][2] + .07)]
+def legik(S, K, F, T, sg):
+    """yan düzlemde (y,z) iki kemikli bacak: ayağı F'den T'ye götüren omuz/diz açıları; sg=+1 diz öne, -1 topuk geriye"""
+    an = lambda v: math.atan2(v[2], -v[1]); a = math.hypot(*(K - S)[1:]); b = math.hypot(*(F - K)[1:]); v = T - S; d = min(max(math.hypot(v[1], v[2]), abs(a - b) + .02), (a + b) * .9995); al = math.acos(max(-1, min(1, (a * a + d * d - b * b) / (2 * a * d)))); fu = an(v) + sg * al
+    e = V(0, -cos(fu) * a, sin(fu) * a); h = V(0, -cos(an(v)) * d, sin(an(v)) * d); x = an(K - S) - fu; return x, an(F - K) - an(h - e) - x
 def rx(a): c, s = cos(a), sin(a); return np.array([[1, 0, 0], [0, c, -s], [0, s, c.real]])
 def ry(a): c, s = cos(a), sin(a); return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
 def rz(a): c, s = cos(a), sin(a); return np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])
@@ -20,24 +28,29 @@ def limb(S, H, S0, E0, H0, pole, n0, W):
     a = np.linalg.norm(E0 - S0); b = np.linalg.norm(H0 - E0); E, H = ik(S, H, a, b, pole); u = un(H - S); n = np.cross(u, pole); s = 1 if n0[0] * 1 > 0 else -1
     n = un(np.cross(E - S, H - E)) if np.linalg.norm(np.cross(un(E - S), un(H - E))) > .05 else un(-np.cross(u, pole)) * 1.
     nr = V(-1, 0, 0) if s < 0 else V(1, 0, 0); R1 = frame(E - S, n) @ frame(E0 - S0, nr).T; R2 = frame(H - E, n) @ frame(H0 - E0, nr).T; return R1, R2, E, H
-def solve(p, mounted=False):
+def solve(p, mounted=False, H=None):
     """poz sözlüğünden 26 kemik için 3x4"""
-    M = np.zeros((NB, 3, 4)); M[:, :, :3] = np.eye(3); up = V(0, SEAT if mounted else 0, 0); G = lambda k: REST[k] + up
+    HREST = H or globals()['HREST']; M = np.zeros((NB, 3, 4)); M[:, :, :3] = np.eye(3); up = V(0, SEAT if mounted else 0, 0); G = lambda k: REST[k] + up
     root_o = V(*p.get('root', (0, 0, 0))); RR = eul(p.get('rootr', (0, 0, 0))); piv = V(*p.get('rootp', (0, 0, 0)))
     def put(b, R, pos, rest): M[b, :, :3] = R; M[b, :, 3] = pos - R @ rest
     bR = np.eye(3); bo = V(0, 0, 0)
     if mounted or 'hb' in p:
         bR = eul(p.get('hb', (0, 0, 0))); bo = V(*p.get('hbo', (0, 0, 0))); hp = HREST[HB] + bo; put(HB, bR, hp, HREST[HB]); at = lambda k, R0, P0, r0: P0 + R0 @ (HREST[k] - r0)
         nR = bR @ eul(p.get('hn', (0, 0, 0))); nP = at(HN, bR, hp, HREST[HB]); put(HN, nR, nP, HREST[HN]); hR = nR @ eul(p.get('hh', (0, 0, 0))); hP = at(HH, nR, nP, HREST[HN]); put(HH, hR, hP, HREST[HH])
-        for i, (a, b) in enumerate(((L0, L0b), (L1, L1b), (L2, L2b), (L3, L3b))): x, y = p.get('legs', [(0, 0)] * 4)[i]; R1 = bR @ rx(x); P1 = at(a, bR, hp, HREST[HB]); put(a, R1, P1, HREST[a]); R2 = R1 @ rx(y); put(b, R2, at(b, R1, P1, HREST[a]), HREST[b])
+        ft = p.get('feet', [(0, 0)] * 4); fk = p.get('fk', 0.); F0 = FOOT(HREST)
+        for i, (a, b) in enumerate(((L0, L0b), (L1, L1b), (L2, L2b), (L3, L3b))):
+            x, y = p.get('legs', [(0, 0)] * 4)[i]
+            if fk < 1: T = bR.T @ (F0[i] + V(0, ft[i][1], ft[i][0]) - hp) + HREST[HB]; q = legik(HREST[a], HREST[b], F0[i], T, 1 if i < 2 else -1); x, y = q[0] * (1 - fk) + x * fk, q[1] * (1 - fk) + y * fk
+            R1 = bR @ rx(x); P1 = at(a, bR, hp, HREST[HB]); put(a, R1, P1, HREST[a]); R2 = R1 @ rx(y); put(b, R2, at(b, R1, P1, HREST[a]), HREST[b])
         put(TAIL, bR @ eul(p.get('tail', (0, 0, 0))), at(TAIL, bR, hp, HREST[HB]), HREST[TAIL])
     mv = (lambda x: bR @ (x - HREST[HB]) + HREST[HB] + bo) if mounted else (lambda x: x)
-    h = G(HIPS) + V(*p.get('hips', (0, 0, 0))); Rh = eul(p.get('hipr', (0, 0, 0))); 
+    dh = V(*p.get('hips', (0, 0, 0))); dh[1] *= 1 if mounted or dh[1] > 0 else .65 / .6; h = G(HIPS) + dh; Rh = eul(p.get('hipr', (0, 0, 0))); 
     if mounted: h = mv(h); Rh = bR @ Rh
     put(HIPS, Rh, h, G(HIPS)); Rc = Rh @ eul(p.get('chest', (0, 0, 0))); c = h + Rh @ (REST[CHEST] - REST[HIPS]); put(CHEST, Rc, c, G(CHEST)); he = c + Rc @ (REST[HEAD] - REST[CHEST]); 
     Rhd = Rc @ eul(p.get('head', (0, 0, 0))); put(HEAD, Rhd, he, G(HEAD)); put(CAPE, Rc @ rx(p.get('cape', .08)), c + Rc @ (REST[CAPE] - REST[CHEST]), G(CAPE))
     for s, (A, F, W, k) in enumerate(((ARM_R, FORE_R, WR, 'hR'), (ARM_L, FORE_L, WL, 'hL'))):
         sg = -1 if s == 0 else 1; S = c + Rc @ (REST[A] - REST[CHEST]); t = p.get(k, (sg * .22, .56, .04)); sp = p.get(k + 's', 'm'); T = V(*t)
+        T = T + V(0, LIFT if mounted or sp == 'c' else LIFT * min(1, max(0, T[1] / .6)), 0)
         if sp == 'c': T = c + Rc @ (T - REST[CHEST])
         else: T = mv(T + up) if mounted else T
         pole = V(*p.get('p' + k[1], (sg * .45, -.35, -.8))); pole = Rc @ pole; R1, R2, E, H = limb(S, T, REST[A], REST[F], REST[W], pole, V(-1, 0, 0), None); put(A, R1, S, G(A)); put(F, R2, E, G(F)); w = p.get('w' + k[1])
@@ -228,26 +241,30 @@ def cheer(arms, left=False):
     def f(t): u = abs(sin(2 * pi * t)); j = max(0, sin(2 * pi * t)) ** 1.0 * .07; up = {'h' + s: (sg * .22, 1.12 + .16 * u, .06), 'w' + s: ((sg * .12, 1, .08), (0, -.1, 1)), 'p' + s: (sg, .1, -.4)}; o = 'R' if left else 'L'; oth = {} if (left or arms is A_2H or arms is A_GUN) and False else {'h' + o: (-sg * .24, .78 + .1 * u, .2)}; return mrg(arms, dict(fR=(-.12, .07 + j, -.04), fL=(.12, .07 + j, .06), hips=(0, -.05 + .04 * u + j, 0), chest=(-.1 - .06 * u, .12 * S2(t), 0), head=(-.18, -.1 * S2(t), 0), cape=.2 + .2 * u), oth, up)
     return f
 # --- atlı
-STIR = dict(fR=(-.25, .56, .1), fL=(.25, .56, .1), kR=(-.7, .2, 1), kL=(.7, .2, 1)); REIN = dict(hL=(.06, .74, .24), pL=(.6, -.6, -.3))
+STIR = dict(fR=(-.245, .52, .09), fL=(.245, .52, .09), kR=(-.7, .2, 1), kL=(.7, .2, 1)); REIN = dict(hL=(.06, .74, .24), pL=(.6, -.6, -.3))
 def rarm(arms, t, k=.015): return {q: (v[0], v[1] + k * S2(t, .3), v[2]) if q in ('hR', 'hL') else v for q, v in arms.items()}
+def stride(p, duty, Z, up, fwd=0., back=.0):
+    """tek ayağın yolu (z, y): basış boyunca yerde sabit hızla geri gider, sonra toplanıp öne uzanır"""
+    p = p % 1
+    if p < duty: return (fwd + Z - 2 * Z * p / duty, 0.)
+    u = (p - duty) / (1 - duty); e = u * u * (3 - 2 * u); return (fwd - Z + 2 * Z * e - back * sin(pi * u) * (1 - u) + .05 * sin(pi * u) * u, up * sin(pi * min(1, u * 1.08)) ** .9 * (1.2 - .5 * u))
 def gallop(arms):
-    """dörtnal: arka ayaklar iter, gövde açılıp toplanır"""
-    FL = [(0., (-.62, .08)), (.2, (-.05, .0)), (.4, (.62, .12)), (.58, (.45, 1.15)), (.78, (-.35, 1.25)), (.92, (-.8, .45))]; BL = [(0., (-.6, .5)), (.2, (.0, .18)), (.42, (.72, .05)), (.6, (.5, .75)), (.8, (-.3, 1.15)), (.92, (-.62, .85))]
+    """dörtnal: sol arka, sağ arka, sol ön, sağ ön, sonra havada toplanma"""
     def f(t):
-        l = [tuple(loop(FL, t + .5)), tuple(loop(FL, t + .4)), tuple(loop(BL, t)), tuple(loop(BL, t + .1))]; c = S2(t, .02); return mrg(STIR, REIN, dict(hbo=(0, .05 + .06 * S2(t, -.2), 0), hb=(.11 * S2(t, .28), 0, 0), hn=(.3 + .2 * S2(t, .68), 0, 0), hh=(-.12 - .14 * S2(t, .68), 0, 0), legs=l, tail=(.85 + .25 * S2(t, .1), .12 * c, 0), chest=(.26 - .1 * S2(t, .28), 0, 0), hips=(0, .025 * S2(t, .1), .01 * c), head=(-.16 + .05 * S2(t, .28), 0, 0), cape=.85 + .18 * S2(t, .2)), rarm(arms, t))
+        Q = lambda o, *a: stride(t - o, *a); l = [Q(.40, .24, .235, .3, .03, .05), Q(.53, .24, .235, .3, .05, .05), Q(.0, .24, .235, .2, .06, .1), Q(.12, .24, .235, .2, .06, .1)]; w = lambda o: cos(2 * pi * (t - o)); c = S2(t, .02)
+        return mrg(STIR, REIN, dict(hbo=(0, .012 + .042 * w(.88), .015 * w(.3)), hb=(.012 + .095 * w(.58), 0, 0), hn=(.24 + .15 * w(.62), 0, 0), hh=(-.1 - .12 * w(.62), 0, 0), feet=l, tail=(.75 + .22 * w(.95), .1 * c, 0), chest=(.28 - .08 * w(.58), 0, 0), hips=(0, .022 * w(.95), .01 * c), head=(-.18 + .05 * w(.58), 0, 0), cape=.85 + .18 * S2(t, .2)), rarm(arms, t))
     return f
 def trot(arms):
     """tırıs: çapraz ayak çiftleri"""
-    FL = [(0., (-.42, .04)), (.25, (.0, .0)), (.5, (.42, .06)), (.66, (.22, .85)), (.86, (-.36, .8))]; BL = [(0., (-.36, .25)), (.25, (.02, .1)), (.5, (.46, .04)), (.68, (.2, .65)), (.86, (-.28, .75))]
     def f(t):
-        l = [tuple(loop(FL, t)), tuple(loop(FL, t + .5)), tuple(loop(BL, t + .5)), tuple(loop(BL, t))]; b = abs(S2(t, .12)); return mrg(STIR, REIN, dict(hbo=(0, .035 * b, 0), hb=(.02 * S2(2 * t), .03 * S2(t), 0), hn=(.1 + .05 * S2(2 * t, .2), 0, 0), hh=(-.03 * S2(2 * t, .2), 0, 0), legs=l, tail=(.4 + .1 * b, .12 * S2(t), 0), chest=(.08 + .04 * b, .04 * S2(t), 0), hips=(0, .03 * b, 0), head=(-.05, 0, 0), cape=.4 + .12 * b), rarm(arms, 2 * t, .012))
+        F = lambda o: stride(t - o, .46, .25, .15, .02, .03); B_ = lambda o: stride(t - o, .46, .25, .11, .03, .05); l = [F(0), F(.5), B_(.5), B_(0)]; b = .5 - .5 * cos(4 * pi * (t - .23)); return mrg(STIR, REIN, dict(hbo=(0, -.012 + .034 * b, 0), hb=(.01 * S2(2 * t), .012 * S2(t), .012 * S2(t)), hn=(.08 + .04 * S2(2 * t, .2), 0, 0), hh=(-.03 * S2(2 * t, .2), 0, 0), feet=l, tail=(.3 + .1 * b, .1 * S2(t), 0), chest=(.08 + .04 * b, .04 * S2(t), 0), hips=(0, .03 * b, 0), head=(-.05, 0, 0), cape=.4 + .12 * b), rarm(arms, 2 * t, .012))
     return f
 def rstand(arms):
-    def f(t): b = S2(t); g = max(0, S2(t, .1)) ** 2; return mrg(STIR, REIN, dict(hb=(0, .01 * b, .008 * b), hn=(.05 + .06 * b - .12 * g, .12 * S2(t, .3), 0), hh=(.05 * b + .1 * g, .06 * S2(t, .2), 0), legs=[(-.3 * g, .6 * g), (0, 0), (0, 0), (-.12, .25)], tail=(.05 + .1 * g, .35 * S2(2 * t), 0), chest=(.02 + .015 * S2(2 * t), .05 * b, 0), head=(0, .22 * S2(t, .4), 0), cape=.12 + .03 * b), rarm(arms, 2 * t, .008))
+    def f(t): b = S2(t); g = max(0, S2(t, .1)) ** 2; return mrg(STIR, REIN, dict(hb=(0, .01 * b, .008 * b), hn=(.05 + .06 * b - .12 * g, .12 * S2(t, .3), 0), hh=(.05 * b + .1 * g, .06 * S2(t, .2), 0), feet=[(.03 * g, .1 * g), (0, 0), (0, 0), (.07, .02)], tail=(.05 + .1 * g, .35 * S2(2 * t), 0), chest=(.02 + .015 * S2(2 * t), .05 * b, 0), head=(0, .22 * S2(t, .4), 0), cape=.12 + .03 * b), rarm(arms, 2 * t, .008))
     return f
-BR = lambda **k: mrg(STIR, REIN, dict(hb=(0, 0, 0), hbo=(0, 0, 0), hn=(.05, 0, 0), hh=(0, 0, 0), legs=[(0, 0)] * 3 + [(-.12, .25)], tail=(.05, 0, 0), cape=.15), k)
+BR = lambda **k: mrg(STIR, REIN, dict(hb=(0, 0, 0), hbo=(0, 0, 0), hn=(.05, 0, 0), hh=(0, 0, 0), legs=[(0, 0)] * 4, feet=[(0, 0)] * 3 + [(.07, .02)], fk=0., tail=(.05, 0, 0), cape=.15), k)
 R_SW = dict(hR=(-.3, .74, .16), wR=((-.1, .9, .4), (0, -.4, .9))); R_SP = dict(hR=(-.31, .74, .14), wR=((0, .98, .2), (0, -.2, 1))); R_BW = dict(hR=(-.24, .66, .1), hL=(.24, .76, .26), wL=((.1, .9, .4), (0, .3, -1))); R_LC = dict(hR=(-.3, .66, .04), wR=((.05, .16, .98), (0, 1, -.16)))
-REAR = dict(hb=(-.16, 0, 0), hbo=(0, .05, -.05), legs=[(-.75, 1.2), (-.4, .7), (.18, .05), (.14, .08)], hn=(-.12, 0, 0)); LAND = dict(hb=(.07, 0, 0), hbo=(0, -.02, .06), hn=(.26, 0, 0), legs=[(-.25, .05), (-.1, .05), (.18, .1), (.1, .1)])
+REAR = dict(hb=(-.16, 0, 0), hbo=(0, .05, -.05), feet=[(.12, .36), (.04, .2), (.03, 0), (.08, 0)], hn=(-.12, 0, 0)); LAND = dict(hb=(.07, 0, 0), hbo=(0, -.02, .06), hn=(.26, 0, 0), feet=[(.13, 0), (.05, 0), (-.02, .01), (.04, 0)])
 def rslash():
     a = BR(**R_SW); return spl((0, a, 0), (.34, BR(hR=(-.38, 1.24, -.12), wR=((-.3, .3, -.9), (0, .9, .3)), chest=(-.12, -.55, .1), head=(.05, .5, 0), hips=(-.01, .03, 0), tail=(.4, 0, 0), cape=.05, **REAR), .1), (.53, BR(hR=(-.34, .62, .46), wR=((-.1, -.35, .92), (0, .92, .35)), chest=(.4, .3, -.16), head=(-.25, -.25, .1), cape=.45, **LAND), .7), (.63, dict(hR=(-.36, .44, .18), wR=((-.15, -.85, -.3), (0, -.3, .95)), chest=(.36, .4, -.18)), .1), (1, a, 0))
 def rslash2():
@@ -261,12 +278,12 @@ def rshoot():
     return spl((0, a, 0), (.2, n, .3), (.52, d, .1), (.64, mrg(d, dict(hR=(-.15, 1.02, -.065))), 0), (.68, r, .2), (.82, r, .2), (1, mrg(a, dict(pR=(-1, .1, -.3))), 0))
 def rdie():
     """at diz çöküp yana devrilir"""
-    a = BR(**R_SW); c = BR(hb=(0, .15, 1.45), hbo=(.1, -.55, 0), legs=[(-.5, .5), (-.3, .6), (.3, .3), (.5, .4)], hn=(.35, 0, .1), hh=(.2, 0, 0), chest=(-.2, 0, .1), head=(0, .2, .2), hR=(-.3, .5, .3), hL=(.3, .7, .3), wR=((-.3, 0, .9), (0, 1, 0)), hips=(.02, 0, 0)); return spl((0, a, 0), (.3, BR(hb=(.28, .1, .12), hbo=(0, -.2, .05), legs=[(-.7, 1.6), (-.6, 1.5), (.2, .3), (.3, .3)], hn=(.55, 0, 0), chest=(-.1, 0, .2), hR=(-.4, .9, -.1), hL=(.3, .9, .1), wR=((-.6, .4, .5), (0, 1, 0))), .6), (.66, c, .1), (.76, mrg(c, dict(hbo=(.1, -.51, 0), legs=[(-.7, .8), (-.5, .9), (.1, .5), (.3, .6)])), .3), (.88, c, 0), (1, c, 0))
+    a = BR(**R_SW); c = BR(hb=(0, .15, 1.45), hbo=(.1, -.55, 0), fk=1., legs=[(-.35, .5), (-.1, .6), (.15, -.25), (.35, -.35)], hn=(.35, 0, .1), hh=(.2, 0, 0), chest=(-.2, 0, .1), head=(0, .2, .2), hR=(-.3, .5, .3), hL=(.3, .7, .3), wR=((-.3, 0, .9), (0, 1, 0)), hips=(.02, 0, 0)); return spl((0, a, 0), (.3, BR(hb=(.28, .1, .12), hbo=(0, -.2, .05), fk=1., legs=[(-.6, 1.5), (-.5, 1.4), (-.1, -.1), (0, -.15)], hn=(.55, 0, 0), chest=(-.1, 0, .2), hR=(-.4, .9, -.1), hL=(.3, .9, .1), wR=((-.6, .4, .5), (0, 1, 0))), .6), (.66, c, .1), (.76, mrg(c, dict(hbo=(.1, -.51, 0), legs=[(-.5, .8), (-.3, .9), (0, -.4), (.2, -.5)])), .3), (.88, c, 0), (1, c, 0))
 def rdie2():
     """at şahlanır, binicisiyle öteki yana devrilir"""
-    a = BR(**R_SW); c = BR(hb=(0, -.2, -1.45), hbo=(-.1, -.55, 0), legs=[(-.3, .6), (-.5, .5), (.5, .4), (.3, .3)], hn=(.3, 0, -.1), hh=(.2, 0, 0), chest=(-.1, 0, -.1), head=(0, -.2, -.2), hR=(-.35, .66, .2), hL=(.2, .6, .3), wR=((-.5, .3, .8), (0, 1, 0)), hips=(-.02, 0, 0)); return spl((0, a, 0), (.3, BR(hb=(-.6, 0, -.12), hbo=(0, .2, -.2), legs=[(-1.1, 1.5), (-.8, 1.2), (.55, .1), (.5, .15)], hn=(-.25, 0, 0), hh=(-.2, 0, 0), chest=(-.05, 0, 0), hR=(-.42, 1.1, .0), hL=(.2, .95, .25), wR=((-.6, .6, .3), (0, 1, 0)), tail=(-.3, 0, 0)), .4), (.7, c, .1), (.79, mrg(c, dict(hbo=(-.1, -.51, 0), legs=[(-.5, .9), (-.7, .8), (.3, .6), (.1, .5)])), .3), (.9, c, 0), (1, c, 0))
+    a = BR(**R_SW); c = BR(hb=(0, -.2, -1.45), hbo=(-.1, -.55, 0), fk=1., legs=[(-.1, .6), (-.35, .5), (.35, -.35), (.15, -.25)], hn=(.3, 0, -.1), hh=(.2, 0, 0), chest=(-.1, 0, -.1), head=(0, -.2, -.2), hR=(-.35, .66, .2), hL=(.2, .6, .3), wR=((-.5, .3, .8), (0, 1, 0)), hips=(-.02, 0, 0)); return spl((0, a, 0), (.3, BR(hb=(-.6, 0, -.12), hbo=(0, .2, -.2), fk=1., legs=[(-1.1, 1.5), (-.8, 1.2), (.55, 0), (.5, 0)], hn=(-.25, 0, 0), hh=(-.2, 0, 0), chest=(-.05, 0, 0), hR=(-.42, 1.1, .0), hL=(.2, .95, .25), wR=((-.6, .6, .3), (0, 1, 0)), tail=(-.3, 0, 0)), .4), (.7, c, .1), (.79, mrg(c, dict(hbo=(-.1, -.51, 0), legs=[(-.3, .9), (-.5, .8), (.2, -.5), (0, -.4)])), .3), (.9, c, 0), (1, c, 0))
 def rcheer(arms):
-    def f(t): u = abs(S2(t)); return mrg(BR(), dict(hb=(-.1 * u, 0, 0), hbo=(0, .03 * u, 0), legs=[(-.5 * u, 1. * u), (-.1 * u, .2 * u), (.1 * u, 0), (.1 * u, 0)], hn=(-.1 * u, .1 * S2(t), 0), tail=(.3 * u, .2 * S2(t), 0), hR=(-.28, 1.14 + .14 * u, .06), wR=((-.12, 1, .1), (0, -.1, 1)), pR=(-1, .1, -.4), chest=(-.08, 0, 0), head=(-.15, 0, 0), cape=.2 + .15 * u), {k: v for k, v in arms.items() if k in ('hL', 'wL')})
+    def f(t): u = abs(S2(t)); return mrg(BR(), dict(hb=(-.1 * u, 0, 0), hbo=(0, .03 * u, 0), feet=[(.1 * u, .3 * u), (.03 * u, .1 * u), (0, 0), (.02, 0)], hn=(-.1 * u, .1 * S2(t), 0), tail=(.3 * u, .2 * S2(t), 0), hR=(-.28, 1.14 + .14 * u, .06), wR=((-.12, 1, .1), (0, -.1, 1)), pR=(-1, .1, -.4), chest=(-.08, 0, 0), head=(-.15, 0, 0), cape=.2 + .15 * u), {k: v for k, v in arms.items() if k in ('hL', 'wL')})
     return f
 # --- makineler: HIPS=gövde, CHEST=kol/koç/namlu, TH_R=ön dingil, TH_L=arka dingil  (pivotlar modele göre)
 _c = lambda x, z, k=.92: ((-x, z, k), (x, z, k))
@@ -309,15 +326,17 @@ def mach(kind, clip, n):
                 for b in (TH_R, TH_L): rot(f, b, rx(z / .34), V(0, 0, z))
                 rot(f, CHEST, rx(-.12 * (z / -.3) * max(0, 1 - (t - .3) * 3)), V(0, 0, z))
     return out
-# --- dört ayaklı hayvan (koyun, geyik): HREST ölçekli
-def quad(clip, n):
-    out = []
+# --- koyun ve geyik: kendi iskeletleri, ayak hedefli yürüyüş
+QUAD = dict(s=dict(H=SREST, wz=.155, wu=.07, rz=.2, ru=.13, rh=.05, graze=(1.02, .42), low=-.415, bend=.12), d=dict(H=DREST, wz=.23, wu=.11, rz=.27, ru=.26, rh=.11, graze=(1.42, .3), low=-.625, bend=.13))
+def quad(k, clip, n):
+    out = []; q = QUAD[k]
     for f in range(n):
-        t = f / n if clip != 'die' else f / (n - 1); b = S2(t)
-        if clip == 'idle': g = min(1., max(0., 1.6 * sin(t * pi) - .2)); p = dict(hb=(0, 0, 0), hn=(1.05 * g, .12 * S2(t, .2) * (1 - g), 0), hh=(.25 * g + .06 * S2(3 * t) * g, 0, 0), tail=(.1, .3 * S2(3 * t), 0))
-        elif clip == 'walk': p = dict(hb=(0, .02 * b, 0), hbo=(0, .012 * S2(2 * t), 0), hn=(.1 + .06 * S2(2 * t), 0, 0), legs=[(-.45 * S2(t), .35 * max(0, cos(2 * pi * t))), (-.45 * S2(t, .5), .35 * max(0, -cos(2 * pi * t))), (-.42 * S2(t, .5), .35 * max(0, -cos(2 * pi * t))), (-.42 * S2(t), .35 * max(0, cos(2 * pi * t)))], tail=(.15, .2 * b, 0))
-        else: p = keys((0, dict(hb=(0, 0, 0), hbo=(0, 0, 0), hn=(0, 0, 0), legs=[(0, 0)] * 4), 'l'), (.7, dict(hb=(0, 0, 1.45), hbo=(0, -.55, 0), hn=(.3, 0, .1), legs=[(-.3, .3), (-.1, .4), (.3, .3), (.1, .2)]), 'i'), (1, dict(hb=(0, 0, 1.45), hbo=(0, -.55, 0), hn=(.35, 0, .1), legs=[(-.3, .3), (-.1, .4), (.3, .3), (.1, .2)]), 's'))(t)
-        out.append(solve(p, True))
+        t = f / n if clip != 'die' else f / (n - 1); b = S2(t); w = lambda o: cos(2 * pi * (t - o))
+        if clip == 'idle': g = min(1., max(0., 1.7 * sin(t * pi) - .2)); g = g * g * (3 - 2 * g); p = dict(hb=(q['bend'] * g, 0, 0), hbo=(0, -.03 * g, .02 * g), hn=(q['graze'][0] * g, .22 * S2(t, .2) * (1 - g), 0), hh=(q['graze'][1] * g + .07 * S2(5 * t) * g, .1 * S2(3 * t) * g, 0), feet=[(.07 * g, 0), (-.05 * g, 0), (0, 0), (.04, 0)], tail=(.05, .3 * S2(4 * t), 0))
+        elif clip == 'walk': F = lambda o: stride(t - o, .62, q['wz'], q['wu'], .02, .03); p = dict(hb=(0, .015 * b, .015 * b), hbo=(0, -.012 + .008 * S2(2 * t), 0), hn=(.1 + .05 * S2(2 * t), 0, 0), hh=(-.04 * S2(2 * t), 0, 0), feet=[F(.25), F(.75), F(0), F(.5)], tail=(.08, .15 * b, 0))
+        elif clip == 'run': F = lambda o, z: stride(t - o, .28, q['rz'], q['ru'], z, .08); p = dict(hbo=(0, q['rh'] * (.3 + .7 * w(.86)), 0), hb=(.12 * w(.56), 0, 0), hn=(.12 + .16 * w(.6), 0, 0), hh=(-.05 - .13 * w(.6), 0, 0), feet=[F(.42, .02), F(.5, .04), F(0, .06), F(.07, .06)], tail=(-.7 + .2 * w(0), 0, 0) if k == 'd' else (.5 + .3 * w(0), 0, 0))
+        else: z = dict(hb=(0, 0, 0), hbo=(0, 0, 0), hn=(0, 0, 0), hh=(0, 0, 0), legs=[(0, 0)] * 4, fk=0.); m = dict(hb=(.18, 0, .25), hbo=(0, q['low'] * .4, 0), hn=(.5, 0, 0), legs=[(-.4, 1.1), (-.3, 1.0), (-.2, -.2), (-.1, -.2)], fk=1.); e = dict(hb=(0, .1, 1.5), hbo=(0, q['low'], 0), hn=(.3, 0, .12), hh=(.1, 0, 0), legs=[(-.3, .5), (.05, .4), (.1, -.25), (.3, -.35)], fk=1.); p = keys((0, z, 'l'), (.35, m, 's'), (.72, e, 'i'), (.8, mrg(e, dict(hbo=(0, q['low'] + .03, 0))), 'o'), (.88, e, 's'), (1, e, 's'))(t)
+        out.append(solve(p, True, q['H']))
     return np.array(out)
 CL = {}
 def reg(n, fr, f, loop=False, mounted=False): CL[n] = (np.array([solve(f(i / fr if loop else i / (fr - 1)), mounted) for i in range(fr + (1 if loop else 0))]), loop)
@@ -332,7 +351,8 @@ def allclips():
     for n, f, k in (('rslash', rslash(), 22), ('rslash2', rslash2(), 22), ('rthrust', rlance(), 22), ('rthrust2', rlance2(), 22), ('rshoot', rshoot(), 26), ('rdie', rdie(), 24), ('rdie2', rdie2(), 24)): reg(n, k, f, False, True)
     dup = lambda a: np.concatenate([a, a[:1]])
     for k in MACH: CL[k + '_roll'] = (dup(mach(k, 'roll', 12)), True); CL[k + '_fire'] = (mach(k, 'fire', 24), False)
-    for c, n in (('idle', 40), ('walk', 16), ('die', 14)): q = quad(c, n); CL['q_' + c] = (q if c == 'die' else dup(q), c != 'die')
+    for k in 'sd':
+        for c, n in (('idle', 44), ('walk', 18), ('run', 16), ('die', 18)): q = quad(k, c, n); CL[k + '_' + c] = (q if c == 'die' else dup(q), c != 'die')
     return CL
 def skin(d, Mx):
     """önizleme için modeli poza oturt"""
