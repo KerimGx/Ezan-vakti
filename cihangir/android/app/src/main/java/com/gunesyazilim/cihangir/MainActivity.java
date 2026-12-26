@@ -2,13 +2,17 @@ package com.gunesyazilim.cihangir;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.pm.ApplicationInfo;
 import android.graphics.Color;
 import android.media.AudioManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.Log;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
@@ -21,6 +25,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.TextView;
 
 import androidx.webkit.WebViewAssetLoader;
 
@@ -29,6 +34,8 @@ public class MainActivity extends Activity {
     private static final String ORIGIN = "appassets.androidplatform.net";
     private static final String START = "https://" + ORIGIN + "/assets/www/index.html";
     private WebView web;
+    private int crashes;
+    private long lastCrash;
 
     /** Oyunun Android tarafına açılan tek kapısı. */
     public final class Bridge {
@@ -76,7 +83,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
-        WebView.setWebContentsDebuggingEnabled(false);
+        WebView.setWebContentsDebuggingEnabled((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -99,8 +106,17 @@ public class MainActivity extends Activity {
             @Override
             public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
                 // Bellek azaldığında sistem çizim sürecini kapatabilir: oyunu yeniden aç, kayıt yerinde durur.
-                if (v == web) {
-                    web.destroy();
+                if (v != web) return true;
+                ViewGroup parent = (ViewGroup) v.getParent();
+                if (parent != null) parent.removeView(v);
+                v.destroy();
+                long now = SystemClock.elapsedRealtime();
+                crashes = now - lastCrash < 120000 ? crashes + 1 : 1;
+                lastCrash = now;
+                if (crashes > 2) {
+                    web = null;
+                    failed();
+                } else {
                     open();
                 }
                 return true;
@@ -109,6 +125,16 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.loadUrl(START);
         web.requestFocus();
+    }
+
+    private void failed() {
+        TextView t = new TextView(this);
+        t.setText(R.string.failed);
+        t.setTextColor(Color.rgb(243, 217, 149));
+        t.setTextSize(17);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(80, 40, 80, 40);
+        setContentView(t);
     }
 
     private void immersive() {
@@ -128,6 +154,7 @@ public class MainActivity extends Activity {
     }
 
     private void back() {
+        if (web == null) { finishAndRemoveTask(); return; }
         web.evaluateJavascript("window.onAndroidBack?(window.onAndroidBack(),1):0",
                 r -> { if (!"1".equals(r)) finishAndRemoveTask(); });
     }
@@ -152,21 +179,21 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         // Önce oyuna haber ver (kaydeder ve sesi keser), sonra WebView'i uyut.
-        web.evaluateJavascript("window.onAndroidPause&&window.onAndroidPause()", null);
-        web.onPause();
+        if (web != null) web.evaluateJavascript("window.onAndroidPause&&window.onAndroidPause()", null);
+        if (web != null) web.onPause();
         super.onPause();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        web.onResume();
+        if (web != null) web.onResume();
         immersive();
     }
 
     @Override
     protected void onDestroy() {
-        web.destroy();
+        if (web != null) web.destroy();
         super.onDestroy();
     }
 }

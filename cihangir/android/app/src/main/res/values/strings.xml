@@ -1,1 +1,4 @@
-<resources><string name="app_name">Cihangir</string></resources>
+<resources>
+    <string name="app_name">Cihangir</string>
+    <string name="failed">Oyun bu cihazda çalıştırılamadı.\n\nPlay Store\'dan "Android System WebView" ve "Chrome" uygulamalarını güncelleyip yeniden deneyin.</string>
+</resources>
