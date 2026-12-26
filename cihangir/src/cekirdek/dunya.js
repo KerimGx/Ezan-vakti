@@ -4,7 +4,7 @@ import * as V from './veri.js'; import { tur, say, brGuc, tahmin, ORAN } from '.
 const { KUM, TUR, HIZ, YUK, KAY } = V, R = Math.random, uz = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), hata = h => ({ hata: h }), sec = L => L[R() * L.length | 0], sinir = (a, b, x) => Math.min(b, Math.max(a, x));
 export const SIS = 60, SH = 10; // sis ızgarası
 export const AP_KAMP = 40, AP_KALE = 100;
-const MENZIL = { kamp: 2.7, sehir: 6, kale_b: 5.2, gecit: 4.6, sunak: 3.8, tapinak: 5.6, taht: 9 };
+const MENZIL = { kamp: 4.3, sehir: 7.6, kale_b: 7, gecit: 5.6, sunak: 5.4, tapinak: 7.2, taht: 11.4 };
 export const GAR = { kale_b: { 1: [3200, 1], 2: [7500, 2], 3: [17000, 3], 4: [31000, 4], 5: [48000, 5] }, sunak: { 1: [4500, 2] }, gecit: { 1: [6000, 2], 2: [24000, 4], 3: [55000, 5] }, tapinak: { 3: [32000, 4] }, taht: { 4: [90000, 5] } };
 export const YAPI = ['kale_b', 'sunak', 'gecit', 'tapinak', 'taht'];
 const kademe = sv => sv >= 21 ? 5 : sv >= 15 ? 4 : sv >= 9 ? 3 : sv >= 4 ? 2 : 1;
@@ -154,7 +154,7 @@ export const Dunya = {
       while (kal > 0 && o.yol?.length) { const [x, z] = o.yol[0], dx = x - o.x, dz = z - o.z, d = Math.hypot(dx, dz); if (d > .01) o.a = Math.atan2(dx, dz); if (d <= kal) { o.x = x; o.z = z; o.yol.shift(); kal -= d; } else { o.x += dx / d * kal; o.z += dz / d * kal; kal = 0; } } if (o.yol && !o.yol.length) { o.yol = null; this.vardi(o); }
     }
   },
-  menzil(h) { return h[0] === 'o' ? 2.6 : MENZIL[this.yerBul(h).t] || 3; },
+  menzil(h) { return h[0] === 'o' ? 3.7 : MENZIL[this.yerBul(h).t] || 3; },
   kalanYol(o) { if (!o.yol) return 0; let d = 0, x = o.x, z = o.z; for (const p of o.yol) { d += Math.hypot(p[0] - x, p[1] - z); [x, z] = p; } return d / (o.v * (o.yv ?? 1)); },
   yolSure(x, z, v) { const s = this.S.sehir, y = this.h.yol(s.x, s.z, x, z, () => true); if (!y) return 0; let d = 0, a = s.x, b = s.z; for (const p of y) { d += Math.hypot(p[0] - a, p[1] - b); [a, b] = p; } return d / v; },
   vardi(o) {

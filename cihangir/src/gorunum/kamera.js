@@ -1,0 +1,33 @@
+// Dokunmatik kamera: kaydırma (eylemsiz), iki parmak/teker yakınlaştırma, dokunuş algılama.
+import * as T from 'three';
+const sin = (a, b, x) => Math.min(b, Math.max(a, x));
+export class Kamera {
+  constructor(o) { Object.assign(this, { x: 0, z: 0, d: 60, min: 25, max: 110, fov: 34, sinir: null, egim: () => .86, yuk: () => 0 }, o); this.c = new T.PerspectiveCamera(this.fov, 1, .5, 900); this.vx = this.vz = 0; this.hd = this.d; this.git = null; this.sars = 0; this._r = new T.Raycaster(); this._p = new T.Plane(new T.Vector3(0, 1, 0), 0); }
+  boyut(w, h) { this.w = w; this.h = h; this.c.aspect = w / h; this.c.fov = w / h < 1.5 ? 42 : this.fov; this.c.updateProjectionMatrix(); }
+  /** ekran noktasının y düzlemindeki karşılığı */
+  zemin(px, py, y = 0, out = new T.Vector3()) { this._r.setFromCamera(new T.Vector2(px / this.w * 2 - 1, 1 - py / this.h * 2), this.c); this._p.constant = -y; return this._r.ray.intersectPlane(this._p, out); }
+  isin(px, py) { this._r.setFromCamera(new T.Vector2(px / this.w * 2 - 1, 1 - py / this.h * 2), this.c); return this._r; }
+  /** yumuşak geçiş */
+  odak(x, z, d = this.hd, sn = .7, son) { this.vx = this.vz = 0; this.git = { x0: this.x, z0: this.z, d0: this.d, x, z, d: sin(this.min, this.max, d), t: 0, sn, son }; }
+  /** (x,y,z) noktasını ekranda [sol, üst, sağ, alt] payları içine getirir */
+  sigdir(x, y, z, [l, u, r, a], sn = .3) { const g = this.git; if (g) { const e = [this.x, this.z, this.d, this.y]; this.git = null; this.x = g.x; this.z = g.z; this.d = g.d; this.y = this.yuk(g.x, g.z); this.yerles(); const o = this._sig(x, y, z, l, u, r, a); [this.x, this.z, this.d, this.y] = e; this.yerles(); this.git = g; if (o) { g.x += o[0]; g.z += o[1]; } return; } const o = this._sig(x, y, z, l, u, r, a); if (o) this.odak(this.x + o[0], this.z + o[1], this.hd, sn); }
+  _sig(x, y, z, l, u, r, a) { const v = (this._sv ??= new T.Vector3()).set(x, y, z).project(this.c), px = (v.x * .5 + .5) * this.w, py = (.5 - v.y * .5) * this.h, qx = sin(l, Math.max(l, this.w - r), px), qy = sin(u, Math.max(u, this.h - a), py); if (Math.hypot(qx - px, qy - py) < 4) return null; const A = this.zemin(px, py, y), B = this.zemin(qx, qy, y, new T.Vector3()); return A && B ? [sin(-60, 60, A.x - B.x), sin(-60, 60, A.z - B.z)] : null; }
+  yerles() { const e = this.egim((this.d - this.min) / (this.max - this.min)); this.c.position.set(this.x, this.y + Math.sin(e) * this.d, this.z + Math.cos(e) * this.d); this.c.lookAt(this.x, this.y, this.z); this.c.updateMatrixWorld(); }
+  kaydir(x0, y0, x1, y1) { const a = this.zemin(x0, y0), b = this.zemin(x1, y1); if (!a || !b) return; const dx = sin(-30, 30, a.x - b.x), dz = sin(-30, 30, a.z - b.z); this.x += dx; this.z += dz; this.git = null; return [dx, dz]; }
+  yakin(k, px, py) { const e = this.hd; this.hd = sin(this.min * .82, this.max * 1.12, this.hd * k); if (this.git) this.git = null; const a = px !== undefined && this.zemin(px, py); if (a) { const f = 1 - this.hd / e; this.x += (a.x - this.x) * f * .9; this.z += (a.z - this.z) * f * .9; } }
+  adim(dt) {
+    if (this.git) { const g = this.git; g.t = Math.min(1, g.t + dt / g.sn); const k = g.t < .5 ? 4 * g.t ** 3 : 1 - (-2 * g.t + 2) ** 3 / 2; this.x = g.x0 + (g.x - g.x0) * k; this.z = g.z0 + (g.z - g.z0) * k; this.d = this.hd = g.d0 + (g.d - g.d0) * k; if (g.t >= 1) { this.git = null; g.son?.(); } }
+    else { if (!this.tut) { this.x += this.vx * dt; this.z += this.vz * dt; const s = Math.exp(-dt * 5); this.vx *= s; this.vz *= s; const h = sin(this.min, this.max, this.hd); this.hd += (h - this.hd) * Math.min(1, dt * 10); } this.d += (this.hd - this.d) * Math.min(1, dt * 14); }
+    if (this.sinir) { const [cx, cz, r] = this.sinir, q = Math.hypot(this.x - cx, this.z - cz), R = r - Math.max(0, this.d - this.min) * .12; if (q > R) { this.x = cx + (this.x - cx) / q * R; this.z = cz + (this.z - cz) / q * R; } }
+    const e = this.egim((this.d - this.min) / (this.max - this.min)); this.y = (this.y ?? this.yuk(this.x, this.z)); this.y += (this.yuk(this.x, this.z) - this.y) * Math.min(1, dt * 4); this.sars = Math.max(0, this.sars - dt * 2.2); const s = this.sars * this.sars * .35, t = performance.now() * .05;
+    this.c.position.set(this.x + Math.sin(t * 1.7) * s, this.y + Math.sin(e) * this.d + Math.sin(t * 2.3) * s, this.z + Math.cos(e) * this.d); this.c.lookAt(this.x, this.y, this.z); this.c.updateMatrixWorld();
+  }
+}
+/** el hareketlerini etkin kameraya bağlar. al(): etkin Kamera, dokun(px,py), uzun(px,py) */
+export function dokunma(el, al, { dokun, basla }) {
+  const P = new Map(); let ilk = null, son = null, iz = [], pinc = 0, surdu = false; const xy = e => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  el.addEventListener('pointerdown', e => { try { el.setPointerCapture(e.pointerId); } catch { } P.set(e.pointerId, xy(e)); const k = al(); if (!k) return; k.tut = true; k.vx = k.vz = 0; if (P.size === 1) { ilk = [...xy(e), performance.now()]; son = xy(e); surdu = false; iz = []; basla?.(); } else { surdu = true; const [a, b] = [...P.values()]; pinc = Math.hypot(a[0] - b[0], a[1] - b[1]); son = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; } });
+  el.addEventListener('pointermove', e => { if (!P.has(e.pointerId)) return; P.set(e.pointerId, xy(e)); const k = al(); if (!k) return; if (P.size === 1) { const [x, y] = xy(e); if (!surdu && Math.hypot(x - ilk[0], y - ilk[1]) > 9) { surdu = true; son = [x, y]; } if (surdu) { const d = k.kaydir(son[0], son[1], x, y); if (d) { iz.push([performance.now(), ...d]); if (iz.length > 6) iz.shift(); } son = [x, y]; } } else if (P.size === 2) { const [a, b] = [...P.values()], q = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; k.kaydir(son[0], son[1], m[0], m[1]); if (pinc) k.yakin(pinc / Math.max(20, q), m[0], m[1]); pinc = q; son = m; } });
+  const bit = e => { if (!P.has(e.pointerId)) return; P.delete(e.pointerId); const k = al(); if (P.size === 1) { son = [...P.values()][0]; iz = []; return; } if (P.size) return; if (k) { k.tut = false; if (surdu && iz.length > 1) { const t = performance.now(), L = iz.filter(i => t - i[0] < 110); if (L.length > 1) { const s = Math.max(.016, (t - L[0][0]) / 1000); let x = 0, z = 0; for (const i of L) { x += i[1]; z += i[2]; } k.vx = sin(-120, 120, x / s); k.vz = sin(-120, 120, z / s); } } } if (!surdu && e.type === 'pointerup' && ilk && performance.now() - ilk[2] < 600) dokun(...xy(e)); };
+  el.addEventListener('pointerup', bit); el.addEventListener('pointercancel', bit); el.addEventListener('wheel', e => { e.preventDefault(); al()?.yakin(Math.exp(sin(-120, 120, e.deltaY) * .0016), ...xy(e)); }, { passive: false });
+}

@@ -1,0 +1,41 @@
+// Arayüz çekirdeği: simgeler, biçimleme, panel yığını, eylem dağıtımı, bildirimler
+import IK from './ikon.json'; import { bicimSure } from '../cekirdek/oyun.js'; import { ESYA, KAY_IK, KUM, NADIR, KAY_AD } from '../cekirdek/veri.js';
+export const $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
+export const A = { g: null, o: null, ses: null, E: {}, P: {}, yigin: [] }; // ortak bağlam: görünüm, oyun, ses, eylemler, paneller
+export const ik = (ad, sinif = '') => { const i = IK.a.indexOf(ad); return `<i class="ik ${sinif}" style="background-position:${(i % IK.w) * 100 / (IK.w - 1)}% ${(i / IK.w | 0) * 100 / (IK.h - 1)}%"></i>`; };
+export const sayi = n => { n = Math.round(n); const a = Math.abs(n); return a < 10000 ? n.toLocaleString('tr') : a < 1e6 ? (n / 1e3).toLocaleString('tr', { maximumFractionDigits: a < 1e5 ? 1 : 0 }) + ' B' : (n / 1e6).toLocaleString('tr', { maximumFractionDigits: a < 1e7 ? 2 : 1 }) + ' M'; };
+export const tam = n => Math.round(n).toLocaleString('tr'); export const sure = bicimSure; export const kac = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const portre = (id, s = '') => `<img class="portre ${s}" src="varlik/portre/${id}.webp" alt="" draggable="false">`;
+export const yuz = (id, sv, s = '') => { const n = KUM[id] ? KUM[id].n + 1 : 0; return `<div class="yuz n${n} ${s}"><div class="yi">${portre(id)}</div>${sv ? `<b>${sv}</b>` : ''}</div>`; };
+/** ödül/eşya kutucuğu */
+export const esyaKutu = (k, n, o = {}) => { let i, nd = 1, et = ''; if (KAY_IK[k]) { i = ik(KAY_IK[k]); nd = k === 'e' ? 3 : 1; } else if (k === 'ap') { i = ik('ap'); nd = 2; } else if (k === 'kredi') i = ik('ittifak'); else if (k.startsWith('heykel:')) { const id = k.slice(7); i = portre(id, 'mini') + ik(NADIR[KUM[id].n].heykel, 'kose'); nd = KUM[id].n + 1; } else if (k.startsWith('kum:')) { i = portre(k.slice(4), 'mini'); nd = KUM[k.slice(4)].n + 1; } else { const e = ESYA[k]; i = ik(e.ik); nd = e.n; et = e.et ? `<u>${e.et}</u>` : ''; } return `<div class="kutu n${nd} ${o.s || ''}" ${o.e ? `data-e="${o.e}"` : ''} title="${kac(esyaAd(k))}">${i}${et}${n !== undefined ? `<b>${sayi(n)}</b>` : ''}</div>`; };
+export const esyaAd = k => KAY_AD[k] || (k === 'ap' ? 'Hareket Puanı' : k === 'kredi' ? 'İttifak Kredisi' : k.startsWith('heykel:') ? KUM[k.slice(7)].ad + ' Heykeli' : k.startsWith('kum:') ? KUM[k.slice(4)].ad : ESYA[k]?.ad || k);
+export const odulSatir = o => `<div class="oduller">${Object.entries(o || {}).filter(([, n]) => n).map(([k, n]) => esyaKutu(k, n)).join('')}</div>`;
+/** maliyet satırı */
+export const bedelSatir = (b, r) => ['y', 'k', 't', 'a'].map((k, i) => b[i] ? `<span class="bd ${r && r[k] < b[i] ? 'yok' : ''}">${ik(KAY_IK[k])}${sayi(b[i])}</span>` : '').join('');
+export const sayac = (b, s, sinif = '') => `<div class="ilerle ${sinif}" data-bit="${b}" data-sure="${s}"><i></i><span></span></div>`;
+export const cubuk = (c, m, y, sinif = '') => `<div class="ilerle ${sinif}"><i style="width:${Math.min(100, c / Math.max(1, m) * 100)}%"></i><span>${y ?? `${sayi(c)} / ${sayi(m)}`}</span></div>`;
+export const dugme = (y, e, s = '', p = false) => `<button class="dg ${s}" data-e="${e}" ${p ? 'data-pasif' : ''}>${y}</button>`;
+export const yildizlar = (y) => `<span class="yildizlar">${Array.from({ length: 6 }, (_, i) => `<i class="${i < y ? 'd' : ''}">★</i>`).join('')}</span>`;
+
+// ---------- paneller
+export function panelTanim(ad, p) { A.P[ad] = p; }
+export function ac(ad, arg, o = {}) { const p = A.P[ad]; if (!p) return console.warn('panel yok', ad); if (!o.ust) while (A.yigin.length) kap(true); const el = document.createElement('div'); el.className = `perde ${p.sinif || ''}`; el.dataset.p = ad; const q = { ad, arg, p, el, d: { ...(p.durum?.(arg) || {}), ...(o.d || {}) } }; A.yigin.push(q); $('#paneller').appendChild(el); document.body.classList.add('panelli'); yazPanel(q, true); A.ses?.cal('ac'); A.panelOlay?.(ad, arg); return q; }
+export function kap(sessiz) { const q = A.yigin.pop(); if (!q) return false; q.p.kapan?.(q); q.el.classList.add('git'); setTimeout(() => q.el.remove(), sessiz ? 0 : 160); if (!A.yigin.length) document.body.classList.remove('panelli'); else yazPanel(A.yigin.at(-1)); if (!sessiz) A.ses?.cal('kapa'); return true; }
+export const ust = () => A.yigin.at(-1); export const acikMi = ad => A.yigin.some(q => q.ad === ad);
+export function yazPanel(q, ilk) {
+  if (!q) return; const p = q.p, sk = p.sekme && (typeof p.sekme === 'function' ? p.sekme(q.arg, q.d) : p.sekme); if (sk && !q.d.sk) q.d.sk = sk[0][0]; const kay = ilk ? null : $$('[data-kay]', q.el).map(e => [e.dataset.kay, e.scrollTop, e.scrollLeft]); const ic = p.ciz(q.arg, q.d, q), bas = typeof p.baslik === 'function' ? p.baslik(q.arg, q.d) : p.baslik;
+  q.el.innerHTML = p.cipla ? ic : `<div class="arka" data-e="kapat"></div><div class="panel ${p.boy || ''}"><div class="pbas"><s></s><h2>${bas || ''}</h2><s></s><button class="kapa" data-e="kapat" aria-label="Kapat">✕</button></div>${sk ? `<div class="sekmeler">${sk.map(([k, a, n]) => `<button class="${q.d.sk === k ? 'sec' : ''}" data-e="sekme:${k}">${a}${n ? `<em>${n}</em>` : ''}</button>`).join('')}</div>` : ''}<div class="pic ${p.icSinif || ''}">${ic}</div></div>`; if (ilk) q.el.classList.add('gel'); if (kay) for (const [k, t, l] of kay) { const e = $(`[data-kay="${k}"]`, q.el); if (e) { e.scrollTop = t; e.scrollLeft = l; } } p.kur?.(q.el, q.arg, q.d, q, ilk); zamanla(q.el);
+}
+let kirli = false; export const yenile = () => { kirli = true; }; export function panelTik() { if (!kirli) return; kirli = false; const q = ust(); if (q && !q.p.elle && !q.tut) yazPanel(q); }
+A.E.kapat = () => kap(); A.E.hepkapat = () => { while (A.yigin.length) kap(); }; A.E.sekme = k => { const q = ust(); q.d.sk = k; q.d.sec = undefined; yazPanel(q); }; A.E.ac = (ad, arg) => ac(ad, arg); A.E.ust = (ad, arg) => ac(ad, arg, { ust: 1 });
+export function zamanla(k = document) { const S = A.o?.S; if (!S) return; for (const e of $$('[data-bit]', k)) { const b = +e.dataset.bit, s = +e.dataset.sure || 1, q = Math.max(0, b - S.t), t = sure(q); if (e.tagName === 'DIV') { e.firstElementChild.style.width = Math.min(100, (1 - q / s) * 100) + '%'; if (e.lastElementChild.textContent !== t) e.lastElementChild.textContent = t; } else if (e.textContent !== t) e.textContent = t; } }
+export function eylemBagla(kok) { kok.addEventListener('click', ev => { const e = ev.target.closest('[data-e]'); if (!e || !kok.contains(e)) return; ev.stopPropagation(); const [ad, ...arg] = e.dataset.e.split(':'); const f = A.E[ad]; if (!f) return console.warn('eylem yok', ad); if (ad !== 'kapat' && ad !== 'ac') A.ses?.cal('tik'); A.titre?.(8); f(...arg, e); A.eylemOlay?.(ad, arg); }); }
+/** komut sonucunu göster */
+export function sonuc(r, iyi, ses) { if (r && r.hata) { bildir(r.hata, 'hata'); A.ses?.cal('hata'); return false; } if (iyi) bildir(iyi); if (ses) A.ses?.cal(ses); yenile(); A.hud?.(); return true; }
+// ---------- bildirimler
+export function bildir(m, s = '', i) { const k = $('#bildirimler'); while (k.children.length > 3) k.firstChild.remove(); const e = document.createElement('div'); e.className = 'bildirim ' + s; e.innerHTML = (i ? ik(i) : '') + `<span>${kac(m)}</span>`; k.appendChild(e); setTimeout(() => e.classList.add('git'), s === 'hata' ? 2000 : 2600); setTimeout(() => e.remove(), 3000); }
+/** kazanılan ödülleri uçur */
+export function odulUc(o) { const L = Object.entries(o || {}).filter(([, n]) => n); if (!L.length) return; const k = $('#bildirimler'); const e = document.createElement('div'); e.className = 'bildirim odul'; e.innerHTML = L.slice(0, 8).map(([k, n]) => esyaKutu(k, n)).join(''); k.appendChild(e); setTimeout(() => e.classList.add('git'), 2400); setTimeout(() => e.remove(), 2800); }
+export function sor(baslik, metin, evet, eylem, o = {}) { A._sor = eylem; ac('sor', { baslik, metin, evet, o }, { ust: 1 }); }
+panelTanim('sor', { boy: 'kucuk', baslik: a => a.baslik, ciz: a => `<div class="sor"><p>${a.metin}</p><div class="dugmeler">${dugme(a.o.hayir || 'Vazgeç', 'kapat', 'sade')}${dugme(a.evet, 'sorEvet', a.o.s || '')}</div></div>` }); A.E.sorEvet = () => { const f = A._sor; kap(); f?.(); };
