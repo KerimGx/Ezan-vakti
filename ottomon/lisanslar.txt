@@ -340,7 +340,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ==== Oyun havalarının kayıtları ====
 
-Kayıtlar kısaltıldı, temizlendi, vuruşu eşitlendi ve başa saracak biçimde kesildi. Öteki bütün müzikler bu oyun için yapıldı.
+Kayıtlar kısaltıldı, temizlendi, vuruşu eşitlendi ve başa saracak biçimde kesildi. Mehter kaydının oyundaki hâli de CC BY-SA 4.0 iznini taşır. Öteki bütün müzikler bu oyun için yapıldı.
 
 Halay (y_koy.ogg)
   Konya Binkonutlar düğünü, davul zurna (1997)
@@ -377,6 +377,12 @@ Bar (y_doruk.ogg)
   Zurnacı Halil
   Kamu malı
   https://archive.org/details/HalayHavasiagriDagindanUctum-ZurnaciHalil
+
+Mehter (y_kale.ogg)
+  Mehter takımı, Kielce (2013)
+  Kaydeden: Pibwl
+  CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+  https://commons.wikimedia.org/wiki/File:Mehteran_military_band_MSPO2.webm
 
 Horon (y_liman.ogg)
   Erkek Kadın Oyun Havası, taş plak
