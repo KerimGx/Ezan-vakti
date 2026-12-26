@@ -1,184 +1,49 @@
 === MÜZİK KAYITLARI ===
 
-Oyundaki müziklerin hepsi gerçek kayıttır. Kayıtlar kesildi, giriş ve çıkışları yumuşatıldı, ses düzeyleri eşitlendi,
-eski plaklarda ve bazı saha kayıtlarında hışırtı azaltıldı ve dosyalar MP3 olarak sıkıştırıldı. Kayıtların sahipleri bu oyunu desteklediklerini bildirmiş değildir.
+Her medeniyetin tek ve sözsüz bir müziği vardır; hepsi gerçek kayıttır. Kayıtlar kesildi, giriş ve çıkışları yumuşatıldı, ses düzeyleri eşitlendi,
+eski plaklarda ve Tokyo kaydında hışırtı azaltıldı, Tokyo kaydındaki kısa bir konuşma çıkarıldı ve dosyalar MP3 olarak sıkıştırıldı. Kayıtların sahipleri bu oyunu desteklediklerini bildirmiş değildir.
 
 -- Osmanlı --
-Saz Eseri
-  Çalan/söyleyen: İstanbul Sazendeleri
-  Kayıt: xserra, Barselona konseri, 2011
-  Kaynak: https://freesound.org/people/xserra/sounds/126091/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Tasavvuf Musikisi
-  Çalan/söyleyen: Ruhi Ayangil ve topluluğu
-  Kayıt: xserra, İstanbul, 2012
-  Kaynak: https://freesound.org/people/xserra/sounds/162204/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Ud Taksimi
-  Çalan/söyleyen: Yurdal Tokcan
-  Kayıt: xserra, Barselona konseri, 2011
-  Kaynak: https://freesound.org/people/xserra/sounds/126093/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Kanun Taksimi
-  Çalan/söyleyen: Göksel Baktagir
-  Kayıt: xserra, Barselona konseri, 2011
-  Kaynak: https://freesound.org/people/xserra/sounds/126094/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Tanbur
-  Çalan/söyleyen: Selçuk Sipahioğlu
-  Kayıt: xserra, Ankara, 2011
-  Kaynak: https://freesound.org/people/xserra/sounds/126099/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Davul ve Zurna (savaş)
-  Çalan/söyleyen: Davul-zurna ekibi
+Davul ve Zurna
+  Çalan: Davul-zurna ekibi
   Kayıt: klankbeeld (freesound.org), 2014
   Kaynak: https://freesound.org/people/klankbeeld/sounds/246334/
   Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Topluluk Parçası (savaş)
-  Çalan/söyleyen: İstanbul Sazendeleri
-  Kayıt: xserra, Barselona konseri, 2011
-  Kaynak: https://freesound.org/people/xserra/sounds/126090/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Darbuka ve Tef (savaş)
-  Çalan/söyleyen: Bülent Elmas
-  Kayıt: xserra, Barselona konseri, 2011
-  Kaynak: https://freesound.org/people/xserra/sounds/126096/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 
 -- Göktürk --
-Uygur Türküsü I
-  Çalan/söyleyen: Turfan'da yaşlı bir usta ve oğlu
-  Kayıt: RTB45, Turfan
-  Kaynak: https://freesound.org/people/RTB45/sounds/232409/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Uygur Türküsü II
-  Çalan/söyleyen: Turfan'da yaşlı bir usta ve oğlu
-  Kayıt: RTB45, Turfan
-  Kaynak: https://freesound.org/people/RTB45/sounds/179390/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Bozkır Karşılama Türküsü
-  Çalan/söyleyen: İç Moğolistanlı ozanlar
-  Kayıt: RTB45, İç Moğolistan
-  Kaynak: https://freesound.org/people/RTB45/sounds/232410/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Uygur Saz Havası (savaş)
-  Çalan/söyleyen: Turfan'da yaşlı bir usta ve oğlu
-  Kayıt: RTB45, Turfan
-  Kaynak: https://freesound.org/people/RTB45/sounds/192677/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Uygur Türküsü III (savaş)
-  Çalan/söyleyen: Turfan'da yaşlı bir usta ve oğlu
-  Kayıt: RTB45, Turfan
-  Kaynak: https://freesound.org/people/RTB45/sounds/232408/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+Tambura Doğaçlaması
+  Çalan: Boris Todorović
+  Kayıt: Tomlija (freesound.org)
+  Kaynak: https://freesound.org/people/Tomlija/sounds/110333/
+  Lisans: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
 
 -- Viking --
 An Dro
-  Çalan/söyleyen: Pøbel topluluğu
-  Kayıt: Kyster, Bork Viking kilisesi, Danimarka, 2013
+  Çalan: Pøbel topluluğu
+  Kayıt: Kyster, Bork, Danimarka, 2013
   Kaynak: https://freesound.org/people/Kyster/sounds/197113/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Branle Simple
-  Çalan/söyleyen: Pøbel topluluğu
-  Kayıt: Kyster, Bork Viking kilisesi, Danimarka, 2013
-  Kaynak: https://freesound.org/people/Kyster/sounds/197111/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Stella Splendens
-  Çalan/söyleyen: Pøbel topluluğu
-  Kayıt: Kyster, Bork Viking kilisesi, Danimarka, 2013
-  Kaynak: https://freesound.org/people/Kyster/sounds/197109/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Viking Pazarı Çalgıcıları (savaş)
-  Çalan/söyleyen: Bork Viking pazarı çalgıcıları
-  Kayıt: Kyster, Danimarka
-  Kaynak: https://freesound.org/people/Kyster/sounds/103127/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Tocs Occitans (savaş)
-  Çalan/söyleyen: Pøbel topluluğu
-  Kayıt: Kyster, Bork Viking kilisesi, Danimarka, 2013
-  Kaynak: https://freesound.org/people/Kyster/sounds/197359/
   Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 
 -- Bizans --
-Bizans İlahisi I
-  Çalan/söyleyen: "Masters of the Psaltic Arts" dinletisinin korosu
-  Kayıt: RTB45, St. John the Divine Katedrali, New York
-  Kaynak: https://freesound.org/people/RTB45/sounds/157294/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Soma Hristu
-  Çalan/söyleyen: Edward Yong
-  Kendi kaydı, yayımlanma 2006
-  Kaynak: https://archive.org/details/EdwardYongPaschalChants
-  Lisans: Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/)
-Bizans İlahisi II (savaş)
-  Çalan/söyleyen: "Masters of the Psaltic Arts" dinletisinin korosu
-  Kayıt: RTB45, St. John the Divine Katedrali, New York
-  Kaynak: https://freesound.org/people/RTB45/sounds/157294/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Hristos Anesti (savaş)
-  Çalan/söyleyen: Edward Yong
-  Kendi kaydı, yayımlanma 2006
-  Kaynak: https://archive.org/details/EdwardYongPaschalChants
+Sakız'dan Gelen Gemi
+  Çalan: Makrigiannis Üçlüsü
+  Kongre Kütüphanesi ses arşivi, 1918
+  Kaynak: https://archive.org/details/loc-jukebox-27512-ship-from-chios
   Lisans: Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/)
 
 -- İngiltere --
-Cease Sorrows Now
-  Çalan/söyleyen: Trio Musica Humana
-  Kayıt: kevp888, La Seine Musicale, 2026
-  Kaynak: https://freesound.org/people/kevp888/sounds/859576/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Goddesses
-  Çalan/söyleyen: Victor Band, Cecil Sharp yönetiminde
-  Kongre Kütüphanesi ses arşivi, 1915
-  Kaynak: https://archive.org/details/loc-jukebox-13050-goddesses
-  Lisans: Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/)
 Sellenger's Round
-  Çalan/söyleyen: Victor Band, Cecil Sharp yönetiminde
+  Çalan: Victor Band, Cecil Sharp yönetiminde
   Kongre Kütüphanesi ses arşivi, 1916
   Kaynak: https://archive.org/details/loc-jukebox-15594-sellenger-s-round
   Lisans: Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/)
-Gathering Peascods
-  Çalan/söyleyen: Victor Band, Cecil Sharp yönetiminde
-  Kongre Kütüphanesi ses arşivi, 1916
-  Kaynak: https://archive.org/details/loc-jukebox-15589-gathering-peascods
-  Lisans: Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/)
-Rule, Britannia! (savaş)
-  Çalan/söyleyen: Prince's Military Band
-  Kongre Kütüphanesi ses arşivi, 1910
-  Kaynak: https://archive.org/details/loc-jukebox-645323-rule-britannia
-  Lisans: Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/)
-The Black Nag (savaş)
-  Çalan/söyleyen: Prince's Band, Cecil Sharp yönetiminde
-  Kongre Kütüphanesi ses arşivi, 1916
-  Kaynak: https://archive.org/details/loc-jukebox-654611-the-black-nag
-  Lisans: Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/)
 
 -- Japonya --
-Kamakura Düğün Müziği
-  Çalan/söyleyen: Kamakura tapınak çalgıcıları
-  Kayıt: RTB45, Tsurugaoka Hachiman-gū, Kamakura
-  Kaynak: https://freesound.org/people/RTB45/sounds/193801/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Ueno Şamiseni
-  Çalan/söyleyen: Ueno Parkı'nda bir saz ustası
+Ueno Telleri
+  Çalan: Ueno Parkı'nda bir saz ustası
   Kayıt: RTB45, Tokyo
   Kaynak: https://freesound.org/people/RTB45/sounds/195521/
   Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Taiko I (savaş)
-  Çalan/söyleyen: Paris Taiko Ensemble
-  Kayıt: kevp888, Paris, 2019
-  Kaynak: https://freesound.org/people/kevp888/sounds/475191/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Taiko II (savaş)
-  Çalan/söyleyen: Paris Taiko Ensemble
-  Kayıt: kevp888, Paris, 2019
-  Kaynak: https://freesound.org/people/kevp888/sounds/475200/
-  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
-Sanja Matsuri (savaş)
-  Çalan/söyleyen: Şenlik çalgıcıları
-  Kayıt: manuke, Tokyo, 2008
-  Kaynak: https://freesound.org/people/manuke/sounds/315888/
-  Lisans: CC0 (https://creativecommons.org/publicdomain/zero/1.0/)
 
 === MÜZİK KAYITLARI SONU ===
 
