@@ -66,6 +66,19 @@ def hazirla(ad, k, kl, tmp):
     b0 = int(dst[0]); n = int(round(adet * P * SR)); kay = int(.012 * SR); b0 -= kay; D = Z[:, b0:b0 + n].copy(); xf = min(int(k.get('erit', .25) * SR), Z.shape[1] - b0 - n); u = np.linspace(0, 1, xf); D[:, :xf] = D[:, :xf] * np.sin(u * np.pi / 2) + Z[:, b0 + n:b0 + n + xf] * np.cos(u * np.pi / 2)
     D = np.roll(D, -kay, axis=1)  # ilk vuruş tam 0. saniyede
     return D, dict(ad=ad, tatum=P, adet=adet, faz=faz, benzer=round(float(q), 3), kaynak=[round(b + T[s], 2), round(b + T[t], 2)], sure=n / SR, puan=[round(float(x), 2) for x in puan], hiz=[round(float(np.median(d[s:s + adet // 4])), 4), round(float(np.median(d[t - adet // 4:t])), 4)])
+def sirala(ad, k, kl):
+    """kısa ama temposu sabit kayıt (mehter): esnetme yok. Ölçü başları izgara = [ilk ölçü başı, vuruş] ile belli; sira = çalınacak ölçüler.
+    Ezgi her 4 ölçüde yinelendiği için 5. ölçünün yerine 1., 7.nin yerine 3. konabiliyor; ek yerleri ölçü başında birbirine erir"""
+    f, P = k['izgara']; o = k['ol'] * P; q = k['sira']; Y = yukle(os.path.join(kl, k['dosya']), SR, 2, 0, 999); n = int(round(len(q) * o * SR)); D = np.zeros((2, n)); kay = int(.015 * SR); xf = int(k.get('erit', .12) * SR)
+    # uzaklaşıp yaklaşan kameranın düzey farkını yavaşça eşitle
+    h = np.hanning(161); e = np.array([(Y[:, i:i + 441] ** 2).mean() for i in range(0, Y.shape[1], 441)]); m = np.interp(np.arange(Y.shape[1]) / 441, np.arange(len(e)), np.sqrt(np.convolve(np.pad(e, 80, 'edge'), h / h.sum(), 'valid')))
+    Y = Y * np.clip(np.median(m) / m, .5, 2); i = 0
+    while i < len(q):
+        j = i + 1
+        while j < len(q) and q[j] == q[j - 1] + 1: j += 1
+        a = int(round((f + q[i] * o) * SR)) - kay - xf; u = int(round((j - i) * o * SR)) + xf; x = Y[:, a:a + u].copy(); w = np.linspace(0, np.pi / 2, xf); x[:, :xf] *= np.sin(w); x[:, -xf:] *= np.cos(w)
+        np.add.at(D, (slice(None), (np.arange(u) + int(round(i * o * SR)) - kay - xf) % n), x); i = j
+    return D, dict(ad=ad, tatum=P, adet=len(q) * k['ol'], sira=q, sure=n / SR)
 def katman(D, r, k, kl, tmp):
     """kudümün üstüne ney cümleleri: her cümle bir ölçü başında başlar, uzun sesi sonraki ölçü başına düşer; ikisine de tekke avlusu yankısı"""
     q = k['katman']; o = k['ol'] * r['tatum']; D = np.tile(D, q['tekrar']) * q['alt'] / np.sqrt((D ** 2).mean()); n = D.shape[1]; N = np.zeros_like(D); g = os.path.join(tmp, 'k')
@@ -96,4 +109,4 @@ if __name__ == '__main__':
     kl = sys.argv[1]; K = json.load(open(os.path.join(KOK, 'tools', 'havalar.json'))); J = os.path.join(SES, 'ses.json')
     with tempfile.TemporaryDirectory() as tmp:
         for ad in sys.argv[2:] or list(K):
-            k = K[ad]; D, r = hazirla(ad, k, kl, tmp); D = katman(D, r, k, kl, tmp) if 'katman' in k else D; D = duzey(suz(D, k, tmp), k.get('duzey', .12)); s = kaydet(ad, D, k.get('kalite', 1.5)); print(json.dumps(r, ensure_ascii=False), '%.3f sn %d KB' % (s, os.path.getsize(os.path.join(SES, ad + '.ogg')) // 1024), flush=True); listele(J, ad, s)
+            k = K[ad]; D, r = sirala(ad, k, kl) if 'sira' in k else hazirla(ad, k, kl, tmp); D = katman(D, r, k, kl, tmp) if 'katman' in k else D; D = duzey(suz(D, k, tmp), k.get('duzey', .12)); s = kaydet(ad, D, k.get('kalite', 1.5)); print(json.dumps(r, ensure_ascii=False), '%.3f sn %d KB' % (s, os.path.getsize(os.path.join(SES, ad + '.ogg')) // 1024), flush=True); listele(J, ad, s)

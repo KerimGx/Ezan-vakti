@@ -160,8 +160,8 @@ export const YORE = {
   kale: {
     ad: 'Mehter',
     mus: 'y_kale',
-    adim: 0.25335,
-    olcu: 8,
+    adim: 0.29182,
+    olcu: 9,
     poz: 'mehter',
     renk: '#c8392f',
     ara: 0.95,
@@ -174,9 +174,9 @@ export const YORE = {
     ],
     kadinPoz: 'alkis',
     L: [
-      [4, [0, 4]],
+      [3, [0, 4]],
       [4, [0, 4, 6]],
-      [4, [0, 2, 4]],
+      [4, [0, 2, 4, 6]],
       [1, [0]],
     ],
     satir: ['İki adım at, dur, selam ver.', 'Bir sağa selam, bir sola.', 'Kös gümbürdesin!', 'Rahmet olsun ustalara, nevbet tamam!'],
@@ -202,7 +202,7 @@ export const YORE = {
   },
 };
 /** kayıtların vuruşu: duruşların yere basma aralığı (π / hız) ezginin şu kadar adımına denk gelsin */
-const VURUS = { halay: [5.2, 2], karsilama: [6, 2], zeybek: [1.35, 8], kasik: [4.4, 2], reyhani: [2.38, 4], bar: [2.6, 4], mehter: [3.1, 4], horon: [9.2, 3.5], alkis: [5.2, 1] };
+const VURUS = { halay: [5.2, 2], karsilama: [6, 2], zeybek: [1.35, 8], kasik: [4.4, 2], reyhani: [2.38, 4], bar: [2.6, 4], mehter: [3.1, 4.5], horon: [9.2, 3.5], alkis: [5.2, 1] };
 export const hizi = Y => {
   const [w, k] = VURUS[Y.poz] || VURUS.alkis;
   return Math.PI / w / (k * Y.adim);

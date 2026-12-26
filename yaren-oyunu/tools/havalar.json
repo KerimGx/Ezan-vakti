@@ -5,6 +5,7 @@
   "y_vadi": {"dosya": "turku/06_-Misket.mp3", "aralik": [2, 218], "p": 0.1955, "ol": 16, "boy": [30, 46], "duzey": 0.095},
   "y_magara": {"dosya": "turku/11_-Sut_Ictim_Dilim_Yandi.mp3", "aralik": [0.5, 138], "p": 0.2414, "ol": 16, "boy": [30, 47], "duzey": 0.09},
   "y_doruk": {"dosya": "ia/halil.mp3", "aralik": [6, 190], "p": 0.146, "ol": 16, "boy": [30, 46], "orta": 1, "suz": ["adeclick", "highpass=f=65", "afftdn=nr=14:nf=-38:tn=1", "lowpass=f=7500", "equalizer=f=3200:t=q:w=1:g=-3"], "duzey": 0.082},
+  "y_kale": {"dosya": "mspo/mehter_mspo.webm", "izgara": [1.8746, 0.29182], "ol": 9, "sira": [0, 1, 2, 3, 4, 5, 2, 3], "suz": ["highpass=f=60", "bass=g=9:f=190:w=0.7", "afftdn=nr=10:nf=-32:tn=1", "equalizer=f=3400:t=q:w=0.9:g=-5", "lowpass=f=8000"], "duzey": 0.09},
   "y_liman": {"dosya": "ia/rizeli.mp3", "aralik": [111, 170], "p": 0.1117, "kalip": 7, "ol": 7, "boy": [28, 46], "orta": 1, "kat": 28, "faz": 0, "suz": ["adeclick", "highpass=f=130", "afftdn=nr=12:nf=-36:tn=1", "lowpass=f=7200", "equalizer=f=3000:t=q:w=1:g=-2"], "duzey": 0.082},
   "y_orman": {"dosya": "turku/13_-Aman_Avci_Vurma_Mani.mp3", "aralik": [5, 151], "p": 0.205, "ol": 12, "boy": [30, 46], "duzey": 0.095},
   "y_bozkir": {"dosya": "fs/115397_43.mp3", "aralik": [0.8, 15.6], "p": 0.2934, "ol": 8, "kat": 32, "bak": 8, "faz": 1, "boy": [8.5, 10.5], "duzey": 0.085, "katman": {"dosya": "fs/440816_9068944.mp3", "tekrar": 3, "alt": 0.09, "ust": 0.13, "yanki": 0.3, "cumle": [[2.39, 4.71, 7.45, 0], [15.41, 17.7, 20.25, 3], [8.91, 11.21, 14.0, 6], [22.04, 24.25, 26.85, 9]]}}

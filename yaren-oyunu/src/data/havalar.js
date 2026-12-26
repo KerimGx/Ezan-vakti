@@ -12,9 +12,10 @@ export const HAVA = [
   ['y_vadi', 'Kaşık oyunu', 'Misket', 'Turku, Nomads of the Silk Road', BY4, FMA + 'Alleys_of_Istanbul/06_-Misket/'],
   ['y_magara', 'Reyhani', 'Süt İçtim Dilim Yandı', 'Turku, Nomads of the Silk Road', BY4, FMA + 'Nomads_of_the_Silk_Road/11_-Sut_Ictim_Dilim_Yandi/'],
   ['y_doruk', 'Bar', 'Halay Havası (Ağrı Dağından Uçtum), taş plak', 'Zurnacı Halil', KM, IA + 'HalayHavasiagriDagindanUctum-ZurnaciHalil'],
+  ['y_kale', 'Mehter', 'Mehter takımı, Kielce (2013)', 'Kaydeden: Pibwl', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Mehteran_military_band_MSPO2.webm'],
   ['y_liman', 'Horon', 'Erkek Kadın Oyun Havası, taş plak', 'Rizeli Sadık, kemençe', KM, IA + 'RizeliSadik-ErkekKadinOyunHavasi'],
   ['y_orman', 'Karagöz ve oymacılık', 'Aman Avcı Vurma Beni', 'Turku, Nomads of the Silk Road', BY4, FMA + 'Alleys_of_Istanbul/13_-Aman_Avci_Vurma_Mani/'],
   ['y_bozkir', 'Semâ', 'Ney', 'avnonsen', 'CC0', FS + 'avnonsen/sounds/440816/'],
   ['y_bozkir', 'Semâ', 'Kudüm', 'xserra', BY4, FS + 'xserra/sounds/115397/'],
 ];
-export const HAVA_NOT = 'Kayıtlar kısaltıldı, temizlendi, vuruşu eşitlendi ve başa saracak biçimde kesildi. Öteki bütün müzikler bu oyun için yapıldı.';
+export const HAVA_NOT = 'Kayıtlar kısaltıldı, temizlendi, vuruşu eşitlendi ve başa saracak biçimde kesildi. Mehter kaydının oyundaki hâli de CC BY-SA 4.0 iznini taşır. Öteki bütün müzikler bu oyun için yapıldı.';
