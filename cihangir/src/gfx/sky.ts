@@ -43,7 +43,7 @@ export class Sky {
     if (kum && Math.random() < dt * 9 * kum) { const [x, z] = sp(); if (x > 0 && z > 0 && x < N && z < N) F.add({ x, y: v.h(x, z) + .4, z, vx: 5, vy: .1, vz: 2, T: 2, s0: .8, s1: 2.6, r: .72, g: .55, b: .35, a: .2, dr: 0 }); }
     if (nt > .6 && !W && B.id !== 'kuzey' && Math.random() < dt * 5 * nt) { const [x, z] = sp(); if (x > 0 && z > 0 && x < N && z < N && v.lit(x, z)) F.add({ x, y: v.h(x, z) + .3 + Math.random() * .9, z, vx: (Math.random() - .5) * .5, vy: (Math.random() - .3) * .2, vz: (Math.random() - .5) * .5, T: 2 + Math.random() * 2, s0: .075, s1: .05, r: .75, g: 1, b: .35, a: .9, k: 1, dr: 0 }); }
     this.bird -= dt; if (this.bird < 0) { this.bird = 28 + Math.random() * 40; if (nt < .3 && W < .3) F.birds(s.target.x, s.target.y + 7.5, s.target.z, s.dist * 1.25); }
-    const am = rain > .25 ? 'rain' : kum > .25 || kar > .25 || B.id === 'kuzey' || B.id === 'col' ? 'cold' : nt > .6 ? 'night' : B.id === 'bozkir' ? 'cold' : 'birds'; if (am !== this.amb) { this.amb = am; snd.amb(am); }
+    const am = rain > .25 ? 'rain' : kum > .25 || kar > .25 || B.id === 'kuzey' || B.id === 'col' ? 'cold' : nt > .6 ? 'night' : B.id === 'bozkir' ? 'cold' : v.g.set.map.type === 'orman' ? 'forest' : 'birds'; if (am !== this.amb) { this.amb = am; snd.amb(am); }
   }
   dispose() { const s = this.v.s; s.scene.remove(this.mesh); this.geo.dispose(); this.mat.dispose(); s.sun.copy(this.sun0); s.U.uWx.value.set(0, 0, 0, 0); s.U.uHaze.value.w = 0; grade(s, this.v.g.map.biome.id); }
 }

@@ -34,13 +34,13 @@ class Snd {
   /** çalınacak medeniyet müziği */
   music(civ: CivId | null) { this.civ = civ; if (this.init()) this.mus?.set(civ); }
   /** ortam sesi (kuş, rüzgâr, yağmur, gece); null: savaş alanından çıkıldı, bütün döngüler susar */
-  amb(n: string | null) { if (n === this.ambW) return; if (this.ambW) this.want[this.ambW] = 0; this.ambW = n; if (n) this.want[n] = 1; else { for (const k in this.want) this.want[k] = 0; this.heat = 0; this.duck(); } this.beds(); }
+  amb(n: string | null) { if (n && n === this.ambW) return; if (this.ambW) this.want[this.ambW] = 0; this.ambW = n; if (n) this.want[n] = 1; else { for (const k in this.want) this.want[k] = 0; this.heat = 0; this.duck(); } this.beds(); }
   /** sahne: kameranın gördüğü yerdeki savaş, atlı, yürüyüş ve yangın yoğunluğu (0-1) */
   scene(o: { savas: number; nal: number; yuru: number; ates: number }) { for (const k in o) this.want[k] = o[k as 'savas']; this.heat = o.savas; this.duck(); this.beds(); }
   private duck() { const c = this.c; if (!c) return; this.md.gain.setTargetAtTime(1 - .5 * this.heat, c.currentTime, .9); this.ag.gain.setTargetAtTime(1 - .55 * this.heat, c.currentTime, .9); }
   private beds() {
     const c = this.c, b = this.loops; if (!c || !b) return; for (const n in this.want) {
-      const v = this.want[n], m = this.bmap[n]; if (!m) continue; let B = this.B[n]; if (v < .02) { if (B) { if (B.v) { B.v = 0; B.off = c.currentTime + 4; B.g.gain.cancelScheduledValues(c.currentTime); B.g.gain.setTargetAtTime(0, c.currentTime, .8); } else if (c.currentTime > B.off) { for (const s of B.s) s.stop(); B.g.disconnect(); delete this.B[n]; } } continue; }
+      const v = this.want[n], m = this.bmap[n]; if (!m) continue; let B = this.B[n]; if (v < .02) { if (B) { if (B.v) { B.v = 0; B.off = c.currentTime + 4; setTimeout(() => this.beds(), 4500); B.g.gain.cancelScheduledValues(c.currentTime); B.g.gain.setTargetAtTime(0, c.currentTime, .8); } else if (c.currentTime > B.off) { for (const s of B.s) s.stop(); B.g.disconnect(); delete this.B[n]; } } continue; }
       if (!B) {
         const g = c.createGain(); g.gain.value = 0; const sc = n === 'savas' || n === 'nal' || n === 'yuru' || n === 'ates'; g.connect(sc ? this.sg : this.ag); B = this.B[n] = { g, s: [], v: 0, off: 0 };
         // aynı döngü iki yanda, farklı yerinden: tek kanallı kayıt geniş duyulur
