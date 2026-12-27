@@ -1,6 +1,6 @@
 """Yeni dört medeniyetin binaları (sel, mog, cin, bab)"""
 from halls2 import *
-import bld, nature
+import bld, dress, nature
 from bld import amph, bonsai, awning, wheel, dummy, cyp, fire, wolf, turtle, sakura, fountain, well, statue, balbal
 NEW = ('sel', 'mog', 'cin', 'bab'); G = {}
 def S(id, tone=None): k = KITS[id]; return k.tone(tone) if tone and id == 'cin' else k
@@ -283,6 +283,6 @@ def silver(m, x, z, y=0, k=1.):
             if i % 2 == 0: d = [np.array([math.sin(a) * r_, h, math.cos(a) * r_]) for r_, h in ((.14, .9), (.42, 1.05), (.66, .85), (.68, .55))]; [m.rod(u, v, .04, K.GOLD, 1., .03, 6) for u, v in zip(d, d[1:])]; m.ball(.06, *d[-1], 7, 5, K.GOLD, 1.05, sy=1.3); m.rod(d[-1], d[-1] - (0, .38, 0), .012, K.FLAT, 'f0e8d0', seg=4)
         m.loft([(0, 1.7, 0, .13, .11), (0, 1.95, 0, .1, .08), (0, 2.15, 0, .12, .08), (0, 2.22, 0, .05, .05)], 8, K.STEEL, SV); m.ball(.075, 0, 2.32, 0, 8, 6, K.STEEL, SV); m.rod((0, 2.3, .06), (.05, 2.42, .46), .014, K.GOLD, 1., .05, 6); [m.plate([(s_ * .04, 2.12), (s_ * .36, 2.38), (s_ * .3, 2.02), (s_ * .06, 1.92)], .02, K.STEEL, SV, back=True) for s_ in (-1, 1)]
 def rest(n):
-    old, sz = bld.BLD[n]; f = {'house': house, 'house2': lambda m, c: house(m, c, 1), 'mill': mill, 'lumber': lumber, 'mine': mine, 'barracks': barracks, 'archery': archery, 'stable': stable, 'siege': siege, 'smith': smith, 'market': market, 'temple': temple, 'tower': tower, 'wallpost': wallpost, 'wallarm': wallarm, 'wallarmd': wallarmd, 'gate': gate, 'castle': castle, 'tc1': lambda m, c: tc(m, c, 1), 'tc2': lambda m, c: tc(m, c, 2), 'tc3': lambda m, c: tc(m, c, 3), 'wonder': wonder}[n]; return (lambda m, c: f(m, c) if c in NEW else old(m, c)), sz
+    old, sz = bld.BLD[n]; f = {'house': house, 'house2': lambda m, c: house(m, c, 1), 'mill': mill, 'lumber': lumber, 'mine': mine, 'barracks': barracks, 'archery': archery, 'stable': stable, 'siege': siege, 'smith': smith, 'market': market, 'temple': temple, 'tower': tower, 'wallpost': wallpost, 'wallarm': wallarm, 'wallarmd': wallarmd, 'gate': gate, 'castle': castle, 'tc1': lambda m, c: tc(m, c, 1), 'tc2': lambda m, c: tc(m, c, 2), 'tc3': lambda m, c: tc(m, c, 3), 'wonder': wonder}[n]; return (lambda m, c: f(m, c) if c in NEW else (old(m, c), dress.dress(m, c, n))), sz
 BLD = {n: rest(n) for n in bld.BLD}
 CIVS = bld.CIVS + list(NEW)

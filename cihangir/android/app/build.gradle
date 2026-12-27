@@ -6,8 +6,8 @@ android {
         applicationId 'com.gunesyazilim.cihangir'
         minSdk 26
         targetSdk 35
-        versionCode 7
-        versionName '1.4.0'
+        versionCode 8
+        versionName '1.5.0'
     }
     signingConfigs {
         release {
@@ -29,6 +29,6 @@ android {
         }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-    androidResources { noCompress 'webp', 'ogg', 'woff2' }
+    androidResources { noCompress 'webp', 'ogg', 'woff2', 'binz' }
 }
 dependencies { implementation 'androidx.webkit:webkit:1.12.1' }

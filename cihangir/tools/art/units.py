@@ -11,6 +11,7 @@ def weights(m, n0, fn):
     for p in m.parts[n0:]: p[5][:] = fn(p[0] - m.T[-1][:3, 3])
 def skirtw(P):
     d = np.clip((.635 - P[:, 1]) / .17, 0, 1); s = np.clip(np.abs(P[:, 0]) / .055, 0, 1); f = np.clip(P[:, 2] / .06, 0, 1); w = 1 - d * (.82 + .14 * f) * (.42 + .58 * s); return np.stack([np.full(len(P), HIPS), np.where(P[:, 0] < 0, TH_R, TH_L), w], 1)
+HEM = dict(osm=(K.GOLD, 1.05), gok=(K.KILIM, 1.1), vik=(K.RUMI, (1.3, 1.05, .6)), biz=(K.GOLD, 1.), ing=(K.CLOTH, 'f0e8d4'), jap=(K.CLOTH, 'e8dcc0'))
 def body(m, skin, torso=(K.CLOTH, 1., 1), sleeve=None, pants=(K.CLOTH, 'b09a7a', 0), boots='5a3a24', skirt=None, belt=('6a4022', K.LEATHER), pad=None, brace=None, fat=1., fem=False, gloves=None, over=None, neck=True, bare=False, ride=False):
     fat *= 1.05; s = 12; t = torso if not bare else (K.SKIN, skin, 0); sl = sleeve or t; kw = lambda x: dict(mat=x[0], tint=x[1], team=x[2]); C, H = CHEST, HIPS; f = fat; heads.trunk(m, fat, fem, bare, t, sl)
     w = .86 if fem else 1.
@@ -29,6 +30,9 @@ def body(m, skin, torso=(K.CLOTH, 1., 1), sleeve=None, pants=(K.CLOTH, 'b09a7a',
         for k, sh in ((0, 1), (1, .45)): # astar dış kumaşla aynı halkalarda: bacak açılınca dışarı taşmaz
             e = k * .009; R = [(.69, .122, .097), (.62, .144, .115), (Y - L * .5, .15 + fl * .5, .12 + fl * .5), (Y - L, .15 + fl, .13 + fl)][k:]
             m.loft([(0, y + k * .001, .004 if y > .65 else 0, (rx - e) * f, (rz - e) * f) for y, rx, rz in R], 14, sm, col(st) * sh if k else st, team=tm, cap=False)
+        hm = HEM.get(getattr(m, 'civ', ''))
+        if hm and m.q > .6 and sm in (K.CLOTH, K.LEATHER, K.KUMAS, K.RUMI): # etek ucu şeridi
+            m.loft([(0, Y - L - .003, .004, (.1525 + fl) * f, (.1325 + fl) * f), (0, Y - L + .034, .004, (.1525 + fl - fl * .06) * f, (.1325 + fl - fl * .06) * f)], 14, hm[0], hm[1], cap=False)
         weights(m, n0, skirtw)
     if over: # önü açık kaftan / tabard
         L, sm, st, tm = over; heads.vest(m, fat, fem, sm, st, tm); n0 = len(m.parts); 
@@ -317,10 +321,10 @@ def hero2(m, c, n):
         horse(m, '6a3a24', '1a100c', barding=(K.RUMI, (1.25, 1.05, .6), 0), armor=False)
         with mounted(): body(m, sk, (K.RUMI, (.5, .85, .62), 0), sleeve=(K.RUMI, (.5, .85, .62), 0), pants=S('e8dcc0'), boots='d8a83c', skirt=(.24, K.RUMI, (.5, .85, .62), 0), belt=('e8b040', K.GOLD), pad=(K.HAIR, 'ece4d8', .095)); face(m, sk, '4a3024', beard=('4a3024', 1.3), must='4a3024'); hat(m, 'yusufi'); cape(m, L=.52, fur='f4eee4'); weapon(m, 'kilic'); shield(m, 'kalkan')
     elif c == 'osm':
-        horse(m, '2a2220', '0e0a08', barding=(K.CLOTH, 1., 1), armor=True)
+        horse(m, '2a2220', '0e0a08', barding=(K.KUMAS, 1., 1), armor=True)
         with mounted(): body(m, sk, (K.CHAIN, 1.1, 0), sleeve=(K.CLOTH, 'a8241e', 0), pants=S('e8dcc0'), boots='c89030', skirt=(.24, K.RUMI, (1.1, .35, .3), 0), belt=('e8b040', K.GOLD), pad=(K.STEEL, 1.1, .09), brace=(K.GOLD, 1.)); m.ball(.09, 0, .82, .055, 10, 7, K.GOLD, 1.05, sz=.72, bone=(CHEST, CHEST, 1)); face(m, sk, '2a1a14', must='2a1a14'); _mustache(m, '2a1a14'); hat(m, 'selimi'); cape(m, K.HAIR, 'c89048', 0, .46, fur='b07a38'); weapon(m, 'mace', tint='g'); shield(m, 'kalkan')
     elif c == 'gok' and n == 1:
-        horse(m, 'b88a58', '2a1c14', barding=(K.FELT, 1., 1), armor=False)
+        horse(m, 'b88a58', '2a1c14', barding=(K.KUMAS, 1., 1), armor=False)
         with mounted(): body(m, sk, (K.LAMELLAR, .9, 0), sleeve=(K.CLOTH, 1., 1), pants=(K.LEATHER, .9, 0), boots='6a3018', skirt=(.24, K.LAMELLAR, .9, 0), pad=(K.HAIR, '4a382e', .105), brace=(K.GOLD, .9), belt=('d8a030', K.GOLD)); face(m, sk, '6a5e54', must='6a5e54', beard=('6a5e54', 1.05), style='braid'); hat(m, 'kagan'); cape(m, L=.5, fur='4a382e'); tug(m, .1); weapon(m, 'kilic'); shield(m, 'round')
     elif c == 'gok':
         horse(m, '9a948c', '4a4642', blanket=True)
@@ -333,7 +337,7 @@ def hero2(m, c, n):
     elif c == 'biz': body(m, sk, PLATE, sleeve=PLATE, pants=PLATE, boots='b02a22', skirt=(.34, K.CLOTH, (.56, .14, .4), 0), pad=(K.GOLD, 1.05, .094), brace=(K.GOLD, 1.), belt=('e8b040', K.GOLD), fat=1.02); m.box(.05, .2, .014, 0, .74, .112, K.GOLD, 1.1, bone=(CHEST, CHEST, 1), bev=0); m.box(.15, .04, .014, 0, .85, .11, K.GOLD, 1.1, bone=(CHEST, CHEST, 1), bev=0); face(m, sk, '2a1e18', beard=('2a1e18', 1.25), must='2a1e18', style='long'); hat(m, 'stemma'); cape(m, L=.66, tint=(.56, .14, .4), team=0, fur='e8dcc8'); weapon(m, 'sword'); shield(m, 'heater')
     elif c == 'ing' and n == 2: body(m, sk, (K.CLOTH, 1., 1), sleeve=PLATE, pants=PLATE, boots='8a8a92', skirt=(.26, K.CLOTH, 1., 1), pad=(K.STEEL, 1.15, .095), brace=(K.STEEL, 1.15), belt=('e8b040', K.GOLD)); [m.box(.09, .09, .012, x, y, .114 - abs(x) * .1, K.CLOTH, '2a4a9a', bone=(CHEST, CHEST, 1), bev=0) for x, y in ((-.05, .82), (.05, .72))]; [m.ball(.013, x + d, y + .045 + e, .124 - abs(x) * .1, 5, 4, K.GOLD, 1.2, sz=.5, bone=(CHEST, CHEST, 1)) for x, y in ((-.05, .82), (.05, .72)) for d, e in ((-.022, .015), (.022, .015), (0, -.02))]; face(m, sk, '6a4426'); hat(m, 'bascinet', 1.1); cape(m, L=.6, fur='f0e8dc'); weapon(m, 'lsword')
     elif c == 'ing':
-        horse(m, '1e1a1a', '0c0a0a', barding=(K.CLOTH, '1c1a20', 0), armor=True)
+        horse(m, '1e1a1a', '0c0a0a', barding=(K.KUMAS, '3a3844', 0), armor=True)
         with mounted(): body(m, sk, (K.STEEL, .32, 0), sleeve=(K.STEEL, .32, 0), pants=(K.STEEL, .32, 0), boots='2a282c', skirt=(.24, K.CLOTH, 1., 1), pad=(K.STEEL, .36, .095), brace=(K.GOLD, .95), belt=('e8b040', K.GOLD)); [m.loft([(x, .72, .115, .012, .006), (x * 1.5, .8, .118, .022, .007), (x * 1.6, .86, .118, .012, .006)], 6, K.CLOTH, 1.15, bone=(CHEST, CHEST, 1)) for x in (-.045, 0, .045)]; face(m, sk, hr); hat(m, 'princehelm'); cape(m, L=.52, tint=1.); weapon(m, 'lance'); shield(m, 'heater')
     elif c == 'jap' and n == 2:
         RD = (1.2, .32, .24); horse(m, '1e1814', '0c0a08', barding=(K.LAMELLAR, RD, 0), armor=True)
@@ -346,7 +350,7 @@ def _raven(m):
 def hero(m, c):
     sk, hr = SK[c], HR[c]; CH = (K.CHAIN, 1.15, 0); LM = (K.LAMELLAR, 1.1, 0); m.civ = c
     if c in ('osm', 'gok', 'ing'):
-        horse(m, *dict(osm=('f0ece4', 'd0c8bc'), gok=('f0e8dc', '3a2a20'), ing=('2c2422', '14100e'))[c], barding=dict(osm=(K.RUMI, 1.1, 1), gok=(K.LAMELLAR, (1.3, 1.05, .55), 0), ing=(K.CLOTH, 1., 1))[c], armor=True)
+        horse(m, *dict(osm=('f0ece4', 'd0c8bc'), gok=('f0e8dc', '3a2a20'), ing=('2c2422', '14100e'))[c], barding=dict(osm=(K.RUMI, 1.1, 1), gok=(K.LAMELLAR, (1.3, 1.05, .55), 0), ing=(K.KUMAS, 1., 1))[c], armor=True)
         with m.at(0, SEAT, 0):
             if c == 'osm': body(m, sk, (K.RUMI, 1.1, 1), sleeve=(K.RUMI, 1.1, 1), pants=(K.CLOTH, 'e8dcc0', 0), boots='d8a83c', skirt=(.22, K.RUMI, 1.1, 1), belt=('e8b040', K.GOLD), pad=(K.HAIR, 'd8ccb8', .09)); face(m, sk, '5a3424', beard=('5a3424', 1.05), must='5a3424'); hat(m, 'kavuk'); cape(m, L=.5, fur='e8e0d0', tint=1.); weapon(m, 'kilic'); shield(m, 'kalkan')
             elif c == 'gok': body(m, sk, (K.LAMELLAR, (1.35, 1.08, .55), 0), sleeve=(K.CLOTH, 1., 1), pants=(K.LEATHER, .9, 0), boots='8a3a22', skirt=(.22, K.LAMELLAR, (1.35, 1.08, .55), 0), pad=(K.GOLD, 1., .095), brace=(K.GOLD, 1.), belt=('d8a030', K.GOLD)); face(m, sk, hr, must=hr, beard=(hr, .8), style='braid'); hat(m, 'lamhelm', (1.35, 1.08, .55)); cape(m, L=.5, fur='c8c0b4', tint=(.3, .6, .95), team=0); weapon(m, 'kilic'); shield(m, 'round')
@@ -373,7 +377,7 @@ def model(c, n, q=1.):
     elif c in NEW: import units2; units2.model(c, n, m); EL_ = units2.ele(c, n)
     elif n in ('sword1', 'sword2', 'spear1', 'spear2', 'arch1', 'arch2'): infantry(m, c, n[:-1], int(n[-1]))
     elif n == 'cav1': rider(m, c, 1, 'spear' if c in ('biz', 'ing') else {'jap': 'pike'}.get(c, 'kilic' if c in ('osm', 'gok') else 'axe'))
-    elif n == 'cav2': rider(m, c, 2, dict(osm='mace', gok='lance', vik='sword', biz='mace', ing='sword', jap='naginata')[c], bard=dict(osm=(K.CLOTH, 1., 1), jap=(K.LAMELLAR, .8, 1)).get(c))
+    elif n == 'cav2': rider(m, c, 2, dict(osm='mace', gok='lance', vik='sword', biz='mace', ing='sword', jap='naginata')[c], bard=dict(osm=(K.KUMAS, 1., 1), biz=(K.KUMAS, 1., 1), jap=(K.LAMELLAR, .8, 1)).get(c))
     elif n in ('vilm', 'vilf'): villager(m, c, n == 'vilf')
     elif n == 'priest': priest(m, c)
     elif n in ('u1', 'u2'): uniq(m, c, int(n[1]))
@@ -384,6 +388,7 @@ def model(c, n, q=1.):
         elif k == 1 and c != 'gok': hero(m, c)
         else: hero2(m, c, k)
     if c in NEW and not siege.kind(c, n) and EL_: return m
+    if c in HEM and not siege.kind(c, n) and q > .6: import adorn; adorn.adorn(m, c, n, SEAT if clips(c, n)[0].startswith('r') else 0.)
     if n not in ANIMAL and not siege.kind(c, n): lift(m, SEAT if c != 'com' and clips(c, n)[0].startswith('r') else 0.)
     return m
 # birlik -> (bekleme, yürüme, saldırı) klipleri

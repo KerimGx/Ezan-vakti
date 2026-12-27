@@ -4,8 +4,8 @@ import { build } from 'esbuild'; import { execFile } from 'node:child_process'; 
 const out = path.join(os.tmpdir(), 'cihangir-test'), want = process.argv.slice(2); await build({ entryPoints: ['missiontest', 'simtest', 'synctest', 'nettest'].map(f => `tools/${f}.ts`), bundle: true, platform: 'node', format: 'cjs', outExtension: { '.js': '.cjs' }, outdir: out, logLevel: 'error' });
 const G = {
   gorev: ['egitim', 'otuken', 'lindisfarne', 'malazgirt', 'agincourt', 'siangyang', 'okehazama', 'surlar', 'taizhou', 'panipat', 'fetih'].map(m => ['missiontest', m, '22', '1']),
-  mac: [['simtest', 'osm', 'gok', 'nehir', 'anadolu', '1', '12'], ['simtest', 'vik', 'jap', 'gol', 'kuzey', '2', '12'], ['simtest', 'biz', 'ing', 'gecit', 'col', '3', '12']],
-  esit: [['synctest', 'nehir', 'anadolu', '3', '144', '10', '2'], ['synctest', 'gecit', 'bozkir', '5', '176', '8', '4'], ['synctest', 'orman', 'kuzey', '8', '112', '9', '3']],
+  mac: [['simtest', 'osm', 'gok', 'nehir', 'anadolu', '1', '12'], ['simtest', 'vik', 'jap', 'gol', 'kuzey', '2', '12'], ['simtest', 'biz', 'ing', 'gecit', 'col', '3', '12'], ['simtest', 'sel', 'mog', 'ova', 'bozkir', '4', '12'], ['simtest', 'cin', 'bab', 'nehir', 'hint', '5', '12']],
+  esit: [['synctest', 'nehir', 'anadolu', '3', '144', '10', '2'], ['synctest', 'gecit', 'bozkir', '5', '176', '8', '4'], ['synctest', 'orman', 'kuzey', '8', '112', '9', '3'], ['synctest', 'nehir', 'hint', '1', '144', '9', '4']],
   ag: ['duz', 'kopma', 'yeniden', 'kurucu'].map(s => ['nettest', s]),
 };
 let bad = 0; const one = ([f, ...a]) => new Promise(r => execFile(process.execPath, [path.join(out, f + '.cjs'), ...a], { timeout: 150000 }, (e, so, se) => { const last = so.trim().split('\n').pop(); if (e) bad++; console.log(e ? '✗' : '✓', f, a.join(' '), '|', e ? (se || so || e.message).slice(-400) : last.slice(0, 170)); r(); }));

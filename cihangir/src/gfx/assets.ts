@@ -1,4 +1,5 @@
 /** Doku dizileri, model paketleri ve animasyon tablosunun yüklenmesi */
+import { gunzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import * as T from 'three';
 export interface Model { name: string; geo: T.InstancedBufferGeometry; scale: number; min: number[]; max: number[]; rig: boolean; thin: boolean; card: boolean; size: number; anchors: Record<string, number[]>; clips?: string[]; index: T.BufferAttribute; attrs: Record<string, T.BufferAttribute> }
 export type Clip = { row: number; n: number; loop: boolean };
@@ -7,6 +8,12 @@ export const anim = { tex: null as T.DataTexture | null, clips: {} as Record<str
 export const tex = { matA: null as any, matN: null as any, terA: null as any, terN: null as any, noise: null as any };
 const base = 'gfx/';
 const get = async (u: string) => { const r = await fetch(base + u); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+/** yayın paketinde model dosyaları gzip'lidir (.binz, üçte bir boy); geliştirmede ham .bin okunur */ declare const PAKET: boolean | undefined;
+const bin = async (n: string): Promise<ArrayBuffer> => {
+  if (typeof PAKET === 'undefined' || !PAKET) return (await get(n + '.bin')).arrayBuffer(); const r = await get(n + '.binz');
+  if (typeof DecompressionStream !== 'undefined' && r.body) return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+  const o = gunzipSync(new Uint8Array(await r.arrayBuffer())); return o.buffer.slice(o.byteOffset, o.byteOffset + o.byteLength) as ArrayBuffer;
+};
 async function arrayTex(file: string, count: number, cols: number, srgb: boolean, half: boolean, aniso: number) {
   const bmp = await createImageBitmap(await (await get(file)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   const S = half ? 256 : 512, data = new Uint8Array(S * S * 4 * count); const cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d', { willReadFrequently: true })!;
@@ -25,7 +32,7 @@ export async function loadCore(half: boolean, halfN: boolean, aniso: number, tic
   await Promise.all([w(arrayTex('mat_a.webp', 64, 8, true, half, aniso)).then(t => tex.matA = t), w(arrayTex('mat_n.webp', 64, 8, false, halfN, half ? 1 : 2)).then(t => tex.matN = t), w(arrayTex('ter_a.webp', 10, 5, true, half, aniso)).then(t => tex.terA = t), w(arrayTex('ter_n.webp', 10, 5, false, halfN, 1)).then(t => tex.terN = t), w(loadAnim()), w(loadPack('common')), w(Promise.resolve())]);
 }
 async function loadAnim() {
-  const [m, b] = await Promise.all([get('anim.json').then(r => r.json()), get('anim.bin').then(r => r.arrayBuffer())]); const W = m.nb * 3; const t = new T.DataTexture(new Uint16Array(b), W, m.rows, T.RGBAFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; anim.tex = t; for (const k in m.clips) anim.clips[k] = { row: m.clips[k][0], n: m.clips[k][1], loop: !!m.clips[k][2] };
+  const [m, b] = await Promise.all([get('anim.json').then(r => r.json()), bin('anim')]); const W = m.nb * 3; const t = new T.DataTexture(new Uint16Array(b), W, m.rows, T.RGBAFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; anim.tex = t; for (const k in m.clips) anim.clips[k] = { row: m.clips[k][0], n: m.clips[k][1], loop: !!m.clips[k][2] };
 }
 const TREE = /^(oak|autumn|pine|birch|olive|palm|sakura|bamboo|snow)\d?$/;
 /** uzak görünüm ve gölge için: köşeleri ızgarada birleştirip aynı tampon üzerinde seyrek bir dizin üretir */
@@ -38,7 +45,7 @@ function coarse(m: Model, cell: number): Model {
 const loading: Record<string, Promise<void> | undefined> = {};
 export function loadPack(g: string): Promise<void> {
   return loading[g] ??= (async () => {
-    const [m, b] = await Promise.all([get(g + '.json').then(r => r.json()), get(g + '.bin').then(r => r.arrayBuffer())]); const out: Record<string, Model> = {};
+    const [m, b] = await Promise.all([get(g + '.json').then(r => r.json()), bin(g)]); const out: Record<string, Model> = {};
     for (const k in m) {
       const e = m[k], n = e.n; let o = e.o; const attrs: any = { aP: new T.BufferAttribute(new Int16Array(b, o, n * 4), 4), aN: new T.BufferAttribute(new Int8Array(b, o + n * 8, n * 4), 4, true), aU: new T.BufferAttribute(new Int16Array(b, o + n * 12, n * 2), 2), aC: new T.BufferAttribute(new Uint8Array(b, o + n * 16, n * 4), 4, true), aX: new T.BufferAttribute(new Uint8Array(b, o + n * 20, n * 4), 4) }; o += n * 24;
       const index = new T.BufferAttribute(e.w === 2 ? new Uint16Array(b, o, e.i) : new Uint32Array(b, o, e.i), 1); const geo = new T.InstancedBufferGeometry(); geo.setIndex(index); for (const a in attrs) geo.setAttribute(a, attrs[a]);

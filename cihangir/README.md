@@ -1,16 +1,17 @@
 # Cihangir
 
-Altı tarihsel devletin (Osmanlı, Göktürk, Viking, Bizans, İngiltere, Japonya) çarpıştığı, dokunmatik ekran için tasarlanmış gerçek zamanlı 3B strateji oyunu. Tek kişilik oyun tamamen çevrimdışıdır; arkadaşlarla internetten ya da aynı Wi‑Fi'de oynanır. Android 8 ve üzeri; tarayıcıda: <https://kerimgx.github.io/Ezan-vakti/cihangir/>
+On tarihsel devletin (Osmanlı, Selçuklu, Göktürk, Moğol, Babür, Çin, Japonya, Bizans, Viking, İngiltere) çarpıştığı, dokunmatik ekran için tasarlanmış gerçek zamanlı 3B strateji oyunu. Tek kişilik oyun tamamen çevrimdışıdır; arkadaşlarla internetten ya da aynı Wi‑Fi'de oynanır. Android 8 ve üzeri; tarayıcıda: <https://kerimgx.github.io/Ezan-vakti/cihangir/>
 
 ## Oyun
 
 - **Dört çağ**: Oba, Beylik, Kale, Cihan. Köylülerle yiyecek, odun, altın ve taş toplayın; kurun, araştırın, savaşın.
-- **Her devletin kendi karakteri**: farklı artı ve eksiler, dört özgün birlik, tarihine uygun kuşatma araçları (şahi topu, warwolf, helepolis, kuşatma kulesi…), kendi mimarisi, müziği ve Harikası.
+- **Her devletin kendi karakteri**: farklı artı ve eksiler, dört özgün birlik, tarihine uygun kuşatma araçları (şahi topu, warwolf, helepolis, Hui‑hui mancınığı, zamzama, file yüklü gajnal…), kendi mimarisi, müziği ve Harikası.
 - **Komutanlar**: her devletin üç tarihsel komutanı vardır (Osmanlı'da Fatih, Kanuni, Yavuz). Kale Çağı'nda biri seçilir; aynı anda tek komutan sahada olur, her birinin ayrı etkisi ve yeteneği vardır.
-- **Sefer**: Söğüt'ten Fetih'e yedi görev. **Hızlı Savaş**: beş harita türü, beş iklim, 1–3 rakip, dört zorluk.
+- **Sefer**: Söğüt'ten Fetih'e, Malazgirt'ten Panipat'a on bir görev. **Hızlı Savaş**: beş harita türü, altı iklim, 1–3 rakip, dört zorluk.
 - **Arkadaşınla Oyna**: altı haneli oda koduyla 2–4 oyuncu, karşı karşıya ya da birlikte yapay zekâya karşı. Kopan oyuncu geri döner; kurucu giderse maç sürer.
 - **Dört harita boyu** (112–208 kare), ele geçirilen köyler, haydut kampları ve hazine sandıkları.
 - **Ordu yönetimi**: dört düzen, üç duruş, devriye, kuleye sığınma, tehlike çanı, kıdem, yandan ve arkadan vuruş.
+- **Görüntü**: geniş ışık aralığı (HDR), ışıma, ortam gölgelemesi, rüzgârda dalgalanan çim, iklime ve saate göre renk düzeni; dört kalite düzeyi.
 - **Gece ve gündüz**, yağmur, kar, kum fırtınası; ağaç ve bina arkasındaki birlikler siluet olarak görünür.
 - Surlar, kapılar, kuşatma araçları, savaş sisi, birlik grupları, otomatik kayıt.
 

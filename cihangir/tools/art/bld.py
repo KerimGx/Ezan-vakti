@@ -4,14 +4,15 @@ import nature
 def S(id): return KITS[id]
 def house(m, c, v=0):
     k = S(c)
-    if c == 'osm': k.hall(m, 1.9, 1.75, 1.6, .6, 0, -.1, door=-.35 if v == 0 else .3, upper=True); m.barrel(-1.15, .95); m.box(.5, .1, .16, .8, 0, .95, K.PLANK)
+    if c == 'osm': k.hall(m, 1.9, 1.75, 1.6, .6, 0, -.1, door=-.35, upper=True) if v == 0 else (k.hall(m, 1.5, 1.7, 1.4, .55, -.4, -.35, door=0, upper=True), k.hall(m, .9, .85, 1.1, .32, .85, .05, door=None)); m.barrel(-1.15, .95); m.box(.5, .1, .16, .8, 0, .95, K.PLANK)
     elif c == 'gok':
         if v == 0: k.yurt(m, 1.05, 0, -.05); m.logs(-1.15, 1., 2, .5, .06, .4); m.barrel(1.1, .95, r=.1, h=.24)
         else: k.yurt(m, .85, -.35, -.3); k.yurt(m, .62, .75, .55, blue=True, door=.5); m.logs(-1., 1., 2, .5, .06, -.3)
     elif c == 'vik': k.hall(m, 2.3 if v == 0 else 1.7, .85, 1.6 if v == 0 else 2.1, .95, 0, 0, mat=K.TURF if v == 0 else None, tint=1.05); m.logs(-.9, 1.12, 2, .6, .07); m.barrel(1.1, 1.1)
     elif c == 'biz': k.hall(m, 2.1, 1.15, 1.6, .45, 0, -.1, door=-.4) if v == 0 else (k.hall(m, 1.5, 1.5, 1.5, .4, -.3, -.3, door=0), k.hall(m, .9, .8, 1.2, .3, .85, .2, door=None)); m.lathe_ = 0; amph(m, .95, 1.05); amph(m, 1.15, .95, .85)
-    elif c == 'ing': k.hall(m, 1.8, 1.5, 1.5, .95, 0, 0, door=-.35, upper=True) if v == 0 else k.hall(m, 1.5, 1.5, 1.9, .95, 0, -.1, door=0, upper=True); m.hay(-1.1, .95, w=.36, ry=.3); m.barrel(1.1, .9)
+    elif c == 'ing': k.hall(m, 1.8, 1.5, 1.5, .95, 0, 0, door=-.35, upper=True) if v == 0 else thatch(k).hall(m, 1.5, 1.5, 1.7, 1.05, 0, -.15, door=0, upper=True); m.hay(-1.1, .95, w=.36, ry=.3); m.barrel(1.1, .9)
     elif c == 'jap': k.hall(m, 1.9, .85, 1.5, .75, 0, 0, door=-.32) if v == 0 else k.hall(m, 1.5, .85, 1.8, .75, 0, 0, door=0); bonsai(m, 1.2, 1.2); k.lantern(m, -1.2, 1.2, k=.8)
+def thatch(k): q = type(k)(); q.roofm, q.rooft = K.THATCH, 1.05; return q
 def amph(m, x, z, k=1.): 
     with m.at(x, 0, z, sc=k): m.lathe([(.03, 0), (.12, .16), (.13, .28), (.05, .4), (.045, .46), (.07, .48)], 9, K.BRICK, 'f0b088')
 def bonsai(m, x, z, k=1., t=(.98, 1., .86), y=0):
@@ -82,7 +83,7 @@ def stable(m, c):
         k.hall(m, 1.5, 1.2, 1.5, .7 if c != 'osm' else .5, -1.1, -.95, door=0); k.shed(m, 2.1, 1.5, 1.1, .5 if c != 'vik' else .85, .8, -.95)
     for X in (.35, 1.2): m.box(.06, .7, 1.1, X, 0, -1., K.PLANK, .95)
     k.yard(m, -1.8, 1.8, 1.8, 1.8); k.yard(m, 1.8, 1.8, 1.8, -.1); k.yard(m, -1.8, 1.8, -1.8, .1); m.hay(.1, -1.2, w=.42); m.hay(1.55, -1.2, w=.42); m.hay(-1.4, 1.4, w=.5, ry=.3); m.hay(-1.35, 1.35, .3, .45, -.1)
-    with m.at(.6, 0, 1.35): m.box(1., .26, .34, mat=K.PLANK, tint=.9); m.box(.88, .02, .24, 0, .24, 0, K.FLAT, '3f7f9a')
+    with m.at(.6, 0, 1.35): m.box(1., .26, .34, mat=K.PLANK, tint=.9); m.box(.86, .02, .22, 0, .255, 0, K.FLAT, '3f7f9a', bev=0)
     with m.at(-.4, .62, .3): m.anchor('horse', 0, -.62, .3)
     m.flag(1.65, 0, -.1, 1.8, shape='swallow')
 def siege(m, c):
@@ -235,7 +236,7 @@ def tc(m, c, t):
             with m.at(-.2 + (i - 1.5) * .74, .58, 1.36): m.ribbon(m.archpts(.56, .36, 'point', 6), [(-.37, 0)] + [(-.37 + .74 * j / 6, .4) for j in range(7)] + [(.37, 0)], .1, k.stone, CREAM, RED)
         k.dr(m, -.2, .66, y=.12, w=.6, h=1.); [k.win(m, 1.25, y, Z, pi / 2) for y in (.4, 1.0) for Z in (-1.4, -.6, .2)]; k.tower(m, .42, 3.0 + .5 * t, 1.6, .8, cone=1.3, seg=8)
         if t > 2: k.minaret(m, -1.95, .9, 4.6, .13, 1); m.box(1.2, .28, .03, -.2, 1.22, 1.46, K.IZNIK); [m.box(.5, .3, .02, 1.26, .75, Z, K.IZNIK, ry=pi / 2) for Z in (-1., -.2)] if False else None
-        m.flag(-2.05, .1, 2.0, 2.2, .7, .42); m.flag(1.95, .1, 2.0, 1.8); m.barrel(1.9, -.6); m.crate(2., -1.1); m.box(.7, .34, .7, -1.6, .12, 1.95, K.MARBLE) if t > 1 else None; m.lathe([(.3, .12), (.3, .5), (.36, .52), (.24, .55)], 8, K.MARBLE) if False else None
+        m.flag(-2.05, .1, 2.0, 2.2, .7, .42); m.flag(1.95, .1, 2.0, 1.8); m.barrel(1.9, -.6); m.crate(2., -1.1); sadirvan(m, -1.55, .1, 1.9) if t > 1 else None
     elif c == 'gok':
         m.box(4.2, .3, 3.6, -.1, 0, -.4, K.LOGWALL, 'f0d4a8', bev=.04); m.box(4.3, .08, 3.7, -.1, .28, -.4, K.PLANK, 1.05); r = 1.3 + .12 * (t - 1); k.yurt(m, r, -.2, -.55, 1.15, 1.1, y=.34, blue=t > 1); m.ball(.14, -.2, .34 + 1.15 + r * .62 * 1.1 + .18, -.55, 10, 8, K.GOLD, sy=1.3); [m.box(1.1, .1, .28, -.2, .0 + i * .1, 1.75 - i * .15, K.PLANK) for i in range(3)]
         for X in (-.62, .62): m.box(.12, 1.4, .12, -.2 + X, .34, 1.2, K.CARVED, 1.3)
@@ -263,6 +264,12 @@ def tc(m, c, t):
         m.box(4.4, .45, 4.0, 0, 0, -.2, k.stone, k.st, taper=.14); m.box(4.2, .07, 3.8, 0, .44, -.2, K.PLANK, 'd8b088'); h = k.tiers(m, 3.1, 2.3, 1 + t if t < 3 else 3, .85, 0, .5, -.5, .42, .5, .5, gab=t > 1); m.box(1.5, .9, .8, 0, .5, .95, K.PLANK, '8a6a50', faces='xX'); k.roof(m, 1.5, .9, .55, 0, 1.45, 1.0, over=.3); [m.box(.12, .95, .12, X, .5, 1.4, K.BEAM, k.red) for X in (-.7, .7)]; k.dr(m, 0, .68, y=.5, w=.8, h=.8); [m.box(1.2, .12, .26, 0, i * .12, 2.05 - i * .14, K.ASHLAR, .95) for i in range(4)]; [k.lantern(m, X, 2.1) for X in (-1., 1.)]; sakura(m, 1.85, 1.75, 1.05); k.torii(m, 0, 2.35, 1.2, 1.3) if t > 1 else None; bonsai(m, -1.9, 1.9, 1.1); m.flag(-2.1, 0, .9, 2.4, .36, .9) if t < 9 else None; [m.box(.12, .28, .1, X, .5 + h - .1, -.5, K.GOLD, bev=.04) for X in (-.5, .5)] if t > 2 else None
 def well(m, x, z):
     with m.at(x, 0, z): m.lathe([(.32, 0), (.32, .32), (.24, .33), (.23, .15), (0, .15)], 10, K.RUBBLE, 1.05, sharp=True); [m.box(.06, .8, .06, X, 0, 0, K.BEAM) for X in (-.28, .28)]; m.gable(.7, .4, .24, 0, .78, 0, K.SHINGLE, 1., .06, .04); m.rod((-.28, .62, 0), (.28, .62, 0), .03, K.BEAM)
+def sadirvan(m, x, y, z, k=1.):
+    """sekizgen abdest şadırvanı: çinili havuz, mermer direkler, kurşun kubbe"""
+    with m.at(x, y, z, sc=k):
+        m.lathe([(.46, 0), (.46, .06), (.4, .07)], 8, K.MARBLE, .82, sharp=True, rot=pi / 8); m.lathe([(.27, .04), (.27, .3), (.3, .32), (.3, .35), (.23, .35), (.22, .27)], 8, K.MARBLE, 1., sharp=True, rot=pi / 8); m.lathe([(.275, .12), (.275, .26)], 8, K.IZNIK, 1.05, sharp=True, rot=pi / 8); m.lathe([(.235, .3), (0, .301)], 8, K.FLAT, '4aa0c0'); m.lathe([(.05, .2), (.03, .4), (.1, .44), (0, .45)], 8, K.MARBLE, 1.)
+        for a in np.arange(8) * pi / 4 + pi / 8: m.cyl(.022, .74, math.sin(a) * .39, .05, math.cos(a) * .39, 6, K.MARBLE); m.box(.05, .05, .05, math.sin(a) * .39, .78, math.cos(a) * .39, K.GOLD, .95, ry=a, bev=0)
+        m.lathe([(.4, .82), (.45, .82), (.45, .9), (.58, .88), (.36, 1.04), (.3, 1.05)], 8, K.LEAD, 1.02, sharp=True, rot=pi / 8); m.dome(.3, .22, 0, 1.04, 0, 12, 5); m.rod((0, 1.26, 0), (0, 1.4, 0), .012, K.GOLD, 1.1, .004, 5); m.ball(.022, 0, 1.31, 0, 6, 5, K.GOLD, 1.1)
 def fountain(m, x, z):
     with m.at(x, .1, z): m.lathe([(.48, 0), (.48, .2), (.42, .22), (.4, .12), (0, .12)], 14, K.MARBLE, 1., sharp=True); m.lathe([(.39, .16), (0, .161)], 14, K.FLAT, '4aa0c0'); m.lathe([(.07, .1), (.05, .4), (.2, .46), (.2, .5), (0, .47)], 10, K.MARBLE)
 def statue(m, x, z):

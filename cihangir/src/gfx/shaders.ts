@@ -100,7 +100,7 @@ void main(){
   #endif
 }`;
 /** ağaç ya da bina arkasında kalan birliğin gölgesi */
-export const XRAY_FS = `precision highp float; ${TONE} uniform vec3 uEye; in vec3 vW, vN; in vec3 vTeam; out vec4 o; void main(){ float r = 1. - abs(dot(normalize(vN), normalize(uEye - vW))); r = smoothstep(.35, .95, r); vec3 c = mix(vTeam, vec3(1.), .25 * r) * (.5 + 1.1 * r) + .02;
+export const XRAY_FS = `precision highp float; ${TONE} uniform vec3 uEye; in vec3 vW, vN; in vec3 vTeam; out vec4 o; void main(){ float r = 1. - abs(dot(normalize(vN), normalize(uEye - vW))); r = smoothstep(.35, .95, r); vec3 c = mix(vTeam, vec3(1.), .1 * r) * (.62 + .45 * r) + .015;
 #ifndef POST
 c = pow(c, vec3(1. / 2.2));
 #endif

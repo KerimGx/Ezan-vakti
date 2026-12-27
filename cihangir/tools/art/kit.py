@@ -20,6 +20,7 @@ def rotm(ax, a):
     c, s = math.cos(a), math.sin(a); m = np.eye(4); i, j = {'x': (1, 2), 'y': (2, 0), 'z': (0, 1)}[ax]
     m[i, i] = c; m[j, j] = c; m[i, j] = -s; m[j, i] = s; return m
 
+def nrm3(v): return v / np.maximum(1e-9, np.linalg.norm(v, axis=1))[:, None]
 class M:
     def __init__(s, q=1.0, tess=.8):
         s.parts = []; s.T = [np.eye(4)]; s.q = q; s.tess = tess; s.bone = (0, 0, 1.); s.rs = np.random.default_rng(7); s.anchors = {}; s.aos = {}
@@ -93,6 +94,9 @@ class M:
                                 for f in o: g = list(sg); g[ax] = e; P.append(pt(*g, f)); n = [0, 0, 0]; n[f] = sg[f]; Nn.append(n)
                             P = np.array(P, float); Nn = np.array(Nn, float); UV = np.stack([P[:, ax], P[:, o[0]] + P[:, o[1]]], 1) if ax != 1 else np.stack([P[:, 0] + P[:, 2], -P[:, 1]], 1)
                             s.add(P, Nn, UV, [[0, 1, 3], [0, 3, 2]], mat, tint=tint, **k)
+                if bev > .035: # iri pahlarda üç kenarın buluştuğu köşe üçgenleri
+                    for sx in (-1, 1):
+                        for sz in (-1, 1): P = np.array([pt(sx, 1, sz, i) for i in range(3)], float); s.add(P, [[sx, 0, 0], [0, 1, 0], [0, 0, sz]], np.stack([P[:, 0], P[:, 2] - P[:, 1]], 1), [[0, 1, 2]] if sx * sz < 0 else [[0, 2, 1]], mat, tint=tint, **k)
     def lathe(s, prof, seg=16, mat=K.PLASTER, tint=1., sharp=False, u0=0, u1=1, sqz=1., rot=0, **k):
         """profil: [(r,y),...] aşağıdan yukarı; sharp=True her halkayı ayrı gölgeler"""
         seg = max(5, int(round(seg * (s.q if s.q < 1 else 1)))); prof = [np.array(p, float) for p in prof]
@@ -299,7 +303,16 @@ class M:
         for i in range(n): a = g.random() * 6.28; d = inner + g.random() * (R - inner); q = g.uniform(*r); s.ball(q, math.sin(a) * d, q * .25, math.cos(a) * d, 7, 5, mat, tint, sy=.7, noise=.25, seed=i + seed * 31)
     def torch(s, x, y, z, ry=0): s.rod((x, y, z), (x + math.sin(ry) * .1, y + .22, z + math.cos(ry) * .1), .018, K.BEAM, .7, seg=5); s.ball(.05, x + math.sin(ry) * .1, y + .27, z + math.cos(ry) * .1, 6, 5, K.FLAT, (1.6, .9, .3), sy=1.5, fl=1)
     # --- çıktı
+    def tekle(s):
+        """tıpatıp üst üste binen üçgenleri ayıkla (köşe direkleri gibi): yoksa gölge pişirmede simsiyah çıkarlar"""
+        K_ = []; W = []
+        for i, p in enumerate(s.parts):
+            if len(p[6]): T = np.round(p[0][p[6]] * 800).astype(np.int64); o = np.lexsort((T[:, :, 2], T[:, :, 1], T[:, :, 0]), axis=1); T = np.take_along_axis(T, o[:, :, None], 1).reshape(-1, 9); K_.append(np.concatenate([T, np.round(nrm3(p[1][p[6]].sum(1)) * 2).astype(np.int64)], 1)); W.append(np.stack([np.full(len(T), i), np.arange(len(T))], 1))
+        if not K_: return
+        K_ = np.concatenate(K_)[::-1]; W = np.concatenate(W)[::-1]; _, f = np.unique(K_, axis=0, return_index=True); at = np.ones(len(W), bool); at[f] = False
+        for i in np.unique(W[at][:, 0]): p = list(s.parts[i]); k = np.ones(len(p[6]), bool); k[W[at & (W[:, 0] == i)][:, 1]] = False; p[6] = p[6][k]; s.parts[i] = tuple(p)
     def bake(s):
+        s.tekle()
         P, N, U, C, X, B, F = [], [], [], [], [], [], []; o = 0
         for p in s.parts: P.append(p[0]); N.append(p[1]); U.append(p[2]); C.append(p[3]); X.append(p[4]); B.append(p[5]); F.append(p[6] + o); o += len(p[0])
         return dict(P=np.concatenate(P), N=np.concatenate(N), UV=np.concatenate(U), C=np.concatenate(C), X=np.concatenate(X), B=np.concatenate(B), F=np.concatenate(F), AO=np.concatenate([s.aos.get(i, np.ones(len(p[0]))) for i, p in enumerate(s.parts)]), anchors=s.anchors)
