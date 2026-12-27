@@ -3,15 +3,20 @@ package com.gunesyazilim.kultahti;
 import android.app.Activity;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.AtomicFile;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 
 /** Oyunu APK içindeki dosyalardan açan tam ekran kabuk. Hiçbir istek ağa çıkmaz. */
 public class Ana extends Activity {
@@ -32,6 +37,7 @@ public class Ana extends Activity {
     s.setAllowContentAccess(false);
     s.setTextZoom(100);
     s.setMediaPlaybackRequiresUserGesture(false);
+    web.addJavascriptInterface(new Depo(new File(getFilesDir(), "kayit.json")), "Depo");
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
         String u = r.getUrl().toString();
@@ -47,6 +53,19 @@ public class Ana extends Activity {
     setContentView(web);
     tamEkran();
     web.loadUrl(KOK);
+  }
+  /** Kaydı bölünmeden ve anında diske yazar; sayfada yalnız APK içindeki dosyalar çalıştığı için köprü dışarıya açık değildir. */
+  static final class Depo {
+    private final AtomicFile dosya;
+    Depo(File f) { dosya = new AtomicFile(f); }
+    @JavascriptInterface public synchronized boolean yaz(String s) {
+      FileOutputStream o = null;
+      try { o = dosya.startWrite(); o.write(s.getBytes(StandardCharsets.UTF_8)); dosya.finishWrite(o); return true; }
+      catch (IOException e) { if (o != null) dosya.failWrite(o); return false; }
+    }
+    @JavascriptInterface public synchronized String oku() {
+      try { return new String(dosya.readFully(), StandardCharsets.UTF_8); } catch (IOException e) { return ""; }
+    }
   }
   private static String tur(String ad) {
     if (ad.endsWith(".html")) return "text/html";

@@ -12,6 +12,8 @@ const KAYIT = 'kultahti-1', $ = s => document.querySelector(s), bekle = ms => ne
 
 const HASIM = ['“Altının ağır geldi. Gel, canını da taşıyayım.”', '“Yine mi sen? Adımı sen koydun, unutma.”', '“Seni gömmekten yoruldum.”', '“Artık benden bile çok korkuyorlar. Sayende.”'];
 const KATSOZ = ['Toprak kabarmış. Çıkmak isteyen çok.', 'Adları kazınmış, sonra yine kazınmış.', 'Buraya gömmediler. Buraya döktüler.', 'Duvarlar ağlamıyor. İçindekiler ağlıyor.', 'Taht hâlâ sıcak.'];
+// Android'de kayıt anında dosyaya yazılır (Ana.java, Depo); WebView localStorage'ı diske dakikalarca geç aktarabilir.
+const depo = { yaz: s => { if (window.Depo) { if (!window.Depo.yaz(s)) throw new Error('dosya yazılamadı'); } else localStorage.setItem(KAYIT, s); }, oku: () => (window.Depo && window.Depo.oku()) || localStorage.getItem(KAYIT) || '' };
 class Oyun {
   async baslat() {
     this.ses = new Ses(); this.gl = new GL($('#cv')); const [meta, img] = await Promise.all([fetch('atlas.json').then(r => r.json()), resim('atlas.png')]); this.atlasImg = img; this.gl.atlas(img, meta); this.sahne = new Sahne(this.gl);
@@ -23,12 +25,12 @@ class Oyun {
   olcek() { const d = Math.min(devicePixelRatio || 1, 3), cv = $('#cv'); cv.width = Math.round(innerWidth * d); cv.height = Math.round(innerHeight * d); this.gl.boyut(); document.documentElement.style.fontSize = Math.max(9, Math.min(innerHeight / 24.5, innerWidth / 50)) + 'px'; }
   dunya(w) { this.w = w; this.sahne.dunya(w); this.girdi.sifirla(); this.ui.son = {}; $('#dusman').hidden = true; }
   anaMenu() {
-    this.oynuyor = false; this.sahne.gizli = true; this.askida = null; $('#hud').hidden = true; const v = localStorage.getItem(KAYIT); let k = null; try { k = v && load(v); } catch (e) { console.error('kayıt okunamadı', e); }
+    this.oynuyor = false; this.sahne.gizli = true; this.askida = null; $('#hud').hidden = true; const v = depo.oku(); let k = null; try { k = v && load(v); } catch (e) { console.error('kayıt okunamadı', e); }
     this.dunya(new World({ hero: newHero(new Rng(7)), floor: -1, seed: 3 })); const A = $('#ana'); A.hidden = false; A.innerHTML = '<h1>KÜL TAHTI</h1><p>Taht yandı. Oturan kalkmadı.</p>'; const d = (ad, f, s = '') => { const b = document.createElement('button'); b.className = 'dg ' + s; b.textContent = ad; b.onclick = () => { this.ses.basla(); this.ses.cal('tik'); f(); }; A.append(b); };
     if (k) d(`Devam et · Seviye ${k.level} · ${DIFFICULTY[k.zorluk].ad}`, () => this.gir(k)); d('Yeni oyun', () => { if (k && !this._emin) { this._emin = true; A.lastElementChild.textContent = 'Eski kayıt silinecek. Emin misin?'; A.lastElementChild.classList.add('kir'); return; } this._emin = false; this.gir(newHero(new Rng(Date.now()))); });
   }
   gir(h) { this.h = h; h.katlar ||= [0, 0, 0]; seedIds(1 + Math.max(0, ...[...h.bag.items, ...h.stash.items].map(e => e.it.id), ...Object.values(h.equip).filter(Boolean).map(i => i.id))); $('#ana').hidden = true; $('#hud').hidden = false; this.oynuyor = true; this.sahne.gizli = false; this.ui.bar(); this.kampa(); }
-  kaydet() { if (this.oynuyor && this.h) try { localStorage.setItem(KAYIT, save(this.h)); } catch (e) { console.error('kaydedilemedi', e); } }
+  kaydet() { if (this.oynuyor && this.h) try { depo.yaz(save(this.h)); } catch (e) { console.error('kaydedilemedi', e); } }
   uyar(s) { this.ui.duyur('', s, 1400); }
   async gecis(f) { if (this._gec) return; this._gec = true; $('#perde').classList.add('a'); await bekle(260); f(); $('#perde').classList.remove('a'); this._gec = false; }
   kampa(portalli = false) { return this.gecis(() => { if (!portalli) this.askida = null; const w = new World({ hero: this.h, floor: -1, seed: 3 }); if (this.askida) { w.map.npc.push({ x: 12, y: 18, k: 'portal', ad: `Portal: ${this.askida.f.ad}` }); w.g.block[w.g.i(12, 18)] = 1; w.hucre = -1; w._sight(); } this.h.can = w.d.can; this.h.mana = w.d.mana; this.dunya(w); this.ui.duyur('Son Ocak Kampı'); this.kaydet(); }); }
