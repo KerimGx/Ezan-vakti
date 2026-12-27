@@ -23,11 +23,11 @@ class Snd {
       // efektler kendi sıkıştırıcısından, sonra müzikle birlikte sınırlayıcıdan geçer: kalabalık savaşta patlamaz
       const lim = c.createDynamicsCompressor(); lim.threshold.value = -5; lim.knee.value = 3; lim.ratio.value = 14; lim.attack.value = .002; lim.release.value = .12; lim.connect(c.destination); this.son = lim; const cp = c.createDynamicsCompressor(); cp.threshold.value = -17; cp.knee.value = 12; cp.ratio.value = 3; cp.attack.value = .006; cp.release.value = .16; cp.connect(lim);
       this.mg = G(lim); this.md = G(this.mg); this.sg = G(cp); this.ag = G(this.sg); this.vol(this.mv, this.sv); this.mus = new Music(c, this.md); this.mus.onPiece = p => this.onPiece?.(p);
-      void fetch('snd/sfx.json').then(r => r.json()).then(j => { this.map = j.s; this.bmap = j.y; void this.load('sfx').then(b => { this.sfx = b; }); void this.load('yatak').then(b => { this.loops = b; this.beds(); }); }).catch(() => { });
+      void fetch('snd/sfx.json?170').then(r => r.json()).then(j => { this.map = j.s; this.bmap = j.y; void this.load('sfx').then(b => { this.sfx = b; }); void this.load('yatak').then(b => { this.loops = b; this.beds(); }); }).catch(() => { });
     } catch { this.c = null; } return this.c;
   }
   /** 32 kHz'de açılır: kulağa aynı gelir, telefonda belleğin üçte ikisini tutar */
-  private load(n: string): Promise<Buf | null> { return fetch(`snd/${n}.ogg`).then(r => r.arrayBuffer()).then(b => { let d: BaseAudioContext = this.c!; try { d = new OfflineAudioContext(1, 1, 32000); } catch { /* cihazın kendi hızında */ } return d.decodeAudioData(b); }).catch(() => null); }
+  private load(n: string): Promise<Buf | null> { return fetch(`snd/${n}.ogg?170`).then(r => r.arrayBuffer()).then(b => { let d: BaseAudioContext = this.c!; try { d = new OfflineAudioContext(1, 1, 32000); } catch { /* cihazın kendi hızında */ } return d.decodeAudioData(b); }).catch(() => null); }
   vol(m: number, s: number) { this.mv = m; this.sv = s; if (!this.c) return; this.mg.gain.setTargetAtTime(m * m * 1.12, this.c.currentTime, .05); this.sg.gain.setTargetAtTime(s * s * 1.5, this.c.currentTime, .05); }
   resume() { const c = this.init(); this.paused = false; if (c && c.state !== 'running') void c.resume().catch(() => { }); this.mus?.unlock(); this.mus?.hold(false); }
   pause() { this.paused = true; this.mus?.hold(true); void this.c?.suspend().catch(() => { }); }
