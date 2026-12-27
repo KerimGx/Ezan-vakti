@@ -4,5 +4,9 @@
  "vik": {"src": "fs197113.mp3", "bas": 4.4, "son": 136.2, "gir": 0.4, "cik": 1.2},
  "biz": {"src": "sakiz.mp3", "bas": 1.2, "son": 168.5, "gir": 0.4, "cik": 2.5, "alt": 110, "ust": 6500, "temiz": 12, "taban": -40, "mono": 1},
  "ing": {"src": "sellenger.mp3", "bas": 0, "son": 122.8, "gir": 0.3, "cik": 1.2, "alt": 110, "ust": 6500, "temiz": 12, "taban": -40, "mono": 1},
- "jap": {"src": "fs195521.mp3", "bas": 0, "son": 144.4, "at": [91.95, 93.25], "gir": 0.6, "cik": 3, "alt": 150, "temiz": 5}
+ "jap": {"src": "fs195521.mp3", "bas": 0, "son": 144.4, "at": [91.95, 93.25], "gir": 0.6, "cik": 3, "alt": 150, "temiz": 5},
+ "sel": {"src": "fs162204.mp3", "bas": 0.2, "son": 135.2, "gir": 0.8, "cik": 2.5, "alt": 50},
+ "mog": {"src": "fs545869.mp3", "bas": 1.9, "son": 82.6, "gir": 0.2, "cik": 2, "alt": 60, "lufs": -19},
+ "bab": {"bol": [{"src": "fs124126.mp3", "bas": 0.3, "son": 73.4, "alt": 55}, {"src": "fs124125.mp3", "bas": 0.9, "son": 31.6, "alt": 55}], "gir": 0.5, "cik": 2, "temiz": 8, "taban": -50, "sik": 1},
+ "cin": {"src": "fs162088.mp3", "bas": 0.4, "son": 122.2, "gir": 0.4, "cik": 2.2, "alt": 50, "sik": 1}
 }

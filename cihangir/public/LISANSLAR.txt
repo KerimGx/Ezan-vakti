@@ -1,7 +1,7 @@
 === MÜZİK KAYITLARI ===
 
 Her medeniyetin tek ve sözsüz bir müziği vardır; hepsi gerçek kayıttır. Kayıtlar kesildi, giriş ve çıkışları yumuşatıldı, ses düzeyleri eşitlendi,
-eski plaklarda ve Tokyo kaydında hışırtı azaltıldı, Tokyo kaydındaki kısa bir konuşma çıkarıldı ve dosyalar MP3 olarak sıkıştırıldı. Kayıtların sahipleri bu oyunu desteklediklerini bildirmiş değildir.
+eski plaklarda, sitar ve Tokyo kayıtlarında hışırtı azaltıldı, Tokyo kaydındaki kısa bir konuşma çıkarıldı ve dosyalar MP3 olarak sıkıştırıldı. Kayıtların sahipleri bu oyunu desteklediklerini bildirmiş değildir.
 
 -- Osmanlı --
 Mehter
@@ -14,6 +14,13 @@ Mehter
   Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
   İki kayıt birleştirildi; ortaya çıkan osm.mp3 dosyası da CC BY-SA 4.0 iznini taşır.
 
+-- Selçuklu --
+Mevlevi Meşki
+  Çalan: Ruhi Ayangil (kanun) ve topluluğu
+  Kayıt: xserra (freesound.org), İstanbul, 2012
+  Kaynak: https://freesound.org/people/xserra/sounds/162204/
+  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
 -- Göktürk --
 Tambura Doğaçlaması
   Çalan: Boris Todorović
@@ -21,12 +28,23 @@ Tambura Doğaçlaması
   Kaynak: https://freesound.org/people/Tomlija/sounds/110333/
   Lisans: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/)
 
--- Viking --
-An Dro
-  Çalan: Pøbel topluluğu
-  Kayıt: Kyster, Bork, Danimarka, 2013
-  Kaynak: https://freesound.org/people/Kyster/sounds/197113/
+-- Moğol --
+Ağız Kopuzu
+  Çalan: Tortoisable
+  Kayıt: Tortoisable (freesound.org)
+  Kaynak: https://freesound.org/people/Tortoisable/sounds/545869/
   Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
+-- Babür --
+Sitar Alapı
+  Çalan: Subroto Roy Chowdhury (sitar)
+  Kayıt: xserra (freesound.org), Barselona, 2011
+  Kaynak: https://freesound.org/people/xserra/sounds/124126/
+  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+  Aynı dersten ikinci bölüm. Kayıt: xserra (freesound.org), 2011
+  Kaynak: https://freesound.org/people/xserra/sounds/124125/
+  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+  İki kayıt birleştirildi; ortaya çıkan bab.mp3 dosyası da CC BY 4.0 iznini taşır.
 
 -- Bizans --
 Sakız'dan Gelen Gemi
@@ -35,12 +53,12 @@ Sakız'dan Gelen Gemi
   Kaynak: https://archive.org/details/loc-jukebox-27512-ship-from-chios
   Lisans: Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/)
 
--- İngiltere --
-Sellenger's Round
-  Çalan: Victor Band, Cecil Sharp yönetiminde
-  Kongre Kütüphanesi ses arşivi, 1916
-  Kaynak: https://archive.org/details/loc-jukebox-15594-sellenger-s-round
-  Lisans: Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/)
+-- Çin --
+Guzheng Dinletisi
+  Çalan: Pekin Merkez Konservatuvarı'ndan bir guzheng sanatçısı
+  Kayıt: xserra (freesound.org), Pekin, 2012
+  Kaynak: https://freesound.org/people/xserra/sounds/162088/
+  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 
 -- Japonya --
 Ueno Telleri
@@ -48,6 +66,20 @@ Ueno Telleri
   Kayıt: RTB45, Tokyo
   Kaynak: https://freesound.org/people/RTB45/sounds/195521/
   Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
+-- Viking --
+An Dro
+  Çalan: Pøbel topluluğu
+  Kayıt: Kyster, Bork, Danimarka, 2013
+  Kaynak: https://freesound.org/people/Kyster/sounds/197113/
+  Lisans: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+
+-- İngiltere --
+Sellenger's Round
+  Çalan: Victor Band, Cecil Sharp yönetiminde
+  Kongre Kütüphanesi ses arşivi, 1916
+  Kaynak: https://archive.org/details/loc-jukebox-15594-sellenger-s-round
+  Lisans: Kamu malı (https://creativecommons.org/publicdomain/mark/1.0/)
 
 === MÜZİK KAYITLARI SONU ===
 
