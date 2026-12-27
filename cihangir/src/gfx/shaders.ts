@@ -57,6 +57,9 @@ export const OBJ_VS = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2D;
 uniform mat4 projectionMatrix, viewMatrix; uniform float uPS, uTime; uniform vec3 uTeams[9]; uniform vec3 uEye;
 in vec4 aP; in vec4 aN; in vec2 aU; in vec4 aC; in vec4 aX; in vec4 iA, iB, iC;
+#ifdef KIR
+in vec4 aK;
+#endif
 #ifdef SKIN
 uniform sampler2D uAnim; 
 mat4 bone(float b, float row){ int x = int(b + .5) * 3; int y = int(row); float f = fract(row); vec4 a = texelFetch(uAnim, ivec2(x, y), 0), c = texelFetch(uAnim, ivec2(x + 1, y), 0), d = texelFetch(uAnim, ivec2(x + 2, y), 0); if (f > .002) { a = mix(a, texelFetch(uAnim, ivec2(x, y + 1), 0), f); c = mix(c, texelFetch(uAnim, ivec2(x + 1, y + 1), 0), f); d = mix(d, texelFetch(uAnim, ivec2(x + 2, y + 1), 0), f); } return mat4(a.x, c.x, d.x, 0., a.y, c.y, d.y, 0., a.z, c.z, d.z, 0., a.w, c.w, d.w, 1.); }
@@ -76,6 +79,15 @@ void main(){
   #ifdef SKIN
   mat4 m = sk(aX.z, w0); if (w0 < .99) m = m * w0 + sk(aX.w, w0) * (1. - w0);
   p = (m * vec4(p, 1.)).xyz; n = mat3(m) * n; { float a = iC.w, c = cos(a), s = sin(a); mat2 rz = mat2(c, s, -s, c); p.xy = rz * p.xy; n.xy = rz * n.xy; a = iB.z - 1.; c = cos(a); s = sin(a); mat2 rx = mat2(c, s, -s, c); p.yz = rx * p.yz; n.yz = rx * n.yz; }
+  #elif defined(KIR)
+  /* yıkılan bina (yikim.ts): her parça kendi merkezi çevresinde dönerek düşer. iC.x: yıkılmadan beri geçen süre, iC.w: bina yüksekliği */
+  { vec3 q = aK.xyz * uPS; float sd = mod(aK.w, 256.) / 255., ex = floor(aK.w / 256.) / 30., s2 = fract(sd * 37.7), s3 = fract(sd * 91.3), t = iC.x, R0 = length(q.xz), hy = clamp(q.y / iC.w, 0., 1.);
+    /* önce sarsılır ve çöker, sonra çatıdan başlayarak dağılır */
+    float dl = .3 + .34 * sd + .26 * (1. - hy), tt = max(0., t - dl), g = 8.5, rs = .05 + .32 * s2 * smoothstep(3., .4, R0), h = max(0., q.y - rs), tl = sqrt(2. * h / g), tc = min(tt, tl), e = tt - tl, vb = g * tl * .2;
+    vec2 od = normalize(q.xz + vec2(sd - .5, s3 - .5) * .7 + 1e-3); float sp = (.25 + 1.15 * s2 * s2) * (.35 + hy) * (R0 < .6 ? .7 : 1.), sl = tc + (e > 0. ? .22 * (1. - exp(-e * 5.)) : 0.);
+    float an = (1.6 + 4.2 * s3) * sl / (1. + ex * 1.7) * (sd > .5 ? 1. : -1.); vec3 ax = normalize(vec3(-od.y, (s3 - .5) * .7, od.x)); float c = cos(an), s = sin(an); vec3 v = p - q; v = v * c + cross(ax, v) * s + ax * dot(ax, v) * (1. - c); n = n * c + cross(ax, n) * s + ax * dot(ax, n) * (1. - c);
+    float sh = smoothstep(0., .25, t) * (1. - step(dl, t)); q.xz += vec2(sin(t * 71. + sd * 9.), cos(t * 63. + s2 * 9.)) * .018 * sh; q.y -= .5 * g * tc * tc + .07 * smoothstep(.05, .45, t) * hy; if (e > 0.) q.y += max(0., vb * e - .5 * g * e * e); q.xz += od * sp * sl; q.y -= smoothstep(2.4 + sd, 4.6, t) * .75;
+    p = q + v; if (e > -.1) p.y = max(p.y, .015 - smoothstep(2.4 + sd, 4.6, t) * .8); }
   #else
   if (iC.x != 0. || iC.y != 0.) { float c = cos(iC.y), s = sin(iC.y); mat2 rz = mat2(c, s, -s, c); p.xy = rz * p.xy; n.xy = rz * n.xy; c = cos(iC.x); s = sin(iC.x); mat2 rx = mat2(c, s, -s, c); p.yz = rx * p.yz; n.yz = rx * n.yz; }
   #endif
@@ -91,7 +103,7 @@ void main(){
   #ifdef CARD
   vU = aU / 1024.; vL = aX.x;
   #endif
-  #ifndef SKIN
+  #if !defined(SKIN) && !defined(KIR)
   if (iB.z < 1. && lh > iB.z * iC.w) gl_Position = vec4(2., 2., 2., 1.);
   #endif
   #else
@@ -207,7 +219,7 @@ void main(){
   if (leaf > 0.) { float tr = pow(max(dot(-V, uSunDir), 0.), 2.) * .3 + max(-nl0, 0.) * .2 * lk; c += alb * vec3(1.1, 1.02, .55) * sun * tr * mix(.5, 1., ao); }
   float rim = pow(1. - max(dot(N0, V), 0.), 3.); c += alb * uSky * rim * .55 * ao * (1. - mt); c += alb * lamp(vW, N) * mix(.5, 1., ao);
   if (vF.y == 1.) { c = mix(c, alb * (vC.r > 1.05 ? EMI : .9), .55); if (vC.r <= 1.05) c += (vec3(1., .56, .2) * (.25 + lum * 1.6)) * uWx.z * 1.9; else c += alb * uWx.z * 2.; }
-  c = mix(c, c * vec3(.32, .27, .25), vF.w * smoothstep(.75, .25, texture(uNoise, vW.xz * .3 + vW.y * .23).r) * DMG); c += vF.z * vec3(1., .85, .6) * (.12 + rim * .7);
+  c = mix(c, c * vec3(.32, .27, .25), vF.w * smoothstep(.75, .25, texture(uNoise, vW.xz * .3 + vW.y * .23).r) * DMG); if (vF.w * DMG > .22) { float q = texture(uNoise, vec2(vW.x + vW.z, vW.y * 1.2 + (vW.x - vW.z) * .5) * .5).g, fk = texture(uNoise, vW.xz * .13 + uTime * .11).r; c += vec3(1., .2, .025) * EMI * smoothstep(.032, .0, abs(q - .47)) * smoothstep(.22, .75, vF.w) * smoothstep(.35, .8, fk) * .6; } c += vF.z * vec3(1., .85, .6) * (.12 + rim * .7);
   c = min(c, vec3(14.)); c = haze(c, distance(uEye, vW)); c = applyFow(c, vW.xz); c = FIN(c);
   #ifdef GHOST
   c = mix(c, vF.z > .5 ? UIC(vec3(1., .16, .1)) : UIC(uGhost.rgb), .45); o = vec4(c, uGhost.a);
@@ -321,7 +333,7 @@ export const PAR_VS = /* glsl */`precision highp float; uniform mat4 projectionM
 export const PAR_FS = /* glsl */`precision highp float; ${TONE} ${DEEP} in vec2 vU; in vec4 vC; in vec3 vS, vAmb; flat in vec3 vK; flat in vec2 vR; in float vZ; out vec4 o; uniform sampler2D uNoise; uniform vec3 uSunCol;
 void main(){ float r = length(vU), a, so = 1.;
   #ifdef POST
-  { float d = texture(uDepth, gl_FragCoord.xy * uInv).r; if (d < gl_FragCoord.z) discard; if (vK.x < 1.5) so = clamp((lin(d) - vZ) / max(vK.y * .7, .06), 0., 1.); }
+  { float d = texture(uDepth, gl_FragCoord.xy * uInv).r; if (d < gl_FragCoord.z) discard; if (vK.x < 1.5 || vK.x > 4.5) so = clamp((lin(d) - vZ) / max(vK.y * .7, .06), 0., 1.); }
   #endif
   vec3 c; float al;
   if (vK.x < .5) { /* duman ve toz: topak topak, güneşe bakan yanı aydınlık */
@@ -337,6 +349,16 @@ void main(){ float r = length(vU), a, so = 1.;
   }
   else if (vK.x < 2.5) { a = smoothstep(1., .75, max(abs(vU.x), abs(vU.y))); c = FIN(vC.rgb * (vAmb + uSunCol * .55)); o = vec4(c * vC.a * a, vC.a * a); }
   else if (vK.x < 3.5) { float w = abs(vU.x), f = vC.r * 2. - 1.; float y = vU.y - (w * f * .62 - w * w * (.25 + f * .2)), t = .15 * (1. - w) + .035; a = smoothstep(t, t * .45, abs(y)) * step(w, .98); a = max(a, smoothstep(1., .7, length(vU * vec2(7.5, 3.2)))); o = vec4(vec3(vC.g) * vC.a * a, vC.a * a); }
+  else if (vK.x > 4.5) { /* yanan bina alevi: dibi geniş, yukarı akan, dil dil ayrılan */
+    float y = clamp(vU.y * .5 + .5, 0., 1.), sd = vC.b * 7.3, t = vK.z; float n = texture(uNoise, vec2(vU.x * .22 + sd, y * .34 - t * .4)).r, n2 = texture(uNoise, vec2(vU.x * .55 - sd, y * .7 - t * .9)).g, n3 = texture(uNoise, vec2(vU.x * 1.1 + sd * 2., y * 1.3 - t * 1.4)).r;
+    float w = mix(.95, .3, sqrt(y)) * smoothstep(-.3, .1, y), x = vU.x + (n - .5) * 2.1 * y; float f = 1. - abs(x) / max(w, .001); f = clamp(f * 1.35 - (n2 * .75 + n3 * .55) * (.25 + 1.3 * y) + .16, 0., 1.) * smoothstep(1., .6, y) * smoothstep(.02, .24, y + (n3 - .5) * .22); a = smoothstep(.02, .22, f) * vC.a * so; float h = clamp(f * (1.25 - y * .7), 0., 1.);
+    c = mix(vec3(.75, .07, .008), vec3(1., .3, .03), smoothstep(.04, .34, h)); c = mix(c, vec3(1., .54, .12), smoothstep(.36, 1., h));
+    #ifdef POST
+    c *= .85 + 1.35 * h; o = vec4(c * a, a * .8);
+    #else
+    o = vec4(c * a * 1.1, a * .7);
+    #endif
+  }
   else { /* genişleyen sarsıntı halkası */ float w = .22; a = smoothstep(1., 1. - w, r) * smoothstep(1. - w * 2.4, 1. - w, r); o = vec4(vC.rgb * vC.a * a, vC.a * a * .35); }
 }`;
 /** ışık haritasına düşen lamba: rgb karekökü yazılır, üst üste binen ışıklar toplanır */
