@@ -21,19 +21,29 @@ float lin(float d){ return uNF.x * uNF.y / (uNF.y - d * (uNF.y - uNF.x)); }
 `;
 export const COMMON = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2DArray; precision highp sampler2DShadow;
-uniform vec3 uSunDir, uSunCol, uSky, uGround, uFogCol; uniform highp sampler2DShadow uShadow; uniform mat4 uShadowM; uniform sampler2D uFow, uNoise, uLit; uniform float uMap, uTime, uShadowTexel, uFowOn; uniform vec4 uHaze, uWx, uLitO; /* uWx: ıslaklık, kar örtüsü, gece; uLitO: ışık haritasının köşesi, ölçeği, gücü */
+uniform vec3 uSunDir, uSunCol, uSky, uGround, uFogCol; uniform highp sampler2DShadow uShadow; uniform mat4 uShadowM; uniform sampler2D uFow, uNoise, uLit; uniform float uMap, uTime, uShadowTexel, uShadowW, uFowOn;
+#define SHH 80.
+uniform vec4 uHaze, uWx, uLitO; /* uWx: ıslaklık, kar örtüsü, gece; uLitO: ışık haritasının köşesi, ölçeği, gücü */
 ${TONE}
 vec3 haze(vec3 c, float d){ if (uWx.z > 0.) { float l = dot(c, vec3(.3, .59, .11)); c = mix(c, l * vec3(.42, .86, 1.62), uWx.z * .74 * smoothstep(.5, .06, l)); } float k = d * uHaze.w; return mix(c, uHaze.rgb, 1. - exp(-k * k)); }
-float shadowAt(vec3 wp, float nl){
+/* gölge haritasının ızgarası yere sabittir (stage.fitShadow); derinlik yüksekliktir. n: yüzeyin kaba yönü */
+float shadowAt(vec3 wp, vec3 n){
   vec4 s = uShadowM * vec4(wp, 1.); vec3 p = s.xyz * .5 + .5; if (p.x < 0. || p.x > 1. || p.y < 0. || p.y > 1. || p.z > 1.) return 1.;
-  float b = mix(.0022, .0007, nl); p.z -= b; float t = uShadowTexel;
+  /* pay: bir gölge noktasının yerdeki boyu (uShadowW) × yüzeyin eğimi. Düz zeminde sıfıra yakındır, gölge ayağa yapışır */
+  float b = uShadowW * min(length(n.xz) * uSunDir.y / max(dot(n, uSunDir), .06), 4.); float t = uShadowTexel;
+  #if defined(HQ) || defined(POST)
+  vec2 uv = p.xy / t, bs = floor(uv + .5); vec2 f = uv + .5 - bs; bs -= .5; float r = 0.;
+  #define SH(a, c, wa, wc) r += wa * wc * texture(uShadow, vec3((bs + vec2(a, c)) * t, p.z))
+  #endif
   #ifdef HQ
   /* 9 örnekli çadır süzgeci: basamaksız, yumuşak kenar */
-  vec2 uv = p.xy / t, bs = floor(uv + .5); vec2 f = uv + .5 - bs; bs -= .5; vec2 w0 = 4. - 3. * f, w1 = vec2(7.), w2 = 1. + 3. * f; vec2 u0 = (3. - 2. * f) / w0 - 2., u1 = (3. + f) / w1, u2 = f / w2 + 2.; float r = 0.;
-  #define SH(a, c, wa, wc) r += wa * wc * texture(uShadow, vec3((bs + vec2(a, c)) * t, p.z))
+  p.z -= (b * 1.8 + uShadowW * .3 + .012) / SHH; vec2 w0 = 4. - 3. * f, w1 = vec2(7.), w2 = 1. + 3. * f; vec2 u0 = (3. - 2. * f) / w0 - 2., u1 = (3. + f) / w1, u2 = f / w2 + 2.;
   SH(u0.x, u0.y, w0.x, w0.y); SH(u1.x, u0.y, w1.x, w0.y); SH(u2.x, u0.y, w2.x, w0.y); SH(u0.x, u1.y, w0.x, w1.y); SH(u1.x, u1.y, w1.x, w1.y); SH(u2.x, u1.y, w2.x, w1.y); SH(u0.x, u2.y, w0.x, w2.y); SH(u1.x, u2.y, w1.x, w2.y); SH(u2.x, u2.y, w2.x, w2.y); r /= 144.;
+  #elif defined(POST)
+  /* 4 örnekli küçük çadır */
+  p.z -= (b * 1.2 + uShadowW * .3 + .012) / SHH; vec2 w0 = 3. - 2. * f, w1 = 1. + 2. * f, u0 = (2. - f) / w0 - 1., u1 = f / w1 + 1.; SH(u0.x, u0.y, w0.x, w0.y); SH(u1.x, u0.y, w1.x, w0.y); SH(u0.x, u1.y, w0.x, w1.y); SH(u1.x, u1.y, w1.x, w1.y); r /= 16.;
   #else
-  float r = texture(uShadow, p);
+  p.z -= (b + uShadowW * .3 + .015) / SHH; float r = texture(uShadow, p);
   #endif
   vec2 e = smoothstep(.5, .44, abs(p.xy - .5)); return mix(1., r, e.x * e.y);
 }
@@ -148,6 +158,7 @@ void main(){
   #endif
   { vec3 nt = texture(uNrm, vec3(vU, L)).rgb; rough = nt.b; vec3 q = vec3(nt.xy * 2. - 1., 0.); q.z = sqrt(max(.05, 1. - dot(q.xy, q.xy))); N = normalize(cotangent(N, vW, vU) * q); }
   #endif
+  { vec3 ddx = dFdx(N), ddy = dFdy(N); rough = min(1., sqrt(rough * rough + min(.32, .6 * (dot(ddx, ddx) + dot(ddy, ddy))))); }
   #ifdef HQ
   #ifndef THIN
   /* ince taneli yüzey: büyütünce düz durmaz */
@@ -162,6 +173,8 @@ void main(){
   #ifdef CARD
   if (card) alb *= .88;
   #endif
+  #elif defined(THIN)
+  if (vB.y > .5) alb *= mix(.42, .8, smoothstep(0., .4, vH)); /* yabani ot: ekran gölgelemesi görmez, kökü kendinden koyu */
   #endif
   float up = clamp(N0.y, 0., 1.);
   if (uWx.y > 0.) { float sn = uWx.y * smoothstep(.35, .8, up + (texture(uNoise, vW.xz * .45).r - .5) * .5) * step(vF.y, .5);
@@ -181,7 +194,7 @@ void main(){
   float lk = 0.; if (leaf > 0.) alb *= vec3(.7, .66, .6);
   #endif
   bool skin = L == 18.; float nl = leaf > 0. ? clamp(nl0 * .62 + .38, 0., 1.) : skin ? clamp(nl0 * .75 + .25, 0., 1.) : max(nl0, 0.);
-  float sh = nl > 0. ? shadowAt(vW + N0 * .03 + uSunDir * lk * .12, nl) : 0.; sh *= cloud(vW.xz); float ao = vC.a; ao = mix(.2, 1., ao);
+  float sh = nl > 0. ? shadowAt(vW + N0 * (.012 + uShadowW * .8) + uSunDir * lk * .12, N0) : 0.; sh *= cloud(vW.xz); float ao = vC.a; ao = mix(.2, 1., ao);
   float mt = L == 14. || L == 15. ? 1. : L == 28. ? .85 : L == 29. ? .4 : 0.; vec3 H = normalize(V + uSunDir); float nh = max(dot(N, H), 0.), lh = max(dot(uSunDir, H), 0.), nv = max(dot(N, V), 0.);
   vec3 amb = mix(uGround, uSky, N.y * .5 + .5) * ao; amb += uSunCol * .05 * ao * max(0., .4 - N.y) * sh;
   #ifdef SKIN
@@ -190,35 +203,42 @@ void main(){
   vec3 sun = uSunCol * sh; vec3 R = reflect(-V, N); float ro = mix(rough, min(rough, .42), mt);
   vec3 F0 = mix(vec3(.04), alb, mt), F = F0 + (max(vec3(1. - ro), F0) - F0) * pow(1. - nv, 5.); vec3 dif = alb * (amb + sun * nl * mix(.75, 1., ao)); vec3 c = dif * (1. - mt * .92);
   if (skin) c += alb * vec3(.55, .18, .1) * sun * smoothstep(.0, .3, nl) * smoothstep(.75, .3, nl) * .5;
-  float sp = min(ggx(nh, lh, max(nl0, 0.), ro), 24.); c += sun * F0 * sp * (1. - lk * .7) * step(0., nl0); vec3 env = envc(R, ro, sh * .35) * ao * ao; c += env * F * mix(.55 * (1. - rough * .75), 1.05, mt) * (1. - lk);
+  float sp = min(ggx(nh, lh, max(nl0, 0.), ro), 9.); c += sun * F0 * sp * (1. - lk * .7) * step(0., nl0); vec3 env = envc(R, ro, sh * .35) * ao * ao; c += env * F * mix(.55 * (1. - rough * .75), 1.05, mt) * (1. - lk);
   if (leaf > 0.) { float tr = pow(max(dot(-V, uSunDir), 0.), 2.) * .3 + max(-nl0, 0.) * .2 * lk; c += alb * vec3(1.1, 1.02, .55) * sun * tr * mix(.5, 1., ao); }
   float rim = pow(1. - max(dot(N0, V), 0.), 3.); c += alb * uSky * rim * .55 * ao * (1. - mt); c += alb * lamp(vW, N) * mix(.5, 1., ao);
   if (vF.y == 1.) { c = mix(c, alb * (vC.r > 1.05 ? EMI : .9), .55); if (vC.r <= 1.05) c += (vec3(1., .56, .2) * (.25 + lum * 1.6)) * uWx.z * 1.9; else c += alb * uWx.z * 2.; }
   c = mix(c, c * vec3(.32, .27, .25), vF.w * smoothstep(.75, .25, texture(uNoise, vW.xz * .3 + vW.y * .23).r) * DMG); c += vF.z * vec3(1., .85, .6) * (.12 + rim * .7);
-  c = haze(c, distance(uEye, vW)); c = applyFow(c, vW.xz); c = FIN(c);
+  c = min(c, vec3(14.)); c = haze(c, distance(uEye, vW)); c = applyFow(c, vW.xz); c = FIN(c);
   #ifdef GHOST
   c = mix(c, vF.z > .5 ? UIC(vec3(1., .16, .1)) : UIC(uGhost.rgb), .45); o = vec4(c, uGhost.a);
   #else
   o = vec4(c, cov);
   #endif
 }`;
-/** çim örtüsü: kamera çevresinde sarılan binlerce ot; yer, boy, renk ve ışık köşe başına hesaplanır */
+/** çim örtüsü: haritaya bağlı hücrelerde binlerce ot; yer, boy, renk ve ışık köşe başına hesaplanır */
 export const GRASS_VS = COMMON + /* glsl */`
-precision highp sampler2D; uniform mat4 projectionMatrix, viewMatrix; uniform sampler2D uHgt, uCtl, uDyn; uniform sampler2DArray uTAlb; uniform vec4 uBase, uGB; /* uGB: köşe x, z, kutu boyu, ot boyu */ uniform vec4 uGT; uniform vec3 uEye; uniform float uWater;
-in vec3 position; in vec4 aR; out vec3 vC;
+precision highp sampler2D; uniform mat4 projectionMatrix, viewMatrix; uniform sampler2D uHgt, uCtl, uDyn; uniform sampler2DArray uTAlb; uniform sampler2D uPat; uniform vec4 uBase, uGK, uGO, uGT, uGC[120]; /* uGK: hücre başına tutam (tam, kesirli), hücre kenarı, ot boyu; uGO: bakılan yer x, z, görüş yarıçapı; uGC: görünen hücreler */ uniform vec3 uEye; uniform float uWater;
+in vec3 position; out vec3 vC;
 void main(){
-  vec2 g = mod(aR.xy * uGB.z - uGB.xy, uGB.z) + uGB.xy; vec2 u = g / uMap; gl_Position = vec4(2., 2., 2., 1.); vC = vec3(0.); if (u.x < .01 || u.y < .01 || u.x > .99 || u.y > .99) return;
+  int kc = int(uGK.x), ci = gl_InstanceID / kc, j = gl_InstanceID - ci * kc; vec4 cp = uGC[ci >> 1]; vec2 ce = (ci & 1) == 0 ? cp.xy : cp.zw; vec4 aR = texelFetch(uPat, ivec2(j & 31, j >> 5), 0);
+  /* her hücre aynı deseni başka kaydırıp çevirir: tekrar gözükmez */
+  vec2 h = fract(sin(vec2(dot(ce, vec2(127.1, 311.7)), dot(ce, vec2(269.5, 183.3)))) * 437.585); aR.xy = fract(aR.xy + h); if (h.x > .5) aR.xy = aR.yx; aR.zw = fract(aR.zw + h.yx);
+  vec2 g = (ce + aR.xy) * uGK.z; vec2 u = g / uMap; gl_Position = vec4(2., 2., 2., 1.); vC = vec3(0.); if (u.x < .01 || u.y < .01 || u.x > .99 || u.y > .99) return; if (uFowOn > .5 && texture(uFow, u).r < .06) return;
   vec4 c1 = texture(uCtl, u), d = texture(uDyn, u); float m1 = texture(uNoise, g * .021).r, m2 = texture(uNoise, g * .083 + .37).r, m3 = texture(uNoise, g * .31).r;
   float k = 1. - smoothstep(.12, .42, max(c1.r, d.r) + (m3 - .5) * .3) ; k *= 1. - smoothstep(.1, .4, c1.g + (m3 - .5) * .3); k *= 1. - smoothstep(.3, .75, c1.b) * .75; k *= 1. - smoothstep(.15, .5, c1.a + uWx.y * .55); k *= (1. - step(.1, d.b)) * (1. - step(.1, d.a)); k *= smoothstep(uGT.w - .25, uGT.w + .2, m2 * .6 + m3 * .4 + aR.z * .5 - .25);
   float y = texture(uHgt, u).r; k *= smoothstep(uWater + .12, uWater + .4, y); if (k < .18) return;
   float e = 1. / uMap * .5; vec2 sl = vec2(texture(uHgt, u - vec2(e, 0.)).r - texture(uHgt, u + vec2(e, 0.)).r, texture(uHgt, u - vec2(0., e)).r - texture(uHgt, u + vec2(0., e)).r); vec3 N = normalize(vec3(sl.x, 1., sl.y)); if (N.y < .8) return;
-  float r = distance(g, uGB.xy + uGB.z * .5) / (uGB.z * .5); k *= smoothstep(1., .82, r);
-  float H = uGB.w * (.5 + .85 * aR.w) * k * (.7 + .6 * m1), t = position.y, a = aR.z * 6.283 + position.z * 2.1; vec2 dir = vec2(cos(a), sin(a)); vec2 o = g + vec2(cos(position.z * 2.4 + aR.w * 6.), sin(position.z * 2.4 + aR.w * 6.)) * .11 * step(.5, position.z);
+  k *= smoothstep(1., .86, distance(g, uGO.xy) / uGO.z) * smoothstep(0., uGK.y * .24 + 3., uGK.y - float(j));
+  if (k < .02) return; float H = uGK.w * (.5 + .85 * aR.w) * k * (.7 + .6 * m1), t = position.y, a = aR.z * 6.283 + position.z * 2.1; vec2 dir = vec2(cos(a), sin(a)); vec2 o = g + vec2(cos(position.z * 2.4 + aR.w * 6.), sin(position.z * 2.4 + aR.w * 6.)) * .11 * step(.5, position.z);
   float w = texture(uNoise, g * .022 - uTime * vec2(.05, .032)).r; float gust = smoothstep(.35, .75, w); vec2 wd = vec2(.8, .5) * (gust * .55 + sin(uTime * 3.1 + g.x * 1.7 + g.y * 1.3 + aR.w * 6.) * .1); vec2 bend = (dir.yx * vec2(1., -1.) * (aR.w - .3) * .5 + wd) * t * t * H;
   vec3 p = vec3(o.x, y - .015, o.y) + vec3(dir.x, 0., dir.y) * position.x * (.5 + .5 * k) + vec3(bend.x, t * H * (1. - gust * .12 * t), bend.y);
   float b = smoothstep(.38, .62, m1 * .65 + m2 * .35); vec3 al = mix(textureLod(uTAlb, vec3(g * .23, uBase.x), 4.).rgb, textureLod(uTAlb, vec3(g * .23, uBase.y), 4.).rgb, b) * mix(vec3(.72, .73, .7), vec3(1., .96, .88), m1 * .6 + m2 * .4);
   vec3 tip = al * uGT.rgb * (.85 + .5 * aR.z); vec3 alb = mix(al * .5, tip, t) * (1. - uWx.x * .22); alb = mix(alb, vec3(.8, .85, .92), uWx.y * t * .55);
-  vec3 V = normalize(uEye - p); float sh = shadowAt(vec3(g.x, y + .12, g.y), 1.) * cloud(g); float nl = clamp(dot(N, uSunDir) * .7 + .3, 0., 1.); float ao = mix(.42, 1., t) * (1. - d.g * .7);
+  vec3 V = normalize(uEye - p); float sh = shadowAt(vec3(g.x, y + .12, g.y), vec3(0., 1., 0.)) * cloud(g); float nl = clamp(dot(N, uSunDir) * .7 + .3, 0., 1.); float ao = mix(.42, 1., t) * (1. - d.g * .7);
+  #ifndef NOAO
+  /* otların birbirine düşürdüğü gölge: köke indikçe koyulaşır (ekran gölgelemesi çimi görmez) */
+  alb *= mix(.4, 1., smoothstep(0., .85, t)) * .78;
+  #endif
   vec3 c = alb * (mix(uGround, uSky, .85) * ao + uSunCol * nl * sh * mix(.6, 1.05, t)); c += alb * vec3(1.2, 1.1, .45) * uSunCol * sh * t * (pow(max(dot(-V, uSunDir), 0.), 3.) * .7 + gust * .1); c += alb * lamp(p, vec3(0., 1., 0.)) * mix(.4, 1., t);
   c = haze(c, distance(uEye, p)); vC = applyFow(c, g); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.);
 }`;
@@ -249,10 +269,10 @@ void main(){
   float b = smoothstep(.38, .62, m1 * .65 + m2 * .35); field(uBase.x, rest * (1. - b), m2); field(uBase.y, rest * b, m1);
   vec3 alb = A / WS; vec3 nt = NT / WS; alb *= mix(vec3(.72, .73, .7), vec3(1., .96, .88), m1 * .6 + m2 * .4); float cav = mix(.62, 1.08, smoothstep(.1, .75, nt.z)); alb *= mix(1., cav, .7); alb *= mix(vec3(1.), vec3(.7, .74, .8) * (.86 + .28 * m2), snow);
   float wet = smoothstep(uWater + .42, uWater + .02, vW.y), pud = uWx.x * smoothstep(.36, .28, m2 * .6 + m3 * .4 - (max(c1.r, d.r) - .3) * .06) * smoothstep(.1, .0, slope) * (1. - d.b); alb *= 1. - uWx.x * .26; nt.xy *= 1. - max(pud * .85, wet * .7); wet = max(wet, pud); alb *= mix(vec3(1.), vec3(.84, .8, .74), sandw); alb *= mix(1., .55, wet);
-  vec3 N = normalize(N0 + vec3(nt.x, 0., nt.y) * .95); vec3 V = normalize(uEye - vW); float nl = max(dot(N, uSunDir), 0.); float sh = shadowAt(vW, nl) * cloud(xz); float ao = 1. - d.g * .78;
+  vec3 N = normalize(N0 + vec3(nt.x, 0., nt.y) * .95); vec3 V = normalize(uEye - vW); float nl = max(dot(N, uSunDir), 0.); float sh = shadowAt(vW, N0) * cloud(xz); float ao = 1. - d.g * .78;
   vec3 c = alb * (mix(uGround, uSky, N.y * .5 + .5) * ao + uSunCol * nl * sh * mix(.7, 1., ao)); vec3 H = normalize(V + uSunDir); float ro = mix(mix(.86, .55, snow), .16, max(pud, wet * .45)); float nh = max(dot(N, H), 0.); c += uSunCol * sh * min(ggx(nh, max(dot(uSunDir, H), 0.), nl, ro), 20.) * (.03 + snow * .03);
   c = mix(c, envc(reflect(-V, N), .12, sh), (pud * .75 + wet * .12) * (.12 + .88 * pow(1. - max(dot(N, V), 0.), 4.))); c += alb * lamp(vW, N);
-  if (snow > .3) { float gl = texture(uNoise, xz * 3.1 + V.xz * .7).r * texture(uNoise, xz * 4.7 - V.zx * .9).g; c += uSunCol * sh * smoothstep(.5, .62, gl) * snow * .5; }
+  if (snow > .3) { float gl = texture(uNoise, xz * 3.1 + V.xz * .7).r * texture(uNoise, xz * 4.7 - V.zx * .9).g; c += uSunCol * sh * smoothstep(.5, .62, gl) * snow * .5 * smoothstep(.034, .012, length(fwidth(xz))); }
   float dep = max(uWater - vW.y, 0.); if (dep > 0.) { float ca = texture(uNoise, xz * .12 + uTime * .02).r, cb = texture(uNoise, xz * .17 - uTime * .024).g; float q = 1. - abs(ca - cb) * 5.; c *= 1. + max(q, 0.) * max(q, 0.) * .9 * sh * smoothstep(1.6, .1, dep); }
   if (uGrid > 0.) { vec2 g = abs(fract(xz) - .5); float l = smoothstep(.465, .495, max(g.x, g.y)); c = mix(c, vec3(1., .95, .8), l * .16 * uGrid); }
   c = haze(c, distance(uEye, vW)); c = applyFow(c, xz); o = vec4(FIN(c), 1.);
@@ -266,7 +286,7 @@ void main(){
   #endif
   vec2 xz = vW.xz; vec2 u = xz / uMap; float h = texture(uHgt, clamp(u, 0., 1.)).r; float ins = step(0., u.x) * step(u.x, 1.) * step(0., u.y) * step(u.y, 1.); float dep = mix(2.5, uWater - h, ins); if (dep < -.12) discard;
   float t = uTime; vec2 a = texture(uNoise, xz * .065 + vec2(t * .012, t * .008)).rg, b = texture(uNoise, xz * .11 + vec2(-t * .015, t * .011)).rg, e = texture(uNoise, xz * .31 + vec2(t * .03, -t * .02)).rg, e2 = texture(uNoise, xz * .83 + vec2(-t * .05, t * .04)).rg; float calm = smoothstep(-.05, .7, dep); vec2 q = ((a + b - 1.) * .38 + (e - .5) * .62 + (e2 - .5) * .42) * (.45 + .6 * calm); vec3 N = normalize(vec3(q.x, 2.6, q.y)); vec3 V = normalize(uEye - vW);
-  float sh = shadowAt(vW, 1.) * cloud(xz); float nv = max(dot(N, V), 0.), f = .02 + .98 * pow(1. - nv, 5.); vec3 R = reflect(-V, N); R.y = abs(R.y); vec3 sky = envc(R, .05, 0.); float cd = texture(uNoise, R.xz / (R.y + .35) * .16 + t * .002).r; sky = mix(sky, uSky * .6 + uSunCol * .3, smoothstep(.4, .85, cd) * .45);
+  float sh = shadowAt(vW, vec3(0., 1., 0.)) * cloud(xz); float nv = max(dot(N, V), 0.), f = .02 + .98 * pow(1. - nv, 5.); vec3 R = reflect(-V, N); R.y = abs(R.y); vec3 sky = envc(R, .05, 0.); float cd = texture(uNoise, R.xz / (R.y + .35) * .16 + t * .002).r; sky = mix(sky, uSky * .6 + uSunCol * .3, smoothstep(.4, .85, cd) * .45);
   vec3 lit = uSky * .75 + uSunCol * sh * .6; vec3 body = mix(uShal, uDeep, smoothstep(.1, 1.7, dep)) * lit * (.85 + .3 * a.x);
   #ifdef POST
   /* dip: kırılarak görünür, derinlikle renge gömülür */
@@ -282,7 +302,7 @@ void main(){
   #else
   vec3 col = body; float al = smoothstep(-.1, .08, dep) * mix(.42, .95, smoothstep(.0, 1.1, dep));
   #endif
-  col = mix(col, sky, clamp(f + .035, 0., 1.)); vec3 H = normalize(V + uSunDir); float nh = max(dot(N, H), 0.); col += uSunCol * (pow(nh, 420.) * 9. + pow(nh, 60.) * .1) * sh; col += lamp(vW, vec3(0., 1., 0.)) * (.12 + f);
+  col = mix(col, sky, clamp(f + .035, 0., 1.)); vec3 H = normalize(V + uSunDir); float nh = max(dot(N, H), 0.); col += uSunCol * (min(pow(nh, 420.) * 9., 4.) + pow(nh, 60.) * .1) * sh; col += lamp(vW, vec3(0., 1., 0.)) * (.12 + f);
   float ee = .5 / uMap, sl = length(vec2(texture(uHgt, u + vec2(ee, 0.)).r - h, texture(uHgt, u + vec2(0., ee)).r - h)) * 2., ds = max(dep, 0.) / max(sl, .06); /* kıyıya yatay uzaklık */ float fo = smoothstep(.34, .0, ds + (e.x - .5) * .3 + (e2.x - .5) * .22) * .6 + smoothstep(.9, 1., sin(ds * 3.2 - t * 1.4 + a.x * 7.)) * smoothstep(1.7, .3, ds) * .28 * smoothstep(.5, .72, e.y) * step(.1, sl); fo *= smoothstep(.25, .75, e2.y + .1) * smoothstep(.06, .3, sl); col = mix(col, vec3(.95, .98, 1.) * lit, clamp(fo, 0., .9)); 
   al = max(al, clamp(fo, 0., 1.) * smoothstep(-.12, .02, dep)); col = haze(col, distance(uEye, vW)); col = applyFow(col, xz); o = vec4(FIN(col), al);
 }`;
@@ -323,7 +343,11 @@ void main(){ float r = length(vU), a, so = 1.;
 export const LIT_VS = /* glsl */`precision highp float; uniform vec4 uLitO; in vec3 position; in vec4 iA, iB, iC; out vec2 vU; out vec4 vC; void main(){ vec2 p = (iA.xz + position.xz * iB.x - uLitO.xy) * uLitO.z * 2. - 1.; vU = position.xz; vC = iC; gl_Position = vec4(p, 0., 1.); }`;
 export const LIT_FS = /* glsl */`precision highp float; in vec2 vU; in vec4 vC; out vec4 o; void main(){ float a = max(0., 1. - length(vU)); a = a * (.35 + .65 * a); o = vec4(sqrt(vC.rgb * vC.a) * a, 1.); }`;
 /** yağmur, kar, kum: kamera hedefinin çevresinde dönüp duran kutu */
-export const RAIN_VS = /* glsl */`precision highp float; uniform mat4 projectionMatrix, viewMatrix; uniform float uTime; uniform vec3 uOrg, uBox, uVel; uniform vec4 uDim; in vec3 position; in vec4 aR; out vec2 vU; out float vA; void main(){ vec3 p = aR.xyz * uBox + uVel * uTime * (.8 + .4 * aR.w); p = mod(p - uOrg, uBox) + uOrg; p.x += sin(uTime * 1.1 + aR.w * 43.) * uDim.z; p.z += cos(uTime * .9 + aR.w * 71.) * uDim.z; vec4 c = viewMatrix * vec4(p, 1.); vec3 d = normalize((viewMatrix * vec4(uVel, 0.)).xyz), s = normalize(cross(d, c.xyz)); float k = .7 + .6 * aR.w; if (uDim.w > .5) { d = vec3(0., 1., 0.); s = vec3(1., 0., 0.); } c.xyz += (s * position.x * uDim.x + d * position.z * uDim.y) * k; vU = position.xz; vec3 e = (p - uOrg) / uBox; vec3 f = smoothstep(vec3(0.), vec3(.06), e) * smoothstep(vec3(1.), vec3(.94), e); vA = f.x * f.y * f.z * smoothstep(2.5, 7., -c.z); gl_Position = projectionMatrix * c; }`;
+export const RAIN_VS = /* glsl */`precision highp float; uniform mat4 projectionMatrix, viewMatrix; uniform float uTime, uLg; uniform vec3 uOrg, uVel; uniform vec4 uDim; in vec3 position; in vec4 aR; out vec2 vU; out float vA;
+/* uLg: görüş boyunun log2'si; her tane, boyu dünyada sabit bir kutuda döner */
+void main(){ float u = fract(aR.w * 7.13 + aR.x * 3.7), l = uLg - u, e = ceil(l), q = e - l; vec3 B = exp2(e + u) * vec3(1., .5, 1.), C = uOrg - B * vec3(.5, 0., .5); vec3 p = aR.xyz * B + uVel * uTime * (.8 + .4 * aR.w); p = mod(p - C, B) + C; vec3 f0 = (p - C) / B;
+  p.x += sin(uTime * 1.1 + aR.w * 43.) * uDim.z; p.z += cos(uTime * .9 + aR.w * 71.) * uDim.z; vec4 c = viewMatrix * vec4(p, 1.); vec3 d = normalize((viewMatrix * vec4(uVel, 0.)).xyz), s = normalize(cross(d, c.xyz)); float k = .7 + .6 * aR.w; if (uDim.w > .5) { d = vec3(0., 1., 0.); s = vec3(1., 0., 0.); } c.xyz += (s * position.x * uDim.x + d * position.z * uDim.y) * k; vU = position.xz;
+  vec3 f = smoothstep(vec3(0.), vec3(.06), f0) * smoothstep(vec3(1.), vec3(.94), f0); vA = f.x * f.y * f.z * smoothstep(2.5, 7., -c.z) * smoothstep(0., .12, q) * smoothstep(1., .88, q); gl_Position = projectionMatrix * c; }`;
 export const RAIN_FS = /* glsl */`precision highp float; ${TONE} ${DEEP} in vec2 vU; in float vA; out vec4 o; uniform vec4 uCol, uDim; void main(){
   #ifdef POST
   if (texture(uDepth, gl_FragCoord.xy * uInv).r < gl_FragCoord.z) discard;
@@ -339,17 +363,27 @@ void main(){ vec3 d = normalize(vD); float y = d.y; float mu = max(dot(d, uSunDi
   o = vec4(FIN(c), 1.); }`;
 /* ---- görüntü hattı ---- */
 export const FULL_VS = /* glsl */`precision highp float; in vec3 position; out vec2 vU; void main(){ vU = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }`;
+/** gölgelemenin göreceği temiz derinlik: ot ve çiçek yere yatırılır, yoksa binlerce ince yaprak kamera her oynadığında karıncalanan bir gürültü üretir */
+const PACK = /* glsl */`vec3 pk(float d){ vec3 e = fract(d * vec3(1., 255., 65025.)); e.xy -= e.yz / 255.; return e; } float up(vec3 c){ return dot(c, vec3(1., 1. / 255., 1. / 65025.)); }
+`;
+export const LEVEL_FS = /* glsl */`precision highp float; uniform highp sampler2D tD; uniform sampler2D uHgt, uCtl, uDyn; uniform mat4 uP, uPI, uV, uVI; uniform vec2 uPx; uniform float uMap, uOn; in vec2 vU; out vec4 o; ${PACK}
+void main(){ vec2 v0 = vU + uPx * .5; float d = min(texture(tD, v0).r, .99999); if (uOn > .5 && d < .9995) { vec4 q = uVI * (uPI * vec4(vec3(v0, d) * 2. - 1., 1.)); vec3 w = q.xyz / q.w, r = normalize(w - uVI[3].xyz); vec2 u = w.xz / uMap; float h = w.y - texture(uHgt, u).r;
+    if (h > .0 && h < .8 && r.y < -.05 && u.x > 0. && u.y > 0. && u.x < 1. && u.y < 1.) { vec4 c = texture(uCtl, u), y = texture(uDyn, u); float k = smoothstep(.5, .36, max(max(c.r, y.r), c.g)) * step(y.b, .1) * step(y.a, .1) * smoothstep(.8, .55, h); w += r * (h / -r.y) * k; q = uP * (uV * vec4(w, 1.)); d = clamp(q.z / q.w * .5 + .5, 0., .99999); } }
+  o = vec4(pk(d), 1.); }`;
 /** derinlikten ortam gölgelemesi: köşe ve temas yerleri kararır */
-export const AO_FS = /* glsl */`precision highp float; uniform highp sampler2D tD; uniform mat4 uP, uPI; uniform vec2 uPx; uniform float uR; in vec2 vU; out vec4 o;
-vec3 vp(vec2 u){ float d = texture(tD, u).r; vec4 p = uPI * vec4(vec3(u, d) * 2. - 1., 1.); return p.xyz / p.w; }
-void main(){ float d = texture(tD, vU).r; if (d > .9995) { o = vec4(1.); return; } vec3 p = vp(vU); vec3 a = vp(vU + vec2(uPx.x, 0.)) - p, b = p - vp(vU - vec2(uPx.x, 0.)), c = vp(vU + vec2(0., uPx.y)) - p, e = p - vp(vU - vec2(0., uPx.y)); vec3 dx = abs(a.z) < abs(b.z) ? a : b, dy = abs(c.z) < abs(e.z) ? c : e; vec3 n = normalize(cross(dx, dy));
-  ivec2 ip = ivec2(gl_FragCoord.xy) & 3; float ph = float((ip.x * 5 + ip.y * 11 + (ip.x ^ ip.y) * 7) & 15) / 16. * 6.283; vec2 rs = vec2(uP[0][0], uP[1][1]) * uR / -p.z * .5; float s = 0.;
+export const AO_FS = /* glsl */`precision highp float; uniform sampler2D tD; uniform mat4 uP, uPI; uniform vec2 uPx; uniform float uR; in vec2 vU; out vec4 o; ${PACK}
+vec3 vp(vec2 u){ u = (floor(u / uPx) + .5) * uPx; float d = up(texture(tD, u).rgb); vec4 p = uPI * vec4(vec3(u, d) * 2. - 1., 1.); return p.xyz / p.w; }
+void main(){ vec3 e0 = texture(tD, vU).rgb; if (up(e0) > .9995) { o = vec4(1., e0); return; } vec3 p = vp(vU); vec3 a = vp(vU + vec2(uPx.x, 0.)) - p, b = p - vp(vU - vec2(uPx.x, 0.)), c = vp(vU + vec2(0., uPx.y)) - p, e = p - vp(vU - vec2(0., uPx.y)); vec3 dx = abs(a.z) < abs(b.z) ? a : b, dy = abs(c.z) < abs(e.z) ? c : e; vec3 n = normalize(cross(dx, dy));
+  /* 4×4'lük düzende 16 ayrı açı: bulanıklık tam bir düzeni kapladığı için iz kalmaz */
+  ivec2 ip = ivec2(gl_FragCoord.xy) & 3; int bx = ip.x ^ ip.y; float ph = float(((bx & 1) << 3) | ((ip.y & 1) << 2) | (bx & 2) | (ip.y >> 1)) / 16. * 6.283; vec2 rs = vec2(uP[0][0], uP[1][1]) * uR / -p.z * .5; float s = 0.;
   for (int i = 0; i < NS; i++) { float f = (float(i) + .6) / float(NS), an = ph + float(i) * 2.399; vec2 u = vU + vec2(cos(an), sin(an)) * rs * f; vec3 v = vp(u) - p; float l2 = dot(v, v); s += max(dot(v, n) - .02 - .0015 * -p.z, 0.) / (l2 + .02) * smoothstep(uR * uR * 1.4, 0., l2); }
-  float ao = clamp(1. - s * 1.5 / float(NS), 0., 1.); o = vec4(ao * ao, 0., 0., 1.); }`;
-export const BLUR_FS = /* glsl */`precision highp float; uniform sampler2D tA; uniform vec2 uPx; in vec2 vU; out vec4 o; void main(){ float s = 0.; for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) s += texture(tA, vU + (vec2(x, y) * 2. - 1.) * uPx).r; o = vec4(s * .25); }`;
-export const COPY_FS = /* glsl */`precision highp float; uniform sampler2D tA, tAO; uniform float uK; in vec2 vU; out vec4 o; void main(){ vec3 c = texture(tA, vU).rgb;
+  float ao = clamp(1. - s * 1.5 / float(NS), 0., 1.); o = vec4(ao * ao, e0); }`;
+/** 4×4 örnekli, derinliğe bakan bulanıklık: gölgeleme ön plandan arkaya taşmaz */
+export const BLUR_FS = /* glsl */`precision highp float; uniform sampler2D tA; uniform vec2 uPx, uNF; in vec2 vU; out vec4 o; ${PACK} float li(float d){ return uNF.x * uNF.y / (uNF.y - d * (uNF.y - uNF.x)); }
+void main(){ float z = li(up(texture(tA, vU).gba)), s = 0., w = 0.; for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) { vec4 t = texture(tA, vU + vec2(x - 1, y - 1) * uPx); float k = max(1. - abs(li(up(t.gba)) - z) * 2.2, .002); s += t.r * k; w += k; } o = vec4(s / w); }`;
+export const COPY_FS = /* glsl */`precision highp float; uniform sampler2D tA, tAO; uniform float uK; uniform vec2 uPA; in vec2 vU; out vec4 o; void main(){ vec3 c = texture(tA, vU).rgb;
   #ifdef AO
-  float a = mix(1., texture(tAO, vU).r, uK); float l = dot(c, vec3(.3, .59, .11)); a = mix(a, 1., smoothstep(1.2, 3., l)); c *= mix(vec3(a), vec3(1.), vec3(.12, .06, .0) * (1. - a));
+  float a = mix(1., texture(tAO, vU - uPA).r, uK); float l = dot(c, vec3(.3, .59, .11)); a = mix(a, 1., smoothstep(1.2, 3., l)); c *= mix(vec3(a), vec3(1.), vec3(.12, .06, .0) * (1. - a));
   #endif
   o = vec4(min(c, vec3(60.)), 1.); }`;
 /** ışıma piramidi */
