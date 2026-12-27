@@ -6,3 +6,5 @@ android/local.properties
 *.keystore
 *.jks
 dist/
+__pycache__/
+web/app.js

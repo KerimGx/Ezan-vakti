@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+// Oyun dosyaları ../../web klasöründen gelir; önce tools/derle.sh çalıştırılır.
+def anahtar = System.getenv('KT_ANAHTAR')
+android {
+  namespace 'com.gunesyazilim.kultahti'
+  compileSdk 35
+  defaultConfig { applicationId 'com.gunesyazilim.kultahti'; minSdk 24; targetSdk 35; versionCode 1; versionName '0.1.0' }
+  sourceSets { main { assets.srcDirs = [layout.buildDirectory.dir('oyun').get().asFile] } }
+  signingConfigs { if (anahtar) yayin { storeFile file(anahtar); storePassword System.getenv('KT_PAROLA'); keyAlias 'kultahti'; keyPassword System.getenv('KT_PAROLA') } }
+  buildTypes { release { minifyEnabled false; if (anahtar) signingConfig signingConfigs.yayin } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+def oyun = tasks.register('oyunKopyala', Sync) { from '../../web'; into layout.buildDirectory.dir('oyun/www') }
+tasks.named('preBuild') { dependsOn oyun }

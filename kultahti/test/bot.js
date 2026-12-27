@@ -62,4 +62,4 @@ export function campaign(seed, zorluk = 0, maxTry = 60) {
   }
   return { bitti: f === 5, olum: say, dakika: sure.map(s => +(s / 60).toFixed(1)), sev, son: h.level, kat };
 }
-if (process.argv[1]?.endsWith('bot.js')) for (const s of process.argv.slice(2).map(Number)) console.log(s, JSON.stringify(campaign(s)));
+if (process.argv[1]?.endsWith('bot.js')) for (const s of process.argv.slice(2).map(Number)) { const t = Date.now(); console.log(s, JSON.stringify(campaign(s)), ((Date.now() - t) / 1000).toFixed(0) + ' sn'); }

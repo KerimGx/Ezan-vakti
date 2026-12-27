@@ -5,7 +5,7 @@ export const MONSTERS = {
   gulyabani: { ad: 'Gulyabani', gorsel: 'gulyabani', can: 30, hasar: [5, 9], hiz: 2.75, menzil: 1.2, vurus: 0.42, bekle: 0.95, gorus: 9, xp: 17, zirh: 4, boy: 1, yz: 'atilgan' },
   lesYiyen: { ad: 'Leş Yiyen', gorsel: 'gulyabani', renk: [0.65, 1.15, 0.6], can: 46, hasar: [6, 11], element: 'zehir', hiz: 2.3, menzil: 1.25, vurus: 0.5, bekle: 1.2, gorus: 8, xp: 26, zirh: 10, boy: 1.12, yz: 'atilgan' },
   hayalet: { ad: 'Ağlayan', gorsel: 'hayalet', can: 20, hasar: [5, 9], element: 'soguk', hiz: 1.7, menzil: 6.5, vurus: 0.6, bekle: 2.1, gorus: 10, xp: 22, zirh: 0, boy: 1, yz: 'uzak', ucar: true, mermi: { hiz: 6.5, tur: 'soguk' } },
-  karaHayalet: { ad: 'Yas Tutan', gorsel: 'hayalet', renk: [0.85, 0.5, 1.2], can: 34, hasar: [8, 14], element: 'soguk', hiz: 1.8, menzil: 7, vurus: 0.55, bekle: 1.9, gorus: 10, xp: 36, zirh: 0, boy: 1.1, yz: 'cagiran', ucar: true, cagir: 'iskelet', mermi: { hiz: 7.5, tur: 'soguk', adet: 3 } },
+  karaHayalet: { ad: 'Yas Tutan', gorsel: 'hayalet', renk: [0.85, 0.5, 1.2], can: 32, hasar: [6, 10], element: 'soguk', hiz: 1.8, menzil: 7, vurus: 0.55, bekle: 1.9, gorus: 10, xp: 36, zirh: 0, boy: 1.1, yz: 'cagiran', ucar: true, cagir: 'iskelet', mermi: { hiz: 7.5, tur: 'soguk', adet: 3 } },
 };
 export const BOSS = { id: 'kulBeyi', ad: 'Kül Beyi Arhan', unvan: 'Tahtını Yakan', gorsel: 'boss', can: 620, hasar: [13, 24], hiz: 2.0, menzil: 2.1, vurus: 0.7, bekle: 1.4, gorus: 14, xp: 900, zirh: 30, boy: 1,
   evreler: [ { can: 1, hamle: ['savur', 'atil'] }, { can: 0.65, hamle: ['savur', 'atil', 'halka', 'cagir'] }, { can: 0.3, hamle: ['savur', 'atil', 'halka', 'yagmur'], hizla: 1.3 } ] };
@@ -24,7 +24,7 @@ export const FLOORS = [
   { ad: 'Mezarlık Yolu', kind: 'kir', w: 60, h: 60, sev: 1, density: 0.85, tur: [['iskelet', 5], ['gulyabani', 2]] },
   { ad: 'Unutulanlar Mahzeni', kind: 'mezar', w: 64, h: 64, sev: 4, density: 1, tur: [['iskelet', 5], ['gulyabani', 3], ['hayalet', 2]] },
   { ad: 'Kemik Çukuru', kind: 'magara', w: 66, h: 66, sev: 7, density: 1, waypoint: true, tur: [['kizilIskelet', 4], ['gulyabani', 4], ['hayalet', 3]] },
-  { ad: 'Ağıt Koridorları', kind: 'mezar', w: 72, h: 72, sev: 10, density: 1.1, tur: [['kizilIskelet', 4], ['lesYiyen', 3], ['karaHayalet', 2], ['hayalet', 2]] },
+  { ad: 'Ağıt Koridorları', kind: 'mezar', w: 72, h: 72, sev: 10, density: 1.1, tur: [['kizilIskelet', 4], ['lesYiyen', 3], ['karaHayalet', 1.5], ['hayalet', 2.5]] },
   { ad: 'Kül Tahtı', kind: 'mezar', w: 60, h: 60, sev: 13, density: 0.9, arena: 9, tur: [['kizilIskelet', 4], ['lesYiyen', 4], ['karaHayalet', 3]] },
 ];
 export const DIFFICULTY = [

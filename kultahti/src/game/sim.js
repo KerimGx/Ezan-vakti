@@ -215,7 +215,7 @@ export class World {
     if (el && el !== 'fizik') n *= 1 - this.d.direnc / 100; else n *= 1 - armorCut(this.d.zirh, kim?.sev || this.sev);
     if (kim?.huy.includes('vampir')) kim.can = Math.min(kim.canM, kim.can + n * 2.5);
     if (el === 'soguk') p.yavas = 1.6;
-    if (el === 'zehir') p.zehir = { hiz: n * 0.18, kalan: 4 };
+    if (el === 'zehir') p.zehir = { hiz: n * 0.09, kalan: 4 };
     if (n > this.d.can * 0.13 && p.sersemKor <= 0 && p.hal !== 'atil') { p.sersem = 0.24; p.sersemKor = 1.1; this._hal('dur'); }
     this._yarala(n, el);
   }
@@ -302,8 +302,8 @@ export class World {
     const a = this.mon; const p = this.p;
     for (let i = 0; i < a.length; i++) {
       const m = a[i]; if (m.olu || !m.suru.uyan || m.hal === 'sicra') continue;
-      for (let j = i + 1; j < a.length; j++) { const o = a[j]; if (o.olu) continue; const dx = o.x - m.x, dy = o.y - m.y, r = m.yaricap + o.yaricap + 0.06, q = dx * dx + dy * dy; if (q >= r * r || q < 1e-6) continue; const l = Math.sqrt(q), k = (r - l) * 0.25 / l; if (!m.boss) this.g.move(m, -dx * k, -dy * k, 0.26); if (!o.boss) this.g.move(o, dx * k, dy * k, 0.26); }
-      const dx = m.x - p.x, dy = m.y - p.y, l = Math.hypot(dx, dy), r = m.yaricap + 0.3; if (l < r && l > 1e-4 && !m.boss && p.hal !== 'atil') this.g.move(m, dx / l * (r - l) * 0.5, dy / l * (r - l) * 0.5, 0.26);
+      for (let j = i + 1; j < a.length; j++) { const o = a[j]; if (o.olu) continue; const dx = o.x - m.x, dy = o.y - m.y, r = m.yaricap + o.yaricap + 0.24, q = dx * dx + dy * dy; if (q >= r * r || q < 1e-6) continue; const l = Math.sqrt(q), k = (r - l) * 0.42 / l; if (!m.boss) this.g.move(m, -dx * k, -dy * k, 0.26); if (!o.boss) this.g.move(o, dx * k, dy * k, 0.26); }
+      const dx = m.x - p.x, dy = m.y - p.y, l = Math.hypot(dx, dy), r = m.yaricap + 0.42; if (l < r && l > 1e-4 && !m.boss && p.hal !== 'atil') this.g.move(m, dx / l * (r - l) * 0.5, dy / l * (r - l) * 0.5, 0.26);
     }
   }
   _shots(dt) {
