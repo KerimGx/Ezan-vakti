@@ -1,16 +1,18 @@
 /** Gökyüzü: gece–gündüz döngüsü, yağmur, kar, kum fırtınası, şimşek, kuş sürüleri. Yalnız görüntüdür, oyunun hesabına karışmaz. */
 import * as T from 'three';
-import type { View } from './view'; import { RAIN_FS, RAIN_VS } from './shaders';  import { snd } from '../audio/audio';
+import type { View } from './view'; import type { Stage } from './stage'; import { RAIN_FS, RAIN_VS } from './shaders';  import { snd } from '../audio/audio';
 /** bir tam günün süresi (sn) */ export const DAY = 460;
 type K = [number, number[], number[], number];
 /** an, güneş çarpanı, gök çarpanı, gece payı */
 const KEY: K[] = [
   [0, [.86, .56, .34], [.8, .74, .84], .25], [.09, [1, .86, .7], [.94, .94, 1], 0], [.22, [1, 1, 1], [1, 1, 1], 0], [.47, [1, 1, 1], [1, 1, 1], 0], [.6, [1.06, .8, .52], [.92, .87, .92], 0], [.68, [.92, .42, .18], [.74, .6, .78], .3],
-  [.715, [.1, .08, .1], [.42, .42, .66], .75], [.77, [.17, .27, .52], [.27, .36, .62], 1], [.91, [.17, .27, .52], [.27, .36, .62], 1], [.955, [.1, .1, .15], [.42, .44, .68], .8], [1, [.86, .56, .34], [.8, .74, .84], .25]];
+  [.715, [.08, .1, .16], [.32, .4, .66], .75], [.77, [.12, .26, .5], [.14, .27, .5], 1], [.91, [.12, .26, .5], [.14, .27, .5], 1], [.955, [.08, .11, .18], [.32, .42, .68], .8], [1, [.86, .56, .34], [.8, .74, .84], .25]];
 const mix = (a: number, b: number, k: number) => a + (b - a) * k, ss = (a: number, b: number, x: number) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const FALL: Record<string, string[]> = { anadolu: ['yagmur'], uzakdogu: ['yagmur', 'yagmur', 'kar'], bozkir: ['yagmur', 'kar'], kuzey: ['kar'], col: ['kum'], hint: ['yagmur', 'yagmur', 'kum'] };
 /** iklimin renk düzeni: sıcaklık, karşıtlık, canlılık */
 const GRADE: Record<string, [number, number, number]> = { anadolu: [.35, .02, .07], uzakdogu: [.1, .02, .1], bozkir: [.55, .05, .04], kuzey: [-.45, .05, -.02], col: [.75, .05, .02], hint: [.65, .04, .11] };
+/** gökyüzü döngüsü kapalıyken gündüz renk düzeni */
+export const grade = (s: Stage, id: string) => { if (!s.post) return; const c = s.post.M.comp.uniforms; c.uGr.value.set(...(GRADE[id] ?? GRADE.anadolu), 0); c.uVig.value = 1; c.uBl.value = .42; c.uSh.value = s.q.hq ? .16 : 0; };
 const SLOT = 85; const hash = (a: number, b: number) => { let h = Math.imul(a ^ 0x9e37, 0x85ebca6b) ^ Math.imul(b + 7, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 13; return h >>> 0; };
 export class Sky {
   mesh: T.Mesh; mat: T.RawShaderMaterial; geo: T.InstancedBufferGeometry; wet = 0; snow = 0; flash = 0; nextF = 0; fl = 0; amb = ''; bird = 20; base = 0; night = 0; kind = ''; cov = 0; sun0: T.Vector3; n: number;
@@ -30,7 +32,7 @@ export class Sky {
     // güneş doğudan batıya, sonra ay
     const day = p < .715 || p >= .955, u = p >= .955 ? 0 : p / .715, az = day ? mix(3.75, 1.4, u) : 2.3, el = day ? .56 + Math.sin(u * Math.PI) * .46 : .92; s.sun.set(Math.cos(az) * Math.cos(el), Math.sin(el), Math.sin(az) * Math.cos(el));
     if (s.post) { // renk düzeni: iklim, altın saat, hava ve gece
-      const c = s.post.M.comp.uniforms, G = GRADE[B.id] ?? GRADE.anadolu, gold = Math.max(ss(.52, .66, p) * (1 - ss(.68, .72, p)), ss(.955, 1, p), 1 - ss(.0, .1, p)), wet = Math.max(rain, kar * .7), H = c.uGr.value as T.Vector4; H.set((G[0] * (1 - wet) - wet * .5) * (1 - nt) + gold * .9 - nt * .5, G[1] + gold * .05 + nt * .06 - wet * .04, G[2] + gold * .07 - wet * .12 - nt * .03 + kum * -.05, nt * .7); c.uVig.value = 1 + nt * .45 + wet * .2 + gold * .15; c.uBl.value = .42 + nt * .16 + gold * .08 + wet * .05; c.uSh.value = s.q.hq && s.eco < 2 ? .16 : 0;
+      const c = s.post.M.comp.uniforms, G = GRADE[B.id] ?? GRADE.anadolu, gold = Math.max(ss(.52, .66, p) * (1 - ss(.68, .72, p)), ss(.955, 1, p), 1 - ss(.0, .1, p)), wet = Math.max(rain, kar * .7), H = c.uGr.value as T.Vector4; H.set((G[0] * (1 - wet) - wet * .5) * (1 - nt) + gold * .9 - nt * .5, G[1] + gold * .05 + nt * .06 - wet * .04, G[2] + gold * .07 - wet * .12 - nt * .03 + kum * -.05, nt * .7); c.uVig.value = 1 + nt * .45 + wet * .2 + gold * .15; c.uBl.value = .42 + nt * .16 + gold * .08 + wet * .05; c.uSh.value = s.q.hq && s.eco < 2 ? .16 - .11 * nt : 0;
     }
     // ıslaklık ve kar birikimi
     this.wet += ((rain > .1 ? 1 : 0) - this.wet) * (1 - Math.exp(-dt / (rain > .1 ? 9 : 26))); this.snow += ((kar > .1 ? .35 + kar * .65 : 0) - this.snow) * (1 - Math.exp(-dt / (kar > .1 ? 22 : 34))); U.uWx.value.set(this.wet, this.snow < .01 ? 0 : this.snow, nt, 0); const H = U.uHaze.value; H.w = .0085 * rain + .0075 * kar + .017 * kum; if (H.w) { const m = .45; H.set(sky.x * m + sun.x * .06 + kum * .34 * (1 - nt * .8), sky.y * m + sun.y * .06 + kum * .22 * (1 - nt * .8), sky.z * m + sun.z * .06, H.w); }
@@ -43,5 +45,5 @@ export class Sky {
     this.bird -= dt; if (this.bird < 0) { this.bird = 28 + Math.random() * 40; if (nt < .3 && W < .3) F.birds(s.target.x, s.target.y + 7.5, s.target.z, s.dist * 1.25); }
     const am = rain > .25 ? 'rain' : kum > .25 || kar > .25 || B.id === 'kuzey' || B.id === 'col' ? 'cold' : nt > .6 ? 'night' : B.id === 'bozkir' ? 'cold' : 'birds'; if (am !== this.amb) { this.amb = am; snd.amb(am); }
   }
-  dispose() { const s = this.v.s; s.scene.remove(this.mesh); this.geo.dispose(); this.mat.dispose(); s.sun.copy(this.sun0); s.U.uWx.value.set(0, 0, 0, 0); s.U.uHaze.value.w = 0; }
+  dispose() { const s = this.v.s; s.scene.remove(this.mesh); this.geo.dispose(); this.mat.dispose(); s.sun.copy(this.sun0); s.U.uWx.value.set(0, 0, 0, 0); s.U.uHaze.value.w = 0; grade(s, this.v.g.map.biome.id); }
 }

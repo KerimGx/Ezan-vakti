@@ -8,7 +8,7 @@ def house(m, c, v=0):
     elif c == 'gok':
         if v == 0: k.yurt(m, 1.05, 0, -.05); m.logs(-1.15, 1., 2, .5, .06, .4); m.barrel(1.1, .95, r=.1, h=.24)
         else: k.yurt(m, .85, -.35, -.3); k.yurt(m, .62, .75, .55, blue=True, door=.5); m.logs(-1., 1., 2, .5, .06, -.3)
-    elif c == 'vik': k.hall(m, 2.3 if v == 0 else 1.7, .85, 1.6 if v == 0 else 2.1, .95, 0, 0, mat=K.TURF if v == 0 else None, tint=1.05); m.logs(-.9, 1.12, 2, .6, .07); m.barrel(1.1, 1.1)
+    elif c == 'vik': k.hall(m, 2.3 if v == 0 else 1.7, .85, 1.6 if v == 0 else 2.1, .95, 0, 0, mat=K.TURF if v == 0 else None, tint=(.74, .74, .62) if v == 0 else 1.05); m.logs(-.9, 1.12, 2, .6, .07); m.barrel(1.1, 1.1)
     elif c == 'biz': k.hall(m, 2.1, 1.15, 1.6, .45, 0, -.1, door=-.4) if v == 0 else (k.hall(m, 1.5, 1.5, 1.5, .4, -.3, -.3, door=0), k.hall(m, .9, .8, 1.2, .3, .85, .2, door=None)); m.lathe_ = 0; amph(m, .95, 1.05); amph(m, 1.15, .95, .85)
     elif c == 'ing': k.hall(m, 1.8, 1.5, 1.5, .95, 0, 0, door=-.35, upper=True) if v == 0 else thatch(k).hall(m, 1.5, 1.5, 1.7, 1.05, 0, -.15, door=0, upper=True); m.hay(-1.1, .95, w=.36, ry=.3); m.barrel(1.1, .9)
     elif c == 'jap': k.hall(m, 1.9, .85, 1.5, .75, 0, 0, door=-.32) if v == 0 else k.hall(m, 1.5, .85, 1.8, .75, 0, 0, door=0); bonsai(m, 1.2, 1.2); k.lantern(m, -1.2, 1.2, k=.8)

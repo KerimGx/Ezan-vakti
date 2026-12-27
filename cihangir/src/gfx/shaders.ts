@@ -23,7 +23,7 @@ export const COMMON = /* glsl */`
 precision highp float; precision highp int; precision highp sampler2DArray; precision highp sampler2DShadow;
 uniform vec3 uSunDir, uSunCol, uSky, uGround, uFogCol; uniform highp sampler2DShadow uShadow; uniform mat4 uShadowM; uniform sampler2D uFow, uNoise, uLit; uniform float uMap, uTime, uShadowTexel, uFowOn; uniform vec4 uHaze, uWx, uLitO; /* uWx: ıslaklık, kar örtüsü, gece; uLitO: ışık haritasının köşesi, ölçeği, gücü */
 ${TONE}
-vec3 haze(vec3 c, float d){ if (uWx.z > 0.) { float l = dot(c, vec3(.3, .59, .11)); c = mix(c, l * vec3(.62, .86, 1.5), uWx.z * .6 * smoothstep(.75, .12, l)); } float k = d * uHaze.w; return mix(c, uHaze.rgb, 1. - exp(-k * k)); }
+vec3 haze(vec3 c, float d){ if (uWx.z > 0.) { float l = dot(c, vec3(.3, .59, .11)); c = mix(c, l * vec3(.42, .86, 1.62), uWx.z * .74 * smoothstep(.5, .06, l)); } float k = d * uHaze.w; return mix(c, uHaze.rgb, 1. - exp(-k * k)); }
 float shadowAt(vec3 wp, float nl){
   vec4 s = uShadowM * vec4(wp, 1.); vec3 p = s.xyz * .5 + .5; if (p.x < 0. || p.x > 1. || p.y < 0. || p.y > 1. || p.z > 1.) return 1.;
   float b = mix(.0022, .0007, nl); p.z -= b; float t = uShadowTexel;
@@ -154,6 +154,15 @@ void main(){
   { vec2 dn = texture(uNoise, vU * 5.3 + .17).rg - .5; float m = texture(uNoise, vW.xz * .9 + vW.y * .7).r; alb *= 1. + (dn.x + dn.y) * .22 + (m - .5) * .14; rough = clamp(rough + (m - .5) * .16, .08, 1.); }
   #endif
   #endif
+  #ifdef NOAO
+  /* ortam gölgelemesi olmayan düzeylerde bitkiler solmasın */
+  #ifdef THIN
+  alb *= mix(vec3(1.), vec3(.74, .68, .52), .7 + .3 * clamp(1.4 - vH * 2.2, 0., 1.));
+  #endif
+  #ifdef CARD
+  if (card) alb *= .88;
+  #endif
+  #endif
   float up = clamp(N0.y, 0., 1.);
   if (uWx.y > 0.) { float sn = uWx.y * smoothstep(.35, .8, up + (texture(uNoise, vW.xz * .45).r - .5) * .5) * step(vF.y, .5);
   #ifdef SKIN
@@ -174,7 +183,11 @@ void main(){
   bool skin = L == 18.; float nl = leaf > 0. ? clamp(nl0 * .62 + .38, 0., 1.) : skin ? clamp(nl0 * .75 + .25, 0., 1.) : max(nl0, 0.);
   float sh = nl > 0. ? shadowAt(vW + N0 * .03 + uSunDir * lk * .12, nl) : 0.; sh *= cloud(vW.xz); float ao = vC.a; ao = mix(.2, 1., ao);
   float mt = L == 14. || L == 15. ? 1. : L == 28. ? .85 : L == 29. ? .4 : 0.; vec3 H = normalize(V + uSunDir); float nh = max(dot(N, H), 0.), lh = max(dot(uSunDir, H), 0.), nv = max(dot(N, V), 0.);
-  vec3 amb = mix(uGround, uSky, N.y * .5 + .5) * ao; amb += uSunCol * .05 * ao * max(0., .4 - N.y) * sh; vec3 sun = uSunCol * sh; vec3 R = reflect(-V, N); float ro = mix(rough, min(rough, .42), mt);
+  vec3 amb = mix(uGround, uSky, N.y * .5 + .5) * ao; amb += uSunCol * .05 * ao * max(0., .4 - N.y) * sh;
+  #ifdef SKIN
+  amb += vec3(.2, .18, .16) * uWx.z * ao; /* gece birlikler seçilsin */
+  #endif
+  vec3 sun = uSunCol * sh; vec3 R = reflect(-V, N); float ro = mix(rough, min(rough, .42), mt);
   vec3 F0 = mix(vec3(.04), alb, mt), F = F0 + (max(vec3(1. - ro), F0) - F0) * pow(1. - nv, 5.); vec3 dif = alb * (amb + sun * nl * mix(.75, 1., ao)); vec3 c = dif * (1. - mt * .92);
   if (skin) c += alb * vec3(.55, .18, .1) * sun * smoothstep(.0, .3, nl) * smoothstep(.75, .3, nl) * .5;
   float sp = min(ggx(nh, lh, max(nl0, 0.), ro), 24.); c += sun * F0 * sp * (1. - lk * .7) * step(0., nl0); vec3 env = envc(R, ro, sh * .35) * ao * ao; c += env * F * mix(.55 * (1. - rough * .75), 1.05, mt) * (1. - lk);
