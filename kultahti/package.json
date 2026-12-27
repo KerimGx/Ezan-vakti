@@ -1,1 +1,1 @@
-{"name":"kultahti","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node --test"},"devDependencies":{"esbuild":"^0.25.12"}}
+{"name":"kultahti","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node --test test/*.test.js"},"devDependencies":{"esbuild":"^0.25.12"}}

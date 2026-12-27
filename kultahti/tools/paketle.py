@@ -91,9 +91,18 @@ def dokular():
     if not (z.exists() and d.exists()): return
     Z = dikissiz(duzle(np.array(Image.open(z).convert('RGB')))); D = dikissiz(duzle(np.array(Image.open(d).convert('RGB')), 0.8, 1.35))
     toprak = ART / 'doku' / 'toprak.png'
-    T = dikissiz(duzle(np.array(Image.open(toprak).convert('RGB')))) if toprak.exists() else Z
+    # Toprak: çerçevesiz orta kısım döşenir; taşların yer yer göründüğü döngüsel bir lekeyle karıştırılır.
+    kir = mag = Z
+    if toprak.exists():
+        t = dikissiz(np.array(Image.open(toprak).convert('RGB'))[48:208, 48:208], 32); h, w = Z.shape[:2]; y, x = np.mgrid[0:h, 0:w]; t = t[y % t.shape[0], x % t.shape[1]]
+        r = np.random.default_rng(8); g = np.zeros((h, w))
+        for f in range(1, 13):
+            for _ in range(4): p, q = r.integers(-f, f + 1, 2); g += np.sin(2 * np.pi * (p * x / w + q * y / h) + r.uniform(0, 6.3)) / f ** 0.8
+        g = (g - g.mean()) / g.std() + r.normal(0, 0.16, (h, w)); gri = Z.mean(2) / Z.mean()
+        def kar(esik): m = np.clip((g - esik) * 2.2 + 0.5, 0, 1)[..., None]; return Z * (1 - m) + np.clip(t * 1.25 * (0.72 + 0.28 * gri[..., None]) + r.normal(0, 5, (h, w, 1)), 0, 255) * m
+        kir, mag = kar(-0.35), kar(-0.8)
     px = Z.shape[0] / 4
-    for ad, tex, c in (('mezar', Z, (1, 1, 1)), ('magara', T, (1.0, 0.86, 0.76)), ('kir', T, (0.8, 0.95, 0.74))):
+    for ad, tex, c in (('mezar', Z, (1, 1, 1)), ('magara', mag, (1.0, 0.86, 0.76)), ('kir', kir, (0.86, 0.98, 0.78))):
         sheet = np.concatenate([elmas(tex, i % 4, i // 4, px, c) for i in range(16)]); q = np.array(palet(Image.fromarray(sheet, 'RGBA'), 30)).reshape(16, HH * 2, HW * 2, 4)
         for i in range(16): add(f'z/{ad}/{i % 4}{i // 4}', Image.fromarray(q[i], 'RGBA'), HW, 0)
         sheet = np.concatenate([blok(tex, D, i, c) for i in range(4)]); q = np.array(palet(Image.fromarray(sheet, 'RGBA'), 34)).reshape(4, HH * 2 + WALL, HW * 2, 4)

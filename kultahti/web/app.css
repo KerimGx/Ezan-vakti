@@ -47,7 +47,7 @@ h1,h2,h3{font-family:M,serif;font-weight:400;color:var(--al)}
 #duyuru{position:fixed;left:0;right:0;top:13%;text-align:center;pointer-events:none;font:400 1.35rem M;color:var(--al);text-shadow:0 2px 6px #000,0 0 20px #000;opacity:0;transition:opacity .5s}#duyuru.a{opacity:1;transition:opacity .1s}#duyuru small{display:block;font:500 .85rem A;color:var(--kem)}
 #perde{position:fixed;inset:0;background:#050406;opacity:0;pointer-events:none;transition:opacity .25s}#perde.a{opacity:1}
 /* Paneller */
-#panel{position:fixed;inset:0;background:#050406b8;padding:calc(.5rem + env(safe-area-inset-top)) calc(.8rem + env(safe-area-inset-right)) .5rem calc(.8rem + env(safe-area-inset-left));display:flex;justify-content:center;gap:.7rem}
+#panel{position:fixed;inset:0;z-index:5;background:#050406b8;padding:calc(.5rem + env(safe-area-inset-top)) calc(.8rem + env(safe-area-inset-right)) .5rem calc(.8rem + env(safe-area-inset-left));display:flex;justify-content:center;gap:.7rem}
 #panel>.kutu{height:100%;padding:.6rem .8rem;position:relative;display:flex;flex-direction:column;min-width:0}
 #panel h2{font-size:1.02rem;margin-bottom:.35rem}.x{position:absolute!important;right:.4rem;top:.3rem;width:2.1rem;height:2.1rem;font-size:1.3rem;color:var(--al);z-index:3}
 .kay{overflow-y:auto;touch-action:pan-y;flex:1;min-height:0}.kay *{touch-action:pan-y}
@@ -64,3 +64,5 @@ h1,h2,h3{font-family:M,serif;font-weight:400;color:var(--al)}
 #ana{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.7rem;background:radial-gradient(ellipse at 50% 60%,#05040640,#050406d8 78%);text-align:center}
 #ana h1{font-size:4rem;line-height:1;background:linear-gradient(#ffe9b0,#c98a3a 45%,#7a2a12 80%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #1a0a04) drop-shadow(0 0 22px #e0601a88)}
 #ana p{color:var(--sol);font-size:.9rem}#ana .dg{min-width:14rem;padding:.65rem 1rem;font-size:1rem}
+#ders{position:absolute;left:50%;bottom:6.2rem;transform:translateX(-50%);max-width:24rem;padding:.35rem .8rem;background:#0b090cd0;box-shadow:0 0 0 1px var(--al2);color:#ffe2a0;font-size:.85rem;text-align:center;animation:nab 1.6s ease-in-out infinite alternate}@keyframes nab{to{box-shadow:0 0 0 1px var(--al),0 0 14px #c9a35a55}}
+#etk:not([hidden])~#ders{display:none}

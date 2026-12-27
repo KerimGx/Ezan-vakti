@@ -44,7 +44,7 @@ export class Sahne {
   lekele(x, y, r) { this.leke.push({ x, y, r, k: (Math.random() * 4) | 0, a: 0.85 }); if (this.leke.length > 160) this.leke.shift(); }
   anim(ad, a, yon, t, dongu, fps) {
     const K = this.gl.meta.karakter[ad]; if (!K) return null; let [y, ters] = yon8(yon); const A = K.anim[a]; let k = null;
-    if (A) { k = A[y] ? y : YEDEK[y].find(q => A[q]); if (k) { const n = A[k], i = dongu ? Math.floor(t * fps) % n : Math.min(n - 1, Math.floor(t * n)); return [this.gl.kare[`${ad}/${a}/${k}/${i}`], ters, true]; } }
+    if (A) { k = A[y] ? y : YEDEK[y].find(q => A[q]) || Object.keys(A)[0]; if (k) { const n = A[k], i = dongu ? Math.floor(t * fps) % n : Math.min(n - 1, Math.floor(t * n)); return [this.gl.kare[`${ad}/${a}/${k}/${i}`], ters, true]; } }
     return [this.gl.kare[`${ad}/dur/${y}/0`], ters, false];
   }
   ciz(dt, an) {

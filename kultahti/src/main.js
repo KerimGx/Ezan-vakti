@@ -10,6 +10,8 @@ import { seedIds } from './game/loot.js';
 import { FLOORS, DIFFICULTY } from './data/monsters.js';
 const KAYIT = 'kultahti-1', $ = s => document.querySelector(s), bekle = ms => new Promise(r => setTimeout(r, ms));
 
+const HASIM = ['“Altının ağır geldi. Gel, canını da taşıyayım.”', '“Yine mi sen? Adımı sen koydun, unutma.”', '“Seni gömmekten yoruldum.”', '“Artık benden bile çok korkuyorlar. Sayende.”'];
+const KATSOZ = ['Toprak kabarmış. Çıkmak isteyen çok.', 'Adları kazınmış, sonra yine kazınmış.', 'Buraya gömmediler. Buraya döktüler.', 'Duvarlar ağlamıyor. İçindekiler ağlıyor.', 'Taht hâlâ sıcak.'];
 class Oyun {
   async baslat() {
     this.ses = new Ses(); this.gl = new GL($('#cv')); const [meta, img] = await Promise.all([fetch('atlas.json').then(r => r.json()), resim('atlas.png')]); this.atlasImg = img; this.gl.atlas(img, meta); this.sahne = new Sahne(this.gl);
@@ -30,7 +32,7 @@ class Oyun {
   uyar(s) { this.ui.duyur('', s, 1400); }
   async gecis(f) { if (this._gec) return; this._gec = true; $('#perde').classList.add('a'); await bekle(260); f(); $('#perde').classList.remove('a'); this._gec = false; }
   kampa(portalli = false) { return this.gecis(() => { if (!portalli) this.askida = null; const w = new World({ hero: this.h, floor: -1, seed: 3 }); if (this.askida) { w.map.npc.push({ x: 12, y: 18, k: 'portal', ad: `Portal: ${this.askida.f.ad}` }); w.g.block[w.g.i(12, 18)] = 1; w.hucre = -1; w._sight(); } this.h.can = w.d.can; this.h.mana = w.d.mana; this.dunya(w); this.ui.duyur('Son Ocak Kampı'); this.kaydet(); }); }
-  kataGit(i) { return this.gecis(() => { this.askida = null; const w = new World({ hero: this.h, floor: i, seed: (Math.random() * 1e9) | 0 }); this.dunya(w); this.ui.duyur(w.f.ad, `Canavar seviyesi ${w.sev}`); this.kaydet(); }); }
+  kataGit(i) { return this.gecis(() => { this.askida = null; const w = new World({ hero: this.h, floor: i, seed: (Math.random() * 1e9) | 0 }); this.dunya(w); this.ui.duyur(w.f.ad, w.hasim ? `Can düşmanın burada: ${w.hasim.ad}` : KATSOZ[i], 3600); this.kaydet(); }); }
   portal() { this.askida = this.w; this.ses.cal('sunak'); this.kampa(true); }
   portaldan() { const w = this.askida; this.askida = null; return this.gecis(() => { w.h = this.h; w.tazele(); this.dunya(w); this.ui.duyur(w.f.ad); }); }
   ac(i) { const h = this.h; h.katlar[h.zorluk] = Math.max(h.katlar[h.zorluk] || 0, i); }
@@ -46,7 +48,7 @@ class Oyun {
       else if (t === 'seviye') { S.cal('seviye'); this.ui.duyur(`Seviye ${e.n}`, 'Yeni özellik ve yetenek puanı'); this.kaydet(); } else if (t === 'patla' || t === 'evre' || t === 'bossSavur') S.cal('patla'); else if (t === 'halka' || t === 'buyu' || t === 'isinla') S.cal('buyu'); else if (t === 'cagir') S.cal('nara'); else if (['nara', 'atilim', 'sandik', 'sunak'].includes(t)) S.cal(t); else if (t === 'kasirga') S.cal('savur'); else if (t === 'uyandi' || t === 'sicra') S.cal('homur');
       else if (t === 'dustu') { if (e.it.nadir === 'nadir' || e.it.nadir === 'essiz') S.cal('nadir'); } else if (t === 'aldi') S.cal('kusan'); else if (t === 'cantaDolu') this.uyar('Çantan dolu'); else if (t === 'manaYok') this.uyar('Mana yetersiz'); else if (t === 'bossBasladi') { S.cal('boss'); this.ui.duyur(e.m.ad, e.m.def.unvan, 3000); }
       else if (t === 'zafer') { const h = this.h; S.cal('seviye'); if (h.zorluk < DIFFICULTY.length - 1 && h.acikZorluk <= h.zorluk) { h.acikZorluk = h.zorluk + 1; this.ui.duyur('Kül Beyi düştü', `${DIFFICULTY[h.acikZorluk].ad} zorluğu açıldı`, 5000); } else this.ui.duyur('Kül Beyi düştü', '', 4000); this.kaydet(); } else if (t === 'olum') { S.cal('olum'); v(200); this.kaydet(); setTimeout(() => { if (this.w === w && w.p.olu) this.ui.ac('olum'); }, 1700); }
-      if (t === 'sunak') this.uyar(e.ad); }
+      if (t === 'sunak') this.uyar(e.ad); else if (t === 'hasim') this.hasimSoz = e.yine ? `${e.ad} seni yine öldürdü ve güçlendi.` : `Seni öldüren artık bir ad taşıyor: ${e.ad}. Altınını aldı, aynı katta bekliyor.`; else if (t === 'hasimGordu') { S.cal('nara'); this.ui.duyur(e.ad, HASIM[(e.kez - 1) % HASIM.length], 3200); } else if (t === 'oc') { S.cal('seviye'); this.ui.duyur('Öcünü aldın', `${e.ad} düştü`, 3200); } }
     w.olay.length = 0;
   }
   kare(t) {

@@ -25,7 +25,7 @@ export class Arayuz {
       <div class="kure" id="kc"><i></i><b></b></div><div class="kure m" id="km"><i></i><b></b></div>
       <button class="iks" id="ic" style="left:50%;margin-left:-15rem"></button><button class="iks" id="im" style="left:50%;margin-left:12.300rem"></button>
       <div id="orta"><div id="ortayazi"></div><div id="xp"><i></i></div></div>
-      <button id="etk" class="dg" hidden></button>
+      <button id="etk" class="dg" hidden></button><div id="ders" hidden></div>
       <button class="yuv" id="bv">${simge('vur')}</button>${[0, 1, 2, 3].map(i => `<button class="yuv yet" id="y${i}"></button>`).join('')}
       <button class="yuv men" id="mc">${simge('canta')}</button><button class="yuv men" id="my">${simge('yetenek')}<u hidden></u></button><button class="yuv men" id="mk">${simge('kisi')}<u hidden></u></button><button class="yuv men" id="mm">${simge('menu')}</button><div id="cubuk" hidden><i></i></div>`;
     const tik = (id, f) => $(id).addEventListener('click', () => { this.o.ses.cal('tik'); f(); });
@@ -47,12 +47,18 @@ export class Arayuz {
     for (let i = 0; i < 4; i++) { const id = h.bar[i]; if (!id) continue; const s = SKILLS[id], l = h.skills[id] || 0, o = Math.max(0, (p.bekleme[id] || 0) / (s.bekleme || 1)); this.yaz('b' + i, Math.round(o * 30), v => $(`#y${i} em`).style.setProperty('--d', v / 30 * 100 + '%')); this.yaz('m' + i, !l || h.mana < s.mana(l), v => $('#y' + i).classList.toggle('yok', v)); }
     const y = p.olu ? null : w.yakin(); this.yaz('yakin', y ? y.ad + (y.o.esya?.id || '') : '', v => { const b = $('#etk'); b.hidden = !v; if (v) { b.textContent = y.tip === 'esya' ? 'Al: ' + y.ad : y.ad; b.style.color = y.tip === 'esya' ? RARITY[y.o.esya.nadir].renk : ''; } });
     let m = w.boss && w.boss.suru.uyan && !w.boss.olu ? w.boss : null; if (!m) { let b = 7; for (const q of w.mon) if (!q.olu && q.suru.uyan) { const u = Math.hypot(q.x - p.x, q.y - p.y) - (q.rank === 'essiz' ? 4 : 0) - (q === p.hedef ? 3 : 0); if (u < b) { b = u; m = q; } } }
-    this.yaz('dus', m ? m.ad + m.sev + m.rank : '', v => { $('#dusman').hidden = !v; if (v) { $('#dusman b').textContent = m.ad; $('#dusman b').style.color = m.boss ? '#ff9a4a' : m.rank === 'essiz' ? '#e8b860' : m.rank === 'sampiyon' ? '#8fa6ff' : ''; $('#dusman small').textContent = m.boss ? m.def.unvan : m.huy.length ? m.huy.map(t => TRAITS[t].ad).join(' · ') : m.rank === 'sampiyon' ? 'Şampiyon' : ''; } });
+    this.yaz('dus', m ? m.ad + m.sev + m.rank : '', v => { $('#dusman').hidden = !v; if (v) { $('#dusman b').textContent = m.ad; $('#dusman b').style.color = m.boss ? '#ff9a4a' : m.hasim ? '#ff5a4a' : m.rank === 'essiz' ? '#e8b860' : m.rank === 'sampiyon' ? '#8fa6ff' : ''; $('#dusman small').textContent = m.boss ? m.def.unvan : m.hasim ? 'Can Düşmanın · ' + m.huy.map(t => TRAITS[t].ad).join(' · ') : m.huy.length ? m.huy.map(t => TRAITS[t].ad).join(' · ') : m.rank === 'sampiyon' ? 'Şampiyon' : ''; } });
     if (m) this.yaz('dcan', Math.round(m.can / m.canM * 200) + m.ad, () => $('#dusman i').style.transform = `scaleX(${Math.max(0, m.can / m.canM)})`);
     this.yaz('etkiler', h.etkiler.map(e => e.ad + ' ' + Math.ceil(e.kalan)).join('\n') + (p.zehir ? '\nZehirli' : ''), v => { $('#etkiler').innerText = v; });
     this.yaz('kat', w.kat, () => { $('#kat').textContent = w.kat < 0 ? 'Son Ocak Kampı' : `${w.f.ad}${h.zorluk ? ' · ' + DIFFICULTY[h.zorluk].ad : ''}`; });
+    this._ders(w);
     if (!(this._ht > performance.now())) { this._ht = performance.now() + 160; this._harita(w); }
     this._etiket(w);
+  }
+  // İlk oyunda sırayla gösterilen ipuçları; koşul sağlanınca sonrakine geçer.
+  _ders(w) {
+    const h = w.h, p = w.p, D = [['Sol yarıya dokunup sürükle: yürü', () => (this._yol = (this._yol || 0) + (p.hal === 'yuru' ? 1 : 0)) > 40], ['Yıldıza dokun ve ilk yetenek puanını harca', () => Object.keys(h.skills).length > 0], ['Kuzeydeki demir kapıya git, Mezarlığa gir', () => w.kat >= 0], ['Balta düğmesini basılı tut: saldır. Çevresindekiler yeteneklerin', () => h.xp > 0 || h.level > 1], ['Canın azalınca kırmızı iksire dokun. Yeteneği sürükleyerek nişan alabilirsin', () => h.level > 1]];
+    h.ders ??= h.level > 1 ? D.length : 0; if (h.ders < D.length && D[h.ders][1]()) { h.ders++; this.o.ses.cal('kusan'); } this.yaz('ders', h.ders, v => { const e = $('#ders'); e.hidden = v >= D.length; if (v < D.length) e.textContent = D[v][0]; });
   }
   _harita(w) {
     const c = this.hc, g = w.g, p = w.p; c.clearRect(0, 0, 136, 102); const q = 2, X = (x, y) => [68 + (x - y - p.x + p.y) * q, 51 + (x + y - p.x - p.y) * q / 2], R = 38;
@@ -119,7 +125,7 @@ export class Arayuz {
     const o = this.o, k = this.kutu(P, '<h2>Duraklatıldı</h2>', 'width:18rem;height:auto;align-self:center;gap:.5rem'); this.dugme(k, 'Devam et', () => this.kapat());
     if (o.w.kat >= 0) this.dugme(k, 'Kamp portalı aç', () => { this.kapat(); o.portal(); }, '', !!o.w.boss?.suru.uyan && !o.w.boss.olu); this.dugme(k, `Ses: ${o.ses.acik ? 'açık' : 'kapalı'}`, () => { o.ses.degistir(); this.ciz(); }); this.dugme(k, 'Kaydet ve ana menüye dön', () => { this.kapat(); o.anaMenu(); });
   }
-  p_olum(P) { const o = this.o, k = this.kutu(P, `<h2 style="color:var(--kan);font-size:1.700rem">Öldün</h2><p>Altınının %15'ini ve deneyiminin %10'unu yitirdin.</p>`, 'width:20rem;height:auto;align-self:center;gap:.7rem;text-align:center'); this.dugme(k, 'Kampta uyan', () => { this.panel = null; o.panelAcik = false; $('#panel').hidden = true; o.kampa(); }); }
+  p_olum(P) { const o = this.o, k = this.kutu(P, `<h2 style="color:var(--kan);font-size:1.700rem">Öldün</h2><p>Altınının %15'ini ve deneyiminin %10'unu yitirdin.</p>${o.hasimSoz ? `<p style="color:#e8b860">${esc(o.hasimSoz)}</p>` : ''}`, 'width:20rem;height:auto;align-self:center;gap:.7rem;text-align:center'); this.dugme(k, 'Kampta uyan', () => { o.hasimSoz = null; this.panel = null; o.panelAcik = false; $('#panel').hidden = true; o.kampa(); }); }
   p_gecit(P) {
     const o = this.o, h = o.h, k = this.kutu(P, '<h2>Geçit</h2>', 'width:24rem'), z = document.createElement('div'); z.className = 'sat'; k.append(z);
     DIFFICULTY.forEach((D, i) => this.dugme(z, D.ad, () => { h.zorluk = i; h.acikKat = i < h.acikZorluk ? FLOORS.length - 1 : (h.katlar?.[i] ?? 0); this.ciz(); }, i === h.zorluk ? 'kir' : '', i > h.acikZorluk)); const l = document.createElement('div'); l.className = 'kay sat'; l.style.alignContent = 'start'; k.append(l);

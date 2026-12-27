@@ -50,6 +50,13 @@ export class World {
     this.map = generate({ ...f, seed: hashSeed(seed, f.ad, this.zor.ad), props: PROPS[f.kind] });
     this.map.npc = []; this.g = this.map.grid;
     for (const p of this.map.packs) this._pack(p);
+    const H = this.h.hasim;
+    if (H && H.kat === this.kat && H.zorluk === this.h.zorluk && this.map.packs.length) {
+      // Can düşmanı: kahramanı öldüren canavar, yolun ortasındaki sürünün başına geçer.
+      const p = [...this.map.packs].sort((a, b) => Math.abs(a.depth - 0.5) - Math.abs(b.depth - 0.5))[0], m = this._spawn(MONSTERS[H.tur], p.x + 0.5, p.y + 0.5, { rank: 'essiz', tur: H.tur, suru: { uyan: false } });
+      const huy = [...new Set([...m.huy, ...this.rng.shuffle(Object.keys(TRAITS))])].slice(0, Math.min(4, 1 + H.kez));
+      if (huy.includes('hizli') && !m.huy.includes('hizli')) m.hiz *= 1.2; m.huy = huy; m.ad = H.ad; m.hasim = true; m.canM = m.can = Math.round(m.can * (1 + 0.2 * H.kez)); this.hasim = m;
+    }
     if (this.map.arena) this.boss = this._spawn(BOSS, this.map.arena.x + 0.5, this.map.arena.y + 0.5, { boss: true });
   }
   _pack(p) {
@@ -157,7 +164,7 @@ export class World {
     const mana = s.mana(l);
     if (h.mana < mana) { if (!(this._mu > this.t)) { this._mu = this.t + 1.2; this.ev('manaYok'); } return false; }
     h.mana -= mana; p.bekleme[id] = s.bekleme;
-    if (s.tip === 'atilim') { if (nisan) p.yon = nisan; this._hal('atil'); p.kalan = s.mesafe; p.vurdu = new Set(); p.carpan = s.hasar(l); this.ev('atilim'); }
+    if (s.tip === 'atilim') { if (nisan) p.yon = nisan; this._hal('atil'); p.dokunulmaz = Math.max(p.dokunulmaz, 0.1); p.kalan = s.mesafe; p.vurdu = new Set(); p.carpan = s.hasar(l); this.ev('atilim'); }
     else if (s.tip === 'ciglik') { h.etkiler = h.etkiler.filter(e => e.id !== id); h.etkiler.push({ id, ad: s.ad, kalan: s.sure(l), etki: s.etki(l) }); this.tazele(); this.ev('nara', { id, x: p.x, y: p.y }); }
     else if (s.tip === 'korku') { for (const m of this.mon) if (!m.olu && !m.boss && dist(m, p) < s.yaricap(l)) { m.korku = s.sure(l); m.hal = 'kovala'; } this.ev('nara', { id, x: p.x, y: p.y }); }
     else this._savur(id, nisan);
@@ -169,7 +176,7 @@ export class World {
     if (s?.tip === 'firlat') { this.mermi.push({ x: p.x + p.yon.x * 0.5, y: p.y + p.yon.y * 0.5, vx: p.yon.x * s.hiz, vy: p.yon.y * s.hiz, bizim: true, tur: 'balta', carpan: s.hasar(l), delme: s.delme(l), kalan: 0.95, vurdu: new Set() }); return; }
     if (s?.tip === 'dalga') { for (let i = 1; i <= s.uzunluk; i++) { const x = p.x + p.yon.x * i, y = p.y + p.yon.y * i; if (!this.g.walk(Math.floor(x), Math.floor(y))) break; this.bolge.push({ x, y, r: 0.95, t: 0, gecik: i * 0.055, bizim: true, tur: 'yer', carpan: s.hasar(l), yavas: s.yavas(l), ortak: p.dalga || (p.dalga = new Set()) }); } p.dalga = null; return; }
     // Yakın vuruş: hedef kaçmadıysa ona, kaçtıysa önündeki yaydakilere.
-    const menzil = s?.menzil || 1.55, ok = m => !m.olu && dist(m, p) - m.yaricap < menzil && ((m.x - p.x) * p.yon.x + (m.y - p.y) * p.yon.y) / (dist(m, p) || 1) > 0.25;
+    const menzil = s?.menzil || 1.55, ok = m => !m.olu && dist(m, p) - m.yaricap < menzil && this.g.los(p.x, p.y, m.x, m.y) && ((m.x - p.x) * p.yon.x + (m.y - p.y) * p.yon.y) / (dist(m, p) || 1) > 0.25;
     const m = p.hedef && ok(p.hedef) ? p.hedef : this.mon.filter(ok).sort((a, b) => dist(a, p) - dist(b, p))[0];
     if (m) this.vur(m, s ? s.hasar(l) : 1, { sersem: s?.sersem?.(l) || 0 }); else this.ev('bosa', { x: p.x, y: p.y });
   }
@@ -190,13 +197,14 @@ export class World {
   _oldu(m) {
     const h = this.h, r = this.rng, R = RANKS[m.rank]; m.olu = true; m.ht = 0; m.hal = 'olu';
     this.ev('oldu', { m, x: m.x, y: m.y });
-    if (m.def.olunce === 'patla' || m.huy.includes('atesli')) this.bolge.push({ x: m.x, y: m.y, r: 1.5, t: 0, gecik: 0.65, hasar: this._zar(m) * 1.3, el: 'ates', tur: 'patla' });
+    if (m.def.olunce === 'patla' || m.huy.includes('atesli')) this.bolge.push({ x: m.x, y: m.y, r: 1.5, t: 0, gecik: 0.65, hasar: this._zar(m) * 1.3, el: 'ates', tur: 'patla', kim: m });
     if (m.huy.includes('buzlu')) this._halka(m, 12, 'soguk', 0.6);
     if (m.cagrili) return;
     const fark = h.level - m.sev, xp = m.def.xp * xpOlcek(m.sev) * R.xp * (fark > 5 ? Math.max(0.05, 1 - (fark - 5) * 0.16) : 1), up = gainXp(h, xp);
     if (up) { this.tazele(); this.ev('seviye', { n: h.level }); }
     const q = m.boss ? 9 : R.ganimet * this.zor.sans, list = lootFor(r, m.sev, q, this.d.sans);
     if (m.boss) { list.push({ esya: drop(r, m.sev + 2, 9, this.d.sans, 'essiz') }, { esya: drop(r, m.sev + 2, 9, this.d.sans, 'nadir') }, { esya: drop(r, m.sev, 9, this.d.sans, 'nadir') }); this.ev('zafer', { m }); for (const o of this.mon) if (o.cagrili && !o.olu) { o.olu = true; o.ht = 0; } }
+    if (m.hasim) { list.push({ altin: Math.round(h.hasim.altin * 1.5) + 20 }, { esya: drop(r, m.sev + 1, 6, this.d.sans, r.chance(0.12 + h.hasim.kez * 0.06) ? 'essiz' : 'nadir') }); this.ev('oc', { ad: m.ad }); h.hasim = null; }
     this.dok(m, list);
   }
   dok(o, list) {
@@ -207,11 +215,11 @@ export class World {
     }
   }
   _zar(m) { return this.rng.range(m.hasar[0], m.hasar[1]); }
-  _halka(m, n, el, k) { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + this.t; this.mermi.push({ x: m.x, y: m.y, vx: Math.cos(a) * 5.2, vy: Math.sin(a) * 5.2, tur: el, el, hasar: this._zar(m) * k, kalan: 1.5 }); } this.ev('halka', { x: m.x, y: m.y, el }); }
+  _halka(m, n, el, k) { for (let i = 0; i < n; i++) { const a = i / n * 6.283 + this.t; this.mermi.push({ x: m.x, y: m.y, vx: Math.cos(a) * 5.2, vy: Math.sin(a) * 5.2, tur: el, el, hasar: this._zar(m) * k, kalan: 1.5, kim: m }); } this.ev('halka', { x: m.x, y: m.y, el }); }
 
   // Kahramanın aldığı hasar.
   yarala(n, el, kim) {
-    const p = this.p; if (p.dokunulmaz > 0 || p.olu) return;
+    const p = this.p; if (p.dokunulmaz > 0 || p.olu) return; if (kim) p.sonKim = kim;
     if (el && el !== 'fizik') n *= 1 - this.d.direnc / 100; else n *= 1 - armorCut(this.d.zirh, kim?.sev || this.sev);
     if (kim?.huy.includes('vampir')) kim.can = Math.min(kim.canM, kim.can + n * 2.5);
     if (el === 'soguk') p.yavas = 1.6;
@@ -221,7 +229,13 @@ export class World {
   }
   _yarala(n, el, sessiz) {
     const p = this.p; this.h.can -= n; if (!sessiz) this.ev('yara', { n: Math.max(1, Math.round(n)), el, x: p.x, y: p.y });
-    if (this.h.can <= 0 && !p.olu) { this.h.can = 0; p.olu = true; this._hal('ol'); this.h.olum++; this.h.altin = Math.floor(this.h.altin * 0.85); this.h.xp = Math.floor(this.h.xp * 0.9); this.h.etkiler = []; this.ev('olum'); }
+    if (this.h.can <= 0 && !p.olu) { const cal = this.h.altin - Math.floor(this.h.altin * 0.85); this._hasim(p.sonKim, cal); this.h.can = 0; p.olu = true; this._hal('ol'); this.h.olum++; this.h.altin = Math.floor(this.h.altin * 0.85); this.h.xp = Math.floor(this.h.xp * 0.9); this.h.etkiler = []; this.ev('olum'); }
+  }
+  _hasim(m, altin) {
+    const h = this.h, H = h.hasim; if (!m || m.boss || m.cagrili || this.kat < 0) { if (H && H.kat === this.kat) H.altin += altin; return; }
+    if (m.hasim && H) { H.kez++; H.altin += altin; this.ev('hasim', { ad: H.ad, yine: true }); return; }
+    const r = this.rng, ad = m.rank === 'essiz' ? m.ad : r.pick(NAMES[0]) + r.pick(NAMES[1]) + ' ' + r.pick(NAMES[2]);
+    h.hasim = { tur: m.tur, ad, kat: this.kat, zorluk: h.zorluk, kez: 1, altin }; this.ev('hasim', { ad });
   }
   iksir(k) {
     const h = this.h, p = this.p; if (p.iksirT > 0 || !h.iksir[k] || p.olu) return false;
@@ -231,7 +245,7 @@ export class World {
     this.ev('iksir', { k }); return true;
   }
 
-  _uyan(m) { if (m.suru.uyan) return; m.suru.uyan = true; this.ev('uyandi', { m, x: m.x, y: m.y }); }
+  _uyan(m) { if (m.suru.uyan) return; m.suru.uyan = true; if (m.hasim) this.ev('hasimGordu', { ad: m.ad, kez: this.h.hasim?.kez || 1 }); this.ev('uyandi', { m, x: m.x, y: m.y }); }
   _yuru(m, x, y, v) { const l = Math.hypot(x, y); if (l < 1e-4) return; m.yon = { x: x / l, y: y / l }; m.hal = 'yuru'; return this.g.move(m, x / l * v, y / l * v, m.boss ? 0.42 : 0.26); }
   _ai(m, dt) {
     const p = this.p, D = m.def, q = dist(m, p);
@@ -258,8 +272,8 @@ export class World {
     if (goruyor && q < D.menzil && m.bekle <= 0) { m.hal = 'vur'; m.ht = 0; m.indi = false; m.vurSure = D.vurus * (m.yavas > 0 ? 1.4 : 1); m.yon = { x: ux, y: uy }; return; }
     if (D.yz === 'atilgan' && goruyor && q > 2.2 && q < 4.6 && m.ozel <= 0) { m.ozel = this.rng.range(3, 5); m.hal = 'sicra'; m.ht = 0; m.sx = ux; m.sy = uy; m.yon = { x: ux, y: uy }; this.ev('sicra', { x: m.x, y: m.y }); return; }
     if (uzak && goruyor) { if (q < 3.4) this._yuru(m, -ux, -uy, v * 0.9); else if (q > D.menzil * 0.85) this._yuru(m, ux, uy, v); else { m.yan ??= this.rng.chance(0.5) ? 1 : -1; if (this._yuru(m, -uy * m.yan, ux * m.yan, v * 0.5)) m.yan *= -1; m.yon = { x: ux, y: uy }; } return; }
-    if (q < D.menzil * 0.8) { m.hal = 'dur'; m.yon = { x: ux, y: uy }; return; }
-    const y = goruyor && q < 5 ? { x: ux, y: uy } : this.g.descend(this.akis, m.x, m.y);
+    if (goruyor && q < D.menzil * 0.8) { m.hal = 'dur'; m.yon = { x: ux, y: uy }; return; }
+    const y = goruyor && q < 5 ? { x: ux, y: uy } : this.g.descend(this.akis, m.x, m.y) || (q < 2 ? { x: ux, y: uy } : null);
     if (y) this._yuru(m, y.x, y.y, v); else m.hal = 'dur';
   }
   _boss(m, dt) {
@@ -322,7 +336,7 @@ export class World {
       if ((z.t += dt) < z.gecik) return true;
       this.ev('patla', { x: z.x, y: z.y, r: z.r, tur: z.tur });
       if (z.bizim) { for (const m of this.mon) if (!m.olu && !z.ortak.has(m) && dist(m, z) < z.r + m.yaricap) { z.ortak.add(m); this.vur(m, z.carpan, { yavas: z.yavas, uzak: true }); } }
-      else if (dist(p, z) < z.r) this.yarala(z.hasar, z.el);
+      else if (dist(p, z) < z.r) this.yarala(z.hasar, z.el, z.kim);
       return false;
     });
   }

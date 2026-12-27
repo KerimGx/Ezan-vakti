@@ -7,7 +7,7 @@ export const MONSTERS = {
   hayalet: { ad: 'Ağlayan', gorsel: 'hayalet', can: 20, hasar: [5, 9], element: 'soguk', hiz: 1.7, menzil: 6.5, vurus: 0.6, bekle: 2.1, gorus: 10, xp: 22, zirh: 0, boy: 1, yz: 'uzak', ucar: true, mermi: { hiz: 6.5, tur: 'soguk' } },
   karaHayalet: { ad: 'Yas Tutan', gorsel: 'hayalet', renk: [0.85, 0.5, 1.2], can: 32, hasar: [6, 10], element: 'soguk', hiz: 1.8, menzil: 7, vurus: 0.55, bekle: 1.9, gorus: 10, xp: 36, zirh: 0, boy: 1.1, yz: 'cagiran', ucar: true, cagir: 'iskelet', mermi: { hiz: 7.5, tur: 'soguk', adet: 3 } },
 };
-export const BOSS = { id: 'kulBeyi', ad: 'Kül Beyi Arhan', unvan: 'Tahtını Yakan', gorsel: 'boss', can: 620, hasar: [13, 24], hiz: 2.0, menzil: 2.1, vurus: 0.7, bekle: 1.4, gorus: 14, xp: 900, zirh: 30, boy: 1,
+export const BOSS = { id: 'kulBeyi', ad: 'Kül Beyi Arhan', unvan: 'Tahtını Yakan', gorsel: 'boss', can: 950, hasar: [16, 30], hiz: 2.0, menzil: 2.1, vurus: 0.7, bekle: 1.4, gorus: 14, xp: 900, zirh: 30, boy: 1,
   evreler: [ { can: 1, hamle: ['savur', 'atil'] }, { can: 0.65, hamle: ['savur', 'atil', 'halka', 'cagir'] }, { can: 0.3, hamle: ['savur', 'atil', 'halka', 'yagmur'], hizla: 1.3 } ] };
 export const RANKS = {
   'sıradan': { can: 1, hasar: 1, xp: 1, ganimet: 1 },
