@@ -5,8 +5,9 @@ import anim as A
 from anim import HIPS, CHEST, HEAD, FORE_L, TH_R, SH_R, TH_L, SH_L, HB, L0, L1, L2, L3, MACH, S2
 # medeniyet -> birlik -> araç
 SG = dict(osm=dict(ram='ram', cat='havan', can='darbzen', u2='sahi'), gok=dict(ram='ram', cat='cekme', can='kule'), vik=dict(ram='ram', cat='katapult', can='kule'),
-          biz=dict(ram='ram', cat='balista', can='tre'), ing=dict(ram='ram', cat='tre', can='bombarda'), jap=dict(ram='kikko', cat='cekme', can='frenk'))
-CLIP = dict(ram='ram', kikko='ram', katapult='cat', havan='can', darbzen='can', sahi='can', bombarda='can', frenk='can', cekme='tra', tre='tre', kule='tow', balista='bal')
+          biz=dict(ram='ram', cat='balista', can='tre'), ing=dict(ram='ram', cat='tre', can='bombarda'), jap=dict(ram='kikko', cat='cekme', can='frenk'),
+          sel=dict(ram='ram', cat='balista', can='tre'), mog=dict(ram='ram', cat='cekme', can='tre'), cin=dict(ram='ram', cat='huoche', can='hongyi'), bab=dict(ram='ram', can='zamzama'))
+CLIP = dict(ram='ram', kikko='ram', katapult='cat', havan='can', darbzen='can', sahi='can', bombarda='can', frenk='can', cekme='tra', tre='tre', kule='tow', balista='bal', huoche='can', hongyi='can', zamzama='can')
 def kind(c, n): return SG.get(c, {}).get(n)
 def whl(m, x, y, z, r, b, w=.07, n=8, tint=.85, solid=False):
     with m.on(b), m.at(x, y, z, pi / 2 if x > 0 else -pi / 2):
@@ -35,10 +36,10 @@ def frame4(m, X, Z, y=.26, r=.2, xw=.45, n=3, solid=False):
     for z, b in ((Z - .1, TH_R), (-Z + .1, TH_L)): [whl(m, x, r, z, r, b, solid=solid) for x in (-xw, xw)]
 # --- koçbaşları
 def ram(m, c):
-    wall = dict(osm=(K.LEATHER, 1), gok=(K.FELT, 1), vik=(None, 0), biz=(K.LEATHER, 1), ing=(None, 0))[c]
+    wall = dict(osm=(K.LEATHER, 1), gok=(K.FELT, 1), vik=(None, 0), biz=(K.LEATHER, 1), ing=(None, 0), sel=(K.KUMAS, 1), mog=(K.LEATHER, 1), cin=(K.KUMAS, 1), bab=(K.KUMAS, 1))[c]
     with m.on(HIPS):
         frame4(m, .36, .65, xw=.45); [m.box(.08, .82, .08, X, .34, Z, K.BEAM) for X in (-.36, .36) for Z in (-.55, .55)]; m.box(.08, .08, 1.5, 0, 1.5, 0, K.BEAM); [m.rod((X, 1.12, Z), (0, 1.54, Z), .035, K.BEAM) for X in (-.36, .36) for Z in (-.55, 0, .55)]
-        rf = dict(osm=(K.LEATHER, 1.25), gok=(K.FELT, 1.05), vik=(K.HAIR, '7a5a40'), biz=(K.ROOFTILE, 1.1), ing=(K.BEAM, .9))[c]
+        rf = dict(osm=(K.LEATHER, 1.25), gok=(K.FELT, 1.05), vik=(K.HAIR, '7a5a40'), biz=(K.ROOFTILE, 1.1), ing=(K.BEAM, .9), sel=(K.FELT, '2a8f94'), mog=(K.HAIR, '6a5442'), cin=(K.KAWARA, (.62, .95, .66)), bab=(K.LEATHER, 'b85a30'))[c]
         if c == 'ing':
             for i in range(7): t = i / 6; [m.rod((X * (.52 - t * .5), 1.06 + t * .5, -.86), (X * (.52 - t * .5), 1.06 + t * .5, .86), .062, K.BARK, .95 + .1 * (i % 2), seg=7) for X in (-1, 1)]
             [m.box(.06, .06, 1.6, X * .43, .95 - j * .13, 0, K.BEAM, .9) for X in (-1, 1) for j in range(3)]; [m.lathe([(.075, 0), (.075, .05)], 7, K.STEEL, .7) if False else m.rod((-.5, 1.12, Z), (0, 1.63, Z), .022, K.STEEL, .7, seg=4) for Z in (-.6, .6)]; [m.rod((.5, 1.12, Z), (0, 1.63, Z), .022, K.STEEL, .7, seg=4) for Z in (-.6, .6)]
@@ -49,6 +50,9 @@ def ram(m, c):
         if c == 'vik': [m.box(.03, .4, 1.2, X * .41, .72, 0, K.PLANK, .95, bev=.005) for X in (-1, 1)]; [_side(m, X, Z) for X in (-1, 1) for Z in (-.4, 0, .4)]
         if c == 'ing': m.flag(0, 1.6, -.5, .5, .34, .2, r=.012)
         if c == 'osm': m.rod((0, 1.56, .7), (0, 1.74, .7), .012, K.GOLD); m.ribbon([(math.cos(a) * .05, 1.8 + math.sin(a) * .05 + .012) for a in np.linspace(2.2, 7.2, 9)], [(math.cos(a) * .07, 1.8 + math.sin(a) * .07) for a in np.linspace(2.2, 7.2, 9)], .02, K.GOLD)
+        if c == 'sel': [m.ball(.045, 0, 1.6, Z, 8, 6, K.GOLD, 1.1) for Z in (-.72, .72)]; m.box(.2, .2, .02, 0, 1.2, .8, K.TURKUAZ, 1.1, bev=.004)
+        if c == 'cin': [m.rod((0, 1.56, Z), (0, 1.72, Z + .12 * (1 if Z > 0 else -1)), .03, K.GOLD, 1., .01, 6) for Z in (-.78, .78)]; m.box(1.0, .06, .03, 0, 1.06, .8, K.BEAM, 'a8301c') if False else None
+        if c == 'bab': [m.ball(.05, 0, 1.6, Z, 8, 6, K.GOLD, 1.1, sy=1.3) for Z in (-.72, 0, .72)]
         with m.on(CHEST):
             m.rod((0, .72, -.85), (0, .72, .8), .1, K.BARK, 1.2, seg=9); [m.rod((X, 1.4, Z), (X * .2, .76, Z), .012, K.LEATHER, seg=4) for X in (-.12, .12) for Z in (-.4, .4)]; [m.rod((0, .72, z), (0, .72, z + .05), .112, K.STEEL, .7, seg=9) for z in (-.3, .3)]
             if c == 'gok': # tunç kurt başı
@@ -56,6 +60,12 @@ def ram(m, c):
             elif c == 'biz': # tunç koç başı, kıvrık boynuz
                 g = (K.GOLD, .9); m.rod((0, .72, .74), (0, .72, .9), .125, *g, .12, 10); m.ball(.13, 0, .73, .95, 10, 7, *g, sy=1.05); m.rod((0, .72, 1.0), (0, .66, 1.14), .08, *g, .06, 8)
                 for X in (-1, 1): a = np.linspace(-.6, 4.6, 9); p = [(X * (.13 + .035 * i / 8), .76 + math.sin(t + 1.6) * (.11 - .007 * i), .93 - math.cos(t + 1.6) * (.11 - .007 * i)) for i, t in enumerate(a)]; [m.rod(u, v, .036 - .003 * i, *g, .033 - .003 * i, 6) for i, (u, v) in enumerate(zip(p, p[1:]))]
+            elif c == 'sel': # tunç aslan başı
+                g = (K.GOLD, .92); m.rod((0, .72, .74), (0, .72, .9), .125, *g, .13, 10); [m.ball(.05, math.sin(a) * .13, .73 + math.cos(a) * .13, .9, 7, 5, K.GOLD, .7, sz=1.2) for a in np.linspace(0, 2 * pi, 11)[:-1]]; m.ball(.12, 0, .73, .97, 10, 7, *g); m.rod((0, .7, 1.04), (0, .68, 1.14), .07, *g, .055, 8); [m.ball(.022, X * .05, .78, 1.07, 6, 5, K.TURKUAZ, 1.3) for X in (-1, 1)]; m.ball(.022, 0, .72, 1.145, 6, 5, K.FLAT, '2a1c14')
+            elif c == 'cin': # ejder başı
+                g = (K.GOLD, .95); m.rod((0, .72, .74), (0, .73, .92), .125, *g, .115, 10); m.ball(.12, 0, .75, .96, 10, 7, *g); m.rod((0, .74, 1.02), (0, .72, 1.24), .075, *g, .06, 8); m.rod((0, .65, 1.02), (0, .62, 1.18), .045, *g, .03, 7); [(m.rod((X * .06, .84, .95), (X * .13, 1.0, .8), .022, K.GOLD, 1.15, .006, 6), m.ball(.028, X * .065, .81, 1.05, 7, 5, K.FLAT, (1.4, .3, .1)), m.rod((X * .05, .74, 1.24), (X * .16, .8, 1.32), .009, K.GOLD, 1.1, .003, 5)) for X in (-1, 1)]; [m.cone(.013, -.05, X * .035, .69, 1.2, 4, K.FLAT, 1.1) for X in (-1, 1)]
+            elif c == 'bab': # tunç fil başı
+                g = (K.GOLD, .9); m.rod((0, .72, .74), (0, .74, .92), .13, *g, .13, 10); m.ball(.135, 0, .76, .96, 10, 7, *g, sy=1.1); [m.ball(.06, X * .055, .87, .96, 8, 5, *g) for X in (-1, 1)]; T = [(0, .76, 1.07), (0, .66, 1.16), (0, .56, 1.17), (0, .5, 1.24)]; [m.rod(a, b, r, *g, r2, 8) for a, b, r, r2 in zip(T, T[1:], (.06, .046, .036), (.046, .036, .026))]; [(m.rod((X * .06, .68, 1.06), (X * .1, .64, 1.24), .024, K.FLAT, 'efe6d2', .006, 7), m.ball(.11, X * .17, .77, .92, 9, 6, *g, sy=1.15, sz=.2), m.ball(.016, X * .095, .8, 1.05, 6, 5, K.FLAT, '1c120c')) for X in (-1, 1)]
             else: m.rod((0, .72, .78), (0, .72, .98), .12, K.STEEL, .8, .09, 9); m.cone_ = 0; m.rod((0, .72, .98), (0, .72, 1.12), .09, K.STEEL, .9, .02, 8) if c == 'vik' else m.ball(.09, 0, .72, .98, 8, 6, K.STEEL, .85)
 def _side(m, X, Z):
     with m.at(X * .44, .86, Z, X * pi / 2): m.shield(0, 0, 0, .19, team=1, tint=1.1)
@@ -79,7 +89,7 @@ def katapult(m):
         with m.on(FORE_L): m.ball(.11, 0, .69, -.72, 9, 7, K.ROCK, 1.1, noise=.1)
         m.flag(-.3, 1.2, .3, .5, .3, .18, ry=pi / 2, r=.012)
 def treb(m, big, c):
-    k = 'tre' if big else 'tra'; D = MACH[k]; pv = D['piv'][CHEST]; H, z0 = pv[1], pv[2]; L, S, a0, sl = D['L'], D['S'], D['a0'], D['sl']; X = .36 if big else .3; Z = .82 if big else .6; tn = dict(biz=(.92, .74, .62), ing=1.0, gok=1.05, jap=(1.05, .55, .42)).get(c, 1.)
+    k = 'tre' if big else 'tra'; D = MACH[k]; pv = D['piv'][CHEST]; H, z0 = pv[1], pv[2]; L, S, a0, sl = D['L'], D['S'], D['a0'], D['sl']; X = .36 if big else .3; Z = .82 if big else .6; tn = dict(biz=(.92, .74, .62), ing=1.0, gok=1.05, jap=(1.05, .55, .42), mog=(.8, .66, .55), sel=(1.05, .8, .6)).get(c, 1.)
     P = lambda t: (0, H + math.sin(a0) * t, z0 + math.cos(a0) * t) # t>0 kısa uç, t<0 uzun uç
     with m.on(HIPS):
         frame4(m, X, Z, y=.24, r=.2, xw=X + .1, solid=c in ('jap', 'gok')); w = .05 if big else .04
@@ -96,7 +106,9 @@ def treb(m, big, c):
             else: m.rod((-.16, s[1], s[2]), (.16, s[1], s[2]), .025, K.BEAM, tn, seg=6); [m.rod((x, s[1], s[2]), (x * 1.9, s[1] - .82 - .06 * (i % 2), s[2] + .1 + .05 * (i % 3)), .009, K.HAY, .9, seg=3) for i, x in enumerate(np.linspace(-.15, .15, 6))]
         e = P(-L); q = (0, .4 + .02, e[2] + math.sqrt(max(.01, sl ** 2 - (e[1] - .42) ** 2)))
         with m.on(SH_L): [m.rod((x * .2, e[1], e[2]), (x, q[1], q[2] - .06), .008, K.HAY, .9, seg=3) for x in (-.07, .07)]; m.ball(.13 if big else .1, 0, q[1] - .03, q[2], 8, 5, K.LEATHER, .8, sy=.45)
-        with m.on(FORE_L): m.ball(.15 if big else .1, 0, q[1] + .06, q[2], 8, 6, K.ROCK, 1.1, noise=.14)
+        with m.on(FORE_L):
+            if c == 'sel': m.ball(.13, 0, q[1] + .08, q[2], 12, 8, K.TURKUAZ, 1.1); m.rod((0, q[1] + .18, q[2]), (0, q[1] + .26, q[2]), .045, K.GOLD, 1., .055, 9); m.ball(.05, 0, q[1] + .29, q[2], 7, 5, K.FLAT, (2., .9, .2), fl=1)
+            else: m.ball(.15 if big else .1, 0, q[1] + .06, q[2], 8, 6, K.ROCK, 1.1, noise=.14)
 def balista(m):
     with m.on(HIPS):
         for X in (-.12, .12): m.rod((X, .42, .1), (X * .8, .12, -.8), .05, K.BEAM, 1., .04, 6)
@@ -127,6 +139,30 @@ def cannon(m, kd):
         elif kd == 'bombarda': # demir çemberli kısa top
             m.box(.36, .16, 1.1, 0, .26, -.1, K.BEAM, .85, bev=.03); [m.box(.1, .16, .8, X, .4, -.02, K.BEAM, .9, bev=.02) for X in (-.16, .16)]; [m.box(.4, .19, .05, 0, .25, z, K.STEEL, .65) for z in (-.5, .3)]; m.rod((-.36, .34, .08), (.36, .34, .08), .045, K.STEEL, .7); [whl(m, X, .34, .08, .34, TH_R, .1, solid=True) for X in (-.36, .36)]
             tube(m, [(0, -.46), (.7, -.45), (.75, -.1), (.8, -.06), (1.1, -.02), (1.1, .5), (1.2, .52), (1.2, .58), (.8, .58), (.75, .4), (0, .38)], .165, K.STEEL, .5, [(.76, -.38), (.76, -.26)] + [(1.1, y) for y in (.02, .12, .22, .32, .42)], .58, .1, .06); [m.ball(.11, .28 * (i - .5), .1, -.86, 7, 6, K.ROCK, 1.) for i in (0, 1)]; m.flag(.16, .5, -.5, .8, .34, .22, r=.012)
+        elif kd == 'huoche': # ateş okları arabası: petek gözlü kasa
+            lk = 'a8301c'; 
+            for X in (-.16, .16): m.rod((X, .42, .2), (X * 1.1, .3, -.95), .035, K.BEAM, lk, .028, 6)
+            m.rod((-.36, .36, .08), (.36, .36, .08), .035, K.STEEL, .7); m.box(.4, .06, .5, 0, .4, .06, K.BEAM, lk, bev=.01); [whl(m, X, .36, .08, .36, TH_R, .07, 10, .95) for X in (-.36, .36)]; m.rod((-.17, .3, -.6), (.17, .3, -.6), .02, K.BEAM, lk); [m.rod((X, .33, -.62), (X, .02, -.7), .022, K.BEAM, lk, seg=5) for X in (-.15, .15)]
+            with m.on(CHEST), m.at(0, .64, .1, 0, -.3):
+                m.box(.62, .44, .46, 0, -.2, 0, K.LAKE, 1., bev=.012); m.box(.66, .035, .5, 0, .23, 0, K.GOLD, 1., bev=.006); m.box(.66, .035, .5, 0, -.225, 0, K.GOLD, 1., bev=.006); m.box(.57, .39, .012, 0, -.175, .232, K.FLAT, '2a1410', bev=0)
+                for r in range(5):
+                    for q in range(8 - r % 2): X = (q - (7 - r % 2) / 2) * .069; Y = -.13 + r * .075; m.rod((X, Y, .225), (X, Y, .25), .031, K.GOLD, .8, seg=7); m.rod((X, Y, .2), (X, Y, .4), .008, K.BEAM, 1.2, seg=4, cap=False); m.rod((X, Y, .4), (X, Y, .47), .016, K.STEEL, 1.1, .002, 4); m.rod((X, Y, .27), (X, Y, .33), .016, K.CLOTH, 'c8281c', seg=5) if (q + r) % 2 else None
+                [m.rod((X * .325, -.2, .24), (X * .325, .23, .24), .018, K.GOLD, 1.05, seg=6) for X in (-1, 1)]
+            [m.flag(X * .3, .55, -.2, .95, .34, .4) for X in (-1, 1)] if m.q > .6 else m.flag(.3, .55, -.2, .95, .34, .4)
+        elif kd == 'hongyi': # Kızıl Barbar topu: uzun demir namlu, aslan ağızlı
+            lk = 'a8301c'; k = 1.12
+            for X in (-.12 * k, .12 * k): m.rod((X, .46, .14), (X * .85, .12, -.9), .055, K.BEAM, lk, .045, 6); m.box(.07, .17, .42, X, .37, .08, K.BEAM, lk, bev=.012); m.box(.075, .03, .44, X, .53, .08, K.GOLD, 1., bev=.004)
+            m.rod((-.38, .4, .08), (.38, .4, .08), .042, K.STEEL, .7); [m.box(.26, .05, .07, 0, y, z, K.BEAM, lk) for y, z in ((.32, -.28), (.2, -.62))]; [whl(m, X, .4, .08, .4, TH_R, .09, 10, .95) for X in (-.38, .38)]
+            tube(m, [(0, -.5), (.45, -.48), (.35, -.43), (1.2, -.38), (1.2, -.02), (1.02, .04), (.88, .8), (.95, .88), (1.3, .96), (1.35, 1.06), (1.1, 1.12), (.62, 1.12), (.58, .95)], .098, K.STEEL, .5, ((1.2, -.32), (1.18, -.08), (1.02, .16), (.95, .46), (.89, .72)), .54, .1, .1)
+            with m.on(CHEST), m.at(0, .54, .1, 0, pi / 2 - .1): [m.ball(.034, X * .075, 1.0, -.1, 7, 5, K.GOLD, 1.1) for X in (-1, 1)]; m.lathe([(.128, .95), (.145, .99), (.128, 1.03)], 14, K.GOLD, 1.05); [m.rod((X * .05, .3, -.1), (X * .05, .42, -.1), .014, K.GOLD, 1., seg=6) for X in (-1, 1)]; m.box(.1, .3, .02, 0, .05, -.122, K.GOLD, 1.05, bev=.006)
+            [m.ball(.07, .15 * (i - 1), .07, -.98, 7, 6, K.STEEL, .5) for i in range(3)]; m.flag(.18, .32, -.6, 1.15, .32, .5)
+        elif kd == 'zamzama': # Babür'ün dev tunç topu
+            wd = '9a5a30'; k = 1.3; bz2 = (1.02, .84, .52)
+            for X in (-.15 * k, .15 * k): m.box(.09, .3, .7, X, .28, .02, K.BEAM, wd, bev=.02); m.rod((X, .4, -.2), (X * .8, .12, -1.0), .065, K.BEAM, wd, .05, 6); m.box(.095, .035, .72, X, .56, .02, K.GOLD, 1., bev=.004); [m.ball(.024, X * 1.24, .42, z, 7, 5, K.GOLD, 1.1) for z in (-.22, 0, .22)]
+            m.rod((-.48, .4, .08), (.48, .4, .08), .05, K.STEEL, .7); [m.box(.36, .06, .08, 0, y, z, K.BEAM, wd) for y, z in ((.3, -.36), (.18, -.72))]; [whl(m, X, .4, .08, .4, TH_R, .12, 12, 1.) for X in (-.47, .47)]
+            tube(m, [(0, -.62), (.4, -.6), (.32, -.54), (1.15, -.48), (1.2, -.05), (1.02, .02), (.94, .62), (.86, .98), (1.05, 1.08), (1.28, 1.16), (1.2, 1.24), (.66, 1.24), (.62, 1.0)], .142, K.GOLD, bz2, ((1.17, -.42), (1.19, -.1), (1.02, .14), (.98, .44), (.9, .78)), .62, .1, .09)
+            with m.on(CHEST), m.at(0, .62, .1, 0, pi / 2 - .09): m.lathe([(.139, .18), (.137, .42)], 16, K.RUMI, (1.5, 1.2, .62)); [m.rod((X * .06, .1, -.14), (X * .06, .26, -.17), .018, K.GOLD, 1.1, seg=6) for X in (-1, 1)]; [m.rod((X * .06, .26, -.17), (X * .06, .34, -.14), .018, K.GOLD, 1.1, seg=6) for X in (-1, 1)]
+            [m.ball(.09, .19 * (i - 1), .09, -1.12, 8, 6, K.ROCK, 1.) for i in range(3)]; m.flag(.24, .36, -.72, 1.3, .5, .3)
         elif kd == 'frenk': # arkadan dolan Frenk topu
             lk = '7a1f1a'
             for X in (-.11, .11): m.rod((X, .44, .12), (X * .7, .12, -.75), .05, K.BEAM, lk, .04, 6); m.box(.06, .16, .4, X, .36, .06, K.BEAM, lk)

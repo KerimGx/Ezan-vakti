@@ -17,7 +17,7 @@ def weld(d):
     for q in ('P', 'N', 'UV', 'C', 'X', 'B', 'AO'): d[q] = d[q][i]
     F = r[inv[d['F']]]; d['F'] = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]; return d # birleşince çizgiye dönen üçgenler Blender'ı çökertir
 def jobs(g):
-    import bld, units, nature
+    import bld2 as bld, units, nature
     from kit import M
     if g == 'common':
         for n in nature.ITEMS: yield n, nature.make(n), dict(ao=(.9, True) if not n.startswith(('c_', 'arrow')) else (.2, False))
@@ -26,10 +26,10 @@ def jobs(g):
         for n in ('sheep', 'deer'):
             for l, q in (('', 1.), ('~', .42)): yield n + l, units.model('com', n, q).bake(), dict(ao=(.35, False), rig=1)
         for n in ('waxe', 'hammer', 'pick', 'hoe', 'knife'): yield 'tool_' + n, units.model('com', 'tool_' + n).bake(), dict(rig=1)
-        for c in ('osm', 'biz', 'ing'): m = M(); bld.sail(m, c); yield 'sail_' + c, m.bake(), dict(ao=(.4, False)) if c == 'osm' else None
+        for c in ('osm', 'biz', 'ing'): m = M(); bld.bld.sail(m, c); yield 'sail_' + c, m.bake(), dict(ao=(.4, False)) if c == 'osm' else None
     else:
         for n, (f, s) in bld.BLD.items(): m = M(tess=.85); f(m, g); yield n, m.bake(), dict(ao=(1.3, True), size=s)
-        for n in units.UN:
+        for n in units.UN + ([] if g != 'bab' else ['cat']): # Babür'ün gajnalı araç değil, fildir
             if units.siege.kind(g, n): continue
             for l, q in (('', 1.), ('~', .55)): yield n + l, units.model(g, n, q).bake(), dict(ao=(.22, False), rig=1, clips=units.clips(g, n))
         for n in units.MACHINES:

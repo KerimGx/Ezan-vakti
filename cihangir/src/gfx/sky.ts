@@ -8,7 +8,7 @@ const KEY: K[] = [
   [0, [.86, .56, .34], [.8, .74, .84], .25], [.09, [1, .86, .7], [.94, .94, 1], 0], [.22, [1, 1, 1], [1, 1, 1], 0], [.47, [1, 1, 1], [1, 1, 1], 0], [.6, [1.06, .8, .52], [.92, .87, .92], 0], [.68, [.92, .42, .18], [.74, .6, .78], .3],
   [.715, [.1, .08, .1], [.42, .42, .66], .75], [.77, [.17, .27, .52], [.27, .36, .62], 1], [.91, [.17, .27, .52], [.27, .36, .62], 1], [.955, [.1, .1, .15], [.42, .44, .68], .8], [1, [.86, .56, .34], [.8, .74, .84], .25]];
 const mix = (a: number, b: number, k: number) => a + (b - a) * k, ss = (a: number, b: number, x: number) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
-const FALL: Record<string, string[]> = { anadolu: ['yagmur'], uzakdogu: ['yagmur', 'yagmur', 'kar'], bozkir: ['yagmur', 'kar'], kuzey: ['kar'], col: ['kum'] };
+const FALL: Record<string, string[]> = { anadolu: ['yagmur'], uzakdogu: ['yagmur', 'yagmur', 'kar'], bozkir: ['yagmur', 'kar'], kuzey: ['kar'], col: ['kum'], hint: ['yagmur', 'yagmur', 'kum'] };
 const SLOT = 85; const hash = (a: number, b: number) => { let h = Math.imul(a ^ 0x9e37, 0x85ebca6b) ^ Math.imul(b + 7, 0xc2b2ae35); h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 13; return h >>> 0; };
 export class Sky {
   mesh: T.Mesh; mat: T.RawShaderMaterial; geo: T.InstancedBufferGeometry; wet = 0; snow = 0; flash = 0; nextF = 0; fl = 0; amb = ''; bird = 20; base = 0; night = 0; kind = ''; cov = 0; sun0: T.Vector3; n: number;

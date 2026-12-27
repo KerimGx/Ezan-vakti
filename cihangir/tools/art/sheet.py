@@ -1,5 +1,5 @@
 """Önizleme: python sheet.py out.png cols size name1 name2 ...  (name = civ:bina veya unit:..)"""
-import sys, bl, bpy, numpy as np, bld, traceback
+import sys, bl, bpy, numpy as np, bld2 as bld, traceback
 from kit import *
 def get(n):
     a, b = n.split(':')[:2]; m = M(tess=.8)

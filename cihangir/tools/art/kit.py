@@ -168,10 +168,11 @@ class M:
         """taban ortası (0,0) olan açıklık çizgisi, sol alttan sağ alta; g: dışa genişletme"""
         W = w / 2 + g; H = h + g; r = w / 2
         if kind == 'flat': return [(-W, 0), (-W, H), (W, H), (W, 0)]
-        out = [(-W, 0)]; rise = {'round': r, 'point': r * 1.45, 'low': r * .5, 'horse': r * 1.1}[kind] + g; sp = H - rise
+        out = [(-W, 0)]; rise = {'round': r, 'point': r * 1.45, 'low': r * .5, 'horse': r * 1.1, 'cusp': r * 1.35}[kind] + g; sp = H - rise
         for i in range(n + 1):
             t = -1 + 2 * i / n
             if kind == 'point': x = t * W; y = sp + rise * (1 - abs(t) ** 1.6) ** .72
+            elif kind == 'cusp': x = t * W; y = sp + rise * (1 - abs(t) ** 1.7) ** .7; q = 1 - (.13 if i % 2 == 0 and 0 < i < n and abs(t) > .05 else 0) * (1 if g < .02 else .0); x *= q; y = sp + (y - sp) * q
             else: a = pi * (1 - i / n); x = W * math.cos(a); y = sp + rise * math.sin(a)
             out.append((x, y))
         return out + [(W, 0)]

@@ -1,9 +1,9 @@
 /** Oyunun bütün denge verileri: medeniyetler, birlikler, binalar, teknolojiler */
-import { HEROES } from './heroes';
+import { HEROES } from './heroes'; import { CIV2 } from './civs2';
 export type Res = 'f' | 'w' | 'g' | 's';
 export type Cost = Partial<Record<Res, number>>;
-export type CivId = 'osm' | 'gok' | 'vik' | 'biz' | 'ing' | 'jap';
-export const CIVS: CivId[] = ['osm', 'gok', 'vik', 'biz', 'ing', 'jap'];
+export type CivId = 'osm' | 'gok' | 'vik' | 'biz' | 'ing' | 'jap' | 'sel' | 'mog' | 'cin' | 'bab';
+export const CIVS: CivId[] = ['osm', 'sel', 'gok', 'mog', 'bab', 'cin', 'jap', 'biz', 'vik', 'ing'];
 export const RES: Res[] = ['f', 'w', 'g', 's'];
 export const RES_NAME: Record<Res, string> = { f: 'Yiyecek', w: 'Odun', g: 'Altın', s: 'Taş' };
 export const AGES = ['Oba Çağı', 'Beylik Çağı', 'Kale Çağı', 'Cihan Çağı'];
@@ -69,6 +69,8 @@ export const TECHS: Record<string, Tech> = Object.fromEntries([
   X('heal', 'Şifa İlmi', 'temple', 2, { f: 100, g: 100 }, 30, 'İyileştirme hızı +%60.', 'heart'), X('eng', 'Mühendislik', 'siege', 2, { w: 160, g: 100 }, 32, 'Kuşatma araçları +%25 can, +1 menzil.', 'gear'), X('mason', 'Taş Ustalığı', 'tower', 2, { f: 120, s: 90 }, 32, 'Bütün binalara +%20 can.', 'wall'), X('guard', 'Muhafız Kulesi', 'tower', 2, { f: 100, s: 120 }, 30, 'Kuleler +1 ok atar, +150 can.', 'tower'),
   { ...X('x_osm', 'Topçu Ocağı', 'castle', 3, { f: 250, g: 250 }, 45, 'Kuşatma birlikleri +%30 hasar verir ve %40 hızlı üretilir.', 'cannon'), civ: 'osm' as CivId }, { ...X('x_gok', 'Kurt Ruhu', 'castle', 3, { f: 300, g: 200 }, 45, 'Süvari +2 saldırı ve +%10 hız kazanır.', 'horse'), civ: 'gok' as CivId }, { ...X('x_vik', 'Valhalla Çağrısı', 'castle', 3, { f: 350, g: 150 }, 45, 'Piyade +25 can kazanır ve savaşta kendini yeniler.', 'sword'), civ: 'vik' as CivId },
   { ...X('x_biz', 'Rum Ateşi Reçetesi', 'castle', 3, { f: 200, g: 300 }, 45, 'Kale, kule ve sifonların hasarı +%50.', 'fire'), civ: 'biz' as CivId }, { ...X('x_ing', 'Porsuk Yaylar', 'castle', 3, { w: 250, g: 250 }, 45, 'Yaya okçular +1,5 menzil kazanır.', 'arrow'), civ: 'ing' as CivId }, { ...X('x_jap', 'Buşido', 'castle', 3, { f: 300, g: 200 }, 45, 'Piyade %20 hızlı saldırır.', 'sword'), civ: 'jap' as CivId },
+  { ...X('x_sel', 'İkta Düzeni', 'castle', 3, { f: 300, g: 200 }, 45, 'Süvari +20 can ve +1 zırh kazanır, köylüler %10 hızlı çalışır.', 'horse'), civ: 'sel' as CivId }, { ...X('x_mog', 'Nerge Avı', 'castle', 3, { f: 300, g: 200 }, 45, 'Bütün atlılar ve atlı okçular %18 hızlı saldırır.', 'horse'), civ: 'mog' as CivId },
+  { ...X('x_cin', 'Üç Sıra Atış', 'castle', 3, { f: 200, g: 300 }, 45, 'Tüfek, roket ve toplar %25 hızlı ateş eder.', 'cannon'), civ: 'cin' as CivId }, { ...X('x_bab', 'Filhane', 'castle', 3, { f: 350, g: 200 }, 45, 'Filler +70 can kazanır ve +%20 hasar verir.', 'heart'), civ: 'bab' as CivId },
 ].map(t => [t.id, t]));
 export const AGE_UP: { cost: Cost; time: number; need: string }[] = [{ cost: { f: 400 }, time: 36, need: 'Bir askerî veya iki ekonomik bina' }, { cost: { f: 700, g: 220 }, time: 46, need: 'Beylik Çağından iki bina' }, { cost: { f: 1000, g: 650 }, time: 56, need: 'Bir kale veya Kale Çağından iki bina' }];
 /** medeniyet çarpanları: m.<anahtar> ; anahtarlar simülasyonda uygulanır */
@@ -108,6 +110,7 @@ export const CIV: Record<CivId, Civ> = {
     u1: { cls: 'sword', tags: ['inf'], name: 'Samuray', at: 'barracks', at2: 'castle', hp: 104, atk: 17, am: 2, ap: 2, speed: 1.35, cost: { f: 65, g: 50 }, time: 15, cd: 1.35, bonus: { hero: 10, heavy: 3 }, desc: 'Katanası seçkin birlikleri tek tek biçer.' }, u2: { cls: 'sword', tags: ['inf'], name: 'Ninja', hp: 56, atk: 15, am: 0, ap: 3, speed: 2, cost: { f: 40, g: 60 }, time: 13, cd: .9, bonus: { siege: 14, bld: 5, priest: 12, arch: 5, hero: 8 }, desc: 'Gölge gibi hızlı suikastçı. Okçu ve kuşatma avcısı.' },
     u3: { cls: 'arch', tags: ['inf', 'gun'], name: 'Teppo Aşigaru', hp: 52, atk: 19, kind: 'p', range: 6.6, at: 'archery', age: 3, cost: { f: 45, g: 55 }, time: 14, cd: 3.6, hit: .32, proj: 'bullet', psp: 34, bonus: { heavy: 6 }, desc: 'Fitilli tüfekli piyade. Nagashino\'da süvari çağını kapattı.' }, u4: { cls: 'sword', tags: ['inf'], name: 'Sohei', hp: 94, atk: 13, am: 1, ap: 2, speed: 1.3, at: 'temple', cost: { f: 55, g: 45 }, time: 15, cd: 1.6, hit: .55, area: .9, range: .35, regen: .8, bonus: { cav: 9 }, desc: 'Naginatalı savaşçı keşiş. Pagodada yetişir, geniş savurur, yaralarını sarar.' },
     ram: { name: 'Kikkō-şa', hp: 250, ap: 10, speed: .95, cost: { w: 140, g: 60 }, desc: '"Kaplumbağa arabası": demir kaplı sırtının altında duvarı söker. Kılıca zayıf.' }, cat: { name: 'Tosekiki', atk: 22, range: 8.6, area: 1.35, hp: 100, cost: { w: 130, g: 95 }, cd: 3.6, hit: .45, ph: 2, bonus: { bld: 48 }, desc: 'Halatla çekilen taş atar. Çabuk kurulur, sık atar.' }, can: { name: 'Kunikuzuşi', atk: 40, hp: 88, cost: { w: 150, g: 190 }, cd: 3.2, bonus: { bld: 100 }, desc: '"Ülke yıkan": arkadan doldurulan Frenk topu. Yedek hazneleriyle çok sık ateş eder.' } },
+  ...CIV2,
 };
 /** h: seçilen komutanın sırası */
 export function ustat(c: CivId, t: UType, h = 0): UStat { const b = UNITS[t]; if (t === 'hero') { const H = HEROES[c][h] ?? HEROES[c][0]; return { ...b, ...H.st, name: H.name, desc: `${H.title}. ${H.aura.desc}` }; } const o = (CIV[c] as any)[t] as Partial<UStat> | undefined; return typeof o === 'object' ? { ...b, ...o } : b; }

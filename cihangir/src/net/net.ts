@@ -1,10 +1,10 @@
 /** Lobi ve oyun oturumu: oda kur, katıl, hazır ol, başlat, geri dön */
 import { CIVS, type CivId } from '../sim/data'; import { BIOMES, MAPS, SIZES } from '../sim/map'; import { DIF } from '../sim/ai'; import type { GSetup, PSetup } from '../sim/sim'; import { Room } from './room'; import { Lock } from './lock'; import { clean, newCode, newId } from './wire';
-/** ağ sürümü: simülasyon ya da paket biçimi değişince artmalı */ export const NETV = 120;
+/** ağ sürümü: simülasyon ya da paket biçimi değişince artmalı */ export const NETV = 150;
 export interface Slot { k: 0 | 1 | 2; id: string; n: string; civ: CivId; team: number; diff: number; ok: boolean }
 export interface Lob { v: number; h: string; st: 0 | 1 | 2; type: string; biome: string; n: number; seed: number; rich: boolean; s: Slot[]; set: GSetup | null; pid: string[]; r: number }
-const COL = [0, 1, 3, 2], now = () => performance.now(); const slot = (k: 0 | 1 | 2, i: number, o: Partial<Slot> = {}): Slot => ({ k, id: '', n: '', civ: CIVS[(i * 2 + 1) % 6], team: i + 1, diff: 1, ok: false, ...o });
-const NAMES: Record<CivId, string> = { osm: 'Yıldırım Bayezid', gok: 'İstemi Yabgu', vik: 'Demir Bjorn', biz: 'Basileios', ing: 'Kara Prens', jap: 'Takeda Shingen' };
+const COL = [0, 1, 3, 2], now = () => performance.now(); const slot = (k: 0 | 1 | 2, i: number, o: Partial<Slot> = {}): Slot => ({ k, id: '', n: '', civ: CIVS[(i * 3 + 1) % CIVS.length], team: i + 1, diff: 1, ok: false, ...o });
+const NAMES: Record<CivId, string> = { osm: 'Yıldırım Bayezid', gok: 'İstemi Yabgu', vik: 'Demir Bjorn', biz: 'Basileios', ing: 'Kara Prens', jap: 'Takeda Shingen', sel: 'Kılıç Arslan', mog: 'Batu Han', cin: 'General Lan Yu', bab: 'Hümayun Şah' };
 /** ağdan gelen kurulum güvenli mi */
 export function vetSet(s: any): GSetup | null { try { const m = s.map; if (!SIZES.some(q => q[0] === m.n) || !Object.hasOwn(MAPS, m.type) || !Object.hasOwn(BIOMES, m.biome) || !Number.isInteger(m.seed) || !Array.isArray(s.players) || s.players.length < 2 || s.players.length > 4) return null; const P: PSetup[] = s.players.map((p: any, i: number) => { if (!CIVS.includes(p.civ)) throw 0; return { civ: p.civ, name: clean(p.name) || 'Oyuncu ' + (i + 1), team: p.team | 0, ai: Math.max(-1, Math.min(3, p.ai | 0)), col: COL[i], rate: p.ai >= 0 ? DIF[Math.max(0, Math.min(3, p.ai | 0))].rate : 1 }; }); return { map: { n: m.n, type: m.type, biome: m.biome, seed: m.seed, players: P.length }, me: 0, players: P, start: s.start ? { f: 1000, w: 1000, g: 600, s: 500 } : undefined, wild: true, net: true, sky: s.sky ? String(s.sky).slice(0, 12) : undefined }; } catch { return null; } }
 export class Net {

@@ -28,19 +28,19 @@ def limb(S, H, S0, E0, H0, pole, n0, W):
     a = np.linalg.norm(E0 - S0); b = np.linalg.norm(H0 - E0); E, H = ik(S, H, a, b, pole); u = un(H - S); n = np.cross(u, pole); s = 1 if n0[0] * 1 > 0 else -1
     n = un(np.cross(E - S, H - E)) if np.linalg.norm(np.cross(un(E - S), un(H - E))) > .05 else un(-np.cross(u, pole)) * 1.
     nr = V(-1, 0, 0) if s < 0 else V(1, 0, 0); R1 = frame(E - S, n) @ frame(E0 - S0, nr).T; R2 = frame(H - E, n) @ frame(H0 - E0, nr).T; return R1, R2, E, H
-def solve(p, mounted=False, H=None):
+def solve(p, mounted=False, H=None, seat=None, hind=-1):
     """poz sözlüğünden 26 kemik için 3x4"""
-    HREST = H or globals()['HREST']; M = np.zeros((NB, 3, 4)); M[:, :, :3] = np.eye(3); up = V(0, SEAT if mounted else 0, 0); G = lambda k: REST[k] + up
+    HREST = H or globals()['HREST']; M = np.zeros((NB, 3, 4)); M[:, :, :3] = np.eye(3); up = seat if seat is not None else V(0, SEAT if mounted else 0, 0); G = lambda k: REST[k] + up
     root_o = V(*p.get('root', (0, 0, 0))); RR = eul(p.get('rootr', (0, 0, 0))); piv = V(*p.get('rootp', (0, 0, 0)))
     def put(b, R, pos, rest): M[b, :, :3] = R; M[b, :, 3] = pos - R @ rest
     bR = np.eye(3); bo = V(0, 0, 0)
     if mounted or 'hb' in p:
         bR = eul(p.get('hb', (0, 0, 0))); bo = V(*p.get('hbo', (0, 0, 0))); hp = HREST[HB] + bo; put(HB, bR, hp, HREST[HB]); at = lambda k, R0, P0, r0: P0 + R0 @ (HREST[k] - r0)
         nR = bR @ eul(p.get('hn', (0, 0, 0))); nP = at(HN, bR, hp, HREST[HB]); put(HN, nR, nP, HREST[HN]); hR = nR @ eul(p.get('hh', (0, 0, 0))); hP = at(HH, nR, nP, HREST[HN]); put(HH, hR, hP, HREST[HH])
-        ft = p.get('feet', [(0, 0)] * 4); fk = p.get('fk', 0.); F0 = FOOT(HREST)
+        ft = p.get('feet', [(0, 0)] * 4); fk = p.get('fk', 0.); F0 = HREST.get('F') or FOOT(HREST)
         for i, (a, b) in enumerate(((L0, L0b), (L1, L1b), (L2, L2b), (L3, L3b))):
             x, y = p.get('legs', [(0, 0)] * 4)[i]
-            if fk < 1: T = bR.T @ (F0[i] + V(0, ft[i][1], ft[i][0]) - hp) + HREST[HB]; q = legik(HREST[a], HREST[b], F0[i], T, 1 if i < 2 else -1); x, y = q[0] * (1 - fk) + x * fk, q[1] * (1 - fk) + y * fk
+            if fk < 1: T = bR.T @ (F0[i] + V(0, ft[i][1], ft[i][0]) - hp) + HREST[HB]; q = legik(HREST[a], HREST[b], F0[i], T, 1 if i < 2 else hind); x, y = q[0] * (1 - fk) + x * fk, q[1] * (1 - fk) + y * fk
             R1 = bR @ rx(x); P1 = at(a, bR, hp, HREST[HB]); put(a, R1, P1, HREST[a]); R2 = R1 @ rx(y); put(b, R2, at(b, R1, P1, HREST[a]), HREST[b])
         put(TAIL, bR @ eul(p.get('tail', (0, 0, 0))), at(TAIL, bR, hp, HREST[HB]), HREST[TAIL])
     mv = (lambda x: bR @ (x - HREST[HB]) + HREST[HB] + bo) if mounted else (lambda x: x)
@@ -276,6 +276,10 @@ def rlance2():
 def rshoot():
     a = BR(**R_BW); n = BR(chest=(0, -.9, 0), head=(0, .85, 0), hL=(.06, .96, .42), wL=((0, 1, .0), (0, 0, -1)), hR=(0, .9, .28), pR=(-1, .1, -.3)); d = mrg(n, dict(hR=(-.14, 1.02, -.05), chest=(-.06, -1.12, 0), head=(0, 1.07, .05))); r = mrg(d, dict(hR=(-.3, 1.0, -.2)))
     return spl((0, a, 0), (.2, n, .3), (.52, d, .1), (.64, mrg(d, dict(hR=(-.15, 1.02, -.065))), 0), (.68, r, .2), (.82, r, .2), (1, mrg(a, dict(pR=(-1, .1, -.3))), 0))
+def rsal():
+    """kolundaki kartalı salar: sol el savrulurken kuş elden çıkar, sonunda döner"""
+    a = BR(**R_HK); k = spl((0, a, 0), (.24, BR(hL=(.3, .7, -.02), wL=((.3, .9, .1), (0, -.1, 1)), hR=R_HK['hR'], wR=R_HK['wR'], chest=(-.05, .35, 0), head=(0, -.3, 0)), .1), (.46, BR(hL=(.14, 1.12, .44), wL=((.1, .7, .7), (0, -.7, .7)), hR=R_HK['hR'], wR=R_HK['wR'], chest=(.14, -.5, 0), head=(-.05, .45, 0), hn=(.12, 0, 0)), .3), (.7, BR(hL=(.2, 1.02, .36), wL=((.1, .8, .5), (0, -.5, .8)), hR=R_HK['hR'], wR=R_HK['wR'], chest=(.05, -.4, 0), head=(-.1, .35, 0)), .1), (1, a, 0)); return k
+R_HK = dict(hR=(-.24, .66, .1), wR=((-.1, .5, .8), (0, -.8, .5)), hL=(.25, .86, .2), wL=((.05, 1, .1), (0, -.1, 1)), pL=(.8, -.5, .1))
 def rdie():
     """at diz çöküp yana devrilir"""
     a = BR(**R_SW); c = BR(hb=(0, .15, 1.45), hbo=(.1, -.55, 0), fk=1., legs=[(-.35, .5), (-.1, .6), (.15, -.25), (.35, -.35)], hn=(.35, 0, .1), hh=(.2, 0, 0), chest=(-.2, 0, .1), head=(0, .2, .2), hR=(-.3, .5, .3), hL=(.3, .7, .3), wR=((-.3, 0, .9), (0, 1, 0)), hips=(.02, 0, 0)); return spl((0, a, 0), (.3, BR(hb=(.28, .1, .12), hbo=(0, -.2, .05), fk=1., legs=[(-.6, 1.5), (-.5, 1.4), (-.1, -.1), (0, -.15)], hn=(.55, 0, 0), chest=(-.1, 0, .2), hR=(-.4, .9, -.1), hL=(.3, .9, .1), wR=((-.6, .4, .5), (0, 1, 0))), .6), (.66, c, .1), (.76, mrg(c, dict(hbo=(.1, -.51, 0), legs=[(-.5, .8), (-.3, .9), (0, -.4), (.2, -.5)])), .3), (.88, c, 0), (1, c, 0))
@@ -338,6 +342,44 @@ def quad(k, clip, n):
         else: z = dict(hb=(0, 0, 0), hbo=(0, 0, 0), hn=(0, 0, 0), hh=(0, 0, 0), legs=[(0, 0)] * 4, fk=0.); m = dict(hb=(.18, 0, .25), hbo=(0, q['low'] * .4, 0), hn=(.5, 0, 0), legs=[(-.4, 1.1), (-.3, 1.0), (-.2, -.2), (-.1, -.2)], fk=1.); e = dict(hb=(0, .1, 1.5), hbo=(0, q['low'], 0), hn=(.3, 0, .12), hh=(.1, 0, 0), legs=[(-.3, .5), (.05, .4), (.1, -.25), (.3, -.35)], fk=1.); p = keys((0, z, 'l'), (.35, m, 's'), (.72, e, 'i'), (.8, mrg(e, dict(hbo=(0, q['low'] + .03, 0))), 'o'), (.88, e, 's'), (1, e, 's'))(t)
         out.append(solve(p, True, q['H']))
     return np.array(out)
+# --- fil: hortum üç kemik (HH, TH_R, TH_L), kulaklar SH_R / SH_L; mahfedeki savaşçının bacakları görünmez
+EREST = {HB: V(0, 1.05, 0), HN: V(0, 1.38, .56), HH: V(0, 1.27, 1.0), TH_R: V(0, .93, 1.1), TH_L: V(0, .6, 1.08), SH_R: V(-.19, 1.42, .72), SH_L: V(.19, 1.42, .72), L0: V(-.205, 1.0, .36), L0b: V(-.21, .5, .39), L1: V(.205, 1.0, .36), L1b: V(.21, .5, .39), L2: V(-.2, 1.0, -.42), L2b: V(-.215, .5, -.37), L3: V(.2, 1.0, -.42), L3b: V(.215, .5, -.37), TAIL: V(0, 1.3, -.72), 'F': [V(-.21, 0, .37), V(.21, 0, .37), V(-.215, 0, -.43), V(.215, 0, -.43)]}
+EUP = V(0, 1.12, -.13)
+def esolve(p):
+    M = solve(p, True, EREST, EUP, 1); at = lambda b, par: M[par, :, :3] @ EREST[b] + M[par, :, 3]
+    def put(b, par, e): R = M[par, :, :3] @ eul(e); M[b, :, :3] = R; M[b, :, 3] = at(b, par) - R @ EREST[b]
+    put(TH_R, HH, p.get('t2', (0, 0, 0))); put(TH_L, TH_R, p.get('t3', (0, 0, 0))); e = p.get('ear', 0.); put(SH_R, HN, (0, e, 0)); put(SH_L, HN, (0, -e, 0)); return M
+EST = lambda **k: mrg(dict(hb=(0, 0, 0), hbo=(0, 0, 0), hn=(0, 0, 0), hh=(0, 0, 0), t2=(0, 0, 0), t3=(0, 0, 0), ear=0., legs=[(0, 0)] * 4, feet=[(0, 0)] * 4, fk=0., tail=(.03, 0, 0), cape=.1), k)
+def estand(arms):
+    def f(t): b = S2(t); g = max(0, S2(t, .05)) ** 2; return mrg(EST(), dict(hb=(.004 * b, 0, .012 * b), hbo=(.012 * b, 0, 0), hn=(.03 * b, .05 * S2(t, .3), 0), hh=(.06 * b, 0, .22 * b), t2=(-.1 + .1 * b, 0, .18 * S2(t, -.08)), t3=(-.35 * g, 0, .2 * S2(t, -.16)), ear=.16 + .2 * S2(2 * t), feet=[(.02 * g, .05 * g), (0, 0), (0, 0), (0, 0)], tail=(.05, .35 * S2(2 * t), 0), chest=(.02, .06 * b, 0), head=(0, .2 * S2(t, .4), 0)), rarm(arms, 2 * t, .008))
+    return f
+def ewalk(arms, Z=.4, duty=.64, up=.13, k=1.):
+    def f(t):
+        F = lambda o: stride(t - o, duty, Z, up, .02, .02); b = S2(t); l = [F(.25), F(.75), F(0), F(.5)]
+        return mrg(EST(), dict(hb=(.012 * k * S2(2 * t), .02 * b, .035 * b), hbo=(.03 * b, -.02 + .018 * k * S2(2 * t, .1), 0), hn=(.05 + .06 * k * S2(2 * t, .2), .05 * S2(t, .2), 0), hh=(.05 - .06 * S2(2 * t, .3), 0, .24 * S2(t, .1)), t2=(.02, 0, .2 * S2(t, .02)), t3=(-.15, 0, .22 * S2(t, -.08)), ear=.2 + .22 * S2(2 * t, .15), feet=l, tail=(.06, .3 * b, 0), chest=(.04, .05 * S2(t, .5), -.02 * b), hips=(-.01 * b, 0, 0), head=(-.02, 0, 0), cape=.2 + .05 * b), rarm(arms, 2 * t, .01))
+    return f
+def egore(arms, sh):
+    """başını kaldırır, dişlerini aşağıdan yukarı savurur"""
+    a = EST(ear=.2); k = spl((0, a, 0), (.3, EST(hb=(-.07, 0, 0), hbo=(0, .03, -.1), hn=(-.38, 0, 0), hh=(-1.1, 0, 0), t2=(-.75, 0, 0), t3=(-.8, 0, 0), ear=.95, feet=[(.12, .3), (.02, 0), (.02, 0), (0, 0)], tail=(-.6, 0, 0)), .1), (.52, EST(hb=(.08, 0, 0), hbo=(0, -.05, .2), hn=(.42, 0, 0), hh=(-.35, 0, 0), t2=(-.5, 0, 0), t3=(-.6, 0, 0), ear=.5, feet=[(.26, 0), (.0, 0), (-.04, 0), (.0, 0)]), .5), (.66, EST(hb=(-.03, 0, 0), hbo=(0, 0, .14), hn=(-.3, .16, .1), hh=(-.9, 0, 0), t2=(-.8, 0, 0), t3=(-.7, 0, 0), ear=.8, feet=[(.22, 0), (0, 0), (0, 0), (0, 0)]), .2), (1, a, 0)); return lambda t: mrg(k(t), sh(t))
+def estomp(arms, sh):
+    """şaha kalkar, iki ön ayağıyla ezer"""
+    a = EST(ear=.2); k = spl((0, a, 0), (.34, EST(hb=(-.3, 0, 0), hbo=(0, .13, -.16), hn=(-.3, 0, 0), hh=(-1.5, 0, .1), t2=(-.9, 0, 0), t3=(-.9, 0, 0), ear=1.05, feet=[(.16, .62), (.06, .5), (.04, 0), (-.02, 0)], tail=(-.7, .2, 0)), .1), (.52, EST(hb=(.07, 0, 0), hbo=(0, -.07, .12), hn=(.3, 0, 0), hh=(-.2, 0, 0), t2=(-.2, 0, 0), t3=(-.5, 0, 0), ear=.4, feet=[(.18, 0), (.1, 0), (0, 0), (0, 0)]), .8), (.68, EST(hbo=(0, -.03, .08), hn=(.12, 0, 0), hh=(0, 0, .1), ear=.6, feet=[(.16, 0), (.08, 0), (0, 0), (0, 0)]), .2), (1, a, 0)); return lambda t: mrg(k(t), sh(t))
+def egun(arms, sh):
+    a = EST(ear=.2); k = spl((0, a, 0), (.29, a, 0), (.36, EST(hb=(-.04, 0, 0), hbo=(0, -.03, -.09), hn=(-.24, 0, 0), hh=(-.7, 0, 0), t2=(-.6, 0, 0), t3=(-.4, 0, 0), ear=1., tail=(-.4, 0, 0)), .1), (.62, EST(hbo=(0, 0, -.03), hn=(-.1, 0, 0), hh=(-.3, 0, 0), t2=(-.3, 0, 0), ear=.5), .1), (1, a, 0)); return lambda t: mrg(k(t), sh(t))
+def edie(arms):
+    """ön dizleri çöker, sonra yanına devrilir"""
+    L = lambda a, b, c, d: [a, b, c, d]; a = EST(ear=.2); c = EST(hb=(0, .12, 1.42), hbo=(.3, -.62, 0), fk=1., legs=L((-.5, .5), (-.15, .3), (-.25, .4), (.1, .2)), hn=(.1, 0, .12), hh=(-.35, 0, .3), t2=(-.3, 0, .2), t3=(-.5, 0, 0), ear=.05, tail=(.3, 0, 0), chest=(.1, 0, .3), head=(.3, 0, .2), hips=(0, -.1, 0))
+    k = spl((0, a, 0), (.36, EST(hb=(.3, .04, .1), hbo=(.03, -.32, .05), fk=1., legs=L((-1.0, 1.9), (-.8, 1.7), (-.35, .1), (-.4, .2)), hn=(.25, 0, 0), hh=(-1.2, 0, .2), t2=(-.7, 0, 0), t3=(-.5, 0, 0), ear=.7, chest=(.3, 0, .1)), .5), (.74, c, .1), (.82, mrg(c, dict(hbo=(.3, -.585, 0), hn=(.2, 0, .1))), .3), (.92, c, 0), (1, c, 0)); return lambda t: mrg(arms, k(t))
+def echeer(arms):
+    def f(t): u = abs(S2(t)); return mrg(EST(), dict(hb=(-.05 * u, 0, 0), hbo=(0, .02 * u, -.03 * u), hn=(-.3 - .1 * u, .1 * S2(t), 0), hh=(-1.45 - .15 * u, 0, .1 * S2(t)), t2=(-.7, 0, 0), t3=(-.6 - .3 * u, 0, 0), ear=.7 + .35 * S2(2 * t), feet=[(.1 * u, .22 * u), (0, 0), (0, 0), (0, 0)], tail=(-.4, .3 * S2(2 * t), 0), hR=(-.28, 1.14 + .14 * u, .06), wR=((-.12, 1, .1), (0, -.1, 1)), pR=(-1, .1, -.4), chest=(-.08, 0, 0), head=(-.12, 0, 0)), {k: v for k, v in arms.items() if k in ('hL', 'wL')})
+    return f
+E_BOW = dict(hR=(-.24, .66, .1), hL=(.24, .76, .26), wL=((.1, .9, .4), (0, .3, -1))); E_SW = dict(hR=(-.3, .74, .16), wR=((-.1, .9, .4), (0, -.4, .9)), hL=(.17, .72, .2), pL=(.9, -.5, -.1)); E_GUN = dict(hR=(-.24, .8, .2), wR=((0, .5, .86), (0, .86, -.5)), hL=(.24, .74, .2))
+def _eb():
+    a = mrg(E_BOW, dict(chest=(0, 0, 0), head=(0, 0, 0))); n = dict(chest=(0, -.9, 0), head=(.1, .85, 0), hL=(.06, .92, .42), wL=((0, 1, .1), (0, .1, -1)), hR=(0, .88, .28), pR=(-1, .1, -.3)); d = mrg(n, dict(hR=(-.14, .99, -.05), chest=(.02, -1.12, 0), head=(.1, 1.07, .05))); r = mrg(d, dict(hR=(-.3, .98, -.2))); return spl((0, a, 0), (.18, n, .3), (.42, d, .1), (.5, mrg(d, dict(hR=(-.15, .99, -.065))), 0), (.55, r, .2), (.72, r, .2), (1, mrg(a, dict(pR=(-1, .1, -.3))), 0))
+def _es():
+    a = mrg(E_SW, dict(chest=(0, 0, 0), head=(0, 0, 0))); return spl((0, a, 0), (.32, mrg(E_SW, dict(hR=(-.36, 1.22, -.1), wR=((-.3, .4, -.9), (0, .9, .4)), chest=(-.1, -.5, .08), head=(.05, .45, 0))), .1), (.52, mrg(E_SW, dict(hR=(-.32, .62, .46), wR=((-.1, -.35, .92), (0, .92, .35)), chest=(.42, .3, -.14), head=(-.25, -.25, .1))), .7), (.66, mrg(E_SW, dict(hR=(-.34, .5, .2), wR=((-.15, -.75, .3), (0, .3, .95)), chest=(.36, .38, -.16))), .1), (1, a, 0))
+def _eg():
+    a = mrg(E_GUN, dict(chest=(.05, 0, 0), head=(0, 0, 0))); return spl((0, a, 0), (.28, mrg(E_GUN, dict(hR=(-.2, .72, .42), wR=((.3, -.2, 1), (0, 1, .2)), chest=(.34, .2, 0), head=(-.1, -.1, 0))), .1), (.36, mrg(E_GUN, dict(hR=(-.3, .86, .16), chest=(-.16, -.2, 0), head=(.1, .2, 0))), .2), (1, a, 0))
 CL = {}
 def reg(n, fr, f, loop=False, mounted=False): CL[n] = (np.array([solve(f(i / fr if loop else i / (fr - 1)), mounted) for i in range(fr + (1 if loop else 0))]), loop)
 def allclips():
@@ -347,9 +389,15 @@ def allclips():
     for n, a in G.items(): reg('g_' + n, 20, guard(a), True)
     reg('w_carry', 20, walk(A_CARRY, .1, .02), True); reg('r_carry', 18, run(A_CARRY, .1, .12), True)
     for n, f, k in (('slash', slash(), 22), ('slash2', slash2(), 22), ('slash3', slash3(), 22), ('thrust', thrust(), 22), ('thrust2', thrust2(), 22), ('heavy', heavy(), 24), ('heavy2', heavy2(), 24), ('dual', dual(), 24), ('dual2', dual2(), 24), ('shoot', shoot(), 28), ('gun', gun(), 34), ('throw', throw(), 20), ('cast', cast(), 22), ('flame', flame(), 22), ('chop', chop(), 22), ('pick', pick(), 22), ('hoe', hoe(), 24), ('gather', gather(), 24), ('build', build(), 18), ('die', die(), 24), ('die2', die2(), 24), ('die3', die3(), 24)): reg(n, k, f)
-    for n, a in dict(sword=R_SW, spear=R_SP, bow=R_BW).items(): reg('ri_' + n, 24, rstand(a), True, True); reg('rw_' + n, 18, gallop(R_LC if n == 'spear' else a), True, True); reg('rt_' + n, 18, trot(a), True, True); reg('rc_' + n, 16, rcheer(a), True, True)
+    for n, a in dict(sword=R_SW, spear=R_SP, bow=R_BW, hawk=R_HK).items(): reg('ri_' + n, 24, rstand(a), True, True); reg('rw_' + n, 18, gallop(R_LC if n == 'spear' else a), True, True); reg('rt_' + n, 18, trot(a), True, True); reg('rc_' + n, 16, rcheer(a), True, True)
     for n, f, k in (('rslash', rslash(), 22), ('rslash2', rslash2(), 22), ('rthrust', rlance(), 22), ('rthrust2', rlance2(), 22), ('rshoot', rshoot(), 26), ('rdie', rdie(), 24), ('rdie2', rdie2(), 24)): reg(n, k, f, False, True)
     dup = lambda a: np.concatenate([a, a[:1]])
+    er = lambda n, fr, f, loop=False: CL.__setitem__(n, (np.array([esolve(f(i / fr if loop else i / (fr - 1))) for i in range(fr + (1 if loop else 0))]), loop))
+    for n, a, sh in (('bow', E_BOW, _eb()), ('sword', E_SW, _es()), ('gun', E_GUN, _eg())):
+        er('fi_' + n, 36, estand(a), True); er('fw_' + n, 28, ewalk(a), True); er('fr_' + n, 22, ewalk(a, .5, .5, .2, 1.8), True); er('fc_' + n, 22, echeer(a), True)
+        if n == 'gun': er('fgun', 26, egun(a, sh))
+        else: er('fgore_' + n, 26, egore(a, sh)); er('fstomp_' + n, 26, estomp(a, sh))
+    er('fdie', 26, edie(E_SW)); reg('rsal', 24, rsal(), False, True)
     for k in MACH: CL[k + '_roll'] = (dup(mach(k, 'roll', 12)), True); CL[k + '_fire'] = (mach(k, 'fire', 24), False)
     for k in 'sd':
         for c, n in (('idle', 44), ('walk', 18), ('run', 16), ('die', 18)): q = quad(k, c, n); CL[k + '_' + c] = (q if c == 'die' else dup(q), c != 'die')

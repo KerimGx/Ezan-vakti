@@ -180,6 +180,7 @@ COAT = dict(osm=('d8d0c4', '8a8078'), gok=('b07a48', '2a1c14'), vik=('9a6a40', '
 # --- tarifler
 def infantry(m, c, role, t):
     """role: sword/spear/arch ; t: 1 hafif, 2 zırhlı"""
+    if c in NEW: import units2; return units2.infantry(m, c, role, t)
     sk, hr = SK[c], HR[c]; CH = (K.CHAIN, 1.1, 0); a2 = t > 1; LM = (K.LAMELLAR, 1., 0); arch = role == 'arch'
     if c == 'osm':
         body(m, sk, (K.CLOTH, 1., 1) if not a2 or arch else CH, sleeve=(K.CLOTH, 'f0e4cc', 0) if not a2 else CH if not arch else (K.CLOTH, 1., 1), pants=(K.CLOTH, 'a83a2c' if arch else 'd8c8a8', 0), boots='c8963c' if a2 else '7a4a28', skirt=(.32, K.CLOTH, 1., 1), belt=('f0e0b0' if not a2 else '8a2a20', K.CLOTH), pad=(K.STEEL, 1., .085) if a2 and not arch else None, brace=(K.STEEL, 1.) if a2 else None); face(m, sk, hr, must=hr, beard=(hr, .8) if a2 else None); hat(m, 'turban' if not a2 else 'cicak', 1.05)
@@ -230,6 +231,7 @@ def rider(m, c, t, wp, **o):
 def sashimono(m):
     with m.on(CHEST): m.rod((0, .75, -.13), (0, 1.62, -.16), .01, K.BEAM, .8, seg=4); m.rod((0, 1.6, -.16), (.2, 1.6, -.16), .008, K.BEAM, .8, seg=4); [m.swaygrid(lambda u, v: np.stack([.01 + u * .19, 1.59 - v * .5, -.16 + 0 * u], 1), 2, 3, K.CLOTH, sg, team=1) for sg in (-1, 1)]
 def villager(m, c, fem):
+    if c in NEW: import units2; return units2.villager(m, c, fem)
     sk, hr = SK[c], HR[c]; m.civ = c
     if not fem:
         o = dict(osm=dict(torso=(K.CLOTH, 'f0e4cc', 0), over=(.2, K.CLOTH, 1., 1), pants=(K.CLOTH, '7a8a9a', 0), belt=('b83a2a', K.CLOTH)), gok=dict(torso=(K.CLOTH, 1., 1), pants=(K.LEATHER, 1., 0), skirt=(.2, K.CLOTH, 1., 1), pad=(K.HAIR, 'a08060', .07)), vik=dict(torso=(K.CLOTH, 1., 1), pants=(K.CLOTH, '7a6a58', 0), skirt=(.2, K.CLOTH, 1., 1)), biz=dict(torso=(K.CLOTH, 'efe4d0', 0), skirt=(.28, K.CLOTH, 'efe4d0', 0), pants=(K.SKIN, sk, 0), belt=(1., K.CLOTH, 1), pad=(K.CLOTH, 1., .075, 1)), ing=dict(torso=(K.CLOTH, 1., 1), sleeve=(K.CLOTH, 'e8dcc0', 0), pants=(K.CLOTH, '8a7a58', 0), skirt=(.16, K.CLOTH, 1., 1)), jap=dict(torso=(K.CLOTH, 1., 1), pants=(K.CLOTH, 'e0d4b8', 0), skirt=(.14, K.CLOTH, 1., 1), boots='c8a860', belt=('e8dcc0', K.CLOTH)))[c]; body(m, sk, **o); face(m, sk, hr, must=hr if c in ('osm', 'gok', 'vik') else None, beard=(hr, 1.) if c == 'vik' else ((hr, .7) if c == 'biz' else None), style='braid' if c == 'gok' else 'short'); k = dict(osm=('turban', 1.05), gok=('furcap', 'a08058'), vik=('cap', 'a07048'), ing=('straw', 1.), jap=('kasa', 1.05)).get(c); k and hat(m, *k)
@@ -353,6 +355,7 @@ def hero(m, c):
     elif c == 'biz': body(m, sk, (K.GOLD, 1., 0), sleeve=(K.CLOTH, 1., 1), pants=(K.CLOTH, 'efe4d0', 0), boots='8a2a24', skirt=(.32, K.LAMELLAR, (1.35, 1.08, .55), 0), pad=(K.GOLD, 1.05, .092), brace=(K.GOLD, 1.), fat=1.04); face(m, sk, hr, beard=(hr, .85), must=hr); hat(m, 'crest', 1.1); cape(m, L=.64); weapon(m, 'sword'); shield(m, 'kite')
     elif c == 'jap': body(m, sk, (K.LAMELLAR, .55, 0), sleeve=(K.CLOTH, 1., 1), pants=(K.CLOTH, '2a2a34', 0), boots='1c1618', skirt=(.3, K.LAMELLAR, .55, 0, .09), pad=(K.LAMELLAR, .55, .12), brace=(K.GOLD, .9), belt=('e0b040', K.GOLD), fat=1.04); face(m, sk, hr, must=hr, beard=(hr, .6)); hat(m, 'kabuto', .4); cape(m, L=.64); weapon(m, 'katana'); m.rod((.13, .66, .1), (.17, .56, -.38), .018, K.LEATHER, '7a1c1c', .014, 6, bone=(HIPS, HIPS, 1))
 import siege
+NEW = ('sel', 'mog', 'cin', 'bab')
 ANIMAL = dict(sheep=(sheep, 's_'), deer=(deer, 'd_'))
 UPPER = (CHEST, HEAD, ARM_R, FORE_R, ARM_L, FORE_L, WR, WL, CAPE)
 def lift(m, seat=0.):
@@ -367,6 +370,7 @@ def model(c, n, q=1.):
             r = 'quad'
         elif n.startswith('tool_'): weapon(m, n[5:]); 
     elif siege.kind(c, n): siege.build(m, c, n)
+    elif c in NEW: import units2; units2.model(c, n, m); EL_ = units2.ele(c, n)
     elif n in ('sword1', 'sword2', 'spear1', 'spear2', 'arch1', 'arch2'): infantry(m, c, n[:-1], int(n[-1]))
     elif n == 'cav1': rider(m, c, 1, 'spear' if c in ('biz', 'ing') else {'jap': 'pike'}.get(c, 'kilic' if c in ('osm', 'gok') else 'axe'))
     elif n == 'cav2': rider(m, c, 2, dict(osm='mace', gok='lance', vik='sword', biz='mace', ing='sword', jap='naginata')[c], bard=dict(osm=(K.CLOTH, 1., 1), jap=(K.LAMELLAR, .8, 1)).get(c))
@@ -379,12 +383,14 @@ def model(c, n, q=1.):
         if c == 'gok' and k == 2: hero(m, c)
         elif k == 1 and c != 'gok': hero(m, c)
         else: hero2(m, c, k)
+    if c in NEW and not siege.kind(c, n) and EL_: return m
     if n not in ANIMAL and not siege.kind(c, n): lift(m, SEAT if c != 'com' and clips(c, n)[0].startswith('r') else 0.)
     return m
 # birlik -> (bekleme, yürüme, saldırı) klipleri
 def clips(c, n):
     R = lambda w, a: ('ri_' + w, 'rw_' + w, a, 'rdie'); F = lambda w, a: ('i_' + w, 'w_' + w, a, 'die')
     if siege.kind(c, n): k = siege.CLIP[siege.kind(c, n)]; return (k + '_roll', k + '_roll', k + '_fire', k + '_roll')
+    if c in NEW: import units2; return units2.clips(c, n)
     if n in ANIMAL: k = ANIMAL[n][1]; return (k + 'idle', k + 'walk', k + 'run', k + 'die')
     if n[:4] == 'spea': return F('spear', 'thrust')
     if n[:4] == 'arch': return F('bow', 'shoot')
@@ -396,6 +402,7 @@ def clips(c, n):
         k = int(n[4:] or 1); return dict(osm=(R('sword', 'rslash'),) * 3, gok=(R('sword', 'rslash'), R('sword', 'rslash'), R('bow', 'rshoot')), vik=(F('two', 'heavy'), F('sword', 'slash'), F('two', 'heavy')), biz=(F('sword', 'slash'), R('spear', 'rthrust'), F('sword', 'slash')), ing=(R('sword', 'rslash'), F('two', 'heavy'), R('spear', 'rthrust')), jap=(F('two', 'heavy'), R('sword', 'rslash'), F('two', 'heavy')))[c][k - 1]
     if n in ('u3', 'u4'): return dict(osm=(R('spear', 'rthrust'), F('tool', 'throw')), gok=(R('spear', 'rthrust'), F('two', 'heavy')), vik=(F('two', 'heavy'), F('spear', 'thrust')), biz=(F('two', 'heavy'), F('spear', 'throw')), ing=(F('two', 'heavy'), F('gun', 'gun')), jap=(F('gun', 'gun'), F('two', 'heavy')))[c][int(n[1]) - 3]
     return {('osm', 'u1'): F('gun', 'gun'), ('gok', 'u1'): R('bow', 'rshoot'), ('gok', 'u2'): R('spear', 'rthrust'), ('vik', 'u1'): F('dual', 'dual'), ('vik', 'u2'): F('sword', 'throw'), ('biz', 'u1'): R('spear', 'rthrust'), ('biz', 'u2'): F('gun', 'flame'), ('ing', 'u1'): F('bow', 'shoot'), ('ing', 'u2'): R('spear', 'rthrust'), ('jap', 'u1'): F('two', 'heavy'), ('jap', 'u2'): F('dual', 'dual')}.get((c, n)) or F('sword', 'slash')
+def rig_ele(c, n): return c == 'bab' and n in ('u1', 'hero2', 'cat')
 def make(c, n, clip=0, t=.3, q=1.):
     a, _, b = n.partition('@'); m = model(c, a, q); d = m.bake(); cl = A.allclips(); 
     if b: k, _, f = b.partition('#'); k = clips(c, a)[int(k)] if k.isdigit() else k; F = cl[k][0]; return A.skin(d, F[int(float(f or .4) * (len(F) - 1))])
