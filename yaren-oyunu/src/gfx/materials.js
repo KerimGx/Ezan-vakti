@@ -112,7 +112,7 @@ export function toon(o = {}) {
   });
   const key =
     'toon' +
-    JSON.stringify([o.attr, !!o.map, o.sway, o.creature, o.key || 0, o.decal, o.flatN, o.zemin, o.dik, o.upN, o.noRim]) +
+    JSON.stringify([o.attr, !!o.map, o.sway, o.creature, o.key || 0, o.decal, o.flatN, o.zemin, o.dik, o.upN, o.noRim, o.doku]) +
     (o.extraV || '').length +
     (o.extraF || '').length;
   const canli = !!o.creature,
@@ -200,7 +200,12 @@ export function toon(o = {}) {
           : ''
       }`,
       )
-      .replace('#include <normal_fragment_begin>', o.upN ? 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;' : '#include <normal_fragment_begin>')
+      .replace(
+        '#include <normal_fragment_begin>',
+        o.upN
+          ? 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;'
+          : '#include <normal_fragment_begin>' + (o.doku ? '\ngN2=normalize(vWN); if(!gl_FrontFacing) gN2=-gN2; ' + (o.doku === 1 ? 'if(uDoku>.5&&vKuv.x>0.) gN2=kabart(gN2);' : '') + ' normal=normalize((viewMatrix*vec4(gN2,0.)).xyz);' : ''),
+      )
       .replace(
         '#include <lights_lambert_fragment>',
         `#include <lights_lambert_fragment>
@@ -209,7 +214,7 @@ export function toon(o = {}) {
       .replace(
         '#include <opaque_fragment>',
         `
-      { vec3 N=normalize(vWN), V=normalize(cameraPosition-vWP); ${o.upN ? '' : 'if(!gl_FrontFacing) N=-N;'} vec3 base=diffuseColor.rgb;
+      { vec3 N=normalize(vWN), V=normalize(cameraPosition-vWP); ${o.doku ? 'N=gN2;' : o.upN ? '' : 'if(!gl_FrontFacing) N=-N;'} vec3 base=diffuseColor.rgb;
         /* gölgede kalan yer ortamın rengine çalar */
         outgoingLight*=mix(uGolT,vec3(1.),smoothstep(0.,.75,gNL));
         ${
@@ -226,7 +231,7 @@ export function toon(o = {}) {
         /* el feneri, pencere ışığının üstüne binince yer yanmasın */
         outgoingLight+=lampLight(base,vWP,N)${o.zemin ? '*(1.-.55*min(1.,dot(tm.rgb,vec3(.45))*uTemP.y))' : o.dik ? '*(1.-.55*min(1.,dot(vIsik.rgb,vec3(.45))))' : ''};
         ${o.noRim ? '' : 'float rim=pow(1.-max(dot(N,V),0.),2.8), yon=smoothstep(-.4,.7,dot(N,uSun)); outgoingLight+=(mix(uGokM*.55,uRim,yon)*rim*uRimP*smoothstep(-.5,.5,N.y+yon*.6))*(base*.75+.25)*ao*mix(.55,1.,gGol);'}
-        ${o.attr ? 'outgoingLight=mix(outgoingLight,base*1.35+base*base*.5,vCol.a*uGlow);' + (canli || o.zemin ? '' : ' if(vAux.w>.01) outgoingLight=mix(outgoingLight,mix(base*1.15,vec3(1.,.56,.16),.66)*1.25,vAux.w*uGece);') : ''}
+        ${o.attr ? 'outgoingLight=mix(outgoingLight,base*1.35+base*base*.5,' + (o.doku ? 'gEm' : 'vCol.a') + '*uGlow);' + (canli || o.zemin ? '' : ' if(vAux.w>.01) outgoingLight=mix(outgoingLight,mix(base*1.15,vec3(1.,.56,.16),.66)*1.25,vAux.w*uGece);') : ''}
         ${
           canli
             ? `if(uMist>0.){ float n=vnoise(vWP.xy*4.+vec2(uTime*.35,uTime*.5))*.6+vnoise(vWP.zy*7.-uTime*.4)*.4; float l=dot(outgoingLight,vec3(.33)); vec3 mc=mix(vec3(.05,.02,.12),vec3(.42,.2,.72),l*1.3); outgoingLight=mix(outgoingLight,mc,uMist*(.52+.4*n)); outgoingLight+=vec3(.55,.2,1.)*pow(1.-max(dot(N,V),0.),3.)*uMist*.9; }

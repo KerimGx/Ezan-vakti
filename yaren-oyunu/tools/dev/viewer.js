@@ -1,11 +1,12 @@
 import { BINEK } from '../../src/data/binek.js';
 import * as THREE from 'three';
-import { initModels, Actor, modelNames } from '../../src/gfx/models.js';
+import { initModels, Actor, modelNames, kaplamaBekle } from '../../src/gfx/models.js';
 import { U } from '../../src/gfx/materials.js';
 window.shots = async (names, cols, cell, opt = {}) => {
   initModels(await (await fetch('/assets/models.bin')).arrayBuffer());
   if (!names) names = modelNames();
   if (typeof names === 'string') names = modelNames().filter(n => new RegExp(names).test(n));
+  await kaplamaBekle(names);
   const rows = Math.ceil(names.length / cols);
   const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: !!opt.alpha });
   r.setSize(cols * cell, rows * cell);
@@ -31,9 +32,9 @@ window.shots = async (names, cols, cell, opt = {}) => {
       a.update(opt.at || 0.4);
     }
     if (opt.uyku) {
+      a.update(0.0001);
       a.anim.sleep = true;
-      a.update(1.2);
-      a.update(1.2);
+      for (let j = 0; j < 72; j++) a.update(1 / 30); // büyük adım yayları patlatır
     }
     if (opt.speed) {
       a.anim.speed = opt.speed;
@@ -71,7 +72,7 @@ window.shots = async (names, cols, cell, opt = {}) => {
     if (opt.head) {
       const p = new THREE.Vector3();
       a.B.head.getWorldPosition(p);
-      cam.position.set(0, p.y + 0.15, 2.2);
+      cam.position.set(0, p.y + 0.15, opt.zoom || 2.2);
       cam.lookAt(0, p.y + 0.1, 0);
     } else {
       cam.position.set(0, h * 0.62 + d * 0.16, d);

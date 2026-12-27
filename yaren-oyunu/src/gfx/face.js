@@ -27,8 +27,115 @@ function line(g, pts, w, col) {
   g.strokeStyle = col;
   g.stroke();
 }
+// yenilenen göz: ışınlı iris, derin gölge, alttan vuran ışık, incelen kirpik çizgisi
+function eye2(g, st, side, iris, lid) {
+  const cx = 80,
+    cy = 82,
+    RX = 54,
+    RY = 67,
+    r = i => {
+      const s = Math.sin(i * 91.7 + 3.1) * 43758.5;
+      return s - Math.floor(s);
+    };
+  g.save();
+  if (side < 0) {
+    g.translate(160, 0);
+    g.scale(-1, 1);
+  }
+  g.save();
+  g.beginPath();
+  g.ellipse(cx, cy, RX, RY, 0, 0, 7);
+  g.clip();
+  let q = g.createRadialGradient(76, 92, 20, 80, 82, 72);
+  q.addColorStop(0, '#ffffff');
+  q.addColorStop(0.7, '#f4eef2');
+  q.addColorStop(1, '#c9b6c4');
+  g.fillStyle = q;
+  g.fillRect(0, 0, 160, 160);
+  const ix = 75,
+    iy = 86,
+    ir = 47,
+    iR = 58;
+  g.save();
+  g.translate(ix, iy);
+  g.scale(ir, iR);
+  ell(g, 0, 0, 1.06, 1.05, shade(iris, -0.78));
+  q = g.createRadialGradient(0, 0.25, 0.1, 0, 0, 1);
+  q.addColorStop(0, shade(iris, 0.45));
+  q.addColorStop(0.55, iris);
+  q.addColorStop(0.86, shade(iris, -0.38));
+  q.addColorStop(1, shade(iris, -0.7));
+  ell(g, 0, 0, 0.98, 0.98, q);
+  for (let i = 0; i < 64; i++) {
+    const a = (i / 64) * 6.2832 + r(i) * 0.08,
+      b = 0.46 + r(i + 70) * 0.12,
+      c = 0.74 + r(i + 140) * 0.2;
+    g.beginPath();
+    g.moveTo(Math.cos(a) * b, Math.sin(a) * b);
+    g.lineTo(Math.cos(a) * c, Math.sin(a) * c);
+    g.lineWidth = 0.02 + r(i + 200) * 0.03;
+    g.lineCap = 'round';
+    g.globalAlpha = 0.16 + r(i + 260) * 0.3;
+    g.strokeStyle = i % 3 ? shade(iris, 0.55) : shade(iris, -0.5);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  // alttan vuran ışık
+  q = g.createRadialGradient(0, 0.62, 0.02, 0, 0.55, 0.62);
+  q.addColorStop(0, 'rgba(255,255,255,.62)');
+  q.addColorStop(0.5, 'rgba(255,255,255,.2)');
+  q.addColorStop(1, 'rgba(255,255,255,0)');
+  ell(g, 0, 0, 0.92, 0.92, q);
+  q = g.createRadialGradient(0, -0.02, 0.3, 0, -0.02, 0.56);
+  q.addColorStop(0, '#140b1a');
+  q.addColorStop(0.82, '#1b1022');
+  q.addColorStop(1, 'rgba(27,16,34,0)');
+  ell(g, 0, -0.02, 0.56, 0.58, q);
+  g.restore();
+  // üst kapağın gölgesi
+  q = g.createLinearGradient(0, 14, 0, 84);
+  q.addColorStop(0, 'rgba(38,18,46,.72)');
+  q.addColorStop(0.45, 'rgba(38,18,46,.26)');
+  q.addColorStop(1, 'rgba(38,18,46,0)');
+  g.fillStyle = q;
+  g.fillRect(0, 0, 160, 160);
+  g.save();
+  g.translate(58, 60);
+  g.rotate(-0.35);
+  ell(g, 0, 0, 16.5, 19, '#fff');
+  g.restore();
+  ell(g, 97, 108, 8, 8.5, 'rgba(255,255,255,.92)');
+  ell(g, 91, 55, 4.6, 5, 'rgba(255,255,255,.75)');
+  if (st === 1) {
+    g.fillStyle = lid;
+    g.fillRect(0, 0, 160, 86);
+    g.fillStyle = 'rgba(40,20,50,.2)';
+    g.fillRect(0, 0, 160, 86);
+  }
+  g.restore();
+  if (st === 1) line(g, [cx - RX, 86, cx, 92, cx + RX, 86], 10, K);
+  else {
+    // kirpik: ortası kalın, uçları ince
+    g.beginPath();
+    g.moveTo(24, 70);
+    g.bezierCurveTo(28, 26, 58, 9, 82, 9);
+    g.bezierCurveTo(114, 10, 134, 34, 141, 64);
+    g.bezierCurveTo(130, 38, 110, 21, 82, 20);
+    g.bezierCurveTo(56, 20, 34, 38, 24, 70);
+    g.fillStyle = K;
+    g.fill();
+    g.beginPath();
+    g.ellipse(cx, cy, RX, RY, 0, 0.3, Math.PI - 0.3);
+    g.lineCap = 'round';
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgba(58,34,44,.6)';
+    g.stroke();
+  }
+  g.restore();
+}
 // side: +1 yaratığın solu (ekranda sağ), tek göz için 1
-function eye(g, st, side, iris, style, lid) {
+function eye(g, st, side, iris, style, lid, yeni) {
+  if (yeni && st < 2) return eye2(g, st, side, iris, lid);
   const cx = 80,
     cy = 82;
   g.save();
@@ -264,9 +371,11 @@ export function faceAtlas(kinds, meta) {
   if (cache.has(key)) return cache.get(key);
   const R = kinds.length,
     cv = document.createElement('canvas');
-  cv.width = C * 5;
-  cv.height = C * R;
+  const buyut = meta.yuz === 2 ? 1.75 : 1;
+  cv.width = C * 5 * buyut;
+  cv.height = C * R * buyut;
   const g = cv.getContext('2d');
+  g.scale(buyut, buyut);
   kinds.forEach((k, r) => {
     for (let c = 0; c < 5; c++) {
       g.save();
@@ -276,8 +385,8 @@ export function faceAtlas(kinds, meta) {
       g.clip();
       const ir = meta.iris || '#6b4a2a',
         lid = meta.lid || '#fff';
-      if (k === 'eyeL') eye(g, c, 1, ir, meta.eye || 'round', lid);
-      else if (k === 'eyeR') eye(g, c, -1, meta.iris2 || ir, meta.eye || 'round', lid);
+      if (k === 'eyeL') eye(g, c, 1, ir, meta.eye || 'round', lid, meta.yuz === 2);
+      else if (k === 'eyeR') eye(g, c, -1, meta.iris2 || ir, meta.eye || 'round', lid, meta.yuz === 2);
       else if (k === 'eyeX') eye(g, c, 1, ir, 'evil', lid);
       else if (k === 'nazar') eye(g, c, 1, ir, 'nazar', lid);
       else if (k === 'mouth') mouth(g, c, meta.mouth, meta.mouthC);

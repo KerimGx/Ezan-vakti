@@ -4,6 +4,7 @@ import { inflateSync } from 'fflate';
 import { toon } from './materials.js';
 import { faceAtlas } from './face.js';
 import { Animator } from './anim.js';
+import { dokuTakimi, dokuMalzeme, kurkMalzeme, kurkAgi, katSay } from './kurk.js';
 let HEAD = null,
   BUF = null,
   CUR = null;
@@ -32,10 +33,14 @@ export function trimModels(keep = 26) {
     if (n-- <= 0) break;
     e.g.dispose();
     e.d?.dispose();
+    e.k?.dispose();
+    e.tx?.dispose();
     geoCache.delete(e.h.n);
   }
 }
 export const modelCount = () => geoCache.size;
+/** kaplaması olan modellerin görselleri açılana dek bekle (araçlar ve ön yükleme) */
+export const kaplamaBekle = ad => Promise.all(ad.filter(n => HEAD.has(n)).map(n => geos(n).tx?.bitti));
 // delta + bayt düzlemi çözücü. pad: hedef adım (ör. 3->4)
 function un(e, n, st, bytes, T, pad = st) {
   const a = raw(e),
@@ -97,7 +102,19 @@ function geos(name) {
   g.setAttribute('aux', new BA(un(h.a, n, 2, 1, Uint8Array, 4), 4, true));
   g.setAttribute('skinIndex', new BA(un(h.si, n, 2, 1, Uint8Array, 4), 4));
   g.setAttribute('skinWeight', new BA(un(h.sw, n, 2, 1, Uint8Array, 4), 4, true));
-  g.setIndex(new BA(unIdx(h.i, h.ni, n > 65535), 1));
+  const ix = unIdx(h.i, h.ni, n > 65535);
+  g.setIndex(new BA(ix, 1));
+  let k = null,
+    tx = null;
+  if (h.t) {
+    const q = un(h.t.uv, n, 2, 2, Float32Array),
+      f = un(h.t.f, n, 4, 1, Uint8Array);
+    for (let i = 0; i < q.length; i++) q[i] /= 32767;
+    g.setAttribute('kuv', new BA(q, 2));
+    g.setAttribute('kurk', new BA(f, 4, true));
+    tx = dokuTakimi(raw(h.t.r).slice(), raw(h.t.k).slice());
+    k = [ix, f];
+  }
   const R = Math.max(h.bb[1], h.bb[2]) * 1.3;
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, h.bb[1] / 2, 0), R);
   g.boundingBox = new THREE.Box3(new THREE.Vector3(-R, h.bb[0], -R), new THREE.Vector3(R, h.bb[1], R));
@@ -127,8 +144,9 @@ function geos(name) {
     d.setIndex(new BA(unIdx(q.i, q.ni), 1));
     d.boundingSphere = g.boundingSphere;
   }
+  if (k) k = kurkAgi(g, ...k);
   CUR = null;
-  const r = { g, d, h, use: 0, at: 0 };
+  const r = { g, d, h, k, tx, use: 0, at: 0 };
   geoCache.set(name, r);
   return r;
 }
@@ -174,7 +192,7 @@ export class Actor extends THREE.Group {
     this.add(this.bones[0]);
     this.updateMatrixWorld(true);
     const sk = tekKare(new THREE.Skeleton(this.bones));
-    const mat = toon({ attr: 'acol', creature: 1 });
+    const mat = E.tx ? dokuMalzeme(E.tx) : toon({ attr: 'acol', creature: 1 });
     this.mat = mat;
     this.body = new THREE.SkinnedMesh(g, mat);
     this.body.bind(sk, new THREE.Matrix4());
@@ -184,6 +202,21 @@ export class Actor extends THREE.Group {
     this.body.frustumCulled = o.cull !== false;
     this.add(this.body);
     this.u = mat.userData.u;
+    if (E.tx) this.u.uDoku = mat.userData.u.uDoku = E.tx.hazir;
+    if (E.k && KARE.tuy > 0) {
+      this.kurk = new THREE.SkinnedMesh(E.k, kurkMalzeme(E.tx, this.u));
+      this.kurk.bind(sk, new THREE.Matrix4());
+      this.kurk.boundingSphere = g.boundingSphere;
+      this.kurk.frustumCulled = this.body.frustumCulled;
+      const n = this.kurk.material.userData.u.uKatN;
+      this.kurk.onBeforeRender = (r, s, cam, geo, m) => {
+        const e = this.matrixWorld.elements,
+          c = cam.matrixWorld.elements;
+        geo.instanceCount = n.value = katSay(Math.hypot(e[12] - c[12], e[13] - c[13], e[14] - c[14]));
+        m.uniformsNeedUpdate = true;
+      };
+      this.add(this.kurk);
+    }
     if (d) {
       const at = faceAtlas(h.d.kinds, this.meta);
       this.cells = { value: new THREE.Vector4(0, 0, at.rows, 0) };
@@ -230,6 +263,7 @@ export class Actor extends THREE.Group {
     const E = az ? this.entS : this.ent;
     if (E.d && this.face && E.h.d.kinds.join() === this.ent.h.d.kinds.join()) this.face.geometry = E.d;
     this.body.geometry = E.g;
+    if (this.kurk) this.kurk.visible = !az;
   }
   update(dt) {
     this.anim.update(dt);
@@ -277,5 +311,6 @@ export class Actor extends THREE.Group {
     this.body.skeleton.dispose();
     this.mat.dispose();
     this.face?.material.dispose();
+    this.kurk?.material.dispose();
   }
 }

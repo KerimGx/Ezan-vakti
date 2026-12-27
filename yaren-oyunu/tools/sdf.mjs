@@ -88,7 +88,7 @@ export class Model {
   // serbest boya fonksiyonu: (x,y,z,col,em)->undefined | [r,g,b,mix,em?]
   tint(fn, part) { this.paints.push({ fn, part: part === undefined ? this.cur.name : part }); return this; }
   // İnce yüzey: P(u,v)->nokta, col(u,v)->hex|rgb, th(u,v) yarı kalınlık, bone: ad ya da (u,v)->[[ad,ağırlık],..]
-  sheet(bone, nu, nv, P, col, o = {}) { this.sheets.push({ bone, nu, nv, P, col, o }); return this; }
+  sheet(bone, nu, nv, P, col, o = {}) { this.sheets.push({ bone, nu, nv, P, col, o, part: this.cur.name }); return this; }
   leaf(bone, base, dir, L, w, th, c, o = {}) {
     const d = v.norm(dir), up = o.up || [0, 1, 0]; let x = v.cross(up, d); if (v.len(x) < .02) x = v.cross([0, 0, 1], d); x = v.norm(x); const n = v.cross(d, x), cu = o.curve || 0, w0 = o.w0 ?? .38, cup = o.cup ?? .1;
     const hw = o.tip ? t => { const a = t < .5 ? w0 + (1 - w0) * Math.sin(t * Math.PI) : 1 - ((t - .5) / .5) ** (o.tip > 1 ? 1.35 : 1.7); return Math.max(a, .02); } : t => { const a = Math.min(1, w0 + (1 - w0) * Math.sin(Math.min(1, t / .62) * Math.PI / 2)), b = t > .62 ? Math.sqrt(Math.max(0, 1 - ((t - .62) / .385) ** 2)) : 1; return Math.max(a * b, .02); };
@@ -98,7 +98,7 @@ export class Model {
   decal(kind, bone, c, n, w, h, o = {}) { this.decals.push({ kind, bone: this.bi(bone), c, n: v.norm(n), w, h, o }); return this; }
 }
 
-function evalPart(part, x, y, z) {
+export function evalPart(part, x, y, z) {
   let d = 1e9; const P = part.prims;
   for (let i = 0; i < P.length; i++) {
     const p = P[i]; const dx = x - p.c[0], dy = y - p.c[1], dz = z - p.c[2]; const lb = Math.sqrt(dx * dx + dy * dy + dz * dz) - p.br;
@@ -109,9 +109,9 @@ function evalPart(part, x, y, z) {
   return d;
 }
 function evalAll(m, x, y, z) { let d = 1e9; for (const p of m.parts) if (p.prims.length && !p.o.noAO) d = Math.min(d, evalPart(p, x, y, z)); return d; }
-const grad = (f, x, y, z, e = 0.004) => { const gx = f(x + e, y, z) - f(x - e, y, z), gy = f(x, y + e, z) - f(x, y - e, z), gz = f(x, y, z + e) - f(x, y, z - e), l = len(gx, gy, gz) || 1; return [gx / l, gy / l, gz / l]; };
+export const grad = (f, x, y, z, e = 0.004) => { const gx = f(x + e, y, z) - f(x - e, y, z), gy = f(x, y + e, z) - f(x, y - e, z), gz = f(x, y, z + e) - f(x, y, z - e), l = len(gx, gy, gz) || 1; return [gx / l, gy / l, gz / l]; };
 
-function meshPart(m, part, cellMul) {
+export function meshPart(m, part, cellMul) {
   const cell = part.cell * cellMul, P = part.prims; if (!P.length) return null;
   const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
   for (const p of P) if (!p.neg) for (let a = 0; a < 3; a++) { mn[a] = Math.min(mn[a], p.c[a] - p.br - p.k * .3); mx[a] = Math.max(mx[a], p.c[a] + p.br + p.k * .3); }
@@ -144,7 +144,8 @@ function meshPart(m, part, cellMul) {
   return { V, N, T };
 }
 
-function shade(m, part, p, n) {
+/** azAO: yalnız renk istenince (doku pişirirken) gölge hesabını atla */
+export function shade(m, part, p, n, azAO) {
   const P = part.prims, ds = P.map(q => q.neg ? 1e9 : q.d(...p)), dm = Math.min(...ds);
   // renk
   let r = 0, g = 0, b = 0, em = 0, gl = 0, W = 0;
@@ -158,6 +159,7 @@ function shade(m, part, p, n) {
   // kemik ağırlıkları
   const bw = new Map(), ks = part.o.ks || .045; P.forEach((q, i) => { if (q.neg) return; const w = Math.exp(-(ds[i] - dm) / ks); if (w > .02) bw.set(q.b, Math.max(bw.get(q.b) || 0, w)); });
   let bs = [...bw].sort((a, b) => b[1] - a[1]).slice(0, 2); const bt = bs.reduce((s, b) => s + b[1], 0); bs = bs.map(b => [b[0], b[1] / bt]);
+  if (azAO) return { col, em, gl, bs, ao: 1, ds };
   // AO
   let ao = 1; let occ = 0; for (const [h, w] of [[.04, .3], [.1, .3], [.2, .25], [.36, .2]]) { const d = evalAll(m, p[0] + n[0] * h, p[1] + n[1] * h, p[2] + n[2] * h); occ += w * clamp((h - d) / h, 0, 1); }
   ao = clamp(1 - occ * .95, .15, 1);
@@ -188,7 +190,10 @@ export function bake(m, cellMul = 1) {
       for (let j = 0; j < nv - 1; j++) for (let i = 0; i < nu - 1; i++) { const a = base + j * nu + i, b = a + 1, c = a + nu, d = c + 1; if (sd > 0) idx.push(a, b, d, a, d, c); else idx.push(a, d, b, a, c, d); }
     }
   }
-  // yüz çıkartmaları
+  return { name: m.name, bones: m.bones, meta: m.meta, pos, nor, col, aux, si, sw, idx, decal: yuzler(m, cellMul) };
+}
+/** göz, ağız, burun çıkartmaları: yüzeye oturan küçük ağlar */
+export function yuzler(m, cellMul = 1) {
   const dp = [], dn = [], du = [], dk = [], db = [], di = []; const f = (x, y, z) => { let d = 1e9; for (const p of m.parts) if (p.prims.length && !p.o.noDecal) d = Math.min(d, evalPart(p, x, y, z)); return d; };
   const kinds = [];
   for (const d of m.decals) {
@@ -202,7 +207,7 @@ export function bake(m, cellMul = 1) {
     }
     for (let j = 0; j < G - 1; j++) for (let i = 0; i < G - 1; i++) { const a = base + j * G + i; di.push(a, a + 1, a + G + 1, a, a + G + 1, a + G); }
   }
-  return { name: m.name, bones: m.bones, meta: m.meta, pos, nor, col, aux, si, sw, idx, decal: { pos: dp, nor: dn, uv: du, kind: dk, bone: db, idx: di, kinds } };
+  return { pos: dp, nor: dn, uv: du, kind: dk, bone: db, idx: di, kinds };
 }
 
 // ---- paketleme ----
@@ -219,7 +224,8 @@ export function pack(baked) {
     /* adım: konum 4/16383 (1,5 m'lik modelde 0,3 mm), normal 2/127; gözle ayırt edilmez, dosyayı küçültür */ const ad = b.name.endsWith('@lo') ? 8 : 4, q15 = a => Int16Array.from(a, x => Math.round(x / S * 16383 / ad) * ad), n8 = a => Int8Array.from(a, x => Math.max(-126, Math.min(126, Math.round(x * 63.5) * 2))); void q16;
     head.push({ n: b.name, S: +S.toFixed(5), bones: b.bones.map(x => [x.name, x.parent, ...x.pos.map(c => +c.toFixed(4))]), meta: b.meta, bb: [y0, y1, r].map(x => +x.toFixed(3)), nv, ni: b.idx.length,
       p: put(pl(q15(b.pos), 3, 2)), nn: put(pl(n8(b.nor), 3, 1)), c: put(pl(u8(b.col), 4, 1)), a: put(pl(u8(b.aux.filter((_, i) => i % 4 < 2)), 2, 1)), si: put(pl(two(b.si), 2, 1)), sw: put(pl(two(b.sw), 2, 1)), i: put(ix(b.idx)),
-      d: b.decal.pos.length ? { nv: b.decal.kind.length, ni: b.decal.idx.length, p: put(pl(q15(b.decal.pos), 3, 2)), nn: put(pl(n8(b.decal.nor), 3, 1)), uv: put(pl(Uint8Array.from(b.decal.uv, x => Math.round(x * 255)), 2, 1)), k: put(Uint8Array.from(b.decal.kind)), b: put(Uint8Array.from(b.decal.bone)), i: put(ix(b.decal.idx)), kinds: b.decal.kinds } : null });
+      d: b.decal.pos.length ? { nv: b.decal.kind.length, ni: b.decal.idx.length, p: put(pl(q15(b.decal.pos), 3, 2)), nn: put(pl(n8(b.decal.nor), 3, 1)), uv: put(pl(Uint8Array.from(b.decal.uv, x => Math.round(x * 255)), 2, 1)), k: put(Uint8Array.from(b.decal.kind)), b: put(Uint8Array.from(b.decal.bone)), i: put(ix(b.decal.idx)), kinds: b.decal.kinds } : null,
+      /* yenilenen modeller: kaplama yeri, tüy (boy, yön), renk ve kabartma görseli */ ...(b.t ? { t: { uv: put(pl(Int16Array.from(b.t.uv, x => Math.round(clamp(x, 0, 1) * 32767)), 2, 2)), f: put(pl(Uint8Array.from(b.t.kurk), 4, 1)), r: put(new Uint8Array(Buffer.from(b.t.renk, 'base64'))), k: put(new Uint8Array(Buffer.from(b.t.kab, 'base64'))), tb: b.t.tb } } : {}) });
     const rw = Buffer.concat(bufs), z = deflateRawSync(rw, { level: 9 }); head[head.length - 1].z = [at, z.length, rw.length]; out.push(z); at += z.length;
   }
   const j = Buffer.from(JSON.stringify(head)), jl = Buffer.alloc(8); jl.write('YRN2', 0); const jp = Buffer.concat([j, Buffer.alloc((4 - j.length % 4) % 4, 32)]); jl.writeUInt32LE(jp.length, 4);

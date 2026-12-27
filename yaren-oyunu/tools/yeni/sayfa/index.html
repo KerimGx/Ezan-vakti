@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><title>Yeni ottomon görünüşleri</title>
+<meta name="claude:search" content="Interactive 3D preview of four redesigned game creatures from the Ottomon game. Drag to turn a creature, slide the middle handle to compare the current look with the new furry look, and tap buttons to see it walk, celebrate, attack or sleep. A sunny meadow scene with cream and teal game-style controls, like a before and after character viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#2b2142;--ink2:#5d4f78;--paper:#fff7e6;--line:#e2c998;--teal:#1d8b8c;--teal2:#0f5f66;--coral:#ec6a4c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+main{position:relative;overflow:hidden;background:linear-gradient(#8fcdf0,#d9f0e6 58%,#8fc277 58%,#7fb768)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+header{position:absolute;inset:0 0 auto;padding:14px 16px 40px;pointer-events:none;text-align:center;background:linear-gradient(rgba(255,247,230,.9),rgba(255,247,230,0))}
+h1{margin:0;font:800 clamp(26px,5.6vw,42px)/1.05 'Baloo 2',system-ui,sans-serif}
+header p{margin:4px auto 0;max-width:46ch;font-size:15px;line-height:1.35}
+.et{position:absolute;bottom:14px;padding:5px 14px;border-radius:20px;font:700 16px/1.3 'Baloo 2',sans-serif;pointer-events:none}
+#e1{left:14px;background:var(--ink);color:#fff}#e2{right:14px;background:var(--teal2);color:#fff}
+#tut{position:absolute;top:0;bottom:0;width:48px;margin-left:-24px;left:50%;border:0;padding:0;background:none;cursor:ew-resize;touch-action:none}
+#tut::before{content:'';position:absolute;left:22px;width:4px;top:clamp(92px,17%,130px);bottom:0;background:#fff;box-shadow:0 0 0 1px rgba(43,33,66,.25)}
+#tut span{position:absolute;left:0;top:64%;width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid var(--teal);display:grid;place-items:center;color:var(--teal2)}
+#yuk{position:absolute;inset:0;display:grid;place-items:center;font:700 18px 'Baloo 2',sans-serif;pointer-events:none}
+#yuk b{background:var(--paper);padding:8px 18px;border-radius:20px}
+footer{padding:12px 16px 14px;display:grid;gap:10px;justify-items:center;border-top:4px solid var(--line)}
+.sat{display:grid;gap:8px;width:min(720px,100%)}
+#tur{grid-template-columns:repeat(4,minmax(0,1fr))}#har{grid-template-columns:repeat(5,minmax(0,1fr))}
+button{font:700 16px/1.2 'Baloo 2',system-ui,sans-serif;color:var(--ink)}
+.sat button{min-height:46px;border:2px solid var(--line);border-radius:14px;background:#fff;padding:4px 2px;cursor:pointer}
+#tur button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+#har button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+#ne{margin:0;width:min(720px,100%);font-size:15px;min-height:2.9em;text-align:center}
+#hiz{margin:0;text-align:center;font-size:14px;color:var(--ink2)}
+@media(max-height:560px){header p{display:none}#tut::before{top:56px}#ne{min-height:0}footer{gap:6px;padding-block:8px}}
+</style></head><body>
+<main><canvas id="c" aria-label="Üç boyutlu ottomon, sürükleyerek çevir"></canvas>
+<header><h1>Yeni ottomon görünüşleri</h1><p>Parmağınla çevir, iki parmakla yaklaş. Ortadaki tutamağı kaydırıp eskisiyle karşılaştır.</p></header>
+<button id="tut" role="slider" aria-label="Şimdiki ve yeni görünüş arasındaki çizgi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"/></svg></span></button>
+<div class="et" id="e1">Şimdiki</div><div class="et" id="e2">Yeni</div><div id="yuk" role="status"><b>Yükleniyor</b></div></main>
+<footer><div class="sat" id="tur"></div><p id="ne"></p><div class="sat" id="har"></div><p id="hiz">Akıcılık ölçülüyor</p></footer>
+<script src="app.js"></script></body></html>
