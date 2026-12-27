@@ -31,19 +31,15 @@ float shadowAt(vec3 wp, vec3 n){
   vec4 s = uShadowM * vec4(wp, 1.); vec3 p = s.xyz * .5 + .5; if (p.x < 0. || p.x > 1. || p.y < 0. || p.y > 1. || p.z > 1.) return 1.;
   /* pay: bir gölge noktasının yerdeki boyu (uShadowW) × yüzeyin eğimi. Düz zeminde sıfıra yakındır, gölge ayağa yapışır */
   float b = uShadowW * min(length(n.xz) * uSunDir.y / max(dot(n, uSunDir), .06), 4.); float t = uShadowTexel;
-  #if defined(HQ) || defined(POST)
   vec2 uv = p.xy / t, bs = floor(uv + .5); vec2 f = uv + .5 - bs; bs -= .5; float r = 0.;
   #define SH(a, c, wa, wc) r += wa * wc * texture(uShadow, vec3((bs + vec2(a, c)) * t, p.z))
-  #endif
   #ifdef HQ
   /* 9 örnekli çadır süzgeci: basamaksız, yumuşak kenar */
   p.z -= (b * 1.8 + uShadowW * .3 + .012) / SHH; vec2 w0 = 4. - 3. * f, w1 = vec2(7.), w2 = 1. + 3. * f; vec2 u0 = (3. - 2. * f) / w0 - 2., u1 = (3. + f) / w1, u2 = f / w2 + 2.;
   SH(u0.x, u0.y, w0.x, w0.y); SH(u1.x, u0.y, w1.x, w0.y); SH(u2.x, u0.y, w2.x, w0.y); SH(u0.x, u1.y, w0.x, w1.y); SH(u1.x, u1.y, w1.x, w1.y); SH(u2.x, u1.y, w2.x, w1.y); SH(u0.x, u2.y, w0.x, w2.y); SH(u1.x, u2.y, w1.x, w2.y); SH(u2.x, u2.y, w2.x, w2.y); r /= 144.;
-  #elif defined(POST)
+  #else
   /* 4 örnekli küçük çadır */
   p.z -= (b * 1.2 + uShadowW * .3 + .012) / SHH; vec2 w0 = 3. - 2. * f, w1 = 1. + 2. * f, u0 = (2. - f) / w0 - 1., u1 = f / w1 + 1.; SH(u0.x, u0.y, w0.x, w0.y); SH(u1.x, u0.y, w1.x, w0.y); SH(u0.x, u1.y, w0.x, w1.y); SH(u1.x, u1.y, w1.x, w1.y); r /= 16.;
-  #else
-  p.z -= (b + uShadowW * .3 + .015) / SHH; float r = texture(uShadow, p);
   #endif
   vec2 e = smoothstep(.5, .44, abs(p.xy - .5)); return mix(1., r, e.x * e.y);
 }
@@ -197,6 +193,10 @@ void main(){
   float sh = nl > 0. ? shadowAt(vW + N0 * (.012 + uShadowW * .8) + uSunDir * lk * .12, N0) : 0.; sh *= cloud(vW.xz); float ao = vC.a; ao = mix(.2, 1., ao);
   float mt = L == 14. || L == 15. ? 1. : L == 28. ? .85 : L == 29. ? .4 : 0.; vec3 H = normalize(V + uSunDir); float nh = max(dot(N, H), 0.), lh = max(dot(uSunDir, H), 0.), nv = max(dot(N, V), 0.);
   vec3 amb = mix(uGround, uSky, N.y * .5 + .5) * ao; amb += uSunCol * .05 * ao * max(0., .4 - N.y) * sh;
+  #ifdef CARD
+  /* ekin: sapların arasında seken ışık gölgede de sarı kalmasını sağlar (yoksa gölgedeki buğday kömür gibi kararır) */
+  if (L == 51.) amb = mix(uGround, uSky, .7) * mix(.5, 1., ao) * (.5 + 1.2 * alb / max(alb.r, .02)) + uSunCol * vec3(.05, .04, .02) * ao;
+  #endif
   #ifdef SKIN
   amb += vec3(.2, .18, .16) * uWx.z * ao; /* gece birlikler seçilsin */
   #endif

@@ -3,10 +3,10 @@ import * as T from 'three';
 import type { View } from './view'; import type { Stage } from './stage'; import { RAIN_FS, RAIN_VS } from './shaders';  import { snd } from '../audio/audio';
 /** bir tam günün süresi (sn) */ export const DAY = 460;
 type K = [number, number[], number[], number];
-/** an, güneş çarpanı, gök çarpanı, gece payı */
+/** an, güneş çarpanı, gök çarpanı, gece payı. Işığın yönü .715 ve .955'te güneşten aya (aydan güneşe) geçer: o anda doğrudan ışık sıfırdır, gölgeler sıçramaz */
 const KEY: K[] = [
-  [0, [.86, .56, .34], [.8, .74, .84], .25], [.09, [1, .86, .7], [.94, .94, 1], 0], [.22, [1, 1, 1], [1, 1, 1], 0], [.47, [1, 1, 1], [1, 1, 1], 0], [.6, [1.06, .8, .52], [.92, .87, .92], 0], [.68, [.92, .42, .18], [.74, .6, .78], .3],
-  [.715, [.08, .1, .16], [.32, .4, .66], .75], [.77, [.12, .26, .5], [.14, .27, .5], 1], [.91, [.12, .26, .5], [.14, .27, .5], 1], [.955, [.08, .11, .18], [.32, .42, .68], .8], [1, [.86, .56, .34], [.8, .74, .84], .25]];
+  [0, [.86, .56, .34], [.8, .74, .84], .25], [.09, [1, .86, .7], [.94, .94, 1], 0], [.22, [1, 1, 1], [1, 1, 1], 0], [.47, [1, 1, 1], [1, 1, 1], 0], [.6, [1.06, .8, .52], [.97, .9, .88], 0], [.68, [.92, .42, .18], [.82, .67, .74], .3],
+  [.715, [0, 0, 0], [.38, .46, .74], .75], [.77, [.12, .26, .5], [.14, .27, .5], 1], [.91, [.12, .26, .5], [.14, .27, .5], 1], [.955, [0, 0, 0], [.38, .48, .76], .8], [1, [.86, .56, .34], [.8, .74, .84], .25]];
 const mix = (a: number, b: number, k: number) => a + (b - a) * k, ss = (a: number, b: number, x: number) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 const FALL: Record<string, string[]> = { anadolu: ['yagmur'], uzakdogu: ['yagmur', 'yagmur', 'kar'], bozkir: ['yagmur', 'kar'], kuzey: ['kar'], col: ['kum'], hint: ['yagmur', 'yagmur', 'kum'] };
 /** iklimin renk düzeni: sıcaklık, karşıtlık, canlılık */
