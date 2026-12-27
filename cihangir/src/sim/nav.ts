@@ -16,6 +16,14 @@ export class Nav {
   private labels() { let L = this.labs.get(this.key); if (L && L.v === this.ver && this.key >= 0) return L.l; const n = this.n, m = n * n; if (!L) this.labs.set(this.key, L = { v: 0, l: new Int32Array(m) }); L.v = this.ver; const l = L.l, Q = this.hc, G = this.g, P = this.pass; l.fill(0); let k = 0; for (let s = 0; s < m; s++) { if (l[s] || !P[G[s]]) continue; l[s] = ++k; let t = 1; Q[0] = s; while (t) { const c = Q[--t], x = c % n; if (x > 0 && !l[c - 1] && P[G[c - 1]]) { l[c - 1] = k; Q[t++] = c - 1; } if (x < n - 1 && !l[c + 1] && P[G[c + 1]]) { l[c + 1] = k; Q[t++] = c + 1; } if (c >= n && !l[c - n] && P[G[c - n]]) { l[c - n] = k; Q[t++] = c - n; } if (c < m - n && !l[c + n] && P[G[c + n]]) { l[c + n] = k; Q[t++] = c + n; } } } return l; }
   /** bu noktadan hedef dikdörtgene yürünebilir mi (engel içindeyse bilinmez: evet) */
   reach(sx: number, sz: number, R: Rect, pad: number) { const n = this.n, L = this.labels(), a = L[(sz | 0) * n + (sx | 0)]; if (!a) return true; for (let z = Math.max(0, R.z0 - pad); z <= Math.min(n - 1, R.z1 + pad); z++) for (let x = Math.max(0, R.x0 - pad); x <= Math.min(n - 1, R.x1 + pad); x++) if (L[z * n + x] === a) return true; return false; }
+  /** aynı soru, ama bina ve surlar yıkılabilir sayılır: yanıt hayırsa (su, kaya, orman) sur aramak boşunadır */
+  yarilir(sx: number, sz: number, R: Rect, pad: number) { const P = this.pass, k = this.key; this.pass = this.tum; this.key = 99; const r = this.reach(sx, sz, R, pad); this.pass = P; this.key = k; return r; }
+  private tum = new Float32Array(32).fill(1).map((_, i) => i === TERR || i === RESB ? 0 : 1);
+  /** ulaşılamayan hedefe, birliğin gidebildiği yerlerden en yakın hücre; aynı uzaklıkta birliğe yakın olan */
+  yakin(sx: number, sz: number, R: Rect, r = 40): number {
+    const n = this.n, L = this.labels(), a = L[(sz | 0) * n + (sx | 0)]; if (!a) return -1; let b = -1, bh = 1e9, bd = 1e9; const bak = (x: number, z: number) => { if (x < 0 || z < 0 || x >= n || z >= n || L[z * n + x] !== a) return; const dx = Math.max(R.x0 - x, 0, x - R.x1), dz = Math.max(R.z0 - z, 0, z - R.z1), h = dx > dz ? dx + dz * .414 : dz + dx * .414, d = (x - sx) * (x - sx) + (z - sz) * (z - sz); if (h < bh - 1e-6 || (h < bh + 1e-6 && d < bd)) { bh = h; bd = d; b = z * n + x; } };
+    for (let k = 1; k <= r && k <= bh; k++) { for (let x = R.x0 - k; x <= R.x1 + k; x++) { bak(x, R.z0 - k); bak(x, R.z1 + k); } for (let z = R.z0 - k + 1; z < R.z1 + k; z++) { bak(R.x0 - k, z); bak(R.x1 + k, z); } } return b;
+  }
   /** thru: verilirse engel hücreleri bu ek maliyetle geçilebilir sayılır (sur yarmak için) */
   work = 0;
   astar(sx: number, sz: number, R: Rect, pad: number, max = 5200, thru?: (c: number) => number): { cells: number[]; full: boolean } {

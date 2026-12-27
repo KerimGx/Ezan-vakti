@@ -18,29 +18,35 @@ export function noktalar(m: Model): Nokta[] {
   C.sort((a, b) => a.o - b.o); L = []; for (let g = Math.max(.75, (sx + sz) * N * .15); L.length < 14 && g > .2; g *= .8) for (const c of C) { if (L.length >= 14) break; if (L.every(q => Math.hypot(q.x - c.x, (q.y - c.y) * .7, q.z - c.z) > g)) L.push({ x: c.x, y: c.y, z: c.z, d: c.d }); }
   NK.set(m, L); return L;
 }
-const AT: [string, number][] = [['aP', 4], ['aN', 4], ['aU', 2], ['aC', 4], ['aX', 4]];
+const AT: [string, number][] = [['aP', 4], ['aN', 4], ['aU', 2], ['aC', 4], ['aX', 4]]; const sira: { m: Model; g: Generator<void, Model> }[] = [];
+/** hazırsa kırık model; değilse sıraya alır */ export function kirik(m: Model): Model | null { const K = KR.get(m); if (!K && !sira.some(q => q.m === m)) sira.push({ m, g: kir(m) }); return K ?? null; }
+/** her kare: sıradaki binaların parçalarını en çok ms kadar hazırlar; büyük bina bile takılma yapmaz */
+export function kirikIs(ms: number) { const t = performance.now(); while (sira.length && performance.now() - t < ms) { const q = sira[0], r = q.g.next(); if (r.done) { KR.set(q.m, r.value); sira.shift(); } } }
+/** hemen gerekiyorsa (açılışta gölgelendirici derletmek için) */ export function kirikHemen(m: Model): Model { let K = KR.get(m); if (!K) { const g = kir(m); for (; ;) { const r = g.next(); if (r.done) { K = r.value; break; } } KR.set(m, K); } return K; }
 /** Modeli parçalarına ayırır. Kirişler, kapılar, tahtalar zaten ayrı parçadır; büyük duvar ve çatı levhaları kabaca .7 birimlik kırıklara bölünür.
  *  Her köşeye parçasının dönme merkezi ve tohumu (aK) yazılır; düşüşü köşe gölgelendiricisi hesaplar (OBJ_VS, KIR). */
-export function kirik(m: Model): Model {
-  let K = KR.get(m); if (K) return K; const I = m.index.array, P = m.attrs.aP.array as Int16Array, n = P.length / 4, s = m.scale, par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i;
-  const find = (a: number) => { while (par[a] !== a) a = par[a] = par[par[a]]; return a; }; for (let i = 0; i < I.length; i += 3) { const a = find(I[i]); par[find(I[i + 1])] = a; par[find(I[i + 2])] = a; }
+function* kir(m: Model): Generator<void, Model> {
+  const I = m.index.array, P = m.attrs.aP.array as Int16Array, n = P.length / 4, s = m.scale, par = new Int32Array(n); for (let i = 0; i < n; i++) par[i] = i;
+  const find = (a: number) => { while (par[a] !== a) a = par[a] = par[par[a]]; return a; }; for (let i = 0; i < I.length; i += 3) { const a = find(I[i]); par[find(I[i + 1])] = a; par[find(I[i + 2])] = a; if (i % 9000 === 0) yield; }
   // parça başına kutu ve alan
-  const box = new Map<number, number[]>(); for (let i = 0; i < I.length; i += 3) { const r = find(I[i]); let b = box.get(r); if (!b) box.set(r, b = [9e9, 9e9, 9e9, -9e9, -9e9, -9e9, 0]); for (let k = 0; k < 3; k++) for (let c = 0; c < 3; c++) { const v = P[I[i + k] * 4 + c]; if (v < b[c]) b[c] = v; if (v > b[c + 3]) b[c + 3] = v; } const a = I[i] * 4, q = I[i + 1] * 4, w = I[i + 2] * 4, ux = P[q] - P[a], uy = P[q + 1] - P[a + 1], uz = P[q + 2] - P[a + 2], vx = P[w] - P[a], vy = P[w + 1] - P[a + 1], vz = P[w + 2] - P[a + 2]; b[6] += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) * .5 * s * s; }
+  const box = new Float32Array(n * 7); for (let i = 0; i < n; i++) { const o = i * 7; box[o] = box[o + 1] = box[o + 2] = 9e9; box[o + 3] = box[o + 4] = box[o + 5] = -9e9; } yield;
+  for (let i = 0; i < I.length; i += 3) { const b = find(I[i]) * 7; for (let k = 0; k < 3; k++) for (let c = 0; c < 3; c++) { const v = P[I[i + k] * 4 + c]; if (v < box[b + c]) box[b + c] = v; if (v > box[b + c + 3]) box[b + c + 3] = v; } const a = I[i] * 4, q = I[i + 1] * 4, w = I[i + 2] * 4, ux = P[q] - P[a], uy = P[q + 1] - P[a + 1], uz = P[q + 2] - P[a + 2], vx = P[w] - P[a], vy = P[w + 1] - P[a + 1], vz = P[w + 2] - P[a + 2]; box[b + 6] += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) * .5 * s * s; if (i % 6000 === 0) yield; }
   const src = AT.map(([k]) => m.attrs[k].array as ArrayLike<number>), out: number[][] = AT.map(() => []), aK: number[] = [], idx: number[] = []; const rnd = rast(4241 + n);
-  const seen = new Map<number, number>(); /* kırılmayan parçaların köşeleri aynen geçer */
-  const put = (V: number[][], k: number[]) => { const i = aK.length / 4; for (let a = 0; a < AT.length; a++) for (let c = 0; c < AT[a][1]; c++) out[a].push(V[a][c]); aK.push(...k); return i; };
-  const vert = (i: number) => AT.map(([, c], a) => Array.from({ length: c }, (_, k) => src[a][i * c + k]));
+  const yeni = new Int32Array(n).fill(-1); /* kırılmayan parçaların köşeleri aynen geçer */
+  const put = (V: number[][], k: number) => { const i = aK.length / 4; for (let a = 0; a < 5; a++) { const v = V[a], o = out[a]; for (let c = 0; c < v.length; c++) o.push(v[c]); } aK.push(0, 0, 0, k); return i; };
+  const vert = (i: number) => AT.map(([, c], a) => { const r: number[] = []; for (let k = 0; k < c; k++) r.push(src[a][i * c + k]); return r; });
   const mid = (A: number[][], B: number[][]) => A.map((v, a) => v.map((x, c) => a === 4 || (a === 0 && c === 3) ? x : Math.round((x + B[a][c]) / 2)));
-  const key = new Map<number, number[]>(); for (const [r, b] of box) { const e = Math.max(b[3] - b[0], b[4] - b[1], b[5] - b[2]) * s; if (e < .09) continue; key.set(r, [Math.round((b[0] + b[3]) / 2), Math.round((b[1] + b[4]) / 2), Math.round((b[2] + b[5]) / 2), Math.floor(rnd() * 255) + 256 * Math.min(120, Math.round(e * 30))]); }
+  const key = new Float32Array(n * 4).fill(-1); for (let r = 0; r < n; r++) { if (par[r] !== r) continue; const b = r * 7, e = Math.max(box[b + 3] - box[b], box[b + 4] - box[b + 1], box[b + 5] - box[b + 2]) * s; if (e < .09) continue; const o = r * 4; key[o] = Math.round((box[b] + box[b + 3]) / 2); key[o + 1] = Math.round((box[b + 1] + box[b + 4]) / 2); key[o + 2] = Math.round((box[b + 2] + box[b + 5]) / 2); key[o + 3] = Math.floor(rnd() * 255) + 256 * Math.min(120, Math.round(e * 30)); } yield;
   const cells = new Map<string, { k: number[]; n: number; v: number[] }>(), cut = .72 / s;
   const shard = (r: number, A: number[][], B: number[][], C: number[][], d: number) => {
     const L = (U: number[][], V: number[][]) => Math.hypot(U[0][0] - V[0][0], U[0][1] - V[0][1], U[0][2] - V[0][2]), ab = L(A, B), bc = L(B, C), ca = L(C, A), M = Math.max(ab, bc, ca);
     if (M > cut && d < 9) { if (M === ab) { const q = mid(A, B); shard(r, A, q, C, d + 1); shard(r, q, B, C, d + 1); } else if (M === bc) { const q = mid(B, C); shard(r, A, B, q, d + 1); shard(r, A, q, C, d + 1); } else { const q = mid(C, A); shard(r, A, B, q, d + 1); shard(r, q, B, C, d + 1); } return; }
-    const x = (A[0][0] + B[0][0] + C[0][0]) / 3, y = (A[0][1] + B[0][1] + C[0][1]) / 3, z = (A[0][2] + B[0][2] + C[0][2]) / 3, g = cut * .95, w = Math.sin(y / g * 2.1 + r) * .4, h = `${r},${Math.floor(x / g + w)},${Math.floor(y / g)},${Math.floor(z / g - w)}`; let c = cells.get(h); if (!c) cells.set(h, c = { k: [0, 0, 0, Math.floor(rnd() * 255) + 256 * 22], n: 0, v: [] }); c.k[0] += x; c.k[1] += y; c.k[2] += z; c.n++; for (const V of [A, B, C]) { const i = put(V, [0, 0, 0, c.k[3]]); idx.push(i); c.v.push(i); }
+    const x = (A[0][0] + B[0][0] + C[0][0]) / 3, y = (A[0][1] + B[0][1] + C[0][1]) / 3, z = (A[0][2] + B[0][2] + C[0][2]) / 3, g = cut * .95, w = Math.sin(y / g * 2.1 + r) * .4, h = `${r},${Math.floor(x / g + w)},${Math.floor(y / g)},${Math.floor(z / g - w)}`; let c = cells.get(h); if (!c) cells.set(h, c = { k: [0, 0, 0, Math.floor(rnd() * 255) + 256 * 22], n: 0, v: [] }); c.k[0] += x; c.k[1] += y; c.k[2] += z; c.n++; for (const V of [A, B, C]) { const i = put(V, c.k[3]); idx.push(i); c.v.push(i); }
   };
-  for (let i = 0; i < I.length; i += 3) { const r = find(I[i]), k = key.get(r); if (!k) continue; if (box.get(r)![6] > .7) { shard(r, vert(I[i]), vert(I[i + 1]), vert(I[i + 2]), 0); continue; } for (let j = 0; j < 3; j++) { const o = I[i + j]; let t = seen.get(o); if (t === undefined) seen.set(o, t = put(vert(o), k)); idx.push(t); } }
-  for (const c of cells.values()) for (const i of c.v) for (let a = 0; a < 3; a++) aK[i * 4 + a] = Math.round(c.k[a] / c.n);
-  const attrs: Record<string, T.BufferAttribute> = {}; AT.forEach(([k, c], a) => { const o = m.attrs[k]; attrs[k] = new T.BufferAttribute(new (o.array.constructor as any)(out[a]), c, o.normalized); }); attrs.aK = new T.BufferAttribute(new Int16Array(aK), 4);
-  const index = new T.BufferAttribute(aK.length / 4 > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), 1), geo = new T.InstancedBufferGeometry(); geo.setIndex(index); for (const a in attrs) geo.setAttribute(a, attrs[a]);
-  K = { ...m, name: m.name + '!', geo, index, attrs }; KR.set(m, K); return K;
+  for (let i = 0, is = 0; i < I.length; i += 3) { /* ~700 köşede bir ara verir */ if (aK.length - is > 2800) { is = aK.length; yield; }
+    const r = find(I[i]), k = r * 4; if (key[k + 3] < 0) continue; if (box[r * 7 + 6] > .7) { shard(r, vert(I[i]), vert(I[i + 1]), vert(I[i + 2]), 0); } else for (let j = 0; j < 3; j++) { const o = I[i + j]; let t = yeni[o]; if (t < 0) { yeni[o] = t = aK.length / 4; for (let a = 0; a < 5; a++) { const c = AT[a][1], S = src[a], O = out[a]; for (let q = 0; q < c; q++) O.push(S[o * c + q]); } aK.push(key[k], key[k + 1], key[k + 2], key[k + 3]); } idx.push(t); }
+  }
+  yield; for (const c of cells.values()) for (const i of c.v) for (let a = 0; a < 3; a++) aK[i * 4 + a] = Math.round(c.k[a] / c.n); yield;
+  const attrs: Record<string, T.BufferAttribute> = {}; for (let a = 0; a < 5; a++) { const [k, c] = AT[a], o = m.attrs[k]; attrs[k] = new T.BufferAttribute(new (o.array.constructor as any)(out[a]), c, o.normalized); yield; } attrs.aK = new T.BufferAttribute(new Int16Array(aK), 4);
+  const index = new T.BufferAttribute(aK.length / 4 > 65535 ? new Uint32Array(idx) : new Uint16Array(idx), 1), geo = new T.InstancedBufferGeometry(); geo.setIndex(index); for (const a in attrs) geo.setAttribute(a, attrs[a]); return { ...m, name: m.name + '!', geo, index, attrs };
 }

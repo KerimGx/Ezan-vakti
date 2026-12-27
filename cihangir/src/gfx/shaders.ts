@@ -261,9 +261,10 @@ export const TER_FS = COMMON + /* glsl */`
 uniform sampler2DArray uTAlb, uTNrm; uniform sampler2D uCtl, uDyn; uniform vec4 uBase; uniform vec3 uEye; uniform float uWater, uGrid; in vec3 vW, vN; out vec4 o;
 vec3 A; vec3 NT; float WS; vec2 dx, dy;
 void lay2(float id, float w, vec2 uv, vec2 ax, vec2 ay){ vec3 n = textureGrad(uTNrm, vec3(uv, id), ax, ay).rgb; float k = w * (.25 + n.b * 1.5); k = k * k * w; vec3 a = textureGrad(uTAlb, vec3(uv, id), ax, ay).rgb; A += a * k; NT += vec3(n.xy * 2. - 1., n.b) * k; WS += k; }
-void lay(float id, float w, float sc){ if (w < .015) return; lay2(id, w, vW.xz * sc, dx * sc, dy * sc); }
+/* ağırlık küpüyle karışır: .06 altı katman görünmez, dokusuna bakılmaz */
+void lay(float id, float w, float sc){ if (w < .06) return; lay2(id, w, vW.xz * sc, dx * sc, dy * sc); }
 /* çayır: iki ölçek ve döndürülmüş örnek karışır, tekrar gözükmez */
-void field(float id, float w, float m){ if (w < .015) return; float s = smoothstep(.42, .58, m);
+void field(float id, float w, float m){ if (w < .06) return; float s = smoothstep(.42, .58, m);
   #ifdef HQ
   if (s < .99) lay2(id, w * (1. - s), vW.xz * .23, dx * .23, dy * .23); if (s > .01) { const mat2 q = mat2(.8, .6, -.6, .8); lay2(id, w * s, q * vW.xz * .17 + .31, q * dx * .17, q * dy * .17); }
   #else
@@ -272,11 +273,12 @@ void field(float id, float w, float m){ if (w < .015) return; float s = smoothst
 }
 void main(){
   vec2 xz = vW.xz; vec2 uv = xz / uMap; dx = dFdx(xz); dy = dFdy(xz); vec4 c1 = texture(uCtl, uv), d = texture(uDyn, uv); vec3 N0 = normalize(vN); float m1 = texture(uNoise, xz * .021).r, m2 = texture(uNoise, xz * .083 + .37).r, m3 = texture(uNoise, xz * .31).r;
+  /* keşfedilmemiş yer nasılsa sisle örtülür: zemin dokularına hiç bakılmaz */ if (fow(xz).r < .08) { o = vec4(FIN(applyFow(vec3(0.), xz)), 1.); return; }
   A = vec3(0.); NT = vec3(0.); WS = 0.0001; float slope = 1. - N0.y; float cl = smoothstep(.16, .3, slope + (m3 - .5) * .12);
   float dirt = clamp(max(c1.r, d.r) * 1.35 + (m3 - .5) * .7 * step(.02, max(c1.r, d.r)), 0., 1.); float sand = clamp(c1.g * 1.3 + (m3 - .5) * .5 * step(.02, c1.g), 0., 1.); float forest = c1.b; float cob = d.b; float farm = d.a;
   float rest = 1.; float w; 
   /* yamaç kayası yandan kaplanır: dik yüzde sünmez */
-  w = cl; if (w > .015) { bool sx = abs(N0.x) > abs(N0.z); vec2 q = vec2(sx ? vW.z : vW.x, vW.y) * vec2(.2, .24); lay2(4., w, q, dFdx(q), dFdy(q)); } rest *= 1. - w; w = farm * rest; lay(8., w, .5); rest *= 1. - farm; w = cob * rest; lay(7., w, .4); rest *= 1. - cob; w = dirt * rest; lay(2., w, .24); rest *= 1. - w; w = sand * rest; lay(3., w, .2); float sandw = w; rest *= 1. - w;
+  w = cl; if (w > .06) { bool sx = abs(N0.x) > abs(N0.z); vec2 q = vec2(sx ? vW.z : vW.x, vW.y) * vec2(.2, .24); lay2(4., w, q, dFdx(q), dFdy(q)); } rest *= 1. - w; w = farm * rest; lay(8., w, .5); rest *= 1. - farm; w = cob * rest; lay(7., w, .4); rest *= 1. - cob; w = dirt * rest; lay(2., w, .24); rest *= 1. - w; w = sand * rest; lay(3., w, .2); float sandw = w; rest *= 1. - w;
   float snow = clamp(c1.a * 1.4 + (m3 - .5) * .6 * step(.02, c1.a), 0., 1.); if (uWx.y > 0.) snow = max(snow, smoothstep(uWx.y * .95 + .1, uWx.y * .95 - .14, m3 * .45 + m2 * .55) * .96); w = snow * rest; lay(5., w, .15); rest *= 1. - w; w = clamp(forest + (m3 - .5) * .4 * step(.02, forest), 0., 1.) * rest; lay(6., w, .26); rest *= 1. - w;
   float b = smoothstep(.38, .62, m1 * .65 + m2 * .35); field(uBase.x, rest * (1. - b), m2); field(uBase.y, rest * b, m1);
   vec3 alb = A / WS; vec3 nt = NT / WS; alb *= mix(vec3(.72, .73, .7), vec3(1., .96, .88), m1 * .6 + m2 * .4); float cav = mix(.62, 1.08, smoothstep(.1, .75, nt.z)); alb *= mix(1., cav, .7); alb *= mix(vec3(1.), vec3(.7, .74, .8) * (.86 + .28 * m2), snow);
@@ -337,7 +339,7 @@ void main(){ float r = length(vU), a, so = 1.;
   #endif
   vec3 c; float al;
   if (vK.x < .5) { /* duman ve toz: topak topak, güneşe bakan yanı aydınlık */
-    vec2 q = vU * .2 + vC.rg * 3. + vC.b; float n = texture(uNoise, q + vK.z * .03).r, n2 = texture(uNoise, q * 2.7 - vK.z * .05).g; float e = r + (n - .5) * 1.05 + (n2 - .5) * .42; a = smoothstep(1., .3, e); vec2 g = vec2(texture(uNoise, q + vec2(.035, 0.)).r - n, texture(uNoise, q + vec2(0., .035)).r - n); vec3 N = normalize(vec3(vU * .9 - g * 5., .75)); float l = clamp(dot(N, normalize(vS)) * .6 + .45, 0., 1.);
+    vec2 q = vU * .2 + vC.rg * 3. + vC.b; float n = texture(uNoise, q + vK.z * .03).r, n2 = texture(uNoise, q * 2.7 - vK.z * .05).g; float e = r + (n - .5) * 1.05 + (n2 - .5) * .42; a = smoothstep(1., .3, e) * smoothstep(1., .74, r); vec2 g = vec2(texture(uNoise, q + vec2(.035, 0.)).r - n, texture(uNoise, q + vec2(0., .035)).r - n); vec3 N = normalize(vec3(vU * .9 - g * 5., .75)); float l = clamp(dot(N, normalize(vS)) * .6 + .45, 0., 1.);
     c = vC.rgb * (vAmb + uSunCol * l * .62); al = vC.a * a * so; c = FIN(c); o = vec4(c * al, al); }
   else if (vK.x < 1.5) { /* alev: çekirdeği beyaz-sarı, ucu kızıl */
     float n = texture(uNoise, vU * .23 + vC.gb * 2. - vec2(0., vK.z * .35)).r; a = smoothstep(.98, .0, r + (n - .5) * .95); float h = a * vC.a * so;

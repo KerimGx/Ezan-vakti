@@ -34,7 +34,7 @@ export async function loadCore(half: boolean, halfN: boolean, aniso: number, tic
 async function loadAnim() {
   const [m, b] = await Promise.all([get('anim.json').then(r => r.json()), bin('anim')]); const W = m.nb * 3; const t = new T.DataTexture(new Uint16Array(b), W, m.rows, T.RGBAFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; anim.tex = t; for (const k in m.clips) anim.clips[k] = { row: m.clips[k][0], n: m.clips[k][1], loop: !!m.clips[k][2] };
 }
-const TREE = /^(oak|autumn|pine|birch|olive|palm|sakura|bamboo|snow)\d?$/;
+export const TREE = /^(oak|autumn|pine|birch|olive|palm|sakura|bamboo|snow)\d?$/;
 /** uzak görünüm ve gölge için: köşeleri ızgarada birleştirip aynı tampon üzerinde seyrek bir dizin üretir */
 function coarse(m: Model, cell: number): Model {
   const P = m.attrs.aP.array as Int16Array, N = m.attrs.aN.array as Int8Array, X = m.attrs.aX.array as Uint8Array, I = m.index.array, n = P.length / 4, c = cell / m.scale, rep = new Map<string, number>(), to = new Uint32Array(n);
