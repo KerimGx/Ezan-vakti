@@ -13,6 +13,7 @@ export const QUALITY: Record<string, Quality> = {
 export const TEAM_HEX = ['#c22a22', '#2f6fd0', '#2f9a4a', '#e0a526', '#8a3fb8', '#e06a1e', '#28a5a0', '#d8d4cc'];
 const lin = (h: string) => { const c = new T.Color(h); return new T.Vector3(c.r, c.g, c.b); };
 const NF = 12; /** gölge ızgarasının oturduğu yükseklik */ const SY = 1;
+/** gölge ızgarası haritaya göre eğiktir (tan = altın oran): haritaya koşut ince çıtalar bir hücre sırasına denk gelip kararmaz, aralığa düşüp kaybolmaz */ const GA = Math.atan(.618), GC = Math.cos(GA), GS = Math.sin(GA);
 export class Pool {
   data: Float32Array; buf: T.InstancedInterleavedBuffer; geo: T.InstancedBufferGeometry; mesh: T.Mesh; shadow: T.Mesh | null = null; xray: T.Mesh | null = null; n = 0; sgeo: T.InstancedBufferGeometry | null = null;
   constructor(public stage: Stage, public model: Model | null, public cap: number, mat: T.Material, depth: T.Material | null, order = 10, sm: Model | null = null, xr = false) {
@@ -48,7 +49,7 @@ export class Stage {
   sky!: T.Mesh; shiftX = 0; shiftY = 0; /** zorlanan telefonda tasarruf: 0 yok, 1 gölge haritası küçülür, 2 kamera uzaktayken gölge iki karede bir çizilir */ /* 3: çok örnekli kenar yumuşatma kapanır */ eco = 0; private shN = 0; full = 0;
   setEco(k: number) { if (k === this.eco) return;  this.full ||= this.q.shadow; this.eco = k; if (this.post?.eco(k)) this.link(); const n = k ? Math.min(k > 1 ? 1024 : 1280, this.full) : this.full;  if (n !== this.q.shadow) { this.q = { ...this.q, shadow: n }; this.makeShadow(); } this.shN = 0; }
   makeShadow() { this.shadowRT?.dispose(); const n = this.q.shadow, d = new T.DepthTexture(n, n, T.UnsignedIntType); d.format = T.DepthFormat; d.compareFunction = T.LessEqualCompare; d.minFilter = d.magFilter = T.LinearFilter; this.shadowRT = new T.WebGLRenderTarget(n, n, { depthTexture: d, depthBuffer: true, format: T.RedFormat, minFilter: T.NearestFilter, magFilter: T.NearestFilter }); this.U && (this.U.uShadow.value = d, this.U.uShadowTexel.value = 1 / n); }
-  pool(m: Model, cap = 16, o: { shadow?: boolean; mat?: string; order?: number; sm?: Model; xray?: boolean } = {}) { const mat = o.mat ?? (m.thin ? 'thin' : m.rig ? 'skin' : m.card ? 'card' : 'stat'); const p = new Pool(this, m, cap, this.mats[mat], o.shadow === false || m.thin || mat === 'ghost' ? null : this.mats[m.rig ? 'dskin' : m.card ? 'dcard' : 'dstat'], o.order ?? 10, o.sm ?? null, !!o.xray); this.pools.push(p); return p; }
+  pool(m: Model, cap = 16, o: { shadow?: boolean; mat?: string; order?: number; sm?: Model; xray?: boolean } = {}) { const mat = o.mat ?? (m.thin ? 'thin' : m.rig ? 'skin' : m.card ? 'card' : 'stat'); const p = new Pool(this, m, cap, this.mats[mat], o.shadow === false || m.thin || mat === 'ghost' ? null : this.mats[m.rig || mat === 'skin' ? 'dskin' : m.card ? 'dcard' : 'dstat'], o.order ?? 10, o.sm ?? null, !!o.xray); this.pools.push(p); return p; }
   /** katman: 0 opak sahne, 1 saydam (su, duman, yağış), 2 ton eşlemeden sonra (çubuklar) */
   quads(mat: string, cap: number, order: number) { const p = new Pool(this, null, cap, this.mats[mat], null, order); p.mesh.layers.set(mat === 'bar' ? 2 : mat === 'par' ? 1 : 0); this.pools.push(p); return p; }
   drop(p: Pool) { p.dispose(); const i = this.pools.indexOf(p); if (i >= 0) this.pools.splice(i, 1); }
@@ -64,10 +65,10 @@ export class Stage {
   private shR = 0; private shD = 0;
   fitShadow() {
     // ızgara yere (y = SY düzlemine) sabittir, güneş yalnızca yüksekliğe göre yana kaydırır: güneş ilerlerken, kamera gezerken gölge kenarları karıncalanmaz
-    const T0 = this.target, p = [[0, 0], [this.w, 0], [0, this.h], [this.w, this.h]].map(a => this.ground(a[0], a[1], T0.y)), maxR = this.dist * 1.9; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of p) { const dx = q.x - T0.x, dz = q.z - T0.z, l = Math.max(1, Math.hypot(dx, dz) / maxR), x = T0.x + dx / l, z = T0.z + dz / l; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
+    const T0 = this.target, p = [[0, 0], [this.w, 0], [0, this.h], [this.w, this.h]].map(a => this.ground(a[0], a[1], T0.y)), maxR = this.dist * 1.9; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of p) { const dx = q.x - T0.x, dz = q.z - T0.z, l = Math.max(1, Math.hypot(dx, dz) / maxR), wx = T0.x + dx / l, wz = T0.z + dz / l, x = GC * wx + GS * wz, z = GC * wz - GS * wx; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
     // kapsama basamakla büyür ve küçülür: yakınlaştırırken ızgara her karede değişmesin
-    const R0 = Math.max(x1 - x0, z1 - z0) / 2 + 3; if (R0 > this.shR || R0 < this.shR / 1.4) this.shR = 8 * 1.18 ** Math.ceil(Math.log(R0 / 8) / Math.log(1.18)); const R = this.shR, tx = R * 2 / this.q.shadow, S = this.sun, kx = S.x / S.y, kz = S.z / S.y, h = T0.y - SY + 1.2; this.U.uShadowW.value = tx;
-    const cx = Math.round(((x0 + x1) / 2 - kx * h) / tx) * tx, cz = Math.round(((z0 + z1) / 2 - kz * h) / tx) * tx; /* derinlik = yükseklik: -20..60 */ this.U.uShadowM.value.set(1 / R, -kx / R, 0, (kx * SY - cx) / R, 0, -kz / R, 1 / R, (kz * SY - cz) / R, 0, -1 / 40, 0, .5, 0, 0, 0, 1);
+    const R0 = Math.max(x1 - x0, z1 - z0) / 2 + 3; if (R0 > this.shR || R0 < this.shR / 1.4) this.shR = 8 * 1.18 ** Math.ceil(Math.log(R0 / 8) / Math.log(1.18)); const R = this.shR, tx = R * 2 / this.q.shadow, S = this.sun, kx = (GC * S.x + GS * S.z) / S.y, kz = (GC * S.z - GS * S.x) / S.y, h = T0.y - SY + 1.2; this.U.uShadowW.value = tx;
+    const cx = Math.round(((x0 + x1) / 2 - kx * h) / tx) * tx, cz = Math.round(((z0 + z1) / 2 - kz * h) / tx) * tx; /* derinlik = yükseklik: -20..60 */ this.U.uShadowM.value.set(GC / R, -kx / R, GS / R, (kx * SY - cx) / R, -GS / R, -kz / R, GC / R, (kz * SY - cz) / R, 0, -1 / 40, 0, .5, 0, 0, 0, 1);
   }
   /** gece ve ateş ışıkları: bu karede yere düşen lambalar (x, z, yarıçap, renk, güç) */
   lamp(x: number, z: number, r: number, c: ArrayLike<number>, k: number) { if (k > .01) this.lits.add(x, 0, z, 0, r, 0, 0, 0, c[0], c[1], c[2], Math.min(1, k)); }
