@@ -11,7 +11,7 @@ On tarihsel devletin (Osmanlı, Selçuklu, Göktürk, Moğol, Babür, Çin, Japo
 - **Arkadaşınla Oyna**: altı haneli oda koduyla 2–4 oyuncu, karşı karşıya ya da birlikte yapay zekâya karşı. Kopan oyuncu geri döner; kurucu giderse maç sürer.
 - **Dört harita boyu** (112–208 kare), ele geçirilen köyler, haydut kampları ve hazine sandıkları.
 - **Ordu yönetimi**: dört düzen, üç duruş, devriye, kuleye sığınma, tehlike çanı, kıdem, yandan ve arkadan vuruş.
-- **Görüntü**: geniş ışık aralığı (HDR), ışıma, ortam gölgelemesi, rüzgârda dalgalanan çim, iklime ve saate göre renk düzeni; dört kalite düzeyi.
+- **Görüntü**: geniş ışık aralığı (HDR), ışıma, ortam gölgelemesi, rüzgârda dalgalanan çim, iklime ve saate göre renk düzeni; hasar aldıkça büyüyen bina yangınları, parça parça çöken binalar; dört kalite düzeyi.
 - **Gece ve gündüz**, yağmur, kar, kum fırtınası; ağaç ve bina arkasındaki birlikler siluet olarak görünür.
 - Surlar, kapılar, kuşatma araçları, savaş sisi, birlik grupları, otomatik kayıt.
 
