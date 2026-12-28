@@ -31,8 +31,10 @@ class Snd {
   vol(m: number, s: number) { this.mv = m; this.sv = s; if (!this.c) return; this.mg.gain.setTargetAtTime(m * m * 1.12, this.c.currentTime, .05); this.sg.gain.setTargetAtTime(s * s * 1.5, this.c.currentTime, .05); }
   resume() { const c = this.init(); this.paused = false; if (c && c.state !== 'running') void c.resume().catch(() => { }); this.mus?.unlock(); this.mus?.hold(false); }
   pause() { this.paused = true; this.mus?.hold(true); void this.c?.suspend().catch(() => { }); }
-  /** çalınacak medeniyet müziği */
+  /** çalınacak medeniyet müziği (sürekli) */
   music(civ: CivId | null) { this.civ = civ; if (this.init()) this.mus?.set(civ); }
+  /** savaş ekranı açıldı: müzik bir süre sonra kısılıp susar, öteki sesler sürer */
+  battle() { this.mus?.battle(); }
   /** ortam sesi (kuş, rüzgâr, yağmur, gece); null: savaş alanından çıkıldı, bütün döngüler susar */
   amb(n: string | null) { if (n && n === this.ambW) return; if (this.ambW) this.want[this.ambW] = 0; this.ambW = n; if (n) this.want[n] = 1; else { for (const k in this.want) this.want[k] = 0; this.heat = 0; this.duck(); } this.beds(); }
   /** sahne: kameranın gördüğü yerdeki savaş, atlı, yürüyüş ve yangın yoğunluğu (0-1) */

@@ -23,7 +23,7 @@ On tarihsel devletin (Osmanlı, Selçuklu, Göktürk, Moğol, Babür, Çin, Japo
 | `src/net` | Oda, şifreli kanallar (MQTT, WebRTC, yerel ağ) ve eşzamanlı oyun |
 | `src/gfx` | three.js üzerinde özel gölgelendiriciler, örneklemeli çizim, arazi ve su, parçacıklar |
 | `src/game`, `src/ui` | Oturum, sefer senaryoları, kayıt, arayüz ve dokunmatik girdi |
-| `src/audio` | Müzik çalar (her medeniyete tek, sözsüz parça; künyeler) ve konumsal efektler; olayları sese `src/game/sesler.ts` çevirir |
+| `src/audio` | Müzik çalar (her medeniyete tek, sözsüz parça; menüde sürekli, savaşta başta çalıp yavaşça susar; künyeler) ve konumsal efektler; olayları sese `src/game/sesler.ts` çevirir |
 | `public/gfx`, `public/snd` | Üretilmiş modeller ve dokular; gerçek kayıtlardan kurulmuş ses paketi (kaynaklar: `public/LISANSLAR.txt`) |
 | `public/muzik` | Medeniyet başına bir sözsüz, gerçek müzik kaydı (kaynak ve lisanslar: `public/LISANSLAR.txt`) |
 | `tools/art`, `tools/audio` | Bütün modelleri, dokuları ve ses paketini üreten, müzik kayıtlarını kesip düzeyleyen betikler (Blender Python, NumPy, FFmpeg) |
