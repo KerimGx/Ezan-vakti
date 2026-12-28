@@ -12,7 +12,7 @@ export function exec(g: Game, p: number, c: Cmd): void {
     case 's': { const U = us(c[1]); const e = Number.isInteger(c[4]) ? g.get(c[4] as number) : null; if (U.length) g.smart(U, X(), Z(), e ?? null, c[5] === 1, num(c[6], 0, 3) | 0); break; }
     case 'x': g.stop(us(c[1])); break;
     case 'p': { const U = us(c[1]).filter(u => u.t !== 'vil'); if (U.length) g.patrol(U, X(), Z(), num(c[4], 0, 3) | 0); break; }
-    case 'sn': for (const u of us(c[1])) { u.sn = num(c[2], 0, 2) | 0; if (u.o.k === 'none') { u.hx = u.x; u.hz = u.z; if (u.sn === 2) u.tgt = 0; } } break;
+    case 'sn': for (const u of us(c[1])) { u.sn = num(c[2], 0, 2) | 0; if (u.df && u.sn === 2) g.stop([u]); if (u.o.k === 'none') { u.hx = u.x; u.hz = u.z; if (u.sn === 2) u.tgt = 0; } } break;
     case 'g': { const b = bl(c[2]); if (b) g.garrison(us(c[1]), b); break; }
     case 'lv': { const b = bl(c[1]); if (b) g.leave(b); break; }
     case 'bl': if (g.time - (g.mem['bl' + p] ?? -9) > 1) { g.mem['bl' + p] = g.time; g.bell(p, c[1] === 1); } break;
