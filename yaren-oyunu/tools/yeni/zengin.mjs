@@ -2,6 +2,7 @@
 import { v, hex, evalPart, shade, grad } from '../sdf.mjs';
 import { defs as ESKI } from '../creatures.mjs';
 import '../yarenler3.mjs';
+import '../evrim/hepsi.mjs';
 import { defs as OZEL } from './ottomon.mjs';
 import { tur, yuzey, TUYLU, insanYuzey } from './tur2.mjs';
 import { defs as INSAN } from '../people.mjs';

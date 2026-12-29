@@ -95,6 +95,15 @@ export const TEKTOY = new Set(L('taycik yilkihan tulpar sipik merkebey cemresu')
 /** patisi parmaksız kalsın (kalın ayaklı, taş, eşya) */
 export const PATISIZ = new Set(L('mamucuk mamudev serendev muhlamik kilimbaga karaelmas'));
 export const tur = ad => T[ad] || { y: 'duz', boy: 0 };
+/** evrim hâli yüzeyini soyundaki komşusundan alır; ek: {y, boy, parca} */
+export function miras(yeni, eski, ek = {}) {
+  T[yeni] = { ...tur(eski), ...(ek.y ? { y: ek.y } : {}), ...(ek.boy !== undefined ? { boy: ek.boy } : {}) };
+  OZEL[yeni] = { ...OZEL[eski], ...ek.parca };
+  if (TOYNAK.has(eski)) TOYNAK.add(yeni);
+  if (TEKTOY.has(eski)) TEKTOY.add(yeni);
+  if (PATISIZ.has(eski)) PATISIZ.add(yeni);
+}
+for (const [y, s] of [['kumas', 'pelerin kavuk kusak sancak tul'], ['tuy', 'yele sakal biyik'], ['maden', 'zirh hale kilicuc'], ['isik', 'isilti alevuc isik2'], ['odun', 'asa kiris'], ['siva', 'kule ev2'], ['kiremit', 'cati2'], ['balikpul', 'minik']]) par(y, s);
 export function yuzey(ad, parca) {
   const t = tur(ad);
   if (OZEL[ad]?.[parca]) return OZEL[ad][parca];

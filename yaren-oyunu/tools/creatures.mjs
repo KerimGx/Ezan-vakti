@@ -3,7 +3,7 @@ import { KAFA, kafatasi } from './anatomi.mjs';
 import { TOYNAK, TEKTOY, PATISIZ, tur } from './yeni/tur2.mjs';
 const S = Math.sin, C = Math.cos, PI = Math.PI, D = PI / 180;
 export const defs = {};
-export const def = (n, f) => { defs[n] = () => { const m = new Model(n); f(m); return m; }; };
+export const def = (n, f) => { defs[n] = () => { const m = new Model(n); f(m); return m; }; defs[n].f = f; };
 export const mir = f => { f(1, 'L'); f(-1, 'R'); };
 
 // ---------- ortak kurucular ----------
