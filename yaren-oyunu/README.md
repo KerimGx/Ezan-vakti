@@ -33,7 +33,7 @@ npm install
 BPY=... node tools/yeni/pisir.mjs $(node tools/yeni/adlar.mjs)   # 452 model, uzun sürer
 node tools/yeni/paket.mjs assets/models.bin                      # → assets/models.bin
 BPY=... node tools/yeni/yuzey.mjs                                # taş, ahşap, kiremit... yüzey dokuları → assets/doku/
-node tools/build-portraits.mjs   # ottomon portreleri   → assets/portreler.webp
+node tools/build-portraits.mjs   # ottomon portreleri   → assets/portreler.webp, portreler2.webp
 python3 tools/build_audio.py     # müzik ve sesler    → assets/ses/   (numpy + ffmpeg)
 node tools/build-web.mjs         # web sürümü         → dist/
 ANDROID_HOME=... tools/build-apk.sh   # imzalı APK    → dist-apk/

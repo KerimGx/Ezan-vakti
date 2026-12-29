@@ -10,7 +10,19 @@ let HEAD = null,
   BUF = null,
   CUR = null;
 const geoCache = new Map();
-let tick = 0;
+let tick = 0,
+  GELEN = Infinity,
+  YEDEK = null;
+/** tarayıcıda modellerin sonu arkadan iner. bayt: şimdiye dek gelen · yedek: gelmemiş modelin yerine geçici görünecek olan */
+export function gelenModel(bayt, yedek) {
+  GELEN = bayt;
+  if (yedek) YEDEK = yedek;
+}
+/** modelin baytları indi mi */
+export const modelGeldi = n => {
+  const h = HEAD.get(n);
+  return !!h && BUF.base + h.z[0] + h.z[1] <= GELEN;
+};
 export function initModels(ab) {
   const dv = new DataView(ab),
     n = dv.getUint32(4, true);
@@ -103,6 +115,8 @@ const yonler = (e, n, K) => {
   return new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(o, 4), 3, 0, true);
 };
 function geos(name) {
+  if (geoCache.has(name)) return geoCache.get(name);
+  if (GELEN !== Infinity && HEAD.has(name) && !modelGeldi(name)) name = YEDEK(name.replace('@lo', ''));
   if (geoCache.has(name)) return geoCache.get(name);
   const h = HEAD.get(name);
   if (!h) throw new Error('model yok: ' + name);

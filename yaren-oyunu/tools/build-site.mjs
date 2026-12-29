@@ -1,10 +1,12 @@
 // Tarayıcıda oynanan site paketini üretir: node tools/build-site.mjs  →  dist-site/
 // dist/ ile aynı oyun; büyük model dosyası parçalara bölünür, giriş sayfasına tam ekran ve "telefonu çevir" eklenir.
-import fs from 'fs'; import { createHash } from 'crypto'; import path from 'path'; import { web } from './build-web.mjs';
+import fs from 'fs'; import { createHash } from 'crypto'; import path from 'path'; import { web } from './build-web.mjs'; import { gec } from './yeni/gec.mjs';
 const root = path.resolve(import.meta.dirname, '..'), out = path.join(root, 'dist-site'), PARCA = 12e6;
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(path.join(out, 'modeller'), { recursive: true }); await web('src/main.js', out);
 // önbellekte kalan eski dosyalar yeni sürümle karışmasın: parça adları ve betik adresi içerik özetiyle
 const ozet = f => createHash('md5').update(fs.readFileSync(path.join(out, f))).digest('hex').slice(0, 8), oz = ozet('models.bin'), m = fs.readFileSync(path.join(out, 'models.bin')), L = []; for (let o = 0, i = 1; o < m.length; o += PARCA, i++) { const f = `modeller/${oz}-${i}.bin`; fs.writeFileSync(path.join(out, f), m.subarray(o, o + PARCA)); L.push(f); } fs.rmSync(path.join(out, 'models.bin'));
+// oyunun açılması için gereken baytlar: geç karşılaşılan modeller dosyanın sonundadır, oynarken iner
+const bu = 8 + m.readUInt32LE(4), ILK = Math.max(...JSON.parse(m.subarray(8, bu)).filter(h => !gec(h.n)).map(h => bu + h.z[0] + h.z[1])); console.log('açılış', (ILK / 1e6).toFixed(1), '/', (m.length / 1e6).toFixed(1), 'MB');
 const bas = `<title>Ottomon: Sönen Fenerler</title><meta name="claude:search" content="Tarayıcıda oynanan Türkçe, üç boyutlu ottomon dostluğu oyunu. Oyuncu köyleri ve şehirleri gezer, sis yaratıklarıyla sıra tabanlı düello yapar, ottomonlarla dost olur, balık tutar, halay ve zanaat ritim oyunları oynar. Canavar yakalama türünde, renkli ve masalsı bir rol yapma oyunu."><meta name="description" content="Tarayıcıda oynanan Türkçe ottomon dostluğu oyunu."><meta name="theme-color" content="#1d1438"><link rel="icon" href="simge.png"><link rel="apple-touch-icon" href="dokunma.png"><meta name="apple-mobile-web-app-title" content="Ottomon">
 <style>
 #cevir{display:none;position:fixed;inset:0;z-index:95;background:#1d1438;color:#ffe9c0;font:700 20px/1.5 Nunito,sans-serif;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
@@ -18,7 +20,7 @@ const bas = `<title>Ottomon: Sönen Fenerler</title><meta name="claude:search" c
 .stn .btn{margin-bottom:.7rem}
 </style>
 <script>
-window.YAREN_SITE={modeller:${JSON.stringify(L)},boy:${m.length},baslik:function(el){
+window.YAREN_SITE={modeller:${JSON.stringify(L)},boy:${m.length},ilk:${ILK},baslik:function(el){
   var d=document,k=d.createElement('div'),R=d.documentElement,tam=R.requestFullscreen||R.webkitRequestFullscreen,ac=d.fullscreenEnabled||d.webkitFullscreenEnabled;k.className='stn';
   if(tam&&ac){var b=d.createElement('button');b.type='button';b.className='btn soft';b.textContent='Tam ekran';b.addEventListener('click',function(){
     if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}

@@ -322,17 +322,20 @@ export const setPortraits = m => {
   PMAP = m;
 };
 /** portre sayfasındaki yeri (tuvale çizmek için) */
-export const portre = n => PMAP?.at[n] && { url: PMAP.url, cols: PMAP.cols, rows: PMAP.rows, x: PMAP.at[n][0], y: PMAP.at[n][1] };
+export const portre = n => {
+  const m = PMAP?.at[n];
+  return m && { ...PMAP.sayfa[m[2] || 0], cols: PMAP.cols, x: m[0], y: m[1] };
+};
 /** portre: yaratık ya da kişi */
 export function pic(name, c = '', o = {}) {
   const s = h('div', 'pic ' + c),
-    m = PMAP && PMAP.at[name];
+    m = portre(name);
   if (m) {
-    const n = PMAP.cols,
-      r = PMAP.rows;
-    s.style.backgroundImage = `url(${PMAP.url})`;
+    const n = m.cols,
+      r = m.rows;
+    s.style.backgroundImage = `url(${m.url})`;
     s.style.backgroundSize = `${n * 100}% ${r * 100}%`;
-    s.style.backgroundPosition = `${(m[0] / (n - 1)) * 100}% ${(m[1] / (r - 1)) * 100}%`;
+    s.style.backgroundPosition = `${(m.x / (n - 1)) * 100}% ${(m.y / (r - 1)) * 100}%`;
   }
   if (o.sh) s.style.filter = 'hue-rotate(75deg) saturate(1.15)';
   if (o.dark) s.classList.add('sil');

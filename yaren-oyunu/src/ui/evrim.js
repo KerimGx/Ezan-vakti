@@ -17,8 +17,8 @@ export function evrimYolu(sp, o = {}) {
     const e = h(
       'div',
       'evh' + (x === sp ? ' bu' : ''),
-      pic(x, 'disc' + (n && !S.got[x] && x !== sp ? ' faint' : ''), { dark: !n, sh: o.sh }),
-      h('span', '', n ? s.n : '???'),
+      n ? pic(x, 'disc' + (!S.got[x] && x !== sp ? ' faint' : ''), { sh: o.sh }) : h('div', 'pic disc evg', pic(x, '', { dark: 1 })),
+      h('span', n && s.n.length > 8 ? 'uzn' : '', n ? s.n : '???'),
     );
     k.append(o.sec && x !== sp ? tap(e, () => o.sec(s)) : e);
     if (o.sec && x !== sp) e.classList.add('touch');
@@ -28,8 +28,8 @@ export function evrimYolu(sp, o = {}) {
 /** menüden büyüme: ışık içinde eski hâlinden yeni hâline döner */
 export async function evrimKutla(c, to) {
   const n = nameOf(c),
-    a = pic(c.sp, 'eva', { sh: c.sh }),
-    b = pic(to, 'evb', { sh: c.sh });
+    a = pic(c.sp, 'evza', { sh: c.sh }),
+    b = pic(to, 'evzb', { sh: c.sh });
   evolve(c, to);
   S.got[to] = S.seen[to] = 1;
   sfx('seviye');
@@ -42,7 +42,7 @@ export async function evrimKutla(c, to) {
         'div',
         'panel modal evk',
         h('h2', '', 'Evrimleşti!'),
-        h('div', 'evs', h('i'), a, b),
+        h('div', 'evzs', h('i'), a, b),
         h('p', '', `${n} artık bir ${SPECIES[to].n}!`),
         h(
           'div',

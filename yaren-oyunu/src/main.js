@@ -4,11 +4,12 @@ import * as THREE from 'three';
 import { initCore, G, wait, tween, E, step } from './core.js';
 import { dokuYukle } from './gfx/doku.js';
 import { KARE } from './gfx/kare.js';
-import { initModels, Actor } from './gfx/models.js';
+import { initModels, gelenModel, modelGeldi, Actor } from './gfx/models.js';
 import { World, Q } from './world/world.js';
 import { Particles } from './gfx/particles.js';
 import { h, btn, pic, root, icon, setPortraits, pause } from './ui/dom.js';
 import { PORTRAITS } from './data/portraits.js';
+import { SOYU } from './data/species.js';
 import { S, SET, loadSettings, newGame, loadGame, hasSave, save, fl, set } from './game/state.js';
 import { F } from './game/field.js';
 import './game/betik.js';
@@ -106,6 +107,60 @@ window.yarenPause = on => {
   duck(on);
   if (on && F.W && S.v && !F.busy) F.save();
 };
+/**
+ * Model dosyasını (ya da sitedeki parçalarını) sırayla tek belleğe indirir; kopan parça yeniden istenir.
+ * ilk: oyunun başlayabileceği bayt (0: hepsi). Dönen bellek o ana dek dolmuştur, gerisi arkadan dolar.
+ */
+async function modelIndir(U, boy, ilk, goster) {
+  let data = boy && new Uint8Array(boy),
+    got = 0,
+    hazir = false,
+    tamam;
+  const basla = new Promise(r => (tamam = r)),
+    parca = async (u, yer) => {
+      const r = await fetch(u);
+      if (!r.ok) throw new Error('dosya indirilemedi');
+      got = yer;
+      const n = boy || +r.headers.get('content-length');
+      if (!n || !r.body?.getReader) {
+        const p = new Uint8Array(await r.arrayBuffer());
+        if (!data) data = new Uint8Array(p.length);
+        data.set(p, got);
+        got += p.length;
+        return;
+      }
+      data = data || new Uint8Array(n);
+      for (const rd = r.body.getReader(); ;) {
+        const { done, value } = await rd.read();
+        if (done) break;
+        data.set(value, got);
+        got += value.length;
+        if (!hazir) goster(got, ilk || n);
+        else gelenModel(got);
+        if (ilk && got >= ilk && !hazir) {
+          hazir = true;
+          tamam();
+        }
+      }
+    },
+    hepsi = (async () => {
+      for (const u of U)
+        for (let k = 0, yer = got; ; k++)
+          try {
+            await parca(u, yer);
+            break;
+          } catch (e) {
+            if (!window.YAREN_SITE || (!hazir && k > 3)) throw e;
+            await pause(Math.min(30, 2 ** k) * 1000);
+          }
+      gelenModel(Infinity);
+    })();
+  await Promise.race([basla, hepsi]);
+  if (hazir) hepsi.catch(() => {});
+  if (got < (ilk || data.length)) throw new Error('dosya eksik indi');
+  if (hazir) gelenModel(got, n => SOYU[n]?.find(modelGeldi) || 'kozkuzu');
+  return data.buffer;
+}
 async function boot() {
   const b = h('i'),
     L = h('div', 'load', h('h1', '', 'Ottomon'), h('div', 'bar', b));
@@ -115,46 +170,21 @@ async function boot() {
   applyQuality();
   try {
     const st = window.YAREN_SITE,
-      U = st ? st.modeller : ['models.bin'],
-      parts = [];
-    let n = st ? st.boy : 0,
-      got = 0;
-    const mb = st && h('p', '', '');
+      mb = st && h('p', '', '');
     if (mb) L.append(mb);
-    for (const u of U) {
-      const r = await fetch(u);
-      if (!r.ok) throw new Error('dosya indirilemedi');
-      n = n || +r.headers.get('content-length') || 66.6e6;
-      if (r.body?.getReader) {
-        const rd = r.body.getReader();
-        for (;;) {
-          const { done, value } = await rd.read();
-          if (done) break;
-          parts.push(value);
-          got += value.length;
-          b.style.width = 4 + Math.min(1, got / n) * 70 + '%';
-          if (mb) mb.textContent = `İndiriliyor: ${(got / 1e6) | 0} / ${Math.round(n / 1e6)} MB`;
-        }
-      } else {
-        const p = new Uint8Array(await r.arrayBuffer());
-        parts.push(p);
-        got += p.length;
-      }
-    }
-    let data = new Uint8Array(got),
-      o = 0;
-    for (const p of parts) {
-      data.set(p, o);
-      o += p.length;
-    }
-    parts.length = 0; // indirilen parçalar bellekte ikinci kez durmasın
-    data = data.buffer;
+    const kayit = hasSave(),
+      // yolun başındakiler ilk bölümle oynamaya başlar, gerisi arkadan iner; ilerlemiş kayıt hepsini bekler
+      ilk = st && !(kayit?.team || []).concat(kayit?.box || []).some(c => c.lv > 18) ? st.ilk : 0,
+      data = await modelIndir(st ? st.modeller : ['models.bin'], st ? st.boy : 0, ilk, (g, n) => {
+        b.style.width = 4 + Math.min(1, g / n) * 70 + '%';
+        if (mb) mb.textContent = `İndiriliyor: ${(g / 1e6) | 0} / ${Math.round(n / 1e6)} MB`;
+      });
     if (mb) mb.textContent = 'Fenerler yakılıyor...';
     b.style.width = '78%';
     await pause(20);
     initModels(data);
     const im = new Image();
-    im.src = PORTRAITS.url;
+    im.src = PORTRAITS.sayfa[0].url;
     await im.decode?.().catch(() => {});
     setPortraits(PORTRAITS);
     const dk = dokuYukle(KARE.kap || 512).catch(e => console.warn('doku', e));
