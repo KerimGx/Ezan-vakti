@@ -214,6 +214,7 @@ export function pack(baked) {
         f: tuylu ? kod(F, nv, 4, 1, K, ORTA) : null,
         r: put(Buffer.from(b.t.renk, 'base64')),
         k: put(Buffer.from(b.t.kab, 'base64')),
+        m: put(Buffer.from(b.t.mas, 'base64')),
         tb: b.t.tb,
       };
     }

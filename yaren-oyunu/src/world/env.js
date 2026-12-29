@@ -304,7 +304,7 @@ const ZEMIN = /* glsl */ `{
   float wo=smoothstep(.22,.55,ot+(g3.g-.5)*.3)*(1.-yol)*(1.-kaya), wb=max(0.,1.-kaya-yol-wo), L=0.;
   if(wo>.02){ vec3 q=uDokP[int(uKat.x)]; vec2 pr=mat2(.79,.61,-.61,.79)*p*.41; float uz=smoothstep(10.,46.,distance(vWP,cameraPosition)), a=yatay(p*q.x,uKat.x,q.y*wo*(1.-uz*.6),dx*q.x,dy*q.x).r, a2=texture(uDok,vec3(pr*q.x,uKat.x)).r, b=texture2D(uGur,p*.19).g; a=mix(a*.6+a2*.4,a2*.55+.226,uz); L+=wo*mix(1.,a*1.992*(.84+b*.32),q.z); }
   if(yol>.02){ vec3 q=uDokP[int(uKat.y)]; L+=yol*mix(1.,mix(yatay(p*q.x,uKat.y,q.y*yol,dx*q.x,dy*q.x).r*1.992,texture2D(uGur,p*.16+.6).g*.5+.75,.3),q.z); }
-  if(kaya>.02){ vec3 q=uDokP[int(uKat.z)]; L+=kaya*mix(1.,ucYon(vWP*q.x,gN2,uKat.z,q.y*kaya).r*1.992,q.z); }
+  if(kaya>.02){ vec3 q=uDokP[int(uKat.z)]; L+=kaya*mix(1.,ucYon(vWP*q.x,normalize(gN2*vec3(1.,.4,1.)),uKat.z,q.y*kaya)/* katmanlar yatay kalsın: yamaca yandan yansıt */.r*1.992,q.z); }
   if(wb>.02){ float l=wk>.5?uKum:uKat.w; vec3 q=uDokP[int(l)]; L+=wb*mix(1.,yatay(p*q.x,l,q.y*wb,dx*q.x,dy*q.x).r*1.992,q.z); }
   c*=L*L;
   if(ky<.5){ c*=mix(.62,1.,smoothstep(.04,.34+.08*sin(uTime*.9+p.x*.3+p.y*.2),ky)); }

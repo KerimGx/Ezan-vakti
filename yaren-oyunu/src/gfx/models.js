@@ -127,7 +127,7 @@ function geos(name) {
     for (let i = 0; i < q.length; i++) q[i] = Math.round((u[i] / 4095) * 65535);
     g.setAttribute('kuv', new BA(q, 2, true));
     g.setAttribute('kurk', new BA(f, 4, true));
-    tx = dokuTakimi(raw(h.t.r).slice(), raw(h.t.k).slice());
+    tx = dokuTakimi(raw(h.t.r).slice(), raw(h.t.k).slice(), raw(h.t.m).slice());
     if (h.t.f) k = [ix, f];
   }
   const R = Math.max(h.bb[1], h.bb[2]) * 1.3;

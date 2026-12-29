@@ -5,31 +5,33 @@ import { KARE } from './kare.js';
 export const KURK = { kat: 14 }; // en çok katman; kalite çarpanı KARE.tuy (0 kapatır)
 /** uzaklığa göre katman sayısı: yakında sık, uzakta seyrek */
 export const katSay = d => KARE.tuy && Math.max(4, Math.round(KURK.kat * KARE.tuy * (d < 5 ? 1 : d < 8 ? 0.72 : 0.5)));
-const yukle = (bayt, renkli) => {
+const yukle = (bayt, renkli, bicim = THREE.RGBAFormat, kap = KARE.kap) => {
   const t = new THREE.Texture();
+  t.format = bicim;
   t.flipY = false;
   t.colorSpace = renkli ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.anisotropy = KARE.kap ? 1 : renkli ? 4 : 2;
   const o = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' };
-  if (KARE.kap) Object.assign(o, { resizeWidth: KARE.kap, resizeHeight: KARE.kap, resizeQuality: 'medium' }); // zayıf cihaz: dörtte bir bellek
+  if (kap) Object.assign(o, { resizeWidth: kap, resizeHeight: kap, resizeQuality: 'medium' }); // zayıf cihaz: dörtte bir bellek
   t.bitti = createImageBitmap(new Blob([bayt], { type: 'image/webp' }), o).then(b => {
     t.image = b;
     t.needsUpdate = true;
   });
   return t;
 };
-/** paketten çıkan baytlardan kaplama takımı; hazır olana dek model köşe renkleriyle çizilir */
-export function dokuTakimi(renk, kab) {
-  const T = { r: yukle(renk, true), k: yukle(kab, false), hazir: { value: 0 } };
-  T.bitti = Promise.all([T.r.bitti, T.k.bitti]).then(
+/** paketten çıkan baytlardan kaplama takımı: renk, kabartma (tek kanal), tüy boyu + ışıma (iki kanal); hazır olana dek model köşe renkleriyle çizilir */
+export function dokuTakimi(renk, kab, mas) {
+  const T = { r: yukle(renk, true), k: yukle(kab, false, THREE.RedFormat), m: yukle(mas, false, THREE.RGFormat, KARE.kap >> 1), hazir: { value: 0 } };
+  T.bitti = Promise.all([T.r.bitti, T.k.bitti, T.m.bitti]).then(
     () => (T.hazir.value = 1),
     () => (T.hazir.value = 0),
   );
   T.dispose = () => {
     T.r.dispose();
     T.k.dispose();
+    T.m.dispose();
   };
   return T;
 }
@@ -91,22 +93,22 @@ function telDokusu() {
   return TEL;
 }
 const OKU = /* glsl */ `
-  varying vec2 vKuv; uniform sampler2D uRenk,uKab; uniform float uDoku; float gEm=0.; vec3 gN2=vec3(0.);
+  varying vec2 vKuv; uniform sampler2D uRenk,uKab,uMas; uniform float uDoku; float gEm=0.; vec3 gN2=vec3(0.);
   /* yükseklik görselinden kabartma: ekran türeviyle, teğet bilgisi gerekmez */
-  vec3 kabart(vec3 N){ vec2 dx=dFdx(vKuv),dy=dFdy(vKuv); float h=texture2D(uKab,vKuv).g, a=texture2D(uKab,vKuv+dx).g-h, b=texture2D(uKab,vKuv+dy).g-h; vec3 sx=dFdx(vWP),sy=dFdy(vWP),r1=cross(sy,N),r2=cross(N,sx); float d=dot(sx,r1); return normalize(abs(d)*N-sign(d)*(a*r1+b*r2)*.026); }`;
+  vec3 kabart(vec3 N){ vec2 dx=dFdx(vKuv),dy=dFdy(vKuv); float h=texture2D(uKab,vKuv).r, a=texture2D(uKab,vKuv+dx).r-h, b=texture2D(uKab,vKuv+dy).r-h; vec3 sx=dFdx(vWP),sy=dFdy(vWP),r1=cross(sy,N),r2=cross(N,sx); float d=dot(sx,r1); return normalize(abs(d)*N-sign(d)*(a*r1+b*r2)*.026); }`;
 export const dokuMalzeme = T =>
   toon({
     attr: 'acol',
     creature: 1,
     doku: 1,
     key: 'doku',
-    uniforms: { uRenk: { value: T.r }, uKab: { value: T.k }, uDoku: { value: 0 } },
+    uniforms: { uRenk: { value: T.r }, uKab: { value: T.k }, uMas: { value: T.m }, uDoku: { value: 0 } },
     declV: 'attribute vec2 kuv; attribute vec4 kurk; varying vec2 vKuv;',
     // tüy boyu 1/255 yazılı köşeler alevdir: dalgalanır
     extraV: 'vKuv=kuv; if(kurk.x>.002&&kurk.x<.006){ float az=uTime*7.+position.y*34.; transformed.x+=sin(az+position.z*20.)*.0075; transformed.z+=cos(az*.83+position.x*20.)*.0075; transformed.y+=sin(uTime*11.+position.x*60.+position.z*50.)*.006; }',
     declF: OKU,
     // sade örgüde kaplama yeri yoktur (0,0): köşe renkleriyle çizilir
-    extraF: 'gEm=vCol.a; if(uDoku>.5&&vKuv.x>0.){ diffuseColor.rgb=texture2D(uRenk,vKuv).rgb; gEm=texture2D(uKab,vKuv).b; }',
+    extraF: 'gEm=vCol.a; if(uDoku>.5&&vKuv.x>0.){ diffuseColor.rgb=texture2D(uRenk,vKuv).rgb; gEm=texture2D(uMas,vKuv).g; }',
   });
 export function kurkMalzeme(T, u) {
   const m = toon({
@@ -114,7 +116,7 @@ export function kurkMalzeme(T, u) {
     creature: 1,
     doku: 2,
     key: 'kurk',
-    uniforms: { uRenk: { value: T.r }, uKab: { value: T.k }, uDoku: u.uDoku, uTel: { value: telDokusu() }, uTuy: { value: 1 }, uTb: { value: 0.05 }, uKatN: { value: KURK.kat } },
+    uniforms: { uRenk: { value: T.r }, uKab: { value: T.k }, uMas: { value: T.m }, uDoku: u.uDoku, uTel: { value: telDokusu() }, uTuy: { value: 1 }, uTb: { value: 0.05 }, uKatN: { value: KURK.kat } },
     declV: 'attribute vec2 kuv; attribute vec4 kurk; attribute float kat; varying vec2 vKuv; varying vec3 vKb,vKn; varying vec2 vKt; uniform float uTuy,uTb,uKatN;',
     // uç yerçekimiyle ve tarak yönüne yatar, hafifçe rüzgârla oynar
     extraV: `vKuv=kuv; { float kl=kurk.x*uTb*uTuy, t=kat/uKatN; vec3 kd=normalize(kurk.yzw*2.-1.0001); vKb=position; vKn=normal; vKt=vec2(t,kl);
@@ -126,9 +128,9 @@ export function kurkMalzeme(T, u) {
       varying vec3 vKb,vKn; varying vec2 vKt; uniform sampler2D uTel;`,
     extraF: /* glsl */ `
       if(vKt.y<.0012) discard;
-      { vec3 b=abs(vKn); vec2 q=b.y>b.x&&b.y>b.z?vKb.xz:(b.x>b.z?vKb.zy:vKb.xy); vec4 tl=texture2D(uTel,q*5.2), tu=texture2D(uTel,q.yx*1.45+.37), ky=texture2D(uKab,vKuv);
+      { vec3 b=abs(vKn); vec2 q=b.y>b.x&&b.y>b.z?vKb.xz:(b.x>b.z?vKb.zy:vKb.xy); vec4 tl=texture2D(uTel,q*5.2), tu=texture2D(uTel,q.yx*1.45+.37), ky=texture2D(uMas,vKuv);
         float kisa=uDoku>.5?clamp(ky.r*1.04-.02,0.,1.):1., H=(tu.r*.86+tl.r*.42)*mix(.86,1.12,tu.b)*kisa, w=max(fwidth(H)*.45,.02), a=smoothstep(vKt.x*.92-w,vKt.x*.92+w,H); if(a<.14) discard;
-        if(uDoku>.5) diffuseColor.rgb=texture2D(uRenk,vKuv).rgb; gEm=uDoku>.5?ky.b*(1.-vKt.x):0.;
+        if(uDoku>.5) diffuseColor.rgb=texture2D(uRenk,vKuv).rgb; gEm=uDoku>.5?ky.g*(1.-vKt.x):0.;
         float lu=dot(diffuseColor.rgb,vec3(.3,.6,.1)), kok=mix(.54,.84,lu); diffuseColor.rgb*=mix(kok,mix(1.18,1.3,lu),smoothstep(0.,.75,vKt.x))*(1.+(tl.g-.5)*mix(.3,.13,lu)+(tu.g-.5)*mix(.24,.11,lu)); diffuseColor.a=a; }`,
   });
   m.alphaToCoverage = true;
