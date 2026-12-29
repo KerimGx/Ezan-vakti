@@ -7,6 +7,8 @@ module.exports = async (p, shot) => {
   });
   const S = (f, a) => p.evaluate(f, a);
   const yukle = async (z, saat) => {
+    // dolaşan bir yabani savaş açtıysa önce o biter
+    if (await S(() => !!(window.F?.busy && window.__bt?.B))) await kazan();
     await S(
       ([z, h]) => {
         window.S.saat = h;
@@ -63,23 +65,41 @@ module.exports = async (p, shot) => {
   });
   ok('köyde hayalet', kim.length > 0, JSON.stringify(kim));
   if (kim.length) {
-    const [, , x, z] = kim[0];
+    // saklanan ürkeklerdendir: birini ürkek bir türe çevirip yüzünü oyuncuya döndür
+    const [x, z] = await S(() => {
+      const L = window.F.wild.filter(w => w.hay),
+        w = L.find(w => ['nevresik', 'fescik'].includes(w.c.sp)) || L[0];
+      if (!['nevresik', 'fescik'].includes(w.c.sp)) w.c.sp = 'nevresik';
+      window.__hw = w;
+      return [w.p.x, w.p.z];
+    });
     await isin(x + 2.6, z, -Math.PI / 2);
-    await S(() => (window.F.grace = 0));
+    await S(() => {
+      const w = window.__hw,
+        F = window.F;
+      F.grace = 0;
+      w.tired = 0;
+      w.ry = Math.atan2(F.p.x - w.p.x, F.p.z - w.p.z);
+    });
     await p.adv(0.3);
     await shot('1kir');
     const sk = await p.until('window.F.wild.some(w => w.sk > 0) || window.F.busy', 14);
     ok('hayalet saklandı ya da savaş açıldı', sk);
     await shot('2saklan');
-    if (!(await S(() => window.F.busy)))
-      await S(
-        () =>
-          void window.F.wildBattle(
-            window.F.wild.find(w => w.hay),
-            false,
-          ),
-      );
-    const v = await kazan();
+    // açılan savaş başka bir yabaniyle olabilir: ilk hayalet sözü gelene dek hayaletle savaş
+    let v = false;
+    for (let k = 0; k < 4 && !(await S(() => !!window.S.fl.hayalet_ilk)); k++) {
+      if (!(await S(() => window.F.busy))) {
+        await S(() => {
+          const w = window.F.wild.find(w => w.hay);
+          for (const c of window.S.team) c.hp = window.__dev.stats(c).can;
+          window.__bt = null;
+          if (w) window.F.wildBattle(w, false);
+        });
+      }
+      v = await kazan();
+      await p.adv(1, { talk: 1 });
+    }
     ok('hayaletle savaş', v);
     await p.adv(3, { talk: 1 });
     ok('ilk hayalet sözü', await S(() => !!window.S.fl.hayalet_ilk));

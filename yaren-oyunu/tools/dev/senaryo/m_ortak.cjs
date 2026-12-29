@@ -90,7 +90,10 @@ module.exports = async (p, o = {}) => {
           b.B.foe.hp = Math.min(b.B.foe.hp, 1);
           b.pickA({ t: 'move', id: b.B.me.mv[0] });
         }
-        const g = [...document.querySelectorAll('.shade .modal .row .btn')].pop();
+        // "Sırada kim var?": ayakta kalan ilk ottomon
+        const g =
+          [...document.querySelectorAll('.shade .modal .row .btn')].pop() ||
+          (b?.B?.me?.hp <= 0 && [...document.querySelectorAll('.shade .modal > .col > *')].find(e => e.style.opacity !== '0.5'));
         if (g) for (const t of ['pointerdown', 'pointerup']) g.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: 5, clientY: 5 }));
       });
       await p.adv(0.8, { talk: 1 });
