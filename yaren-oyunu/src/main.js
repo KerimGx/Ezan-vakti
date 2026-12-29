@@ -146,6 +146,7 @@ async function boot() {
       data.set(p, o);
       o += p.length;
     }
+    parts.length = 0; // indirilen parçalar bellekte ikinci kez durmasın
     data = data.buffer;
     if (mb) mb.textContent = 'Fenerler yakılıyor...';
     b.style.width = '78%';

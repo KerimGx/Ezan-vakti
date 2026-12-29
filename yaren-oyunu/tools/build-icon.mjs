@@ -12,7 +12,7 @@ const b = await build({
   stdin: {
     contents: `
 import * as THREE from 'three';
-import { initModels, Actor } from './src/gfx/models.js';
+import { initModels, Actor, kaplamaBekle } from './src/gfx/models.js';
 import { U } from './src/gfx/materials.js';
 const PI = Math.PI, N = 1296;
 const mat = (c, r = 0.6, m = 0, e = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, emissive: c, emissiveIntensity: e, side: THREE.DoubleSide });
@@ -48,11 +48,11 @@ function cini(g, x, y, k, a, r1, r2) {
   g.beginPath(); g.moveTo(0, 0.05); g.bezierCurveTo(-0.36, -0.25, -0.24, -0.75, 0, -1.05); g.bezierCurveTo(0.24, -0.75, 0.36, -0.25, 0, 0.05); g.fillStyle = r2; g.fill(); g.stroke(); g.restore();
 }
 window.go = async o => {
-  initModels(await (await fetch('/assets/models.bin')).arrayBuffer());
+  initModels(await (await fetch('/assets/models.bin')).arrayBuffer()); await kaplamaBekle(['suvan']);
   const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(N, N); r.setClearColor(0, 0);
   U.uFogP.value.set(900, 1000, -99, 0); U.uSun.value.set(-0.35, 0.75, 0.6).normalize(); U.uSunCol.value.set('#fff2dc');
   const sc = new THREE.Scene(), a = new Actor('suvan', { shadow: false }), sun = new THREE.DirectionalLight('#fff0d8', 2.5); sun.position.set(-2, 4, 3.4);
-  const arka = new THREE.DirectionalLight('#8fd8ff', 1.3); arka.position.set(3, 2, -2); sc.add(sun, arka, new THREE.HemisphereLight('#e6efff', '#caa58c', 1.7), a);
+  const arka = new THREE.DirectionalLight('#8fd8ff', 1.3); arka.position.set(3, 2, -2); sc.add(sun, arka, new THREE.HemisphereLight('#f2f6ff', '#f0dccb', 2.5), a);
   a.anim.t = 3; a.anim.seed = 0; a.anim.blink = 9; a.rotation.y = -0.22; a.update(0.001); a.updateMatrixWorld(true);
   const H = a.height, K = kavuk(), kb = a.B?.head || a.B?.kafa || null; K.scale.setScalar(H * o.kk); K.position.set(H * o.kx, H * o.ky, H * o.kz); K.rotation.set(o.rx, -0.22, o.rz); sc.add(K);
   const cam = new THREE.PerspectiveCamera(20, 1, 0.1, 50); cam.position.set(0, H * o.cy + H * 0.06, H * o.cd); cam.lookAt(0, H * o.cy, 0); r.render(sc, cam); const kedi = r.domElement;

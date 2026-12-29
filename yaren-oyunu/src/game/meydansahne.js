@@ -169,7 +169,7 @@ export class MeydanSahne extends BattleScene {
         ben = n === this.ben;
       o.el = h(
         'div',
-        'card ' + (ben ? 'me' : rk ? 'foe' + (n === this.rakN[1] ? ' iki' : '') : 'esk'),
+        'card ' + (ben ? 'me' : rk ? 'foe' + (n === this.rakN[1] ? ' iki' : '') : 'dostk'),
         !ben && !(rk && this.tur === 'ikili') && h('div', 'oy', (o.oy = h('span', '', this.ad(n))), (o.dr = h('small', ''))),
         h('div', 'nm', (o.nm = h('span', '')), (o.els = h('span', 'tags')), (o.lv = h('span', 'lv'))),
         (o.bar = h('div', 'bar', (o.fill = h('i')), (o.sh = h('div', 'sh')))),

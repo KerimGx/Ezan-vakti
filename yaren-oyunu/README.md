@@ -27,7 +27,10 @@ Kurallar `src/data/ozellik.js` (özellikler, huylar, marifetler, yaradılış), 
 
 ```bash
 npm install
-node tools/build-models.mjs      # 3B modeller        → assets/models.bin
+# 3B modeller: her model bir kez pişirilir (.cache/yeni), sonra hepsi paketlenir. BPY: içinde bpy ve pillow kurulu python (pip install bpy pillow)
+BPY=... node tools/yeni/pisir.mjs $(node tools/yeni/adlar.mjs)   # 430 model, uzun sürer
+node tools/yeni/paket.mjs assets/models.bin                      # → assets/models.bin
+BPY=... node tools/yeni/yuzey.mjs                                # taş, ahşap, kiremit... yüzey dokuları → assets/doku/
 node tools/build-portraits.mjs   # ottomon portreleri   → assets/portreler.webp
 python3 tools/build_audio.py     # müzik ve sesler    → assets/ses/   (numpy + ffmpeg)
 node tools/build-web.mjs         # web sürümü         → dist/
@@ -35,7 +38,7 @@ ANDROID_HOME=... tools/build-apk.sh   # imzalı APK    → dist-apk/
 node tools/build-site.mjs        # tarayıcıda oynanan site paketi → dist-site/
 ```
 
-`assets/`, `dist/` ve `dist-apk/` üretilen dosyalardır, depoda tutulmaz. `build-apk.sh` eksik olanları kendisi üretir.
+`assets/`, `dist/` ve `dist-apk/` üretilen dosyalardır, depoda tutulmaz. `build-apk.sh` eksik ses ve portreleri kendisi üretir; modeller ile yüzey dokuları önceden üretilmiş olmalıdır.
 
 İmza anahtarı depoya girmez. `YAREN_KEYSTORE` ve `YAREN_KEYPASS` verilmezse `.cache/yaren.keystore` içinde yeni bir anahtar oluşturulur.
 Telefondaki oyunu kayıt silinmeden güncelleyebilmek için hep aynı anahtar gerekir: ilk anahtarı sakla.
