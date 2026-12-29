@@ -4,11 +4,11 @@ import { SET, saveSettings } from './game/state.js';
 import { G } from './core.js';
 import { KARE } from './gfx/kare.js';
 const L = [
-    { grass: 0, shadow: 0, golge2: 0, golgeK: 0, dpr: 0.9, far: 0.8, golgeR: 20, depo: 1, parla: 0 },
-    { grass: 1, shadow: 0, golge2: 0, golgeK: 0, dpr: 1.1, far: 0.95, golgeR: 20, depo: 2, parla: 0 },
-    { grass: 2, shadow: 1024, golge2: 1024, golgeK: 0, dpr: 1.3, far: 1, golgeR: 22, depo: 3, parla: 0 },
-    { grass: 2, shadow: 1536, golge2: 1024, golgeK: 1, dpr: 1.65, far: 1, golgeR: 24, depo: 4, parla: 0 },
-    { grass: 3, shadow: 2048, golge2: 2048, golgeK: 2, dpr: 2, far: 1, golgeR: 26, depo: 4, parla: 1 },
+    { grass: 0, shadow: 0, golge2: 0, golgeK: 0, dpr: 0.9, far: 0.8, golgeR: 20, depo: 1, parla: 0, tuy: 0 },
+    { grass: 1, shadow: 0, golge2: 0, golgeK: 0, dpr: 1.1, far: 0.95, golgeR: 20, depo: 2, parla: 0, tuy: 0.45 },
+    { grass: 2, shadow: 1024, golge2: 1024, golgeK: 0, dpr: 1.3, far: 1, golgeR: 22, depo: 3, parla: 0, tuy: 0.6 },
+    { grass: 2, shadow: 1536, golge2: 1024, golgeK: 1, dpr: 1.65, far: 1, golgeR: 24, depo: 4, parla: 0, tuy: 0.8 },
+    { grass: 3, shadow: 2048, golge2: 2048, golgeK: 2, dpr: 2, far: 1, golgeR: 26, depo: 4, parla: 1, tuy: 1 },
   ],
   TOP = L.length - 1,
   EN_AZ = 0.7; // çözünürlük çarpanı 0.7–1, 0.1 adımla
@@ -22,6 +22,7 @@ const put = i => {
   if (i !== lv) World.bosalt(); // saklanan bölgeler eski kaliteyle kurulmuştu
   lv = i;
   Object.assign(Q, L[i]);
+  KARE.tuy = L[i].tuy; // tüy katmanlarının sıklığı
   KARE.kap = i < 2 || (navigator.deviceMemory || 4) < 3 ? 256 : 0; // canlı kaplamalarının boyu (0: tam)
   if (G.r) G.resize?.();
 };
@@ -40,7 +41,7 @@ export function applyQuality() {
   sakin = 8;
   deneme = null;
   Q.olcek = 1;
-  put(g === 'az' ? 0 : g === 'orta' ? 2 : g === 'cok' ? TOP : Math.min(TOP, SET.otoLv ?? 3));
+  put(g === 'az' ? 0 : g === 'orta' ? 2 : g === 'cok' ? TOP : Math.min(TOP, SET.otoLv ?? ((navigator.deviceMemory || 4) < 4 ? 2 : 3)));
 }
 /** ilk açılışta kenar yumuşatma: hafif düzeyde kapalı (çizici bir kez kurulur) */
 export const yumusak = () => SET.grafik !== 'az' && !(SET.grafik === 'oto' && SET.otoLv === 0);

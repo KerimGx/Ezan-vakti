@@ -116,7 +116,6 @@ function ciz() {
     W = s.userData.W;
   G.cam.updateMatrixWorld();
   KARE.ince = Q.grass < 2 ? 8 : 13;
-  KARE.tuy = [0, 0.5, 0.8, 1][Q.grass]; // tüy katmanı çarpanı
   kareBas(G.cam);
   s.updateMatrixWorld();
   if (W) {

@@ -229,7 +229,8 @@ export class Actor extends THREE.Group {
       this.kurk.onBeforeRender = (r, s, cam, geo, m) => {
         const e = this.matrixWorld.elements,
           c = cam.matrixWorld.elements;
-        geo.instanceCount = n.value = katSay(Math.hypot(e[12] - c[12], e[13] - c[13], e[14] - c[14]));
+        n.value = katSay(Math.hypot(e[12] - c[12], e[13] - c[13], e[14] - c[14]));
+        geo.instanceCount = E.tx.hazir.value ? n.value : 0; // kaplama açılmadan tüy çizilmez (tel boyu haritası da onda)
         m.uniformsNeedUpdate = true;
       };
       this.add(this.kurk);

@@ -4,14 +4,14 @@ import { toon } from './materials.js';
 import { KARE } from './kare.js';
 export const KURK = { kat: 14 }; // en çok katman; kalite çarpanı KARE.tuy (0 kapatır)
 /** uzaklığa göre katman sayısı: yakında sık, uzakta seyrek */
-export const katSay = d => Math.max(4, Math.round(KURK.kat * KARE.tuy * (d < 5 ? 1 : d < 8 ? 0.72 : 0.5)));
+export const katSay = d => KARE.tuy && Math.max(4, Math.round(KURK.kat * KARE.tuy * (d < 5 ? 1 : d < 8 ? 0.72 : 0.5)));
 const yukle = (bayt, renkli) => {
   const t = new THREE.Texture();
   t.flipY = false;
   t.colorSpace = renkli ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.anisotropy = 4;
+  t.anisotropy = KARE.kap ? 1 : renkli ? 4 : 2;
   const o = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' };
   if (KARE.kap) Object.assign(o, { resizeWidth: KARE.kap, resizeHeight: KARE.kap, resizeQuality: 'medium' }); // zayıf cihaz: dörtte bir bellek
   t.bitti = createImageBitmap(new Blob([bayt], { type: 'image/webp' }), o).then(b => {

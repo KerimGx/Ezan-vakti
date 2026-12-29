@@ -3,6 +3,7 @@ import './uyum.js';
 import * as THREE from 'three';
 import { initCore, G, wait, tween, E, step } from './core.js';
 import { dokuYukle } from './gfx/doku.js';
+import { KARE } from './gfx/kare.js';
 import { initModels, Actor } from './gfx/models.js';
 import { World, Q } from './world/world.js';
 import { Particles } from './gfx/particles.js';
@@ -122,7 +123,7 @@ async function boot() {
     for (const u of U) {
       const r = await fetch(u);
       if (!r.ok) throw new Error('dosya indirilemedi');
-      n = n || +r.headers.get('content-length') || 37.3e6;
+      n = n || +r.headers.get('content-length') || 66.6e6;
       if (r.body?.getReader) {
         const rd = r.body.getReader();
         for (;;) {
@@ -154,7 +155,7 @@ async function boot() {
     im.src = PORTRAITS.url;
     await im.decode?.().catch(() => {});
     setPortraits(PORTRAITS);
-    const dk = dokuYukle(SET.grafik === 'az' || (navigator.deviceMemory || 4) < 3 ? 256 : 512).catch(e => console.warn('doku', e));
+    const dk = dokuYukle(KARE.kap || 512).catch(e => console.warn('doku', e));
     await Promise.all(["700 20px 'Baloo 2'", '700 20px Lemonada', '700 20px Nunito'].map(f => document.fonts?.load(f, 'ğış').catch(() => {})));
     const man = await fetch('ses/ses.json')
       .then(r => (r.ok ? r.json() : null))
