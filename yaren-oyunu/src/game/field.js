@@ -23,7 +23,7 @@ import { openMenu, openStone } from '../ui/menu.js';
 import { balikAI, balikDog, odaCanli, odaKur, yuzenYoldas } from './canli.js';
 import { oltaAt, suNokta } from './olta.js';
 import { GUN, gunK } from '../world/gun.js';
-import { SAAT, ilerlet, simdiki, vakitKur } from './vakit.js';
+import { SAAT, geceVakti, ilerlet, simdiki, vakitKur } from './vakit.js';
 import { Cami, abdestAl, acikNamaz } from './camihayat.js';
 import { suYeri } from './abdest.js';
 import { vakitPanel } from '../ui/namazpanel.js';
@@ -135,7 +135,7 @@ export const F = {
       Z.wild.forEach(g => {
         const q = { ...g, t0: 0, live: 0 };
         this.groups.push(q);
-        if (fl('starter')) for (let i = 0; i < g.n; i++) this.spawnWild(q, true);
+        if (fl('starter') && (!g.gc || geceVakti())) for (let i = 0; i < g.n; i++) this.spawnWild(q, true);
       });
     for (const g of (!o.ani && Z.fish) || []) {
       const q = { ...g, t0: 0, live: 0, su: 1 };
@@ -293,7 +293,17 @@ export const F = {
           set(id);
           sfx('sandik');
           await q.ac(1);
-          this.fx.emit({ kind: 'star', n: 18, p: V(x, q.y + 0.7, z), r: 0.3, sp: [0.6, 2], v: [0, 1.6, 0], c: ['#ffe9a0', '#ffd15c'], s: [0.2, 0.45], life: [0.5, 1.1] });
+          this.fx.emit({
+            kind: 'star',
+            n: 18,
+            p: V(x, q.y + 0.7, z),
+            r: 0.3,
+            sp: [0.6, 2],
+            v: [0, 1.6, 0],
+            c: ['#ffe9a0', '#ffd15c'],
+            s: [0.2, 0.45],
+            life: [0.5, 1.1],
+          });
           const T = LOOT[outer(this.zone)],
             L = T[(i + (W.Z.indoor ? this.zone.length : 0)) % T.length];
           await wait(0.45);
@@ -575,7 +585,11 @@ export const F = {
       if (!best || bad < best.bad) best = { cx, cz, bad };
     }
     const y = Math.max(n.a.position.y, this.p.y);
-    this.camFix = { p: V(best.cx, Math.max(y + 1.55, this.W.height(best.cx, best.cz) + 0.6), best.cz), l: V(mx + (dx / L) * 0.25, y + 0.72, mz + (dz / L) * 0.25), k: 4 };
+    this.camFix = {
+      p: V(best.cx, Math.max(y + 1.55, this.W.height(best.cx, best.cz) + 0.6), best.cz),
+      l: V(mx + (dx / L) * 0.25, y + 0.72, mz + (dz / L) * 0.25),
+      k: 4,
+    };
     this.spk = n;
   },
   async talk(n) {
@@ -713,7 +727,19 @@ export const F = {
         this.adN = ad;
         sfx(W.Z.indoor ? (W.Z.cami ? 'hali' : 'adim_tahta') : W.Z.snow ? 'adim_kar' : W.height(p.x, p.z) > W.T.h(p.x, p.z) + 0.05 ? 'adim_tahta' : 'adim');
         if (this.spd > 4 && !W.Z.indoor)
-          this.fx.emit({ kind: 'smoke', n: 2, p: V(p.x, p.y + 0.08, p.z), r: 0.15, v: [0, 0.4, 0], c: W.Z.pal.path, s: 0.16, s1: 0.55, life: 0.5, a: 0.4, add: false });
+          this.fx.emit({
+            kind: 'smoke',
+            n: 2,
+            p: V(p.x, p.y + 0.08, p.z),
+            r: 0.15,
+            v: [0, 0.4, 0],
+            c: W.Z.pal.path,
+            s: 0.16,
+            s1: 0.55,
+            life: 0.5,
+            a: 0.4,
+            add: false,
+          });
       }
     } else p.y = damp(p.y, W.height(p.x, p.z), 14, dt);
     if (mv > 4.8) this.kosu = 1;
@@ -829,10 +855,10 @@ export const F = {
       }
     for (const w of [...this.wild]) this.wildAI(w, dt);
     for (const g of this.groups)
-      if (g.live < g.n && fl('starter') && !this.busy) {
+      if (g.live < g.n && fl('starter') && !this.busy && (!g.gc || geceVakti())) {
         g.t0 -= dt;
         if (g.t0 < 0) {
-          g.t0 = 25;
+          g.t0 = g.gc ? 6 : 25;
           g.su ? balikDog(this, g) : this.spawnWild(g);
         }
       }
@@ -961,6 +987,11 @@ export const F = {
     }
     for (const e of ilerlet(dt / SAAT)) this.vakitOlay(e);
     if (this.mzG !== this.geceMi()) this.muzik();
+    const kr = geceVakti(); // akşam ve imsakta gece konukları gelir gider
+    if (this.gcG !== kr) {
+      if (this.gcG != null) this.refresh();
+      this.gcG = kr;
+    }
     if ((this.vkT = (this.vkT || 0) - dt) < 0) {
       this.vkT = 0.8;
       this.hud?.vakit();

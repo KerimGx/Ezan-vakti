@@ -78,8 +78,8 @@ export const MARIFET = {
   tedbirli: { n: 'Tedbirli', d: 'Canı tam doluyken gelen darbeyi dörtte bir hafifletir.', g: (d, t, h) => (h(d) >= 1 ? 0.75 : 1) },
 };
 /** türün yaradılışı: 'f' fiziksel, 'y' yetenek, 'k' ikisi de. Aynı soydan gelenler aynıdır */
-const EG = { koz: 0.52, su: 0.42, yaprak: 0.56, tas: 0.74, yel: 0.52, simsek: 0.36, buz: 0.45, golge: 0.45, isik: 0.3 },
-  SD = { koz: 0.15, su: -0.1, yaprak: 0.1, tas: 0.6, yel: -0.1, simsek: -0.1, buz: -0.2, golge: -0.25, isik: -0.45 };
+const EG = { koz: 0.52, su: 0.42, yaprak: 0.56, tas: 0.74, yel: 0.52, simsek: 0.36, buz: 0.45, golge: 0.45, isik: 0.3, hayalet: 0.38 },
+  SD = { koz: 0.15, su: -0.1, yaprak: 0.1, tas: 0.6, yel: -0.1, simsek: -0.1, buz: -0.2, golge: -0.25, isik: -0.45, hayalet: -0.3 };
 /** elle verilenler: başlangıç dostları ve efsaneler */
 export const EGELLE = {
   kozkuzu: 'f',

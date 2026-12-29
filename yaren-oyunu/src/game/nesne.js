@@ -134,7 +134,7 @@ export const Nesne = {
     if (q.mesh || q.a) return;
     if (o.esya) {
       // hikâye eşyası: { esya: hikayeesya adı | Geo, ne: [], y | dy, ry, s, isik, kati }
-      q.mesh = W.mesh(typeof o.esya === 'string' ? HE[o.esya](...(o.ne || [])) : o.esya, o.x, o.y ?? y + (o.dy || 0), o.z);
+      q.mesh = W.mesh(typeof o.esya === 'string' ? HE[o.esya](...(o.ne || [])) : typeof o.esya === 'function' ? o.esya() : o.esya, o.x, o.y ?? y + (o.dy || 0), o.z);
       q.mesh.rotation.y = o.ry || 0;
       if (o.s) q.mesh.scale.setScalar(o.s);
       if (o.isik) {

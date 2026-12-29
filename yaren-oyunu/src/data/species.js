@@ -73,7 +73,7 @@ sp('gelincik', 'Gelincik', 'yaprak', [42, 44, 38, 56], 0.85, {
   L: ge,
   d: 'Hem çiçek hem sansar: hangisi olduğuna kendi de karar verememiş. Tarlada durunca görünmez olur.',
 });
-sp('gelinsah', 'Gelinşah', 'yaprak koz', [66, 72, 58, 86], 0.35, {
+sp('gelinsah', 'Gelinşah', 'yaprak', [66, 72, 58, 86], 0.35, {
   t: 'Gelincik Sultanı',
   L: ge,
   d: 'Kızıl eteğini savurunca bütün ova çiçeğe durur. Bakışları insanı uyutur.',
@@ -85,7 +85,11 @@ sp('leylim', 'Leylim', 'yel', [44, 43, 41, 52], 0.85, {
   L: le,
   d: 'Yuvasını başında taşır, böylece hiç geç kalmaz. Gagasını takırdatarak türkü söyler.',
 });
-sp('leyleka', 'Leyleka', 'yel', [72, 74, 64, 82], 0.35, { t: 'Göç Kuşu', L: le, d: 'Her bahar tam aynı bacaya konar. Taşıdığı bohçadan mutlaka iyi haber çıkar.' });
+sp('leyleka', 'Leyleka', 'yel', [72, 74, 64, 82], 0.35, {
+  t: 'Göç Kuşu',
+  L: le,
+  d: 'Her bahar tam aynı bacaya konar. Taşıdığı bohçadan mutlaka iyi haber çıkar.',
+});
 const pi = L('1:pirilti 4:isik_huzmesi 9:nazar_degmesi 14:hortum 19:polen 24:safak 30:sifa_isigi 38:gunes_halkasi');
 sp('piril', 'Pırıl', 'isik', [40, 47, 38, 53], 0.8, {
   t: 'Ateşböceği',
@@ -117,7 +121,11 @@ sp('hamsik', 'Hamsik', 'su', [40, 46, 38, 60], 0.85, {
   L: ha,
   d: 'Kemençe sesi duyunca yerinde duramaz. Bütün sürü suyun içinde horon teper, dalgalar da onlara uyar.',
 });
-sp('hamsikral', 'Hamsikral', 'su', [68, 80, 62, 86], 0.35, { t: 'Deniz Beyi', L: ha, d: 'Bıyığı ve tacıyla pek gururludur. Bir ıslığıyla bütün sürü horona durur.' });
+sp('hamsikral', 'Hamsikral', 'su', [68, 80, 62, 86], 0.35, {
+  t: 'Deniz Beyi',
+  L: ha,
+  d: 'Bıyığı ve tacıyla pek gururludur. Bir ıslığıyla bütün sürü horona durur.',
+});
 sp('virnil', 'Vırnil', 'su yaprak', [58, 50, 54, 44], 0.7, {
   t: 'Nilüfer Kurbağası',
   L: L('1:damla 5:sarmasik 10:kopuk 15:polen 20:cicek_firtinasi 26:kaynak 32:girdap 39:orman_ofkesi'),
@@ -130,7 +138,7 @@ sp('salyabaca', 'Salyabaca', 'tas', [56, 48, 62, 26], 0.7, {
   L: sa,
   d: 'Kabuğunda minik bir oda vardır. Misafir gelince penceresinin ışığını yakar.',
 });
-sp('bacakule', 'Bacakule', 'tas koz', [84, 76, 98, 34], 0.3, {
+sp('bacakule', 'Bacakule', 'tas', [84, 76, 98, 34], 0.3, {
   t: 'Kule Salyangozu',
   L: sa,
   d: 'Kabuğu yüzyıllardır büyüyen bir peri bacasıdır. İçinde bir güvercin ailesi oturur.',
@@ -140,7 +148,7 @@ sp('balonik', 'Balonik', 'yel koz', [62, 62, 52, 62], 0.55, {
   L: L('1:kanat 8:kivilcim 14:hortum 20:yel_dansi 25:alev 32:yel_bicagi 39:lodos'),
   d: 'Sepetinde oturan küçük peri dümeni hiç bırakmaz. Gün doğarken gökyüzüne ilk o çıkar.',
 });
-sp('semavur', 'Semavur', 'koz su', [74, 64, 72, 40], 0.45, {
+sp('semavur', 'Semavur', 'koz', [74, 64, 72, 40], 0.45, {
   t: 'Çay Ustası',
   L: L('1:koz_pati 8:kopuk 14:dem 20:alev 26:tas_kabuk 32:girdap 39:yanardag'),
   d: 'Demini almadan kimseye çay vermez. Kavga edenleri aynı masaya oturtmakta ustadır.',
@@ -152,7 +160,7 @@ sp('nazarcik', 'Nazarcık', 'isik', [48, 52, 58, 46], 0.5, {
   L: na,
   d: 'Kötü bakışları üstüne çeker, sonra gözünü kırpıp unutur. Asla ilk o göz kırpmaz.',
 });
-sp('nazarhan', 'Nazarhan', 'isik golge', [76, 84, 86, 66], 0.22, {
+sp('nazarhan', 'Nazarhan', 'isik', [76, 84, 86, 66], 0.22, {
   t: 'Boncuk Hanı',
   L: na,
   d: 'Kanatlarını açınca kem gözler yolunu şaşırır. Bin yıllık bir cam ustasının son eseri.',
@@ -164,7 +172,7 @@ sp('cakcakal', 'Çakçakal', 'simsek', [48, 56, 42, 64], 0.6, {
   L: ca,
   d: 'Koşarken ardında mavi izler bırakır. Çok konuşur, konuştukça saçları dikilir.',
 });
-sp('simcakal', 'Şimçakal', 'simsek golge', [70, 88, 60, 98], 0.25, {
+sp('simcakal', 'Şimçakal', 'simsek', [70, 88, 60, 98], 0.25, {
   t: 'Fırtına Çakalı',
   L: ca,
   d: 'Gök gürlemeden önce o ulur. Şimşekle yarışır, çoğu zaman kazanır.',
@@ -188,7 +196,11 @@ sp('golpar', 'Gölpar', 'golge', [56, 62, 50, 64], 0.45, {
   L: go,
   d: 'Kendi gölgesiyle saklambaç oynar. Benekleri karanlıkta yıldız gibi parlar.',
 });
-sp('karapars', 'Karapars', 'golge', [80, 96, 72, 94], 0.2, { t: 'Ay Parsı', L: go, d: 'Adımları karda bile iz bırakmaz. Dağların en eski ve en sessiz sakini.' });
+sp('karapars', 'Karapars', 'golge', [80, 96, 72, 94], 0.2, {
+  t: 'Ay Parsı',
+  L: go,
+  d: 'Adımları karda bile iz bırakmaz. Dağların en eski ve en sessiz sakini.',
+});
 const kd = L('1:kiragi 8:buz_sacagi 14:kar_ortusu 20:yaprak_tokat 26:tipi 32:bahar 38:cicek_firtinasi 42:cig');
 sp('kardelik', 'Kardelik', 'buz', [54, 54, 52, 66], 0.6, {
   t: 'Kar Tavşanı',
@@ -208,7 +220,7 @@ sp('buzag', 'Buzağ', 'buz', [66, 56, 60, 40], 0.6, {
   L: bu,
   d: 'Burnundan minik kar taneleri üfler. Sütü dondurmaya benzer, köyün çocukları bayılır.',
 });
-sp('buzboga', 'Buzboğa', 'buz tas', [98, 88, 90, 50], 0.2, {
+sp('buzboga', 'Buzboğa', 'buz', [98, 88, 90, 50], 0.2, {
   t: 'Zemheri Boğası',
   L: bu,
   d: 'Yelesinden sarkan buzlar hiç erimez. Çığların önünde durup köyleri korur.',
@@ -223,18 +235,18 @@ sp('karetta', 'Karetta', 'su', [74, 60, 80, 44], 0.5, {
   L: L('1:damla 6:kopuk 11:tas_kabuk 16:kaynak 21:girdap 28:isik_huzmesi 37:tufan'),
   d: 'Doğduğu kumsala ne kadar uzağa gitse de döner. Sırtında küçük bir resif büyütür.',
 });
-sp('akrebik', 'Akrebik', 'tas golge', [58, 70, 68, 56], 0.55, {
+sp('akrebik', 'Akrebik', 'tas', [58, 70, 68, 56], 0.55, {
   t: 'Ametist Akrebi',
   L: L('1:tas_kafa 8:sis_oku 14:kaya_firlat 20:sinsi_bakis 25:sarsinti 31:kabus 39:peri_bacasi'),
   d: 'Kıskaçları kristaldendir, kırılmasın diye çok nazik davranır. İğnesi yalnızca gıdıklar.',
 });
-sp('sahmeran', 'Şahmeran', 'yaprak golge', [100, 96, 90, 84], 0.1, {
+sp('sahmeran', 'Şahmeran', 'yaprak', [100, 96, 90, 84], 0.1, {
   t: 'Yılanların Şahı',
   leg: 1,
   L: L('1:yaprak_tokat 8:sis_oku 14:sarmasik 20:polen 26:can_emme 32:cicek_firtinasi 38:bahar 42:orman_ofkesi'),
   d: 'Yeraltındaki bahçesinde bütün şifaların sırrını saklar. Bir kez ihanete uğradı ama umudunu yitirmedi.',
 });
-sp('tulpar', 'Tulpar', 'yel isik', [92, 98, 80, 108], 0.1, {
+sp('tulpar', 'Tulpar', 'yel', [92, 98, 80, 108], 0.1, {
   t: 'Kanatlı At',
   leg: 1,
   L: L('1:kanat 8:isik_huzmesi 14:yel_dansi 24:yel_bicagi 32:safak 38:lodos 44:gunes_halkasi'),
@@ -246,10 +258,10 @@ sp('tepegoz', 'Tepegöz', 'tas', [120, 98, 96, 36], 0.1, {
   L: L('1:tas_kafa 8:kaya_firlat 16:sinsi_bakis 24:sarsinti 30:kor_yurek 38:peri_bacasi'),
   d: 'Koca gövdesine rağmen karanlıktan korkar. Yıllardır biri ona masal okusun diye bekliyor.',
 });
-sp('karabasan', 'Karabasan', 'golge', [118, 100, 90, 78], 0, {
+sp('karabasan', 'Karabasan', 'hayalet golge', [118, 100, 90, 78], 0, {
   t: 'Uyku Çalan',
   leg: 1,
-  L: L('1:golge_pence 10:sis_oku 20:sinsi_bakis 28:can_emme 34:kabus 40:tutulma'),
+  L: L('1:golge_pence 10:bobo 18:sinsi_bakis 26:can_emme 32:mavi_alaz 37:kabus 41:tutulma 46:gece_treni'),
   d: 'Söylenmemiş korkulardan doğdu. Bir ışık yakılınca aslında ne kadar küçük olduğu görülür.',
 });
 sp('anka', 'Zümrüdüanka', 'koz isik', [108, 104, 94, 100], 0.1, {

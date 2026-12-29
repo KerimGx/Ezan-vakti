@@ -214,7 +214,7 @@ export const HTUR = {
     el: ['tas'],
     n: 'Çatlak Kaya',
     bak: 'Koca bir kaya oyuğun ağzını tıkamış. Çatlaklarından ışık sızıyor.',
-    ip: 'Taş ruhlu bir ottomon bu çatlak kayayı kırabilir.',
+    ip: 'Toprak ruhlu bir ottomon bu çatlak kayayı kırabilir.',
     ok: 'Kaya gümbür gümbür dağıldı!',
   },
   toz: {
@@ -260,10 +260,10 @@ export const HTUR = {
     ok: 'Düzenek cızırdadı, camlar yanıp söndü!',
   },
   golge: {
-    el: ['golge'],
+    el: ['golge', 'hayalet'],
     n: 'Gölge Kapısı',
     bak: 'Ay işlemeli taş bir kemer. Arasından bakınca karşısı biraz bulanık.',
-    ip: 'Gölge ruhlu bir ottomon bu kapıyı aralayabilir.',
+    ip: 'Gölge ya da Hayalet ruhlu bir ottomon bu kapıyı aralayabilir.',
     ok: 'Kemerin içi mor bir perdeyle doldu. Karşı ucu bir yerlere açılıyor!',
   },
   basamak: {

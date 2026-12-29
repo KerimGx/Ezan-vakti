@@ -1,14 +1,13 @@
 // Görev zincirleri: adım adım ilerleyen hikâyeler (gönül görevleri, yan görevler, Vefa Postası).
 // zincir({ id, grup, n, kim, acik, odul, ver, akce, adim: [...], bitince })  ·  ana: 1 → ana hikâye (görev defterine objective() ile girer)
 import { S, fl, set } from './state.js';
-import { GUN } from '../world/gun.js';
 import { STORY, objective } from '../data/story.js';
 import { GOREV, gorevEkle } from '../data/gorev.js';
 import { olay } from './eklenti.js';
 import { icon } from '../ui/dom.js';
 import { fade, toast } from '../ui/hud.js';
 import { sfx } from '../audio.js';
-import { ilerlet } from './vakit.js';
+import { geceVakti, ilerlet } from './vakit.js';
 import { F } from './field.js';
 import { A } from './betik.js';
 import { muzikGeri } from './sahne.js';
@@ -17,7 +16,7 @@ export const ZINCIR = [];
 /** şu anki adım (alınmadıysa 0, bittiyse adım sayısı) */
 export const adimNo = id => (fl(id) ? 99 : S.gonul?.[id]?.a || 0);
 const kay = id => ((S.gonul = S.gonul || {})[id] = S.gonul[id] || { a: 0, k: {} });
-export const geceMi = () => (S.saat ?? GUN.h) >= 18.5 || (S.saat ?? GUN.h) < 5;
+export const geceMi = () => geceVakti();
 /** gece değilse bekletmeyi önerir → gece oldu mu */
 export async function geceBekle() {
   if (geceMi()) return true;

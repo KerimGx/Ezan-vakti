@@ -154,6 +154,23 @@ mv('parlak_hamle', 'Parlak Hamle', 'isik', 74, 2, 'vur', 'Işık gibi atılır: 
 mv('altin_boynuz', 'Altın Boynuz', 'isik', 94, 3, 'vur', 'Parlayan bir tos, Savunmayı düşürür.', { foe: { sav: -1 } });
 mv('safak_atilisi', 'Şafak Atılışı', 'isik', 124, 4, 'vur', 'Gün doğar gibi atılır.');
 mv('bin_fener', 'Bin Fener', 'isik', 132, 5, 'vur', "Bin fenerin ışığıyla vurur, canın %15'i dolar.", { heal: 0.15 });
+// Hayalet: duvardan geçer, saklanır, şaka yapar
+mv('carsaf_saplagi', 'Çarşaf Şaplağı', 'hayalet', 42, 0, 'vur', 'Islak çarşaf gibi şaklar.');
+mv('puf', 'Puf', 'hayalet', 40, 0, 'isin', 'Enseye üflenen serin bir puf.');
+mv('icinden_gecis', 'İçinden Geçiş', 'hayalet', 60, 1, 'kes', 'Duvardan geçer gibi geçer; can alıcı yere denk gelebilir.', { crit: 0.12 });
+mv('bobo', 'Böö!', 'hayalet', 58, 1, 'halka', 'Birden karşısına çıkar; bazen ürkütür.', { st: ['urkek', 0.3] });
+mv('gorunmez_tokat', 'Görünmez Tokat', 'hayalet', 76, 2, 'vur', 'Nereden geldiği belli olmaz: hep önce vurur.', { prio: 1 });
+mv('mavi_alaz', 'Mavi Alaz', 'hayalet', 86, 2, 'isin', 'Soğuk bir alev; Direnci düşürür.', { foe: { dir: -1 } });
+mv('ters_kose', 'Ters Köşe', 'hayalet', 96, 3, 'vur', 'Bir yandan görünür, öbür yandan vurur; kalkanı deler.', { kir: 1 });
+mv('sis_dugumu', 'Sis Düğümü', 'hayalet', 94, 3, 'halka', 'Sisi düğümler, rakibin Hızı düşer.', { foe: { hiz: -1 } });
+mv('gece_treni', 'Gece Treni', 'hayalet', 124, 4, 'vur', 'Rayı olmayan bir tren düdük çalarak geçer.');
+mv('on_ikinci_vurus', 'On İkinci Vuruş', 'hayalet', 122, 4, 'gok', 'Saat gece yarısını vurur; bazen ürkütür.', { st: ['urkek', 0.35] });
+mv('gorunmezlik', 'Görünmezlik', 'hayalet', 0, 1, 'kalkan', "Canın %20'si kadar kalkan, Hız artar.", { shield: 0.2, self: { hiz: 1 } });
+mv('saklambac', 'Saklambaç', 'hayalet', 0, 1, 'lanet', 'Bir görünür, bir kaybolur: rakibin Gücü ve Savunması düşer.', { foe: { guc: -1, sav: -1 } });
+mv('eski_ani', 'Eski Bir Anı', 'hayalet', 0, 2, 'sifa', "Unutulmuş güzel bir gün: canın %35'i dolar, Direnç artar.", { heal: 0.35, self: { dir: 1 } });
+mv('perili_konak', 'Perili Konak', 'hayalet', 98, 3, 'vur', 'Durum etkisindeki rakibe yarı yarıya daha güçlü.', { fir: 1.5 });
+mv('hatira_seli', 'Hatıra Seli', 'hayalet', 134, 5, 'dalga', "Unutulan ne varsa geri akar; canın %15'i dolar.", { heal: 0.15 });
+mv('bin_adim', 'Bin Görünmez Adım', 'hayalet', 134, 5, 'yer', 'Kimse yok ama yer gümbürder; rakibin Savunması düşer.', { foe: { sav: -1 } });
 export const MOVES = M;
 /** hareketin eşi: aynı element, aynı Işık bedeli, öbür tür. Özel işi olanların (can emen, saran) eşi yoktur */
 const TEK = ['sarmasik', 'can_emme'];
@@ -161,7 +178,12 @@ const ES = {};
 {
   const G = {};
   for (const k in M) if (M[k].pow && !TEK.includes(k)) (G[M[k].el + M[k].cost] ??= { f: [], y: [] })[M[k].tr].push(k);
-  for (const g of Object.values(G)) for (const [a, b] of [[g.f, g.y], [g.y, g.f]]) a.forEach((k, i) => (ES[k] = b[Math.min(i, b.length - 1)]));
+  for (const g of Object.values(G))
+    for (const [a, b] of [
+      [g.f, g.y],
+      [g.y, g.f],
+    ])
+      a.forEach((k, i) => (ES[k] = b[Math.min(i, b.length - 1)]));
 }
 export const esi = id => ES[id] || null;
 /** element → [birinci usta hareketi, ikincisi] */
@@ -175,6 +197,7 @@ export const USTA = {
   buz: ['ayna_buzu', 'kara_kis'],
   golge: ['gece_yarisi', 'karanlik_kuyu'],
   isik: ['gokkusagi', 'fener_yagmuru'],
+  hayalet: ['perili_konak', 'hatira_seli'],
 };
 // Yaren Nefesi: Uyum dolunca elemente göre
 export const ULT = {
@@ -187,4 +210,5 @@ export const ULT = {
   buz: 'Zemheri',
   golge: 'Gecenin Koynu',
   isik: 'Sönmeyen Fener',
+  hayalet: 'Unutulmayanların Alayı',
 };

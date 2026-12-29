@@ -88,7 +88,8 @@ const zincir = (z, r, n, bas, a, b) => {
   return o;
 };
 const kisiler = z => (STORY[z]?.npc || []).filter(q => typeof q.who === 'string' && P[q.who]?.n && typeof q.x === 'number' && !q.if && !q.tr && q.who !== 'asikveysel');
-const yabanlar = z => (ZONES[z]?.wild || []).flatMap(g => (g.t || []).filter(q => q.length <= 4 && SPECIES[q[0]] && q[1] > 1).map(q => ({ sp: q[0], x: g.x, z: g.z })));
+const yabanlar = z =>
+  (ZONES[z]?.wild || []).flatMap(g => (g.t || []).filter(q => q.length <= 4 && SPECIES[q[0]] && q[1] > 1).map(q => ({ sp: q[0], x: g.x, z: g.z, gc: g.gc || 0 })));
 /** en alt biçim: yabani büyümüş de olsa aynı aile sayılır */
 const ONCE = {};
 for (const k in SPECIES) if (SPECIES[k].ev) ONCE[SPECIES[k].ev[1]] = k;
@@ -107,7 +108,16 @@ export const ILT = {
       if (!L.length) return null;
       const uz = L.filter(q => q.z !== z),
         q = sec1(uz.length && r() < 0.6 ? uz : L, r);
-      return { hz: q.z, w: q.k.who, x: q.k.x, y: q.k.z, sure: q.z === z ? 100 : 260, kalan: q.z === z ? 100 : 260, pk: q.z === z ? 1 : 1.5, a: { k: P[q.k.who].n } };
+      return {
+        hz: q.z,
+        w: q.k.who,
+        x: q.k.x,
+        y: q.k.z,
+        sure: q.z === z ? 100 : 260,
+        kalan: q.z === z ? 100 : 260,
+        pk: q.z === z ? 1 : 1.5,
+        a: { k: P[q.k.who].n },
+      };
     },
     t: e =>
       e.gec
@@ -124,9 +134,9 @@ export const ILT = {
         L = yabanlar(hz);
       if (!L.length) return null;
       const q = sec1(L, r);
-      return { hz, sp: kokSp(q.sp), x: q.x, y: q.z, n: 2 + (r() < 0.4 ? 1 : 0), a: { x: ad(q.sp) } };
+      return { hz, sp: kokSp(q.sp), x: q.x, y: q.z, n: 2 + (r() < 0.4 ? 1 : 0), gc: q.gc, a: { x: ad(q.sp) } };
     },
-    t: e => `${Zn(e.hz)} bölgesinde ${e.n} ${ad(e.sp)} sakinleştir ya da dost edin.`,
+    t: e => `${Zn(e.hz)} bölgesinde ${e.n} ${ad(e.sp)} sakinleştir ya da dost edin.${e.gc ? ' Yalnız geceleri çıkarlar.' : ''}`,
     h: e => ({ z: e.hz, x: e.x, y: e.y }),
   },
   balik: {
@@ -392,7 +402,17 @@ const kurIl = F => {
   }
 };
 const parla = (F, q, c, n = 14) =>
-  F.fx.emit({ kind: 'star', n, p: V(q.x, (q.y || 0) + 0.7, q.z), r: 0.4, sp: [0.8, 2.2], v: [0, 1, 0], c: c || ['#ffe9a0', '#ffffff'], s: [0.18, 0.4], life: 0.8 });
+  F.fx.emit({
+    kind: 'star',
+    n,
+    p: V(q.x, (q.y || 0) + 0.7, q.z),
+    r: 0.4,
+    sp: [0.8, 2.2],
+    v: [0, 1, 0],
+    c: c || ['#ffe9a0', '#ffffff'],
+    s: [0.18, 0.4],
+    life: 0.8,
+  });
 /** ödülü ver, listeden düş */
 const bitir = (F, e, ek = '') => {
   const q = IL(),
@@ -595,7 +615,18 @@ eklenti({
         q.m.position.y = q.y + 0.1 + Math.sin(G.t * 1.6 + q.i) * 0.1;
         q.m.rotation.y = Math.atan2(p.x - q.x, p.z - q.z);
         if (Math.random() < dt * 5)
-          F.fx.emit({ kind: 'smoke', p: V(q.x, q.y + 0.7, q.z), r: 0.7, v: [0.2, 0.3, 0.1], c: ['#8a80a6', '#6a5f86'], s: 0.5, s1: 1.3, life: 1.6, a: 0.35, add: false });
+          F.fx.emit({
+            kind: 'smoke',
+            p: V(q.x, q.y + 0.7, q.z),
+            r: 0.7,
+            v: [0.2, 0.3, 0.1],
+            c: ['#8a80a6', '#6a5f86'],
+            s: 0.5,
+            s1: 1.3,
+            life: 1.6,
+            a: 0.35,
+            add: false,
+          });
       } else if (q.e.t === 'devriye' && !q.e.al.includes(q.i) && Math.random() < dt * 1.5) parla(F, { ...q, y: q.y + 0.7 }, ['#ffd57a'], 1);
       else if (q.e.t === 'kayip' && Math.random() < dt * 2) parla(F, q, q.a ? ['#ffa3c0'] : ['#ffe9a0'], 1);
     }
@@ -668,7 +699,17 @@ eklenti({
           await say(null, `${e.lk} kulaklarını dikti. Elini uzatıp usulca adını söyledin.`);
           q.a.anim.play('jump');
           ses('sevinc', 'kalp');
-          F.fx.emit({ kind: 'heart', n: 9, p: V(q.x, q.y + 1, q.z), r: 0.4, sp: [0.5, 1.4], v: [0, 1.2, 0], c: ['#ff7f9a', '#ffb3c6'], s: [0.25, 0.45], life: 1.1 });
+          F.fx.emit({
+            kind: 'heart',
+            n: 9,
+            p: V(q.x, q.y + 1, q.z),
+            r: 0.4,
+            sp: [0.5, 1.4],
+            v: [0, 1.2, 0],
+            c: ['#ff7f9a', '#ffb3c6'],
+            s: [0.25, 0.45],
+            life: 1.1,
+          });
           await wait(0.9);
           await say(null, `${e.lk} seni bir güzel kokladı, sonra evinin yolunu tuttu. ${e.as} çok sevinecek.`);
           const x0 = q.m.position.x,

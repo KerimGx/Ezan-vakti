@@ -36,6 +36,7 @@ const H = {
   buz: ['kiragi', 'buz_sacagi', ['tipi', 'ayaz_nefesi'], 'cig', ['kar_ortusu', 'buz_uykusu']],
   golge: ['golge_pence', 'sis_oku', ['kabus', 'pusu', 'can_emme'], 'tutulma', ['sinsi_bakis', 'ninni']],
   isik: ['pirilti', 'isik_huzmesi', ['safak', 'renk_cumbusu'], 'gunes_halkasi', ['sifa_isigi', 'nazar_degmesi', 'dilek']],
+  hayalet: ['carsaf_saplagi', 'bobo', ['mavi_alaz', 'gorunmez_tokat', 'sis_dugumu'], 'gece_treni', ['gorunmezlik', 'saklambac', 'eski_ani']],
 };
 /** tek elementlilere uygun ikinci tat */
 const YAN = {
@@ -48,13 +49,14 @@ const YAN = {
   buz: ['su', 'tas'],
   golge: ['yel', 'buz'],
   isik: ['yel', 'yaprak'],
+  hayalet: ['golge', 'buz'],
 };
 const TERCIH = {
-  hizli: ['yel_dansi', 'sarj', 'meltem', 'yel_bicagi', 'cakim', 'pusu', 'dalga_kirbaci'],
+  hizli: ['yel_dansi', 'sarj', 'meltem', 'yel_bicagi', 'cakim', 'pusu', 'dalga_kirbaci', 'gorunmezlik', 'gorunmez_tokat'],
   guclu: ['kor_yurek', 'simsek_zirhi', 'ocak_carpmasi', 'sarsinti', 'alev'],
   dayanikli: ['tas_kabuk', 'kar_ortusu', 'kok_kalkani', 'kis_uykusu', 'toz_duman'],
-  can: ['kaynak', 'dem', 'bahar', 'sifa_isigi', 'kis_uykusu', 'can_emme'],
-  buyucu: ['polen', 'ninni', 'nazar_degmesi', 'sinsi_bakis', 'buz_uykusu', 'kul_bulutu', 'sis_perdesi'],
+  can: ['kaynak', 'dem', 'bahar', 'sifa_isigi', 'kis_uykusu', 'can_emme', 'eski_ani'],
+  buyucu: ['polen', 'ninni', 'nazar_degmesi', 'sinsi_bakis', 'buz_uykusu', 'kul_bulutu', 'sis_perdesi', 'saklambac', 'mavi_alaz'],
   denge: ['dilek', 'sarmasik'],
 };
 const kok = t => {

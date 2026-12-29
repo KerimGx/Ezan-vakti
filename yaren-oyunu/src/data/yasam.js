@@ -1448,7 +1448,121 @@ export const VAHSI = {
     ),
   ],
 };
-/** su grupları: yalnızca suda yüzer. dip: derin oltayla gelenler */
+/**
+ * Gece konukları: hayalet ottomonlar. [kara grubunun sırası, kaç tane, [tür, ağırlık]...]
+ * Güneş batınca o grubun çevresinde belirir, imsakla birlikte çekilirler; HEP diyarları gün görmediği için orada hep gezerler
+ */
+export const GECE = {
+  koy: [
+    [0, 2, ['nevresik', 4], ['fescik', 1]],
+    [2, 1, ['nevresik', 3], ['korkulcuk', 1]],
+  ],
+  ova: [
+    [0, 2, ['korkulcuk', 4], ['unutmanaz', 2]],
+    [4, 1, ['nevresik', 2], ['alazik', 2]],
+    [6, 1, ['korkulcuk', 3], ['ucurtay', 0.6]],
+  ],
+  teras: [
+    [0, 2, ['takunyacik', 4], ['nevresik', 1.5]],
+    [4, 1, ['ucurtay', 2], ['takunyacik', 2]],
+  ],
+  vadi: [
+    [0, 2, ['kececik', 3], ['alazik', 2]],
+    [2, 2, ['ucurtay', 2.5], ['tasplak', 2]],
+  ],
+  magara: [
+    [0, 2, ['alazik', 4], ['kececik', 2]],
+    [2, 1, ['alazik', 2], ['gulyabani', 1], ['konakhan', 0.3]],
+  ],
+  doruk: [
+    [2, 2, ['kececik', 4], ['alazik', 2]],
+    [0, 1, ['nevresik', 2], ['kececik', 2]],
+  ],
+  kale: [
+    [0, 2, ['fescik', 3], ['tasplak', 2], ['konakhan', 1]],
+    [1, 2, ['nevresik', 3], ['dudukce', 2], ['gulyabani', 1]],
+  ],
+  liman: [
+    [1, 2, ['fescik', 3], ['nevresik', 2]],
+    [3, 2, ['takunyacik', 2.5], ['tasplak', 2.5]],
+  ],
+  orman: [
+    [0, 2, ['alazik', 4], ['unutmanaz', 2]],
+    [3, 2, ['kabakandil', 2], ['korkulcuk', 2.5], ['gulyabani', 0.5]],
+  ],
+  bozkir: [
+    [0, 2, ['dudukce', 4], ['sandukkan', 1.5]],
+    [3, 2, ['korkulcuk', 3], ['konakhan', 0.8], ['fescik', 1]],
+  ],
+  yol_ova: [
+    [1, 2, ['korkulcuk', 4], ['nevresik', 2]],
+    [3, 1, ['unutmanaz', 3], ['korkulcuk', 1]],
+  ],
+  yol_teras: [
+    [0, 1, ['unutmanaz', 3], ['ucurtay', 1.5]],
+    [2, 2, ['ucurtay', 2.5], ['nevresik', 2]],
+  ],
+  yol_vadi: [
+    [0, 2, ['alazik', 3], ['korkulcuk', 2]],
+    [2, 1, ['kececik', 3], ['ucurtay', 1.5]],
+  ],
+  yol_magara: [
+    [0, 1, ['kececik', 3], ['alazik', 2]],
+    [2, 1, ['dudukce', 3], ['alazik', 2]],
+  ],
+  yol_doruk: [
+    [0, 2, ['alazik', 3], ['unutmanaz', 2]],
+    [4, 1, ['kececik', 4], ['nevresik', 1]],
+  ],
+  yol_kale: [
+    [0, 2, ['fescik', 3], ['alazik', 2]],
+    [2, 1, ['konakhan', 1], ['tasplak', 2], ['gulyabani', 1]],
+  ],
+  yol_liman: [
+    [0, 1, ['fescik', 2], ['unutmanaz', 2]],
+    [2, 2, ['takunyacik', 3], ['tasplak', 1.5]],
+  ],
+  yol_orman: [
+    [2, 2, ['alazik', 3], ['unutmanaz', 3]],
+    [0, 1, ['korkulcuk', 3], ['kabakandil', 1]],
+  ],
+  yol_bozkir: [
+    [1, 2, ['dudukce', 4], ['kececik', 2]],
+    [4, 1, ['sandukkan', 2], ['konakhan', 0.8]],
+  ],
+  ada: [
+    [0, 2, ['ucurtay', 3], ['nevresik', 2]],
+    [3, 1, ['takunyacik', 2], ['unutmanaz', 2]],
+  ],
+  yol_derin: [
+    [1, 1, ['kececik', 2], ['sandukkan', 2]],
+    [5, 2, ['mumyacik', 3], ['konakhan', 1]],
+  ],
+  derin: [
+    [1, 1, ['alazik', 3], ['tasplak', 2]],
+    [3, 2, ['kececik', 2], ['konakhan', 1], ['sandukkan', 2]],
+  ],
+  yol_yayla: [
+    [0, 2, ['kececik', 3], ['alazik', 2]],
+    [3, 1, ['unutmanaz', 3], ['ucurtay', 1]],
+  ],
+  yayla: [
+    [0, 2, ['kececik', 4], ['nevresik', 1]],
+    [2, 1, ['ucurtay', 2], ['unutmanaz', 2]],
+  ],
+  yol_kaf: [
+    [0, 1, ['tasplak', 3], ['nevresik', 2]],
+    [3, 2, ['fescik', 2], ['unutmanaz', 2], ['konakhan', 1]],
+  ],
+  kaf: [
+    [0, 1, ['tasplak', 2], ['ucurtay', 2]],
+    [3, 1, ['konakhan', 2], ['dudukce', 2]],
+  ],
+};
+export const HEP = new Set(['magara', 'kale', 'derin']);
+/** diyarın gece grupları, kara gruplarının yerleriyle */
+export const geceGrup = z => (GECE[z] || []).map(([i, n, ...t]) => ({ ...VAHSI[z][i], n, t, gc: HEP.has(z) ? 0 : 1, hay: 1 }));
+/** su grupları: yalnızca suda yüzer. gece: karanlıkta yüze çıkan hayaletler. dip: derin oltayla gelenler */
 export const BALIK = {
   koy: {
     lv: [2, 4],
@@ -1527,6 +1641,10 @@ export const BALIK = {
       ['balinay', 1],
     ],
     g: [g(-6, 20, 8, 5), g(12, 20, 7, 4), g(28, 24, 6, 4), g(-34, 20, 8, 4), g(46, 26, 6, 3)],
+    gece: [
+      ['tayfacik', 7],
+      ['batikalyon', 1.5],
+    ],
     dip: [
       ['istakor', 2],
       ['dikenaz', 2],
@@ -1566,6 +1684,7 @@ export const BALIK = {
       ['yunucan', 1],
     ],
     g: [yS(20, 44, 8, 4), yS(38, 44, 7, 3), yS(-10, 46, 8, 3)],
+    gece: [['tayfacik', 5]],
     dip: [
       ['istakor', 2],
       ['kemirik', 2],
@@ -1610,6 +1729,10 @@ export const BALIK = {
       ['vatozcuk', 1.5],
     ],
     g: [yS(-48, -6, 9, 3), yS(-24, 12, 9, 4), yS(-4, -10, 9, 4), yS(18, 16, 9, 4), yS(34, -4, 8, 3), yS(54, 12, 9, 4)],
+    gece: [
+      ['tayfacik', 4],
+      ['batikalyon', 3],
+    ],
     dip: [
       ['burgubal', 2],
       ['yildizan', 1],
@@ -1626,6 +1749,10 @@ export const BALIK = {
       ['sekizik', 1.5],
     ],
     g: [g(-14, -43, 7, 4), g(26, -42, 8, 4), g(-52, 8, 7, 3), g(-11, 53, 6, 3)],
+    gece: [
+      ['tayfacik', 3],
+      ['batikalyon', 1.5],
+    ],
     dip: [
       ['istakor', 2],
       ['burgubal', 1],
@@ -1669,12 +1796,12 @@ export const BALIK = {
 };
 /** saldırgan ve ürkek türler */
 export const AGR = new Set(
-  'cakcakal yarasis golpar karayaras akrebik simcakal karapars nazarhan kurtay ayulu vasik vasakar gulyabani kaplanur sirtik karakulik cayan porsun porsukaga gergedik gergehan kertik kertenkor domdom yabandom gakgak kargabey yengiz yengebas sandukkan cakmakik yildiray komuruk karaelmas tekercik devrantas enginarslan zeybeyi tulumbey kartaslik kartaslan'.split(
+  'cakcakal yarasis golpar karayaras akrebik simcakal karapars nazarhan kurtay ayulu vasik vasakar gulyabani kaplanur sirtik karakulik cayan porsun porsukaga gergedik gergehan kertik kertenkor domdom yabandom gakgak kargabey yengiz yengebas sandukkan cakmakik yildiray komuruk karaelmas nevreshan kepenaga karatren alazhan korkulbey sandukkan tekercik devrantas enginarslan zeybeyi tulumbey kartaslik kartaslan'.split(
     ' ',
   ),
 );
 export const SHY = new Set(
-  'gelincik leylim kardelik nazarcik kardelen leyleka cikcik sincir alacan alaguz lalecik keklin badik pofuduk tiftik kelaynik bukalim marasik taklacik lokumik ipekcik martinaz tavusnaz puhucuk karincik hilalik enginik singirik kuyucuk mumyacik egreltik semsik masalik aynacik'.split(
+  'gelincik leylim kardelik nazarcik kardelen leyleka cikcik sincir alacan alaguz lalecik keklin badik pofuduk tiftik kelaynik bukalim marasik taklacik lokumik ipekcik martinaz tavusnaz puhucuk karincik hilalik nevresik fescik takunyacik unutmanaz alazik kececik ucurtay enginik singirik kuyucuk mumyacik egreltik semsik masalik aynacik'.split(
     ' ',
   ),
 );
@@ -1701,6 +1828,10 @@ export const nerede = sp => {
     if (VAHSI[z]?.some(q => has(q.t))) L.push([z, 'kara']);
     if (has(BALIK[z]?.t)) L.push([z, 'su']);
     if (has(BALIK[z]?.dip)) L.push([z, 'dip']);
+    if (!L.some(q => q[0] === z)) {
+      if (GECE[z]?.some(([, , ...t]) => has(t))) L.push([z, HEP.has(z) ? 'kara' : 'gece']);
+      if (has(BALIK[z]?.gece)) L.push([z, 'geceSu']);
+    }
   }
   return L;
 };

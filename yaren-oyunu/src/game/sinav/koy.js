@@ -44,7 +44,7 @@ sinavEkle('son', {
     ['fener', 'İki ışık toplayınca onları kulenin dibine götür.'],
     ['golge', 'Son sis bulutlarına değme; ışığını soldururlar.'],
   ],
-  yar: { el: ['isik', 'yel', 'koz', 'su', 'yaprak', 'tas', 'simsek', 'buz', 'golge'], iyi: 'yanında koşar, ışıklar seni daha uzun bekler' },
+  yar: { el: ['isik', 'yel', 'koz', 'su', 'yaprak', 'tas', 'simsek', 'buz', 'golge', 'hayalet'], iyi: 'yanında koşar, ışıklar seni daha uzun bekler' },
   sonuk: 'Işıklar dağıldı...',
   basari: 'Yedi ışık bir arada!',
   kur(E) {

@@ -113,7 +113,9 @@ export function card(c, o = {}) {
           }),
         ),
       );
-      ic.replaceChildren(...(KS ? [gelisimSayfa(c)] : [ozellikler(c), h('div', 'mh', 'Hareketler', o.edit && c.kn.length > 4 && h('small', '', 'Değiştirmek için dokun')), mv]));
+      ic.replaceChildren(
+        ...(KS ? [gelisimSayfa(c)] : [ozellikler(c), h('div', 'mh', 'Hareketler', o.edit && c.kn.length > 4 && h('small', '', 'Değiştirmek için dokun')), mv]),
+      );
     };
   ciz();
   return [
@@ -447,7 +449,10 @@ const PAGES = {
         n = S.seen[s.id];
       const p = pic(s.id, '', n || g ? {} : { dark: 1 });
       p.style.cssText += `;width:10.500rem;height:10.500rem;margin:0 auto;border-radius:1.6rem;background-color:${n || g ? ELEM[s.el[0]].l : '#e6dcc4'}`;
-      const yer = nerede(s.id).map(([z, t]) => (S.fl['v_' + z] ? ZONES[z].name : 'Bilinmeyen diyar') + (t === 'su' ? ' (suda)' : t === 'dip' ? ' (derin suda)' : '')),
+      const yer = nerede(s.id).map(
+          ([z, t]) =>
+            (S.fl['v_' + z] ? ZONES[z].name : 'Bilinmeyen diyar') + ({ su: ' (suda)', dip: ' (derin suda)', gece: ' (geceleri)', geceSu: ' (geceleri suda)' }[t] || ''),
+        ),
         wh = [...new Set(yer)],
         pre = onc.get(s.id);
       if (!n && !g) {
@@ -694,7 +699,9 @@ function kayitPanel() {
           '',
           h('h2', '', 'Oyun havaları'),
           h('p', 'zrac', HAVA_NOT),
-          ...HAVA.map(([, oyun, eser, kim, izin, yer]) => h('div', 'hvk', h('b', '', oyun), h('p', '', `${eser} · ${kim}`), h('small', '', `${izin} · ${decodeURI(yer).replace('https://', '')}`))),
+          ...HAVA.map(([, oyun, eser, kim, izin, yer]) =>
+            h('div', 'hvk', h('b', '', oyun), h('p', '', `${eser} · ${kim}`), h('small', '', `${izin} · ${decodeURI(yer).replace('https://', '')}`)),
+          ),
         ),
       ),
     ),
@@ -734,7 +741,17 @@ async function useItem(k, done) {
     S.inv[k] -= n;
     sfx('ye');
     setTimeout(() => sfx('sifa'), 250);
-    toast(it.em != null ? `${nameOf(c)}: ${OZN[OZ[it.em]].n} emeği ${c.em[it.em]}` : it.cila ? `${nameOf(c)} parladı!` : it.huyc ? `${nameOf(c)} artık ${HUY[c.huy].n.toLocaleLowerCase('tr')} huylu.` : `${nameOf(c)} yeniden başlamaya hazır.`, itIcon(it), null);
+    toast(
+      it.em != null
+        ? `${nameOf(c)}: ${OZN[OZ[it.em]].n} emeği ${c.em[it.em]}`
+        : it.cila
+          ? `${nameOf(c)} parladı!`
+          : it.huyc
+            ? `${nameOf(c)} artık ${HUY[c.huy].n.toLocaleLowerCase('tr')} huylu.`
+            : `${nameOf(c)} yeniden başlamaya hazır.`,
+      itIcon(it),
+      null,
+    );
     done();
     return;
   }
@@ -819,7 +836,13 @@ export function openShop(z) {
       save();
       res();
     };
-    const m = h('div', 'panel modal shop', h('div', 'sh', h('h2', '', 'Dükkân'), YEMEKCI.includes(z) ? null : sg, pr), L, h('div', 'row', btn('red sm', 'Çık', c, 'geri')));
+    const m = h(
+      'div',
+      'panel modal shop',
+      h('div', 'sh', h('h2', '', 'Dükkân'), YEMEKCI.includes(z) ? null : sg, pr),
+      L,
+      h('div', 'row', btn('red sm', 'Çık', c, 'geri')),
+    );
     const sek = () =>
       sg.replaceChildren(
         ...['Çarşı', 'Talim'].map((t, i) =>

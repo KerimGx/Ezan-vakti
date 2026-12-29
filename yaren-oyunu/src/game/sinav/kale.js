@@ -90,7 +90,7 @@ sinavEkle('f_kale', {
     ['kalkan', 'Sütunların ardı güvenlidir; bakış taşı geçemez.'],
     ['el', 'Altın ışığı al, parlayan mühre götür ve ÇÖZ düğmesini basılı tut. Dört mühür var.'],
   ],
-  yar: { el: ['golge', 'isik'], iyi: 'gözcülerin bakışı kısalır' },
+  yar: { el: ['golge', 'isik', 'hayalet'], iyi: 'gözcülerin bakışı kısalır' },
   sonuk: 'Gölgeler seni sardı...',
   basari: 'Dört mühür de açıldı!',
   kur(E) {

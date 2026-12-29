@@ -403,7 +403,7 @@ export const TR = {
     boss: 1,
     team: [
       ['karayaras', 44],
-      ['nazarhan', 44],
+      ['nevreshan', 44],
       ['simcakal', 44],
       ['karapars', 46, { boss: 1.45 }],
     ],
@@ -560,7 +560,7 @@ yeni('reyhan', 'Otçu Reyhan', 'sifaci', 2, uy(9, 66, -1, [['lalecik'], ['kokarc
   win: 'Çayımı içip düşüneyim ben bunu.',
   post: 'Ormanda bir şey kopardıysan yerine bir teşekkür bırak.',
 });
-yeni('avare', 'Sis Kaçağı', 'golge', 2, uy(10, 66, -1, [['puhucuk'], ['yarasis'], ['sirtik', 1]]), 1.2, {
+yeni('avare', 'Sis Kaçağı', 'golge', 2, uy(10, 66, -1, [['alazik'], ['yarasis'], ['sirtik', 1]]), 1.2, {
   pre: "Beni Lonca'ya geri mi götüreceksin? Gitmem! Ağaçlar bana kızmıyor!",
   win: 'Demek yalnızca geçiyordun... Özür dilerim.',
   post: 'Burada geceleri mantarlar parlıyor. Karanlık da güzel olabiliyormuş.',
@@ -647,7 +647,7 @@ export const IKINCI = {
     ['kalkanaga', 49],
   ],
   kayikci: [
-    ['kopuksah', 49],
+    ['sisreis', 49],
     ['orkahan', 50],
   ],
   // İmbat Adası
@@ -668,7 +668,7 @@ export const IKINCI = {
   ucurtmaci: [
     ['uckilim', 53],
     ['singirik', 53],
-    ['cikan', 53],
+    ['ucurtay', 53],
   ],
   beste: [
     ['uckilim', 53],
@@ -688,7 +688,7 @@ export const IKINCI = {
     ['bacakule', 55],
   ],
   yolcu: [
-    ['hayalbaz', 55],
+    ['nevreshan', 53],
     ['puhubilge', 55],
     ['billurdev', 55],
   ],
@@ -704,13 +704,13 @@ export const IKINCI = {
     ['kuyudede', 57],
   ],
   mahzenci: [
-    ['karincabey', 57],
-    ['ambarbey', 57],
+    ['karincabey', 56],
+    ['ambarbey', 56],
     ['tespihan', 57],
   ],
   kilitci: [
-    ['yankil', 58],
-    ['devrantas', 58],
+    ['yankil', 57],
+    ['devrantas', 57],
   ],
   halit: [
     ['gergehan', 57],
@@ -732,7 +732,7 @@ export const IKINCI = {
   siscoban: [
     ['tiftikhan', 59],
     ['kayakangal', 59],
-    ['boynuzbey', 59],
+    ['kepenaga', 59],
   ],
   // Bulut Yaylası
   kemenceci: [
@@ -781,7 +781,7 @@ export const IKINCI = {
   ],
   adsiz: [
     ['hattatmur', 63],
-    ['dantelor', 63],
+    ['fesefendi', 63],
     ['kelayhan', 64],
   ],
   // Kaf Dağı
@@ -807,13 +807,13 @@ export const IKINCI = {
   ],
   gece2: [
     ['mehtabi', 65],
-    ['nazarhan', 66],
+    ['fesefendi', 65],
     ['kissahan', 66],
     ['karapars', 67, 1.5],
   ],
   aksis2: [
     ['hayalbaz', 66],
-    ['billurdev', 66],
+    ['karatren', 66],
     ['karayaras', 67],
     ['buzboga', 67],
     ['kelayhan', 67],

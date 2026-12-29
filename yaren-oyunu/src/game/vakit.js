@@ -34,6 +34,8 @@ export const sonraki = (h = S.saat) => {
   const k = h29(h);
   return VAKIT.find(v => v.b > k + 1e-6) || VAKIT[0];
 };
+/** akşamdan imsağa: kandiller yanar, hayalet ottomonlar gezmeye çıkar */
+export const geceVakti = (h = S.saat ?? GUN.h) => h >= 18.5 || h < IMSAK;
 /** v vaktinin başına kaç saat var */
 export const kalan = (v, h = S.saat) => {
   let d = v.b - h;

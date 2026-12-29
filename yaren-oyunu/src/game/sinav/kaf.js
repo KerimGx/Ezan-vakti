@@ -160,7 +160,7 @@ sinavEkle('f_kaf', {
     ['yukari', 'Çubukla sol, orta ya da sağ basamağı seç, ATLA düğmesine dokun.'],
     ['kalkan', 'Rüzgârda düğmeyi basılı tut. Gölge gözü açılınca hiç kıpırdama.'],
   ],
-  yar: { el: ['isik', 'golge'], iyi: 'duraksarsan bölüm başına iki kez doğru basamağı fısıldar' },
+  yar: { el: ['isik', 'golge', 'hayalet'], iyi: 'duraksarsan bölüm başına iki kez doğru basamağı fısıldar' },
   sonuk: 'Hatıra bulandı...',
   basari: 'Hepsini hatırladın!',
   kur(E) {
@@ -469,7 +469,19 @@ sinavEkle('f_kaf', {
           E.soyle('Bu basamak silindi!', 'k');
           E.ses('kir');
           if (!E.hizli)
-            E.fx({ kind: 'smoke', n: 12, p: V(b.x, b.y, b.z), r: 0.7, sp: [0.5, 1.8], c: ['#d8a8ff', '#b8d8c8'], s: 0.5, s1: 1.2, life: 0.9, a: 0.6, add: false });
+            E.fx({
+              kind: 'smoke',
+              n: 12,
+              p: V(b.x, b.y, b.z),
+              r: 0.7,
+              sp: [0.5, 1.8],
+              c: ['#d8a8ff', '#b8d8c8'],
+              s: 0.5,
+              s1: 1.2,
+              life: 0.9,
+              a: 0.6,
+              add: false,
+            });
           if (
             !this.hasarla(
               E,

@@ -2130,7 +2130,7 @@ gorevEkle(
     n: SPECIES[k].n,
     kim: SPECIES[k].t,
     grup: 'efsane',
-    alindi: () => fl({ ada: 'f_ada', derin: 'f_derin', kaf: 'f_kaf' }[z]),
+    alindi: () => fl({ ada: 'f_ada', derin: 'f_derin', kaf: 'f_kaf', orman: 'f_orman', yol_bozkir: 'f_bozkir' }[z]),
     t,
     hedef: () => ({ z, x, y }),
     odul: `${SPECIES[k].n} ottomonun olur`,

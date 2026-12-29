@@ -8,6 +8,7 @@ import { BALIK, evAt } from '../data/yasam.js';
 import { S, SET, fl, set, give, buzz, save } from './state.js';
 import { make, stats } from './rules.js';
 import { outer } from '../world/zones.js';
+import { geceVakti } from './vakit.js';
 import { runBattle } from './battle.js';
 import { olay } from './eklenti.js';
 import { sec, seviye, suY, sicrat } from './canli.js';
@@ -190,7 +191,7 @@ const kamera = (F, q) => {
 const cek = (F, T) => {
   const B = BALIK[F.zone];
   if (T > 2 && B.dip && r() < 0.3) return [sec(B.dip.filter(q => q[0] !== 'vangol' || !fl('leg_vangol'))), 1];
-  return [sec(B.t), 0];
+  return [sec(B.gece && geceVakti() ? [...B.t, ...B.gece] : B.t), 0];
 };
 const boy = (sp, lv) => {
   const q = modelInfo(sp).bb,

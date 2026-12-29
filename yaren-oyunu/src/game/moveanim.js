@@ -12,6 +12,7 @@ export const LOOK = {
   simsek: { k: 'bolt', k2: 'star', c: ['#fff59a', '#ffd52e', '#ffffff'], g: 0, hit: 'simsek', col: '#ffd52e', core: '#fffde0' },
   buz: { k: 'flake', k2: 'dot', c: ['#e8faff', '#a8e2ff', '#ffffff'], g: 1.2, hit: 'buz', col: '#9fdcff', core: '#ffffff' },
   golge: { k: 'smoke', k2: 'glow', c: ['#8a5cff', '#5a34c0', '#c98cff'], c1: '#2a1460', g: -0.6, hit: 'golge', col: '#9a62ff', core: '#f0d8ff' },
+  hayalet: { k: 'smoke', k2: 'dot', c: ['#cfe0ff', '#8fa8ff', '#e8f4ff'], c1: '#4a5ab8', g: -0.9, hit: 'golge', col: '#9fb8ff', core: '#ffffff' },
   isik: { k: 'star', k2: 'glow', c: ['#fff6c8', '#ffe08a', '#ffc6dc'], g: -0.3, hit: 'isik', col: '#ffe6a0', core: '#ffffff' },
 };
 export function burst(F, p, el, big = 1) {
@@ -75,6 +76,10 @@ const VUR = {
   golge_pence: 'pence',
   pirilti: 'firil',
   ocak_carpmasi: 'kafa',
+  carsaf_saplagi: 'firil',
+  gorunmez_tokat: 'pence',
+  ters_kose: 'firil',
+  gece_treni: 'kafa',
 };
 /** türün iskeleti o vuruşu yapamıyorsa kendine yakışanı seçer */
 export function vurusTuru(A, m) {
@@ -148,7 +153,16 @@ export async function strike(B, s, m) {
     );
     const n = kes ? 3 : 1;
     for (let i = 0; i < n; i++) {
-      F.emit({ kind: 'slash', p: D.clone().add(V(0, (i - 1) * 0.16, 0)), c: L.core, s: 2.1, s1: 2.9, rot: (i - 0.5) * 1.5 + (s ? 3 : 0), life: 0.28, fin: 0.05 });
+      F.emit({
+        kind: 'slash',
+        p: D.clone().add(V(0, (i - 1) * 0.16, 0)),
+        c: L.core,
+        s: 2.1,
+        s1: 2.9,
+        rot: (i - 0.5) * 1.5 + (s ? 3 : 0),
+        life: 0.28,
+        fin: 0.05,
+      });
       if (n > 1) {
         sfx('kes');
         if (i < n - 1) burst(F, D, el, 0.3);
@@ -221,7 +235,7 @@ export async function strike(B, s, m) {
     await wait(0.45);
     sfx(snd);
     const from = muzzle();
-    if (el === 'koz' || el === 'golge') {
+    if (el === 'koz' || el === 'golge' || el === 'hayalet') {
       F.stream(0.5, 90, () => {
         const v = D.clone().sub(from).multiplyScalar(2.6);
         return {
@@ -283,7 +297,19 @@ export async function strike(B, s, m) {
     await wait(0.3);
     G.shake = 0.16;
     sfx('gurle');
-    F.emit({ kind: 'smoke', n: 10, p: ground, r: 0.8, sp: [0.4, 1.4], c: el === 'koz' ? '#ff9a4a' : '#d8c3a0', s: 0.5, s1: 1.4, life: 0.7, add: false, a: 0.6 });
+    F.emit({
+      kind: 'smoke',
+      n: 10,
+      p: ground,
+      r: 0.8,
+      sp: [0.4, 1.4],
+      c: el === 'koz' ? '#ff9a4a' : '#d8c3a0',
+      s: 0.5,
+      s1: 1.4,
+      life: 0.7,
+      add: false,
+      a: 0.6,
+    });
     await wait(0.22);
     sfx(snd);
     const n = 6,

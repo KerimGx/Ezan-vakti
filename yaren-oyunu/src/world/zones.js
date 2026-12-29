@@ -2,7 +2,7 @@ import * as P from './props.js';
 import { buzDelik } from './props2.js';
 import { noise, fbm, ss, lerp, rng, mixc, col } from './kit.js';
 import { YENI, YENI_AR, suArena } from './zones2.js';
-import { VAHSI, BALIK } from '../data/yasam.js';
+import { VAHSI, BALIK, geceGrup } from '../data/yasam.js';
 import { odalar } from './rooms.js';
 import './odalar2.js';
 import { yollar, YOL_IDS } from './yollar.js';
@@ -446,7 +446,10 @@ export const ZONES = {
         r1: 54,
         pd: 2.6,
       });
-      W.scatter(50, (x, z, r) => W.put(P.bush('#9ed15f', '#58a04c', (r() * 4) | 0, r() < 0.4 ? '#fff0f0' : 0), x, z, { s: 0.6 + r() * 0.6 }), { r1: 54, pd: 2 });
+      W.scatter(50, (x, z, r) => W.put(P.bush('#9ed15f', '#58a04c', (r() * 4) | 0, r() < 0.4 ? '#fff0f0' : 0), x, z, { s: 0.6 + r() * 0.6 }), {
+        r1: 54,
+        pd: 2,
+      });
       for (let i = 0; i < 10; i++) {
         const a = i * 0.63;
         W.put(T.findik(i % 4), -46 + S(a) * 6, 40 + C(a) * 5, { s: 1.3, col: 0.5 });
@@ -900,7 +903,10 @@ export const ZONES = {
       W.floatBalloon(2, 38, -70, 1);
       W.floatBalloon(60, 34, -50, 2);
       W.scatter(30, (x, z, q) => W.put(P.rock((q() * 6) | 0, '#eec39a', '#b87f68'), x, z, { s: 0.5 + q() * 0.8, ry: q() * 6, col: 0.55 }), { r1: 54, pd: 2.4 });
-      W.scatter(30, (x, z, q) => W.put(P.bush('#c9c07a', '#8f8a58', (q() * 4) | 0, q() < 0.4 ? '#ffd54a' : 0), x, z, { s: 0.5 + q() * 0.5 }), { r1: 52, pd: 1.8 });
+      W.scatter(30, (x, z, q) => W.put(P.bush('#c9c07a', '#8f8a58', (q() * 4) | 0, q() < 0.4 ? '#ffd54a' : 0), x, z, { s: 0.5 + q() * 0.5 }), {
+        r1: 52,
+        pd: 1.8,
+      });
       W.scatter(12, (x, z, q) => W.put(T.zeytin((q() * 3) | 0), x, z, { s: 0.9, col: 0.4 }), { r1: 48, pd: 4 });
     },
   },
@@ -1211,7 +1217,10 @@ export const ZONES = {
       W.put(P.igloo(), 34, 7, { ry: -1.2, s: 0.8, col: 1.6 });
       W.ring(56, 48, 60, (x, z, r) => W.put(T.cam((r() * 3) | 0, 1), x, z, { s: 1 + r() * 0.7, col: 0.4 }));
       W.scatter(80, (x, z, r) => W.put(T.cam((r() * 3) | 0, 1), x, z, { s: 0.7 + r() * 0.7, col: 0.4 }), { r1: 54, pd: 3.6, slope: 0.8 });
-      W.scatter(36, (x, z, r) => W.put(P.rock((r() * 6) | 0, '#a9b4d6', '#6f7ba6', '#ffffff'), x, z, { s: 0.6 + r(), ry: r() * 6, col: 0.6 }), { r1: 54, pd: 2.4 });
+      W.scatter(36, (x, z, r) => W.put(P.rock((r() * 6) | 0, '#a9b4d6', '#6f7ba6', '#ffffff'), x, z, { s: 0.6 + r(), ry: r() * 6, col: 0.6 }), {
+        r1: 54,
+        pd: 2.4,
+      });
       W.scatter(30, (x, z, r) => W.put(P.iceSpike((r() * 3) | 0), x, z, { s: 0.5 + r() * 0.9, ry: r() * 6, col: 0.5 }), { r1: 54, pd: 2.2 });
       for (const [x, z] of [
         [2, 47],
@@ -1334,7 +1343,10 @@ export const ZONES = {
       W.bridge = { x: 0, z: 8, L: 14, w: 4.4, y: 1.2, ns: 1 };
       W.scatter(54, (x, z, r) => W.put(T.olu((r() * 4) | 0), x, z, { s: 0.8 + r() * 0.7, ry: r() * 6, col: 0.4 }), { r1: 47, pd: 3, slope: 0.7 });
       W.ring(36, 40, 50, (x, z, r) => W.put(T.olu((r() * 4) | 0), x, z, { s: 1.2 + r() * 0.7, col: 0.4 }));
-      W.scatter(26, (x, z, r) => W.put(P.crystal('#ff6fa8', '#7a2f8f', (r() * 3) | 0, 0.55), x, z, { s: 0.5 + r() * 0.9, ry: r() * 6, col: 0.5 }), { r1: 46, pd: 2 });
+      W.scatter(26, (x, z, r) => W.put(P.crystal('#ff6fa8', '#7a2f8f', (r() * 3) | 0, 0.55), x, z, { s: 0.5 + r() * 0.9, ry: r() * 6, col: 0.5 }), {
+        r1: 46,
+        pd: 2,
+      });
       W.scatter(30, (x, z, r) => W.put(P.rock((r() * 6) | 0, '#6a5f92', '#3f3660'), x, z, { s: 0.6 + r(), ry: r() * 6, col: 0.6 }), { r1: 46, pd: 2.4 });
       for (const z of [40, 26, 18, -4, -12]) for (const s of [-1, 1]) W.put(P.brazier(1), s * 3.4, z, { col: 0.5 });
       for (let i = 0; i < 8; i++) {
@@ -1441,7 +1453,7 @@ yollar(ZONES);
 kultur(ZONES);
 camiler(ZONES);
 for (const z in ZONES) {
-  ZONES[z].wild = VAHSI[z] || [];
+  ZONES[z].wild = [...(VAHSI[z] || []), ...geceGrup(z)];
   ZONES[z].fish = BALIK[z]?.g || null;
 }
 odalar(ZONES);

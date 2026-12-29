@@ -648,7 +648,18 @@ const T = {
       for (const g of e.G) {
         g.m.material.uniforms.t.value = G.t;
         if (!F.busy && Math.random() < 0.05 && hyp(F.p.x - g.x, F.p.z - g.z) < 30)
-          F.fx.emit({ kind: 'smoke', p: V(g.x, g.y + 0.6 + Math.random(), g.z), r: 0.5, v: [0, 0.6, 0], c: '#9a7ae0', s: 0.3, s1: 0.9, life: 1.4, a: 0.35, add: false });
+          F.fx.emit({
+            kind: 'smoke',
+            p: V(g.x, g.y + 0.6 + Math.random(), g.z),
+            r: 0.5,
+            v: [0, 0.6, 0],
+            c: '#9a7ae0',
+            s: 0.3,
+            s1: 0.9,
+            life: 1.4,
+            a: 0.35,
+            add: false,
+          });
       }
     },
     async ac(F, e) {
@@ -664,7 +675,19 @@ const T = {
       F.face(a);
       ses('s_golge', 'kapi');
       const H0 = F.hero.position.clone();
-      F.fx.emit({ kind: 'smoke', n: 16, p: V(a.x, a.y + 1, a.z), r: 0.5, sp: [0.4, 1.4], c: ['#9a7ae0', '#5a3fa0'], s: 0.5, s1: 1.4, life: 0.9, a: 0.6, add: false });
+      F.fx.emit({
+        kind: 'smoke',
+        n: 16,
+        p: V(a.x, a.y + 1, a.z),
+        r: 0.5,
+        sp: [0.4, 1.4],
+        c: ['#9a7ae0', '#5a3fa0'],
+        s: 0.5,
+        s1: 1.4,
+        life: 0.9,
+        a: 0.6,
+        add: false,
+      });
       await tween(0.45, k => {
         F.p.x = H0.x + (a.x - H0.x) * k;
         F.p.z = H0.z + (a.z - H0.z) * k;
@@ -677,7 +700,19 @@ const T = {
       if (F.follow) F.setPosFollow();
       F.snap();
       ses('s_golge', 'kapi', { r: 1.2 });
-      F.fx.emit({ kind: 'smoke', n: 16, p: V(b.x, b.y + 1, b.z), r: 0.5, sp: [0.4, 1.4], c: ['#9a7ae0', '#5a3fa0'], s: 0.5, s1: 1.4, life: 0.9, a: 0.6, add: false });
+      F.fx.emit({
+        kind: 'smoke',
+        n: 16,
+        p: V(b.x, b.y + 1, b.z),
+        r: 0.5,
+        sp: [0.4, 1.4],
+        c: ['#9a7ae0', '#5a3fa0'],
+        s: 0.5,
+        s1: 1.4,
+        life: 0.9,
+        a: 0.6,
+        add: false,
+      });
       await tween(0.4, k => F.hero.scale.setScalar(F.hero.userData.s0 * (0.1 + k * 0.9)));
       S.n.golge = (S.n.golge || 0) + 1;
     },
@@ -903,13 +938,36 @@ const T = {
       if (!e.ev) {
         ses('su', 'su');
         await tween(1, () =>
-          F.fx.emit({ kind: 'drop', n: 2, p: V(e.x, e.y + 2.9, e.z), r: 0.4, v: [0, 0.4, 0], g: -5, c: ['#e8fbff', '#8fd8ff'], s: [0.14, 0.26], life: 0.6, add: false }),
+          F.fx.emit({
+            kind: 'drop',
+            n: 2,
+            p: V(e.x, e.y + 2.9, e.z),
+            r: 0.4,
+            v: [0, 0.4, 0],
+            g: -5,
+            c: ['#e8fbff', '#8fd8ff'],
+            s: [0.14, 0.26],
+            life: 0.6,
+            add: false,
+          }),
         );
         return;
       }
       ses('alev', 's_koz');
       await tween(1.3, k => {
-        F.fx.emit({ kind: 'smoke', n: 1, p: V(e.x, e.y + 2.8, e.z), r: 0.2, v: [0, 1 + k * 2.4, 0], c: '#ffffff', s: 0.4, s1: 1.6, life: 1.2, a: 0.5, add: false });
+        F.fx.emit({
+          kind: 'smoke',
+          n: 1,
+          p: V(e.x, e.y + 2.8, e.z),
+          r: 0.2,
+          v: [0, 1 + k * 2.4, 0],
+          c: '#ffffff',
+          s: 0.4,
+          s1: 1.6,
+          life: 1.2,
+          a: 0.5,
+          add: false,
+        });
         G.shake = 0.05;
       });
       ses('dem', 'su');
@@ -1023,6 +1081,7 @@ const AKIS = {
   yel: { kind: 'smoke', c: ['#e8fffb', '#bff0ea'], s: 0.35, s1: 1.1, life: [0.4, 0.8], a: 0.5, add: false },
   simsek: { kind: 'bolt', c: ['#fff6c0', '#ffd15c'], s: [0.5, 1], life: [0.15, 0.3] },
   buz: { kind: 'flake', c: ['#ffffff', '#bfe8fb'], s: [0.18, 0.36], life: [0.5, 0.9] },
+  hayalet: { kind: 'smoke', c: ['#cfe0ff', '#8fa0f0'], s: 0.35, s1: 1, life: [0.4, 0.8], a: 0.5, add: false },
   golge: { kind: 'smoke', c: ['#9a7ae0', '#5a3fa0'], s: 0.35, s1: 1, life: [0.4, 0.8], a: 0.6, add: false },
   isik: { kind: 'glow', c: ['#fff2b0', '#ffc9dd'], s: [0.35, 0.7], life: [0.4, 0.8] },
 };

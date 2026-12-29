@@ -57,14 +57,16 @@ export function ipucu(su) {
   const L = [];
   for (const s of Object.values(SPECIES)) {
     if (S.got[s.id] || kok.has(s.id) || s.leg) continue;
-    const y = nerede(s.id).filter(([z, t]) => fl('v_' + z) && (su ? t !== 'kara' : t === 'kara'));
+    const y = nerede(s.id).filter(([z, t]) => fl('v_' + z) && ['su', 'dip', 'geceSu'].includes(t) === !!su);
     if (y.length) L.push([s, y[(r() * y.length) | 0]]);
   }
   if (!L.length) return su ? 'Bu suların bütün sakinleriyle tanışmışsın. Helal olsun!' : 'Gezdiğin yerlerde tanışmadığın ottomon kalmamış. Yeni yollar seni bekler.';
   const [s, [z, t]] = L[(r() * L.length) | 0];
   return t === 'dip'
     ? `${ZONES[z].name}, derin su... Orada "${s.t}" dedikleri ${s.n} yaşar. Ona ancak en iyi olta uzanır.`
-    : `${ZONES[z].name} tarafında ${s.n} adında bir ottomon gezermiş. ${s.t} derler.`;
+    : t.startsWith('gece')
+      ? `${ZONES[z].name} tarafında, güneş batınca ${s.n} adında bir hayalet ottomon belirirmiş. Korkma, ${s.t} derler ona.`
+      : `${ZONES[z].name} tarafında ${s.n} adında bir ottomon gezermiş. ${s.t} derler.`;
 }
 // ---- kalıplar ----
 const yat = (x, z, t = 'Yumuşacık... Biraz kestirdin. Ottomonların da dinlendi.') => ({
@@ -516,7 +518,10 @@ Object.assign(STORY, {
         f: 'q_simit',
         t: "Fırıncı Nazmi'ye bir Simitan göster.",
         ok: () => has('simitan'),
-        ask: ['Hamur kabarıyor, fırın yanıyor ama bir şey eksik: susamın sesi!', 'Simitan diye bir ottomon varmış, kabuğu susamlı. Onu bir görsem simitlerim masal olur!'],
+        ask: [
+          'Hamur kabarıyor, fırın yanıyor ama bir şey eksik: susamın sesi!',
+          'Simitan diye bir ottomon varmış, kabuğu susamlı. Onu bir görsem simitlerim masal olur!',
+        ],
         wait: 'Simitan köyün doğusunda ya da limanın batı yamacında gezermiş. Kokusundan tanırsın.',
         done: ['Aman da aman! Susamı yıldız gibi! Tarifi buldum, tarifi buldum!'],
         gift: [
@@ -1144,7 +1149,9 @@ Object.assign(STORY, {
         talk: async A => {
           await A.say(
             P.nergis,
-            S.box.length ? 'Hoş geldin! Ottomonların burada mışıl mışıl. Seni görünce kuyruklar sallandı.' : 'Hoş geldin! Takımın dolunca yeni ottomonlarına burada bakarım.',
+            S.box.length
+              ? 'Hoş geldin! Ottomonların burada mışıl mışıl. Seni görünce kuyruklar sallandı.'
+              : 'Hoş geldin! Takımın dolunca yeni ottomonlarına burada bakarım.',
           );
           const k = await A.ask(['Takımımı düzenleyeyim', 'Ottomonlarıma bakar mısın?', 'Görüşürüz']);
           if (k === 0) await A.bahce();

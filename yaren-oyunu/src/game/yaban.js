@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { G, damp, dampA } from '../core.js';
 import { ZONES } from '../world/zones.js';
 import { Actor } from '../gfx/models.js';
-import { healAll } from './state.js';
+import { fl, healAll, set } from './state.js';
 import { make } from './rules.js';
 import { ITEMS, SHOPS, MACUN } from '../data/items.js';
 import { AGR, SHY, evAt } from '../data/yasam.js';
@@ -11,7 +11,8 @@ import { fade, gecKur, say } from '../ui/hud.js';
 import { runBattle } from './battle.js';
 import { cry, sfx } from '../audio.js';
 import { sec, seviye } from './canli.js';
-import { abdestBoz, huzurDus, huzurK } from './vakit.js';
+import { abdestBoz, geceVakti, huzurDus, huzurK } from './vakit.js';
+import { SPECIES } from '../data/species.js';
 import { gecir, olay } from './eklenti.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
   r = Math.random,
@@ -27,6 +28,13 @@ export const savas = async o => {
 /** yabaninin savaş huyu: ürkekler kaçmaya, sertler öfkelenmeye yatkındır; efsane, reis ve sisliler hariç */
 const huyu = c => (c.boss || c.mist ? null : SHY.has(c.sp) ? 'kacar' : AGR.has(c.sp) ? 'kizar' : null);
 /** sürü başı: nadir, iri, biraz güçlü; yenince bölgenin çarşısından iyi bir armağan bırakır */
+/** ilk hayaletten sonra */
+const HAYALET = [
+  'Hayalet ottomonlar korkulacak şeyler değildir. Unutulmuş bir eşyadan, yarım kalmış bir sözden doğar, gece olunca sahibini aramaya çıkarlar.',
+  'Işık ve köz onları yumuşatır; onlar da toprağa ve gölgeye karşı güçlüdür. Yakalamaca oynamayı da pek severler!',
+];
+/** hayalet mi: saklambaç oynar, puf diye gelir gider */
+const hayalet = sp => SPECIES[sp].el.includes('hayalet');
 const BASI = { sans: 0.045, lv: 2, boss: 1.35, boy: 1.3 };
 export const Yaban = {
   // ---------- yabaniler ----------
@@ -56,7 +64,52 @@ export const Yaban = {
     a.rotation.y = r() * 6.28;
     this.W.scene.add(a);
     g.live++;
-    this.wild.push({ c, a, g, p: a.position, ry: a.rotation.y, st: 'dur', t: r() * 4, tx: x, tz: z, v: 0, tired: 0 });
+    const w = { c, a, g, p: a.position, ry: a.rotation.y, st: 'dur', t: r() * 4, tx: x, tz: z, v: 0, tired: 0, hay: hayalet(sp), sk: 0 };
+    this.wild.push(w);
+    if (w.hay && !first) this.puf(w, 1);
+  },
+  /** hayaletin sisi: belirirken büyüyerek gelir */
+  puf(w, gel) {
+    const { x, y, z } = w.p;
+    if (hyp(x - this.p.x, z - this.p.z) < 30) {
+      this.fx.emit({
+        kind: 'smoke',
+        n: 10,
+        p: V(x, y + w.a.height * 0.45, z),
+        r: w.a.radius * 0.8,
+        v: [0, 0.6, 0],
+        c: ['#dfe8ff', '#a9b8f0'],
+        s: [0.3, 0.6],
+        s1: 1.1,
+        life: [0.5, 0.9],
+        a: 0.5,
+        add: false,
+      });
+    }
+    if (gel) w.dog = 0.5;
+  },
+  /** ürkek hayaletin oyunu: gözünün önünden silinir, arkandan bakar. Yer bulamazsa kaçar */
+  saklan(w) {
+    for (let k = 0; k < 8; k++) {
+      const a = this.ry + Math.PI + (r() - 0.5) * 1.6,
+        q = 3.3 + r() * 1.4,
+        x = this.p.x + Math.sin(a) * q,
+        z = this.p.z + Math.cos(a) * q,
+        y = this.W.height(x, z);
+      if (Math.abs(y - this.p.y) > 1.2 || !this.W.walkable(x, z, y) || !this.W.free(x, z, 0.5)) continue;
+      this.puf(w);
+      sfx('s_hayalet', { r: 1.25, g: 0.6 });
+      w.p.set(x, y, z);
+      w.ry = Math.atan2(this.p.x - x, this.p.z - z);
+      w.sk++;
+      w.st = 'bak';
+      w.t = 2.2;
+      w.tired = 2.4;
+      this.puf(w, 1);
+      this.emote(w, '?');
+      return true;
+    }
+    return false;
   },
   wildAI(w, dt) {
     const W = this.W,
@@ -65,6 +118,18 @@ export const Yaban = {
       dz = this.p.z - p.z,
       d = hyp(dx, dz),
       sp = w.c.sp;
+    // imsak: gece konukları sise karışır
+    if (w.g.gc && !geceVakti() && !this.busy && (w.git = (w.git ?? r() * 5) - dt) < 0) {
+      this.puf(w);
+      this.wild.splice(this.wild.indexOf(w), 1);
+      this.drop(w);
+      w.g.live--;
+      return;
+    }
+    if (w.dog > 0) {
+      w.dog -= dt;
+      w.a.scale.setScalar((w.c.basi ? BASI.boy : 1) * Math.max(0.05, 1 - Math.max(0, w.dog) / 0.5));
+    }
     w.t -= dt;
     w.tired -= dt;
     const far = d > 34;
@@ -102,6 +167,8 @@ export const Yaban = {
         cry(sp, 1, 0.6);
         w.st = 'kov';
         w.t = 6;
+      } else if (SHY.has(sp) && w.hay && w.sk < 2 && this.saklan(w)) {
+        want = 0;
       } else if (SHY.has(sp)) {
         this.emote(w, '!');
         w.st = 'kac';
@@ -178,6 +245,12 @@ export const Yaban = {
       w.g.live--;
       w.g.t0 = 22 + r() * 18;
       await this.afterBattle(x.res);
+      if (w.hay && x.res !== 'lose' && !fl('hayalet_ilk')) {
+        set('hayalet_ilk');
+        await say(null, HAYALET[0]);
+        await say(null, HAYALET[1]);
+        this.save();
+      }
       if (w.c.basi && x.res === 'win') this.basiOdul(w.c);
       delete w.c.basi;
     } finally {

@@ -27,7 +27,7 @@ export const REIS = {
   // ---- Birinci Kitap ----
   lale: {
     can: 1.1,
-    guc: 1.3,
+    guc: 1.12,
     n: 'Gelincik Kasırgası',
     ipucu: 'Gelinşah büyük vuruşundan önce taç yapraklarını toplar. O tur <b>Kolla</b> ile karşıla!',
     b: { n: 'Gelincik Kasırgası', el: 'yaprak', pow: 96, an: 'halka', yaz: 'taç yapraklarını topluyor!' },
@@ -53,7 +53,7 @@ export const REIS = {
   },
   yildiz: {
     can: 2.2,
-    guc: 1.3,
+    guc: 1.17,
     n: 'Kristal Kalkan',
     ipucu: 'Kristal kalkan, üstünde yazan elementle <b>tek vuruşta</b> kırılır. Kırılınca {ad} bir tur sersemler!',
     b: { n: 'Yıldız Yağmuru', el: 'isik', pow: 124, an: 'gok', yaz: 'yıldızları topluyor!' },
@@ -86,7 +86,7 @@ export const REIS = {
   },
   karabasan: {
     can: 1,
-    guc: 0.76,
+    guc: 0.72,
     n: 'Korkuyla Büyüyen',
     ipucu: 'Karabasan korkuyla büyür: <b>Ürkek</b> ya da uyuyan ottomona çok sert vurur. Korkanı geri çek!',
     b: { n: 'Bitmeyen Kâbus', el: 'golge', pow: 126, an: 'nefes', yaz: 'bütün korkuları içine çekiyor!', ek: { st: 'urkek' } },
@@ -109,8 +109,8 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Yelkenler rüzgârla doldu!', self: { hiz: 1 } }],
   },
   yaprak: {
-    can: 2.1,
-    guc: 1.3,
+    can: 1.8,
+    guc: 1.15,
     n: 'Kök Salan',
     ipucu: '{ad} kök salınca her tur iyileşir. <b>Etkili</b> bir vuruş kökleri söker.',
     b: { n: 'Uyanan Orman', el: 'yaprak', pow: 112, an: 'yer', yaz: 'ormanı uyandırıyor!' },
@@ -119,7 +119,7 @@ export const REIS = {
   },
   elvan: {
     can: 2.2,
-    guc: 1.3,
+    guc: 1.23,
     n: 'Gözüne Kestiren',
     ipucu: '{ad} bir ottomonunu gözüne kestirir. Cirit inmeden <b>ottomon değiştirirsen</b> vuruş boşa gider.',
     b: { n: 'Cirit Akını', pow: 126, an: 'kes', yaz: 'gözünü kırpmadan nişan alıyor!' },
@@ -138,8 +138,8 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Çanlar hep bir ağızdan çaldı!', self: { hiz: 1 } }],
   },
   halit: {
-    can: 1.32,
-    guc: 1.03,
+    can: 1.1,
+    guc: 0.74,
     n: 'Taş Kapı',
     ipucu: 'Kapı kapalıyken vuruşlar işlemez: güçlen, iyileş, ışık topla. <b>Kapı açılınca</b> bütün gücünle vur!',
     b: { n: 'Değirmen Taşı', el: 'tas', pow: 132, an: 'yer', yaz: 'kapıyı aralıyor, taş yuvarlanacak!' },
@@ -179,7 +179,7 @@ export const REIS = {
   },
   unutus: {
     can: 1,
-    guc: 0.8,
+    guc: 0.64,
     n: 'Unutuş',
     ipucu: 'Unutuş her evrede bir şeyi unutturur. İyi zamanlanan her vuruş ve korunma onu <b>geri getirir</b>.',
     b: { n: 'Her Şeyi Unut', el: 'golge', pow: 124, an: 'nefes', yaz: 'bembeyaz sisi içine çekiyor!' },

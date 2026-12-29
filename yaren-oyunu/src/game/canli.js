@@ -9,6 +9,7 @@ import { make } from './rules.js';
 import { outer } from '../world/zones.js';
 import { fenerRaf } from '../world/mobilya.js';
 import { sfx } from '../audio.js';
+import { geceVakti } from './vakit.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
   r = Math.random,
   hyp = Math.hypot,
@@ -56,8 +57,10 @@ export function sicrat(F, x, z, k = 1) {
 export function balikDog(F, g, first) {
   const W = F.W,
     B = BALIK[F.zone];
-  let sp = sec(B.t),
+  const gc = !!B.gece && geceVakti();
+  let sp = sec(gc ? [...B.t, ...B.gece] : B.t),
     lv = seviye(F, B.lv);
+  const hay = gc && B.gece.some(q => q[0] === sp);
   sp = evAt(sp, lv, 0.3);
   const need = derin(sp) + 0.15;
   let x,
@@ -77,12 +80,37 @@ export function balikDog(F, g, first) {
   a.rotation.y = r() * 6.28;
   W.scene.add(a);
   g.live++;
-  F.balik.push({ sp, lv, sh, a, g, p: a.position, ry: a.rotation.y, v: 0, t: r() * 3, tx: x, tz: z, need, hal: 'yuz', zt: 4 + r() * 12, i: F.balik.length });
+  F.balik.push({
+    sp,
+    lv,
+    sh,
+    hay,
+    a,
+    g,
+    p: a.position,
+    ry: a.rotation.y,
+    v: 0,
+    t: r() * 3,
+    tx: x,
+    tz: z,
+    need,
+    hal: 'yuz',
+    zt: 4 + r() * 12,
+    i: F.balik.length,
+  });
 }
 export function balikAI(F, b, dt) {
   const W = F.W,
     p = b.p,
     d = hyp(F.p.x - p.x, F.p.z - p.z);
+  // gün doğunca sis çocukları sulara karışır
+  if (b.hay && b.hal !== 'olta' && !geceVakti()) {
+    if (d < 40) sicrat(F, p.x, p.z, 0.8);
+    F.drop(b);
+    F.balik.splice(F.balik.indexOf(b), 1);
+    b.g.live--;
+    return;
+  }
   b.a.visible = d < 40;
   if (d > 40) return;
   b.t -= dt;

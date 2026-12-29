@@ -1,5 +1,5 @@
 // Tür atölyesi: gövde planları ve parçalar. Yeni yarenler bunların birleşimiyle, birkaç satırda tarif edilir.
-import { v, hex, rotv } from './sdf.mjs';
+import { v, hex, rotv, evalPart } from './sdf.mjs';
 import { quad, biped, face, curl, petal, disc, spike, tail, wool, wing, mir, seed } from './creatures.mjs';
 import { anat, kafatasi } from './anatomi.mjs';
 export { v, hex, rotv, quad, biped, face, curl, petal, disc, spike, tail, wool, wing, mir, seed };
@@ -138,6 +138,10 @@ export function tek(m, o, f) {
   if (o.ayak) mir((s, n) => { m.bone('leg' + n, 'hips', [s * lx, y0 + .04 * q, 0]).bone('leg' + n + '2', 'leg' + n, [s * lx, y0 * .45, 0]); m.cap('leg' + n, [s * lx, y0 + .06 * q, 0], [s * lx * 1.05, y0 * .3, .005], (o.lr || .045) * q, (o.lr || .045) * q * .95, o.bacak || o.ayak, { k: .02 }).ball('leg' + n + '2', [s * lx * 1.08, (o.lr || .045) * q * .85, .035 * q], [(o.lr || .045) * q * 1.4, (o.lr || .045) * q * .9, (o.lr || .045) * q * 1.9], o.ayak, { k: .025 }); });
   if (o.kol) mir((s, n) => { const a = [s * (o.kx || .2) * q, (o.ky || .35) * q, (o.kz || .02) * q], L = (o.kL || .16) * q, el = v.add(a, [s * L * .62, -L * .35, L * .15]), e = v.add(el, [s * L * .3, o.kyuk ? L * .7 : -L * .45, L * .35]); m.bone('arm' + n, 'head', a).bone('arm' + n + '2', 'arm' + n, el); if (o.kyap) sub(m, 'yaprak', .02, () => petal(m, 'arm' + n, a, [s, o.kyuk ? .7 : -.25, .15], L * 1.6, L * .75, .25, o.kol, { cf: o.kc2 ? t => t > .6 ? o.kc2 : o.kol : null, tip: 1, curve: -.12 })); else m.cap('arm' + n, v.add(a, [-s * .03 * q, 0, 0]), el, (o.kr || .036) * q, (o.kr || .036) * q * .9, o.kol, { k: .02 }).cap('arm' + n + '2', el, e, (o.kr || .036) * q * .9, (o.kr || .036) * q * .85, o.kol, { k: .02 }).ball('arm' + n + '2', e, (o.kr || .036) * q * 1.5, o.elc || o.kol, { k: .02 }); }); m.meta.plan = plan; return { q, y0 };
 }
+/** p0'dan d yönünde dışarıdan bakınca gövdenin yüzeyi */
+export function yuzeyde(m, p0, d, R = .8) { const u = v.norm(d), g = m.parts[0]; let t = R; for (let i = 0; i < 60; i++) { const f = evalPart(g, ...v.add(p0, v.mul(u, t))); if (f < .002) break; t -= Math.max(f * .7, .002); if (t < 0) return p0; } return v.add(p0, v.mul(u, t)); }
+/** bedenin yüzeyini izleyen atkı: her yönde tam deriye oturur. eg: öne eğim, uc: sarkan uç */
+export function sar(m, bone, p, c, o = {}) { const r = o.r || .035, n = o.n || 18, L = []; for (let i = 0; i <= n; i++) { const a = i / n * T2, q = [p[0], p[1] - C(a) * (o.eg ?? .05), p[2]], y = yuzeyde(m, q, [S(a), 0, C(a)]); L.push(v.add(y, [S(a) * r * .35, 0, C(a) * r * .35])); } sub(m, 'atki', o.cell || .018, () => { for (let i = 0; i < n; i++) m.cap(bone, L[i], L[i + 1], r, r, c, { k: .02 }); if (o.uc) { const u = L[2]; m.ball(bone, v.add(u, [0, 0, r * .5]), r * 1.45, c, { k: .02 }); for (const s of [0, 1]) { const e = yuzeyde(m, [p[0], u[1] - o.uc * (1 - s * .3), p[2]], [S(.45 + s * .4), 0, C(.45 + s * .4)]); m.cap(bone, u, v.add(e, [0, 0, r * .4]), r * .9, r * 1.25, s && o.c2 || c, { flat: [[0, 0, 1], .55], k: .02 }); } } }); }
 /** döner cisim: [r, y] profili */
 export function torna(m, bone, L, c, o = {}) { const cc = i => Array.isArray(c) ? c[Math.min(i, c.length - 1)] : c; for (let i = 0; i < L.length - 1; i++) { const [r1, y1] = L[i], [r2, y2] = L[i + 1]; if (Math.abs(y2 - y1) < 1e-4) continue; m.cap(bone, [o.x || 0, y1, o.z || 0], [o.x || 0, y2, o.z || 0], r1, r2, cc(i), { k: o.k ?? .03, cs: o.cs ?? .008, gl: o.gl, em: o.em }); } }
 /** tırtıl/kurt: n boğum */
