@@ -226,6 +226,7 @@ module.exports = async (p, shot) => {
       await S(() => {
         const D = window.__dev.ezgi;
         const k = document.querySelector('.hnd');
+        if (!k) return;
         k.n = (k.n ?? -1) + 1;
         k.querySelector(`[data-i="${D[k.n]}"]`)?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 5, clientY: 5 }));
       });
