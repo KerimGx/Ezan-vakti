@@ -503,3 +503,58 @@ export const pervaz = (m, b, q, o) => mir((s, n) => {
   const L = (o.L || 0.5) * q, p = [s * b[0], b[1], b[2]];
   sub(m, 'kanat', 0.02, () => { W('wing' + n, p, o.aci ?? 34, L * 0.72, L * 0.6, o.uc ?? 0.16, 0); W('lw' + n, add(p, [0, -0.06 * q, -0.02 * q]), o.aci2 ?? -40, L * 0.56, L * 0.44, o.uc2 ?? 0.75, 0.5); });
 });
+// ================= HAYALETLER =================
+export const kemikler = (m, L) => L.forEach(([n, p, q]) => m.bone(n, p, q));
+/** kıvrımlı örtü (hayalet eteği): L [[kemik, alt, üst] …], R(y) yarıçap */
+export function sisetek(m, L, o) {
+  const y1 = Math.max(...L.map(l => l[2])),
+    y0 = Math.min(...L.map(l => l[1])),
+    enb = Math.max(...[0, 0.25, 0.5, 0.75, 1].map(t => o.R(y0 + (y1 - y0) * t))) * 1.35;
+  for (const [b, a, u] of L)
+    m._add(
+      b,
+      (x, y, z) => {
+        const t = cl((y1 - y) / (y1 - y0)),
+          an = Math.atan2(x, z),
+          k = (o.dal ?? 0.13) * t,
+          R = o.R(y) * (1 + k * C(an * (o.n || 9) + S(y * 7) * 0.6 + (o.faz || 0)) + k * 0.4 * C(an * 5 + 1.7));
+        return Math.max((Math.hypot(x, z) - R) * 0.72, a - y, y - u);
+      },
+      [0, (a + u) / 2, 0],
+      Math.hypot(enb, (u - a) / 2),
+      o.c,
+      { k: o.k ?? 0.03, cs: 0.02, c2: o.c2, grad: o.c2 ? [[0, y1, 0], [0, y0, 0]] : undefined },
+    );
+}
+const HAL = { mor: '#9f8cff', mavi: '#7fc8ff', buz: '#bfe8ff', yesil: '#8fffd0', pembe: '#ffb0f0', altin: '#ffe0a0' };
+/** hayalet ışıltısı ve alttan dağılma */
+export const hal = (m, c, g, y0, y1) => (m.meta.hal = [HAL[c] || c, g, +y0.toFixed(3), +y1.toFixed(3)]);
+/** hayalet gövdesi: baş + örtü + kollar. → {h, el(s), R} */
+export function sisgov(m, o) {
+  const q = o.q,
+    hy = o.hy * q,
+    hr = (o.hr || 0.17) * q,
+    y1 = (o.y1 || o.hy - 0.16) * q,
+    R1 = (o.R1 || 0.16) * q,
+    R0 = (o.R0 || 0.34) * q,
+    h = { p: [0, hy, 0.02 * q], r: [hr, hr * (o.hoy || 0.98), hr * 0.97], b: 'head' };
+  m.cur.cell = (o.cell || 0.024) * q;
+  kemikler(m, [['hips', 'root', [0, y1 * 0.45, 0]], ['chest', 'hips', [0, y1 * 0.7, 0]], ['neck', 'chest', [0, y1 * 0.95, 0]], ['head', 'neck', [0, hy - hr * 0.7, 0.01]], ['tail1', 'hips', [0, y1 * 0.35, -0.02]], ['tail2', 'tail1', [0, y1 * 0.16, -0.05 * q]]]);
+  m.ball('head', h.p, h.r, o.c, { k: 0.04, em: o.em });
+  const R = y => R1 + (R0 - R1) * cl((y1 - y) / y1) ** (o.us || 1.15);
+  sisetek(m, [['chest', y1 * 0.56, y1], ['tail1', y1 * 0.27, y1 * 0.6], ['tail2', 0.02 * q, y1 * 0.31]], { R, n: o.n || 9, dal: o.dal ?? 0.14, c: o.K || o.c, c2: o.K2, k: 0.04 });
+  m.ball('chest', [0, y1 * 0.94, 0], [R1 * 1.18, R1 * 0.6, R1 * 0.95], o.K || o.c, { k: 0.05 });
+  if (o.em) m.cur.prims.forEach(p => (p.em = Math.max(p.em || 0, o.em)));
+  const e = o.el || [0.42, 0.06, 0.12],
+    d = o.di || [0.3, -0.1, 0.05],
+    kr = (o.kr || 0.05) * q,
+    el = s => [s * e[0] * q, y1 + e[1] * q, e[2] * q];
+  mir((s, n) => {
+    const p = [s * R1 * 0.95, y1 - 0.05 * q, 0],
+      D = [s * d[0] * q, y1 + d[1] * q, d[2] * q];
+    m.bone('arm' + n, 'chest', p).bone('arm' + n + '2', 'arm' + n, D);
+    m.cap('arm' + n, p, D, kr, kr, o.kc || o.K || o.c, { k: 0.04, em: o.em }).cap('arm' + n + '2', D, el(s), kr, kr * 0.95, o.kc || o.K || o.c, { k: 0.03, em: o.em });
+    m.ball('arm' + n + '2', el(s), kr * 1.3, o.elc || o.c, { k: 0.02, em: o.em });
+  });
+  return { h, el, R, q, y1, r: R1, gov: { p: [0, y1 * 0.5, 0], r: [R0 * 0.8, y1 * 0.5, R0 * 0.8] } };
+}

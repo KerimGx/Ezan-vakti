@@ -199,7 +199,9 @@ export function yuzler(m, cellMul = 1) {
     const G = cellMul > 1.5 ? 5 : 11; let up = d.o.up || [0, 1, 0], R = v.norm(v.cross(up, d.n)); up = v.cross(d.n, R); if (d.o.roll) { const a = d.o.roll * Math.PI / 180, R2 = v.add(v.mul(R, Math.cos(a)), v.mul(up, Math.sin(a))); up = v.cross(d.n, R2); R = R2; }
     let ki = kinds.indexOf(d.kind); if (ki < 0) ki = kinds.push(d.kind) - 1; const base = dp.length / 3;
     for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
-      const u = i / (G - 1), w = j / (G - 1), q = v.add(d.c, v.add(v.mul(R, (u - .5) * d.w), v.mul(up, (w - .5) * d.h))); let t = .4, hit = false, pt;
+      const u = i / (G - 1), w = j / (G - 1), q = v.add(d.c, v.add(v.mul(R, (u - .5) * d.w), v.mul(up, (w - .5) * d.h))); let t = Math.min(.4, Math.max(d.w, d.h) * .6 + .02), hit = false, pt;
+      // yüzün önünde havada duran süslere çarpmasın: yakından başla, içerideyse yüzeye çık
+      for (let s = 0; s < 40 && t < .4; s++) { const e = f(...v.add(q, v.mul(d.n, t))); if (e > .0008) break; t += Math.max(.004, -e * .9); }
       for (let s = 0; s < 80; s++) { pt = v.add(q, v.mul(d.n, t)); const e = f(...pt); if (e < .0008) { hit = true; break; } t -= e * .8; if (t < -.5) break; }
       if (!hit) pt = v.add(q, v.mul(d.n, -.03)); const gn = hit ? grad(f, ...pt) : d.n; pt = v.add(pt, v.mul(gn, d.o.lift ?? .006));
       dp.push(...pt); dn.push(...gn); du.push(d.o.flip ? 1 - u : u, w); dk.push(ki); db.push(d.bone);
