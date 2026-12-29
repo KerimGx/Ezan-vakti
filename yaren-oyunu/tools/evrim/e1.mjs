@@ -371,7 +371,7 @@ E('morsultan', 'Morsultan', 'Kutup Divanı', 'su buz', 'dayanikli', 'Buzdağın�
 });
 ana({ samurreis: { kafa: 'samur', o: { hr: 0.2 } }, buhardag: { kafa: 'semender', o: { bas: 0.9 } }, komushan: { kafa: 'inek', o: { bas: 0.9 } } });
 kusdur({ sazhakan: { hs: [0.92, 0.94, 1.14], bas: 0.86 }, albatoros: { hs: [0.92, 0.9, 1.2], bas: 0.8 }, alsafak: { hs: [0.95, 0.95, 1.1], bas: 0.7 } });
-E('samurreis', 'Samurreis', 'Irmak Kaptanı', 'su', 'denge', 'Irmağın kaynağından denize kadar her taşını tanır. Lülesini yalnız fırtına dindikten sonra yakar; o zaman herkes bilir ki yol açıktır.', 'boncuk kararli #6a4a2a b=.7', m => {
+E('samurreis', 'Samurreis', 'Irmak Kaptanı', 'su', 'denge', 'Irmağın kaynağından denize kadar her taşını tanır. Lülesini yalnız fırtına dindikten sonra yakar; o zaman herkes bilir ki yol açıktır.', 'boncuk kararli #6a4a2a b=.5', m => {
   const q = 1.55, A = '#6f4a30', B = '#f0d6ae', E1 = '#f0c45a', k = ayakta(m, { q, y: 0.26, bh: 0.34, r: 0.195, hr: 0.2, c: A, b: B, foot: '#4a3020', hand: '#4a3020', lr: 0.075, al: 0.27 });
   const b = burun(m, k.h, B, { w: 0.6, e: 0.4, l: 0.3 });
   kulak(m, k.h, 'yuvarlak', A, '#4a3020', { k: 0.5 });
@@ -382,12 +382,12 @@ E('samurreis', 'Samurreis', 'Irmak Kaptanı', 'su', 'denge', 'Irmağın kaynağ�
   kusakla(m, k, '#c8323e', E1);
   const el = k.el(-1);
   asa(m, 'armR2', [el[0] - 0.02, 0.02, el[2] + 0.04 * q], k.h.p[1] + 0.28 * q, '#8a5a34', t => { for (const s of [-1, 0, 1]) { m.cap('armR2', add(t, [s * 0.05 * q, -0.02, 0]), add(t, [s * 0.075 * q, 0.13 * q, 0]), 0.012 * q, 0.012 * q, E1, { gl: 0.9, k: 0.006 }); spike(m, 'armR2', add(t, [s * 0.075 * q, 0.12 * q, 0]), [0, 1, 0], 0.08 * q, 0.02 * q, '#e8f4fa', { gl: 0.9 }); } m.cap('armR2', add(t, [-0.055 * q, -0.01, 0]), add(t, [0.055 * q, -0.01, 0]), 0.014 * q, 0.014 * q, E1, { gl: 0.9, k: 0.004 }); }, { bog: [0.3, 0.45, 0.88] });
-  sub(m, 'lule', 0.014, () => { const p = add(b.mp, [0.03 * q, 0, 0]); m.chain('head', [p, add(p, [0.05 * q, -0.02 * q, 0.07 * q]), add(p, [0.07 * q, -0.03 * q, 0.12 * q])], [0.011 * q, 0.011 * q, 0.014 * q], '#8a5a34', { k: 0.004 }); m.cap('head', add(p, [0.07 * q, -0.03 * q, 0.12 * q]), add(p, [0.07 * q, 0.03 * q, 0.13 * q]), 0.02 * q, 0.028 * q, '#f6ead0', { k: 0.006 }); for (const [y, r] of [[0.09, 0.016], [0.14, 0.022], [0.2, 0.028]]) m.ball('head', add(p, [0.07 * q + S(y * 40) * 0.015, y * q, 0.13 * q]), r * q, '#d8f4ff', { em: 0.5, k: 0 }); });
+  sub(m, 'lule', 0.014, () => { const p = add(b.mp, [0.03 * q, 0, 0]); m.chain('head', [p, add(p, [0.05 * q, -0.02 * q, 0.07 * q]), add(p, [0.07 * q, -0.03 * q, 0.12 * q])], [0.011 * q, 0.011 * q, 0.014 * q], '#8a5a34', { k: 0.004 }); m.cap('head', add(p, [0.07 * q, -0.03 * q, 0.12 * q]), add(p, [0.07 * q, 0.03 * q, 0.13 * q]), 0.02 * q, 0.028 * q, '#f6ead0', { k: 0.006 }); for (const [y, r] of [[0.09, 0.016], [0.14, 0.022], [0.2, 0.028]]) m.ball('head', add(p, [(0.1 + y * 0.5) * q, y * 0.9 * q, 0.12 * q]), r * q, '#d8f4ff', { em: 0.5, k: 0 }); });
   govde(m);
   yuz(m, k.h, { b, plan: 'biped', lid: A });
 });
 E('sazhakan', 'Sazhakan', 'Sazlığın Tacı', 'su yel', 'denge', 'Kanadını açınca sazlar rüzgâr esmiş gibi eğilir. Sazlıkta kaybolanı kendi izinden kıyıya çıkarır, karşılığında susam ister.', 'kus magrur #e8a02a cc=#1a2a20', m => {
-  const q = 1.2, A = '#17785a', B = '#f4e4c4', E1 = '#f0c45a', k = kus(m, { st: 1, q, c: '#8a5a3c', b: B, a: '#f08a2e', kc: '#6f452e', ku: '#2f6fe0', km: '#ffffff', hc: A, nc: A, gc: '#a2643c', kan: 'acik', perde: 1, kL: 1.2 });
+  const q = 1.2, A = '#17785a', B = '#f4e4c4', E1 = '#f0c45a', k = kus(m, { st: 1, q, c: '#8a5a3c', b: B, a: '#f08a2e', kc: '#6f452e', ku: '#2f6fe0', km: '#ffffff', hc: A, nc: A, gc: '#a2643c', kan: 'acik', perde: 1, kL: 0.8 });
   gaga(m, k.h, 'yassi', '#f0b83a', { k: 1.05, c2: '#c87f1e' });
   m.tint((x, Y, z) => (Math.abs(Y - k.bo.p[1] + 0.02 * q) < 0.02 * q && z > 0 ? [...hex('#ffffff'), 1] : null));
   tac(m, 'head', P(k.h, 0, 0.8, -0.05), Rr(k.h) * 0.62, E1, { n: 7, tas: '#2fd0c0', tas2: '#ff5e6c' });
@@ -400,7 +400,7 @@ E('sazhakan', 'Sazhakan', 'Sazlığın Tacı', 'su yel', 'denge', 'Kanadını a�
   yuz(m, k.h, { plan: 'bird', mouth: false, ex: 0.56, ey: 0.16, lid: A });
 });
 E('albatoros', 'Albatoros', 'Yedi Deniz Kanadı', 'su yel', 'hizli', 'Kanadını çırpmadan bir ay uçar, rüzgârı yormadan kullanır. Yedi denizin haritası tüylerine çizilmiştir, okumak isteyen önce ona balık getirmeli.', 'kus asil #2f6fb0 cc=#1a2438', m => {
-  const q = 1.15, A = '#ffffff', D = '#27406e', E1 = '#ffcf5a', k = kus(m, { st: 1, q, c: A, b: '#ffffff', a: '#ff9a3d', kc: '#e8f0f8', ku: D, km: '#5fb8e8', kan: 'acik', perde: 1, kL: 1.3, bac: 0.75, boyun: 0.8 });
+  const q = 1.15, A = '#ffffff', D = '#27406e', E1 = '#ffcf5a', k = kus(m, { st: 1, q, c: A, b: '#ffffff', a: '#ff9a3d', kc: '#e8f0f8', ku: D, km: '#5fb8e8', kan: 'acik', perde: 1, kL: 1.0, bac: 0.75, boyun: 0.8 });
   gaga(m, k.h, 'kanca', '#ffb04a', { k: 1.5 });
   kanatlar(m, [0.1 * q, k.Y + 0.1 * q, -0.16 * q], 0.55 * q, D, '#5fb8e8', { dx: 0.9, dy: 0.42, dz: -0.75, N: 7 });
   m.paint('ball', [P(k.h, 0, 0.62, -0.1), [Rr(k.h) * 0.95, Rr(k.h) * 0.42, Rr(k.h) * 1.0]], '#a8c8e8', { soft: 0.02 });

@@ -483,3 +483,23 @@ export const tulyan = (m, k, L, w, c, c2, o = {}) => mir((s, n) => tul(m, 'wing'
 
 /** bele sarılı kuşak (ayakta duranlar için), yanda sarkan uçlu */
 export const kusakla = (m, k, c, tr, o = {}) => { const q = k.q, y = k.y + (o.y ?? 0.02) * q, R = k.r * (o.R || 0.98); sub(m, 'kusak', 0.017, () => { for (let i = 0; i < 3; i++) m.torus('hips', [0, y + (i - 1) * 0.026 * q, 0], R - Math.abs(i - 1) * 0.006 * q, 0.02 * q, i === 1 && o.c2 ? o.c2 : c, { k: 0.006 }); const p = [R * 0.72, y, R * 0.72]; for (const [d, L] of [[0.25, 0.2], [-0.2, 0.15]]) m.cap('hips', p, add(p, [(0.03 + d * 0.06) * q, -L * q, 0.02 * q]), 0.022 * q, 0.03 * q, c, { k: 0.004, flat: [[0.7, 0, 0.7], 0.35] }).ball('hips', add(p, [(0.03 + d * 0.06) * q, -(L + 0.01) * q, 0.02 * q]), 0.022 * q, tr, { k: 0 }); }); };
+
+/** süslü kelebek kanatları: üst ve alt çift, damarlı, gözlü, kuyruklu. b kök, q boy; o: {c,c2,kenar,goz,goz2,uc,L,aci,z} */
+export const pervaz = (m, b, q, o) => mir((s, n) => {
+  const W = (bn, p, an, U, B, uc, faz) => {
+    const a = (an * PI) / 180, X = [s * C(a) * U, S(a) * U, -U * (o.z ?? 0.3)], Y = [-S(a) * B * s * 1, C(a) * B, 0], ce = add(p, mul(X, 0.94));
+    m.bone(bn, 'chest', p);
+    A.disc(m, bn, ce, X, Y, (r, t) => {
+      const x = C(t) * r, y = S(t) * r, d = Math.hypot(x - 0.42, y * 1.05);
+      if (r > 0.93) return o.kenar;
+      if (d < 0.13) return o.goz2 || o.kenar;
+      if (d < 0.25) return o.goz;
+      if (d < 0.3) return o.kenar;
+      if (r > 0.76) return Math.abs(((t / T2) * 16 + faz) % 1) < 0.42 ? o.c2 : o.kenar;
+      const da = Math.abs(S(Math.atan2(y, x + 1.02) * 9));
+      return da < 0.16 ? o.damar || o.kenar : v.lerp(hex(o.c2), hex(o.c), cl(r * 1.25));
+    }, { na: 57, nr: 13, th: 0.009, dome: 0.03 * q, em: o.em ?? 0.12, edge: t => 1 + uc * Math.max(0, C(t - 0.2 * s * 0)) ** 14 - 0.05 * Math.abs(S(t * 7)) });
+  };
+  const L = (o.L || 0.5) * q, p = [s * b[0], b[1], b[2]];
+  sub(m, 'kanat', 0.02, () => { W('wing' + n, p, o.aci ?? 34, L * 0.72, L * 0.6, o.uc ?? 0.16, 0); W('lw' + n, add(p, [0, -0.06 * q, -0.02 * q]), o.aci2 ?? -40, L * 0.56, L * 0.44, o.uc2 ?? 0.75, 0.5); });
+});
