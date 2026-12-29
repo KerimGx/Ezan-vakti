@@ -12,14 +12,14 @@
 .stn .btn{margin-bottom:.7rem}
 </style>
 <script>
-window.YAREN_SITE={modeller:["modeller/aeb11db9-1.bin","modeller/aeb11db9-2.bin","modeller/aeb11db9-3.bin","modeller/aeb11db9-4.bin","modeller/aeb11db9-5.bin","modeller/aeb11db9-6.bin"],boy:68069099,baslik:function(el){
+window.YAREN_SITE={modeller:["modeller/710326bc-1.bin","modeller/710326bc-2.bin","modeller/710326bc-3.bin","modeller/710326bc-4.bin","modeller/710326bc-5.bin","modeller/710326bc-6.bin"],boy:71272177,baslik:function(el){
   var d=document,k=d.createElement('div'),R=d.documentElement,tam=R.requestFullscreen||R.webkitRequestFullscreen,ac=d.fullscreenEnabled||d.webkitFullscreenEnabled;k.className='stn';
   if(tam&&ac){var b=d.createElement('button');b.type='button';b.className='btn soft';b.textContent='Tam ekran';b.addEventListener('click',function(){
     if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);return}
     var p=tam.call(R);if(p&&p.then)p.then(function(){var o=screen.orientation;if(o&&o.lock)return o.lock('landscape')}).catch(function(){})});k.appendChild(b)}
   var n=d.createElement('div'),kayit=1;try{localStorage.setItem('yaren.dene','1');localStorage.removeItem('yaren.dene')}catch(e){kayit=0}
   n.textContent=(matchMedia('(pointer:fine)').matches?'Yürümek için W A S D ya da oklar, konuşmak için E. ':'')+(kayit?'Kaydın bu tarayıcıda saklanır.':'Bu tarayıcı kayda izin vermiyor: sayfayı kapatırsan ilerlemen silinir.');k.appendChild(n);el.appendChild(k)}};
-</script><link rel="stylesheet" href="app.css?v=d706fc2c"></head>
+</script><link rel="stylesheet" href="app.css?v=70c85d47"></head>
 <body><canvas id="c"></canvas><div id="ui"></div><div id="cevir"><i></i>Telefonunu yan çevir<button type="button" onclick="document.documentElement.classList.add('dik')">Böyle devam et</button></div><script>
 (function(){var d=document,m=function(t){if(window.STEP&&window.F&&F.W||d.getElementById('olmadi'))return;var e=d.createElement('div');e.id='olmadi';e.style.cssText='position:fixed;left:0;top:0;right:0;bottom:0;z-index:99;display:flex;align-items:center;justify-content:center;text-align:center;padding:12vh 14vw;background:#1d1438;color:#fff3d6;font:700 18px/1.6 Nunito,sans-serif';e.textContent=t;d.body.appendChild(e)};
 var q=d.createElement('div');q.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute';q.innerHTML='<i></i><i></i>';d.body.appendChild(q);if(q.scrollHeight!==1)d.documentElement.className='nogap';d.body.removeChild(q);
@@ -27,4 +27,4 @@ var g=null;try{g=d.createElement('canvas').getContext('webgl2')}catch(e){}
 if(!g)m('Bu tarayıcı oyunun grafiğini açamadı. Tarayıcını güncelleyip ya da Chrome ile yeniden dene.');else{var x=g.getExtension('WEBGL_lose_context');x&&x.loseContext()}
 window.addEventListener('error',function(e){if(e&&e.message)m('Oyun açılırken bir sorun çıktı. Sayfayı yenile, olmazsa tarayıcını güncelle. ('+String(e.message).slice(0,120)+')')});
 var c=d.getElementById('c'),t;c.addEventListener('webglcontextlost',function(){t=setTimeout(function(){location.reload()},5000)});c.addEventListener('webglcontextrestored',function(){clearTimeout(t)})})();
-</script><script src="app.js?v=f30cc396"></script></body></html>
+</script><script src="app.js?v=e862ce0d"></script></body></html>
