@@ -86,7 +86,7 @@ def katapult(m):
         for Z, b in ((.5, TH_R), (-.5, TH_L)): [whl(m, X, .22, Z, .22, b, solid=True) for X in (-.42, .42)]
         for X in (-1, 1): m.rod((X * .3, 1.2, .3), (X * .34, 1.42, .42), .035, K.BEAM, .9, .02, 6); m.ball(.04, X * .345, 1.45, .45, 6, 5, K.BEAM, .8)
         with m.on(CHEST): m.rod((0, .62, .28), (0, .6, -.62), .05, K.BEAM, 1.1, .04, 7); m.ball(.14, 0, .6, -.72, 10, 6, K.BEAM, .9, sy=.5)
-        with m.on(FORE_L): m.ball(.11, 0, .69, -.72, 9, 7, K.ROCK, 1.1, noise=.1)
+        with m.on(FORE_L): m.kaya(.12, 0, .69, -.72, K.ROCK, 1.1, n=16, seed=4, pah=.09)
         m.flag(-.3, 1.2, .3, .5, .3, .18, ry=pi / 2, r=.012)
 def treb(m, big, c):
     k = 'tre' if big else 'tra'; D = MACH[k]; pv = D['piv'][CHEST]; H, z0 = pv[1], pv[2]; L, S, a0, sl = D['L'], D['S'], D['a0'], D['sl']; X = .36 if big else .3; Z = .82 if big else .6; tn = dict(biz=(.92, .74, .62), ing=1.0, gok=1.05, jap=(1.05, .55, .42), mog=(.8, .66, .55), sel=(1.05, .8, .6)).get(c, 1.)
@@ -108,7 +108,7 @@ def treb(m, big, c):
         with m.on(SH_L): [m.rod((x * .2, e[1], e[2]), (x, q[1], q[2] - .06), .008, K.HAY, .9, seg=3) for x in (-.07, .07)]; m.ball(.13 if big else .1, 0, q[1] - .03, q[2], 8, 5, K.LEATHER, .8, sy=.45)
         with m.on(FORE_L):
             if c == 'sel': m.ball(.13, 0, q[1] + .08, q[2], 12, 8, K.TURKUAZ, 1.1); m.rod((0, q[1] + .18, q[2]), (0, q[1] + .26, q[2]), .045, K.GOLD, 1., .055, 9); m.ball(.05, 0, q[1] + .29, q[2], 7, 5, K.FLAT, (2., .9, .2), fl=1)
-            else: m.ball(.15 if big else .1, 0, q[1] + .06, q[2], 8, 6, K.ROCK, 1.1, noise=.14)
+            else: m.kaya(.16 if big else .11, 0, q[1] + .06, q[2], K.ROCK, 1.1, n=16, seed=4, pah=.09)
 def balista(m):
     with m.on(HIPS):
         for X in (-.12, .12): m.rod((X, .42, .1), (X * .8, .12, -.8), .05, K.BEAM, 1., .04, 6)

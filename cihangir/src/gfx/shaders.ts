@@ -143,7 +143,7 @@ void main(){
   if (vB.x < 1.) { float n = texture(uNoise, vW.xz * .35 + vH * .21).r; float edge = vB.x * vB.y - vH + (n - .5) * .5; if (edge < 0.) discard; }
   float L = vF.x, cov = 1.;
   #ifdef CARD
-  bool card = L >= 44. && L < 52.; if (card) { vec2 dx = dFdx(vU) * TEXN, dy = dFdy(vU) * TEXN; float mip = max(0., .5 * log2(min(dot(dx, dx), dot(dy, dy)) + 1e-4)); vec3 fn = normalize(cross(dFdx(vW), dFdy(vW))); cov = texture(uNrm, vec3(vU, L)).b * (1. + mip * .24) * smoothstep(.06, .34, abs(dot(fn, normalize(uEye - vW))));
+  bool card = L >= 44. && L < 52.; if (card) { vec2 dx = dFdx(vU) * TEXN, dy = dFdy(vU) * TEXN; float mip = max(0., .5 * log2(min(dot(dx, dx), dot(dy, dy)) + 1e-4)); vec3 fn = normalize(cross(dFdx(vW), dFdy(vW))); cov = texture(uNrm, vec3(vU, L)).b * (1. + mip * .24) * smoothstep(.1, .46, abs(dot(fn, normalize(uEye - vW))));
   #ifdef POST
   cov = clamp((cov - .5) / max(fwidth(cov), .001) + .5, 0., 1.); if (cov < .06) discard;
   #else
@@ -154,7 +154,7 @@ void main(){
   vec3 tx = texture(uAlb, vec3(vU, L)).rgb, alb = tx * vC.rgb; float lum = dot(alb, vec3(.3, .59, .11));
   float tm = clamp((3. - vTeam.r - vTeam.g - vTeam.b) * 8., 0., 1.); alb = mix(alb, (lum * .8 + alb * .2) * vTeam * 1.3, tm);
   #ifdef CARD
-  if (card) alb = mix(vec3(dot(alb, vec3(.3, .59, .11))), alb, .86); if (card && vC.b > 2.5) alb = vec3(.8, .86, .95) * (.55 + .9 * sqrt(dot(tx, vec3(.3, .59, .11)))); /* karlı dal */
+  if (card) alb = mix(vec3(dot(alb, vec3(.3, .59, .11))), alb, .86); if (card && vC.b > 2.5) { /* karlı dal: kar dalın ortasında ve üste bakan yüzünde birikir, iğne uçları yeşil kalır */ float g = dot(tx, vec3(.3, .59, .11)), kr = smoothstep(.16, .44, .5 - abs(fract(vU.x) - .5) * 1.7 + (texture(uNoise, vW.xz * .9 + vW.y * .7).r - .5) * 1.1 + (texture(uNoise, vU * 1.7).g - .5) * .5) * smoothstep(.05, .5, normalize(vN).y) * .92; alb = mix(tx * vC.r * vec3(1.05, 1.1, 1.), vec3(.74, .8, .9) * (.4 + 1.5 * sqrt(g)), kr); }
   #endif
   vec3 N0 = normalize(vN), N = N0;
   #ifdef CARD
@@ -205,7 +205,7 @@ void main(){
   #endif
   bool skin = L == 18.; float nl = leaf > 0. ? clamp(nl0 * .62 + .38, 0., 1.) : skin ? clamp(nl0 * .75 + .25, 0., 1.) : max(nl0, 0.);
   float sh = nl > 0. ? shadowAt(vW + N0 * (.012 + uShadowW * .8) + uSunDir * lk * .12, N0) : 0.; sh *= cloud(vW.xz); float ao = vC.a; ao = mix(.2, 1., ao);
-  float mt = L == 14. || L == 15. ? 1. : L == 28. ? .85 : L == 29. ? .4 : 0.; vec3 H = normalize(V + uSunDir); float nh = max(dot(N, H), 0.), lh = max(dot(uSunDir, H), 0.), nv = max(dot(N, V), 0.);
+  float mt = L == 14. || L == 15. ? 1. : L == 28. ? .85 : L == 29. ? .4 : L == 27. ? smoothstep(.2, .45, tx.r - tx.b) * .9 : 0.; vec3 H = normalize(V + uSunDir); float nh = max(dot(N, H), 0.), lh = max(dot(uSunDir, H), 0.), nv = max(dot(N, V), 0.);
   vec3 amb = mix(uGround, uSky, N.y * .5 + .5) * ao; amb += uSunCol * .05 * ao * max(0., .4 - N.y) * sh;
   #ifdef CARD
   /* ekin: sapların arasında seken ışık gölgede de sarı kalmasını sağlar (yoksa gölgedeki buğday kömür gibi kararır) */

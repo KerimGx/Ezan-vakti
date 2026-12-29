@@ -7,7 +7,7 @@ pi = math.pi
 SC = dict(PLASTER=2.4, ASHLAR=1.4, RUBBLE=1.7, BRICK=1.5, ALMASIK=1.5, PLANK=1.1, BEAM=.7, ROOFTILE=1.5, SHINGLE=1.7, THATCH=1.6,
           LEAD=1.8, TURF=1.6, FELT=2.2, KILIM=1.1, GOLD=.8, STEEL=.6, LEATHER=.6, CLOTH=1., SKIN=.5, HAIR=.3, KAWARA=1.7, MARBLE=1.6,
           SOIL=1.6, HAY=.9, LEAF=1.3, BARK=1., ROCK=1.6, ORE=1.2, CHAIN=.42, LAMELLAR=.42, IZNIK=1.0, WINDOW=.8, RUMI=.6, CARVED=.7,
-          NEEDLE=1., SHOJI=1.3, COBBLE=1.7, FLAT=1., LOGWALL=1.25, STRAWWALL=1.6, BLOSSOM=1.1, SLATE=1.5, CROP=.6, BANNERCLOTH=1., LEAFC=1., BIRCHC=1., PINEC=1., FIRC=1., PALMC=1., BLOSSOMC=1., BAMBOOC=1., WHEATC=1.,
+          NEEDLE=1., SHOJI=1.3, COBBLE=1.7, FLAT=1., LOGWALL=1.25, STRAWWALL=1.6, BLOSSOM=1.1, SLATE=1.5, HUS=.8, PALMIYE=.9, LEAFC=1., BIRCHC=1., PINEC=1., FIRC=1., PALMC=1., BLOSSOMC=1., BAMBOOC=1., WHEATC=1.,
           TURKUAZ=1.1, TASOYMA=.95, SIRLI=1.5, LAKE=1.05, BOYALI=.8, KUMTASI=1.6, PIETRA=1.2, JALI=.7, KECENAK=1.1, KUMAS=.5, BRIGAN=.42, FILDERI=.9)
 SCALE = [SC[n] for n in K.NAMES]
 def col(c):
@@ -119,8 +119,9 @@ class M:
     def cone(s, r, h, x=0, y=0, z=0, seg=16, mat=K.ROOFTILE, tint=1., flare=.0, **k):
         t = np.linspace(0, 1, 5); rr = r * ((1 - t) + flare * np.sin(t * pi) * -.5); 
         with s.at(x, y, z): s.lathe([(r * .9, -.03 * h)] + list(zip(rr, t * h)), seg, mat, tint, **k)
-    def ball(s, r, x=0, y=0, z=0, seg=12, rings=8, mat=K.FLAT, tint=1., sy=1., sz=1., noise=0, seed=0, uvk=1., **k):
-        seg = max(6, int(seg * s.q)); rings = max(4, int(rings * s.q)); u, v = [g.ravel() for g in np.meshgrid(np.linspace(0, 1, seg + 1), np.linspace(0, 1, rings + 1))]
+    def ball(s, r, x=0, y=0, z=0, seg=12, rings=8, mat=K.FLAT, tint=1., sy=1., sz=1., noise=0, seed=0, uvk=1., kaba=False, **k):
+        if not kaba: seg = max(6, int(seg * s.q)); rings = max(4, int(rings * s.q))
+        u, v = [g.ravel() for g in np.meshgrid(np.linspace(0, 1, seg + 1), np.linspace(0, 1, rings + 1))]
         a = u * 2 * pi; b = v * pi; D = np.stack([np.sin(b) * np.sin(a), np.cos(b), np.sin(b) * np.cos(a)], 1); rr = np.ones(len(D)) * r
         if noise:
             rg = np.random.default_rng(abs(seed)); 
@@ -130,6 +131,38 @@ class M:
             G = P.reshape(rings + 1, seg + 1, 3); du = np.roll(G[:, :-1], -1, 1) - np.roll(G[:, :-1], 1, 1); du = np.concatenate([du, du[:, :1]], 1); dv = np.gradient(G, axis=0); Q = np.cross(dv, du).reshape(-1, 3); l = np.linalg.norm(Q, axis=1); Nn = np.where((l > 1e-8)[:, None], nrm(Q), Nn); Nn = np.where(((Nn * D).sum(1) < 0)[:, None], -Nn, Nn); Nn = nrm(Nn * .6 + nrm(D) * .4)
         rep = max(1, round(2 * pi * r * uvk / SCALE[mat])) * SCALE[mat]; UV = np.stack([u * rep, v * pi * r * uvk], 1); i = np.arange(seg * rings); q = (i // seg) * (seg + 1) + i % seg
         with s.at(x, y, z): s.add(P, Nn, UV, np.concatenate([np.stack([q, q + 1, q + seg + 2], 1), np.stack([q, q + seg + 2, q + seg + 1], 1)]), mat, tint=tint, **k)
+    def kaya(s, r, x=0, y=0, z=0, mat=K.ROCK, tint=1., sy=1., sx=1., sz=1., n=15, seed=0, kutu=0., pah=.07, ry=0, rx=0, rz=0, uvk=1., kenar=1.16, **k):
+        """yontulmamış kaya: rastgele düzlemlerle kesilmiş dışbükey çokyüzlü, kenarları pahlı. kutu 0 yuvarlak iri taş .. 1 katman katman blok"""
+        g = np.random.default_rng(abs(int(seed)) + 77); i = np.arange(n) + .5; a = i * 2.39996 + g.random() * 6.283; c = 1 - 2 * i / n; q = np.sqrt(1 - c * c); D = np.stack([q * np.sin(a), c, q * np.cos(a)], 1) + g.normal(size=(n, 3)) * .22; d = g.uniform(.74, 1., n)
+        if kutu > 0: B = np.array([(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)], float) + g.normal(size=(6, 3)) * .16 * (1.15 - kutu); D = np.concatenate([B, D]); d = np.concatenate([g.uniform(.66, .8, 6), d + kutu * .18])
+        D = nrm(D); S = np.array([sx, sy, sz]) * r; from scipy.spatial import HalfspaceIntersection; V = HalfspaceIntersection(np.c_[D, -d], np.zeros(3)).intersections; V = V[np.lexsort(np.round(V, 5).T)]; V = V[np.r_[True, np.linalg.norm(np.diff(V, axis=0), axis=1) > 1e-5]]
+        if s.q < .9: pah = 0
+        P = []; N = []; U = []; T = []; F = []; at = {}; t0 = col(tint); sc = SCALE[mat]; yan = {}
+        def uv(p, nn): e = nrm(np.cross((0, 1., 0) if abs(nn[1]) < .9 else (0, 0, 1.), nn)); b = np.cross(nn, e); o = (r * 3.1 + seed * .37) % 2; return np.c_[p @ e * uvk + o, -(p @ b) * uvk + o * .7]
+        for f in range(len(D)):
+            ix = np.where(np.abs(V @ D[f] - d[f]) < 1e-4)[0]
+            if len(ix) < 3: continue
+            nn = nrm(D[f] / S); e = nrm(np.cross(D[f], (0, 1., .13))); b = np.cross(D[f], e); m0 = V[ix].mean(0); w = np.arctan2((V[ix] - m0) @ b, (V[ix] - m0) @ e); ix = ix[np.argsort(w)]; p = V[ix]; m0 = p.mean(0); L = np.linalg.norm(p - m0, axis=1, keepdims=True); p = p + (m0 - p) * np.minimum(.45, pah / np.maximum(L, 1e-3)); p = p * S; o = len(P); P += list(p); N += [nn] * len(p); U += list(uv(p, nn)); T += [t0 * g.uniform(.92, 1.08)] * len(p); F += [(o, o + j, o + j + 1) for j in range(1, len(p) - 1)]
+            for j in range(len(ix)): at.setdefault(int(ix[j]), []).append((f, o + j)); e_ = (int(ix[j]), int(ix[(j + 1) % len(ix)])); yan[e_] = (o + j, o + (j + 1) % len(ix), nn)
+        if pah:
+            for (a_, b_), (i0, i1, nn) in list(yan.items()):
+                if a_ < b_ and (b_, a_) in yan: j1, j0, _ = yan[(b_, a_)]; h = [i0, i1, j0, j1]; o = len(P); pp = np.array([P[q_] for q_ in h]); [N.append(N[q_]) for q_ in h]; P += list(pp); U += list(uv(pp, nn)); T += [t0 * kenar] * 4; F += [(o, o + 1, o + 3), (o, o + 3, o + 2)] if True else []
+            for v, L_ in at.items():
+                if len(L_) < 3: continue
+                pp = np.array([P[q_] for _, q_ in L_]); m0 = pp.mean(0); nn = nrm(np.mean([N[q_] for _, q_ in L_], 0)); e = nrm(np.cross(nn, (.3, 1., .2))); b = np.cross(nn, e); od = np.argsort(np.arctan2((pp - m0) @ b, (pp - m0) @ e)); o = len(P); [N.append(N[L_[q_][1]]) for q_ in od]; P += list(pp[od]); U += list(uv(pp[od], nn)); T += [t0 * kenar] * len(od); F += [(o, o + j, o + j + 1) for j in range(1, len(od) - 1)]
+        with s.at(x, y, z, ry, rx, rz): s.add(np.array(P), np.array(N), np.array(U), F, mat, tint=np.array(T), **k); A = (s.T[-1] @ np.eye(4)).copy()
+        def yuz(v):
+            """kayanın yüzünde, v yönündeki nokta"""
+            v = np.asarray(v, float) @ A[:3, :3] / S; c = D @ v; q = np.min(np.where(c > 1e-6, d / np.maximum(c, 1e-6), 9e9)); return (A @ np.r_[v * q * S, 1.])[:3]
+        return yuz
+    def boru(s, P, R, seg=8, mat=K.BARK, tint=1., kok=0., kk=5, seed=0, yumru=.05, uc=True, uvk=1., **k):
+        """eğri boyunca incelen gövde ya da dal; kok: dipte toprağa yayılan kökler (yarıçap payı)"""
+        P = np.array(P, float); R = np.array(R, float); g = np.random.default_rng(seed + 5); n = len(P); T = nrm(np.gradient(P, axis=0)); e = nrm(np.cross(T[0], (0, 0, 1.) if abs(T[0][2]) < .8 else (1., 0, 0))); seg = seg if s.q > .9 else max(4, round(seg * .7)); a = np.linspace(0, 2 * pi, seg + 1); Q = []; L = 0; f0 = g.random() * 6.283; w = g.normal(size=(3, 2)); U = []; rep = max(1, round(2 * pi * R[min(1, n - 1)] * uvk / SCALE[mat] * 1.3)) * SCALE[mat]
+        for i in range(n):
+            e = nrm(e - T[i] * (e @ T[i])); b = np.cross(T[i], e); L += np.linalg.norm(P[i] - P[i - 1]) if i else 0; y = P[i][1] - P[0][1]; rr = R[i] * (1 + yumru * (np.sin(a * 2 + L * 5 + w[0, 0]) + np.sin(a * 3 - L * 7 + w[0, 1])))
+            if kok: c = np.cos((a - f0) * kk / 2) ** 2; rr = rr + kok * R[i] * math.exp(-y / (R[0] * 1.1)) * (c ** 1.6 * 1.5 + .12)
+            rr[-1] = rr[0]; Q.append(P[i] + np.outer(np.cos(a) * rr, e) + np.outer(np.sin(a) * rr, b)); U.append(np.c_[a / (2 * pi) * rep, np.full(seg + 1, L * uvk)])
+        G = np.array(Q); du = np.roll(G[:, :-1], -1, 1) - np.roll(G[:, :-1], 1, 1); du = np.concatenate([du, du[:, :1]], 1); dv = np.gradient(G, axis=0); Nn = np.cross(du, dv); C = G - P[:, None]; Nn = np.where((Nn * C).sum(-1, keepdims=True) < 0, -Nn, Nn); Nn = nrm(Nn.reshape(-1, 3)); m = seg + 1; i = np.arange(seg * (n - 1)); q = (i // seg) * m + i % seg; F = np.concatenate([np.stack([q, q + 1, q + m + 1], 1), np.stack([q, q + m + 1, q + m], 1)]); s.add(G.reshape(-1, 3), Nn, np.concatenate(U), F, mat, tint=tint, **k)
     def loft(s, rings, seg=10, mat=K.CLOTH, tint=1., sq=2., cap=True, u0=0., uoff=0, arc=None, **k):
         """rings: [(x,y,z, rx, rz, boneA, boneB, w)] ; halka düzlemi yola dik (x ekseni sabit)"""
         R = [tuple(r) + (None,) * (8 - len(r)) for r in rings]; C = np.array([r[:3] for r in R], float); t = nrm(np.gradient(C, axis=0)); X = np.array([1., 0, 0]); seg = max(5, int(round(seg * s.q))); a0, a1 = arc or (0, 1)
@@ -300,7 +333,7 @@ class M:
             with s.at(0, 0, 0, 0, pi / 2): s.lathe([(r, 0), (r * .96, .02), (r * .3, .045), (0, .05)], 14, K.PLANK, tint, team=team); s.lathe([(r * 1.04, -.005), (r * 1.06, .015), (r * .97, .025)], 14, K.STEEL, .75); s.dome(r * .28, .05, 0, .04, 0, 8, 3, boss)
     def pebbles(s, n, R, seed=1, r=(.05, .13), mat=K.ROCK, tint=1., inner=0):
         g = np.random.default_rng(seed)
-        for i in range(n): a = g.random() * 6.28; d = inner + g.random() * (R - inner); q = g.uniform(*r); s.ball(q, math.sin(a) * d, q * .25, math.cos(a) * d, 7, 5, mat, tint, sy=.7, noise=.25, seed=i + seed * 31)
+        for i in range(n): a = g.random() * 6.28; d = inner + g.random() * (R - inner); q = g.uniform(*r); s.kaya(q * 1.12, math.sin(a) * d, q * .25, math.cos(a) * d, mat, tint, .72, 1., g.uniform(.75, 1.1), 11, i + seed * 31, pah=0, ry=g.random() * 6.28)
     def torch(s, x, y, z, ry=0): s.rod((x, y, z), (x + math.sin(ry) * .1, y + .22, z + math.cos(ry) * .1), .018, K.BEAM, .7, seg=5); s.ball(.05, x + math.sin(ry) * .1, y + .27, z + math.cos(ry) * .1, 6, 5, K.FLAT, (1.6, .9, .3), sy=1.5, fl=1)
     # --- çıktı
     def tekle(s):

@@ -229,16 +229,31 @@ def leaves(seed, n, cols, asp, cols2):
 @tex
 def LEAF():
     a, h = leaves(220, 2600, ['5f8a34', '77a13d', '4d7a30', '8bb04a'], .5, 'b5c860'); return paint(a, h, .3), h, .85, 2.6
+def yuzey(seed, n, tilt=1., jag=.05, hi=60):
+    """kırık taş yüzü: her hücre başka yöne yatan düz bir yüz -> (yükseklik, kenar uzaklığı, kimlik)"""
+    r = np.random.default_rng(seed); g = int(np.sqrt(n)); p = np.stack(np.meshgrid(np.arange(g), np.arange(g)), -1).reshape(-1, 2).astype(float); p = ((p + .5 + (r.random(p.shape) - .5) * .95) / g) % 1
+    wx, wy = noise(seed + 1, 2.2, 2, hi) - .5, noise(seed + 2, 2.2, 2, hi) - .5; q = np.stack([xx + wx * jag * 6 / g, yy + wy * jag * 6 / g], -1).reshape(-1, 2) % 1; d, i = cKDTree(p, boxsize=1).query(q, k=2); a, b = p[i[:, 0]], p[i[:, 1]]
+    D = (q - a + .5) % 1 - .5; ab = (b - a + .5) % 1 - .5; L = np.linalg.norm(ab, axis=1); e = L / 2 - (D * ab).sum(1) / L; t = r.normal(size=(len(p), 2)) * tilt; h = r.random(len(p))[i[:, 0]] * .5 + (D * t[i[:, 0]]).sum(1) * g
+    return h.reshape(N, N).astype(np.float32), (e * g).reshape(N, N).astype(np.float32), i[:, 0].reshape(N, N)
+def tas(seed, big=12, mid=90, lil=600):
+    """yontulmamış kaya: iri yüzler, küçük kırıklar, ince tane, tek tük derin çatlak -> (yükseklik, çatlak payı, iri yüz kimliği)"""
+    h1, e1, i1 = yuzey(seed, big, .55); h2, e2, i2 = yuzey(seed + 10, mid, .5); h3, e3, i3 = yuzey(seed + 20, lil, .5); f = noise(seed + 30, 1.1, 6, 256); w = noise(seed + 31, 2.2, 1, 12); cr = np.maximum((1 - ss(0, .022, e1)) * ss(.4, .6, w), (1 - ss(0, .03, e2)) * ss(.6, .72, 1 - w) * .6)
+    return h1 * .8 + h2 * (.2 + .3 * ss(.3, .55, w)) + h3 * .12 * ss(.35, .6, noise(seed + 32, 2.2, 1, 9)) + (f - .5) * .07 - cr * .22, cr, i1, f
 @tex
 def BARK():
-    d, e, i = vor(230, 90, 1, .35); g = noise(231, 1.3, 1, 256, 1, 5); e2 = warp(e, (g - .5) * .08, 0); b = ss(0, .02, e2); h = b * .7 + g * .4; a = ramp(g * .6 + rnd(i, 3) * .4, '54402f', '77604a', '937b61'); a = mix(a * .4, a, b); return paint(a, h, .6), h, .95, 3.6
+    # boyuna derin yarıklar, aralarında pul pul kabuk
+    w = (noise(230, 2.2, 1, 9) - .5) * .05; a1 = warp(noise(231, 1.2, 6, 60, 1, 6), w, 0); a2 = warp(noise(232, 1., 14, 120, 1, 5), w, 0); f = ss(.2, .4, a1) * (.55 + .45 * ss(.22, .42, a2)); pl = warp(noise(233, 1.5, 9, 90, 3, 1.2), w, 0); f = f * (.6 + .4 * ss(.2, .33, pl)); g = noise(234, .9, 8, 256, 1, 2.); h = f * .8 + g * .16
+    a = ramp(g * .5 + noise(235, 2.2, 1, 9) * .55, '5a4634', '7d6650', '96836a', 'a39680'); a = mix(rgb('2c2119'), a, f ** 1.2); a = mix(a, a * np.array([.86, 1., .74], np.float32), ss(.6, .8, noise(236, 2.4, 1, 10)) * .35); return paint(a, h, .5), h, .93, 4.
 @tex
 def ROCK():
-    d, e, i = vor(240, 26, 1); n = noise(241, 1.7); m = noise(242, 2.4, 1, 30); cr = np.abs(noise(243, 2.4, 2, 80) - .5); c = ss(0, .03, cr); h = n * .8 + m * .5 + rnd(i, 4) * .3 - (1 - c) * .25
-    a = ramp(n * .5 + m * .5, '7c786f', '9a968b', 'bab5a8'); a = mix(a * .55, a, c); return paint(a, h, .7), h, .92, 4.
+    h, cr, i, f = tas(240); m = noise(241, 2.3, 1, 14); a = ramp(np.clip(rnd(i, 4) * .4 + m * .5 + (f - .5) * .5 + .05, 0, 1), '6f6b64', '8d8980', 'a5a197', 'bab6aa'); a = mix(a, rgb('8f7f66'), ss(.58, .8, noise(244, 2.2, 1, 20)) * .35); a = mix(a, rgb('6d7358'), ss(.62, .8, noise(245, 1.8, 2, 60)) * .3); tb = noise(247, 1.7, 5, 60, 2.6, .5); a = a * (.9 + .2 * ss(.3, .7, tb))[..., None]; a = mix(a, a * .5, cr); return paint(a, h, .6), h + (tb - .5) * .16, .92, 5.
 @tex
 def ORE():
-    a, h, _, _ = ROCK(); v = noise(251, 2.0, 2, 70); g = ss(.56, .66, v) ; s = noise(252, 1., 4, 256); gold = ramp(s, 'a86f16', 'eab43c', 'fff0a0'); a = mix(a * .85, gold, g); return a, h + g * .3, .5, 3.
+    # koyu, kırık kaya; içinden dallanan altın damarlar (gölgelendirici 27. katmanda sarı yeri metal sayar)
+    h, cr, i, f = tas(250, 10, 80); m = noise(251, 2.3, 1, 14); a = ramp(np.clip(rnd(i, 5) * .4 + m * .5 + (f - .5) * .5 + .05, 0, 1), '4d453d', '675d51', '7f7466', '968a79'); a = mix(a, rgb('7a5634'), ss(.5, .75, noise(256, 2.2, 1, 20)) * .55); a = mix(a, a * .35, cr); a = paint(a, h, .8)
+    _, e1, _ = yuzey(260, 9, 1., .1, 9); _, e2, _ = yuzey(263, 36, 1., .09, 14); q = noise(253, 2.2, 1, 6); q2 = noise(254, 2.2, 1, 8); r = noise(252, 2., 5, 50) - .5; wd = -.02 + .13 * ss(.36, .7, q) + r * .03; k1 = 1 - ss(wd - .012, wd + .004, e1); w2 = -.02 + .07 * ss(.42, .66, q2) + r * .03; k2 = 1 - ss(w2 - .015, w2 + .004, e2)
+    d, _, i3 = vor(259, 260); R3 = rnd(i3, 9, .004, .022) * ss(.46, .6, q); sp = (1 - ss(R3 * .8, R3 + 1e-6, d + r * .008)) * (R3 > .003); g = np.clip(np.maximum(np.maximum(k1, k2), sp), 0, 1)
+    gold = ramp(noise(257, 1., 5, 200), 'b9780f', 'f0ae22', 'ffd95a'); h2 = h * (1 - g * .4) + g * (.22 + .3 * noise(258, 1.7, 8, 60)); return mix(a, paint(gold, h2, .5), g), h2, np.clip(.94 - .62 * g, 0, 1), 5.
 @tex
 def CHAIN():
     s = 32; H = np.zeros_like(xx)
@@ -301,11 +316,15 @@ def SLATE():
     a, h, r, s = SHINGLE(); g = a.mean(-1, keepdims=True); n = noise(381, 2.2, 1, 30)[..., None]
     return np.clip(g / .42 * mix(rgb('55677f'), rgb('7f93a8'), n[..., 0]), 0, 1), h, .7, 3.4
 @tex
-def CROP():
-    g = noise(390, .9, 3, 256, 1, 10); a = ramp(g, '9c7a2a', 'd0a640', 'f3d880'); return paint(a, g, .6), g, .95, 2.6
+def HUS():
+    # huş kabuğu: ak, enine siyah gözenekler, dipte ve budaklarda yarık
+    n = noise(560, 1.6, 2, 120, 5, 1); m = noise(561, 2.2, 1, 12); a = ramp(np.clip(m * .7 + n * .4 - .05, 0, 1), 'b9ae9e', 'dcd6ca', 'f3efe6', 'fbf9f4'); s1 = ss(.8, .84, noise(563, 1.5, 4, 80, 2.4, .5)); s2 = ss(.83, .87, noise(564, 1.7, 2, 40, 1.8, .6)); k = np.clip(s1 * .85 + s2, 0, 1)
+    a = mix(a, rgb('d8b896'), ss(.62, .8, noise(565, 1.9, 3, 60, 3, 1)) * .4); a = mix(a, rgb('2b2622'), k); h = .6 + n * .25 - k * .35; return a, h, .8, 2.4
 @tex
-def BANNERCLOTH():
-    w = .5 + .5 * np.sin(yy * N * 1.047); n = noise(395, 2.2, 1, 30); return mix(rgb('f4f1ea'), rgb('ddd8cc'), n) * (.94 + .06 * w)[..., None], w * .1 + n * .3, .9, .8
+def PALMIYE():
+    # hurma gövdesi: üst üste binen kesik yaprak dipleri
+    X = xx * 6; r = 8; Y = yy * r; R = np.floor(Y).astype(int); X = X + (R % 2) * .5; u = X % 1 - .5; v = Y % 1; id_ = (np.floor(X).astype(int) % 6) + R % r * 6; e = .62 - np.abs(u) * 1.15 - v * .3; k = ss(0, .07, e); f = noise(571, 1.2, 4, 256, 1, 4); h = k * (.35 + .55 * (1 - v)) + f * .2
+    a = ramp(np.clip(rnd(id_, 7) * .45 + f * .6, 0, 1), '6e5a44', '8f7a5e', 'ab9878') * (.62 + .5 * (1 - v))[..., None]; a = mix(rgb('33281d'), a, k); return paint(a, h, .5), h, .92, 4.
 
 G = {}
 def ter(f): G[f.__name__] = f; return f

@@ -51,13 +51,13 @@ def lumber(m, c):
     with m.at(1., 0, -.3): [m.rod((X, 0, Z), (-X, .55, Z), .025, K.BEAM, seg=4) for X in (-.16, .16) for Z in (-.3, .3)]; m.rod((0, .5, -.55), (0, .5, .55), .08, K.BARK, seg=8); m.box(.02, .14, .5, .03, .52, .05, K.STEEL, bev=0)
     [m.box(1.1, .04, .16, -.3, .02 + i * .045, 1.2, K.PLANK, 1.1, bev=0) for i in range(3)]
 def mine(m, c):
-    k = S(c); m.pebbles(14, 1.35, 5, (.09, .2), K.ROCK, 1., .7); [m.ball(.42 + .1 * i, -.75 + i * .5, .2, -.85 + .12 * (i % 2), 9, 7, K.ROCK, 1., sy=.95, noise=.3, seed=i + 3) for i in range(4)]
+    k = S(c); m.pebbles(14, 1.35, 5, (.09, .2), K.ROCK, 1., .7); [m.kaya(.46 + .1 * i, -.75 + i * .5, .2, -.85 + .12 * (i % 2), K.ROCK, 1., 1.05, 1., .95, 16, i + 3, .25, .05, ry=i * .8, rz=.1) for i in range(4)]
     for X in (-.42, .42): m.box(.15, 1.1, .15, X, 0, -.05, K.BEAM, k.tt); m.box(.13, .9, .13, X, 0, -.65, K.BEAM, k.tt)
     m.box(1.15, .16, .17, 0, 1.08, -.05, K.BEAM, k.tt); m.box(.78, 1.05, .05, 0, 0, -.35, K.FLAT, '1a1512', bev=0); k.roof(m, 1.2, .9, .4 if c != 'vik' else .6, 0, 1.22, -.4)
     for X in (-.16, .16): m.box(.045, .04, 1.4, X, .02, .6, K.STEEL, .7, bev=0)
     for i in range(5): m.box(.5, .03, .08, 0, .005, .05 + i * .28, K.BEAM, .7, bev=0)
-    with m.at(0, .08, .75): m.box(.44, .28, .5, 0, .06, 0, K.PLANK, .95, taper=-.05); [m.ball(.1, g[0], .36, g[1], 6, 5, K.ORE, 1.15, noise=.25, seed=i) for i, g in enumerate(((-.1, -.12), (.1, -.08), (0, .1), (.12, .14), (-.12, .13)))]; [m.rod((X - .02, .05, Z), (X + .02, .05, Z), .07, K.STEEL, .6, seg=8) for X in (-.22, .22) for Z in (-.15, .15)]
-    [m.ball(.12, .95 + .16 * i, .08, .7 + .2 * (i % 2), 6, 5, K.ORE, 1.1, noise=.25, seed=i + 9) for i in range(3)]; m.torch(-.5, .75, .06)
+    with m.at(0, .08, .75): m.box(.44, .28, .5, 0, .06, 0, K.PLANK, .95, taper=-.05); [m.kaya(.115, g[0], .36, g[1], K.ORE if i % 2 else K.GOLD, 1.15 if i % 2 else (1.15, 1., .7), .9, n=11, seed=i, pah=.1, ry=i) for i, g in enumerate(((-.1, -.12), (.1, -.08), (0, .1), (.12, .14), (-.12, .13)))]; [m.rod((X - .02, .05, Z), (X + .02, .05, Z), .07, K.STEEL, .6, seg=8) for X in (-.22, .22) for Z in (-.15, .15)]
+    [m.kaya(.14, .95 + .16 * i, .08, .7 + .2 * (i % 2), K.ORE, 1.1, .9, n=12, seed=i + 9, pah=.08, ry=i) for i in range(3)]; m.torch(-.5, .75, .06)
 def barracks(m, c):
     k = S(c); 
     if c == 'gok': k.hall(m, 2.4, 1.15, 1.5, .85, -.45, -.85, door=0); k.yurt(m, .62, 1.3, -1.05, blue=True)

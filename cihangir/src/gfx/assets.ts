@@ -59,7 +59,6 @@ export function loadPack(g: string): Promise<void> {
     for (const k in m) {
       const e = m[k], n = e.n; let o = e.o; const attrs: any = { aP: new T.BufferAttribute(new Int16Array(b, o, n * 4), 4), aN: new T.BufferAttribute(new Int8Array(b, o + n * 8, n * 4), 4, true), aU: new T.BufferAttribute(new Int16Array(b, o + n * 12, n * 2), 2), aC: new T.BufferAttribute(new Uint8Array(b, o + n * 16, n * 4), 4, true), aX: new T.BufferAttribute(new Uint8Array(b, o + n * 20, n * 4), 4) }; o += n * 24;
       const index = new T.BufferAttribute(e.w === 2 ? new Uint16Array(b, o, e.i) : new Uint32Array(b, o, e.i), 1); const geo = new T.InstancedBufferGeometry(); geo.setIndex(index); for (const a in attrs) geo.setAttribute(a, attrs[a]);
-      if (k === 'gold') { const c = attrs.aC.array as Uint8Array; for (let i = 0; i < c.length; i += 4) { c[i + 1] *= .8; c[i + 2] *= .3; } }
       out[k] = { name: g + ':' + k, geo, scale: e.s, min: e.b[0], max: e.b[1], rig: !!e.rig, thin: !!e.thin, card: !!e.card, size: e.size || 1, anchors: e.a || {}, clips: e.clips, index, attrs };
     }
     for (const k in out) if (TREE.test(k) && !out[k + '~']) { out[k + '~'] = coarse(out[k], .3); out[k + '~~'] = coarse(out[k], .46); }

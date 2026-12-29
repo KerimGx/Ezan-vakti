@@ -21,7 +21,7 @@ def jobs(g):
     from kit import M
     if g == 'common':
         for n in nature.ITEMS: yield n, nature.make(n), dict(ao=(.9, True) if not n.startswith(('c_', 'arrow')) else (.2, False))
-        for n in nature.TREES: yield n + '~', nature.make(n, q=.5), dict(ao=(.9, True))
+        for n in nature.TREES + nature.MINES: yield n + '~', nature.make(n, q=.5), dict(ao=(.9, True))
         for n in nature.THIN: yield n, nature.make(n), dict(thin=1)
         for n in ('sheep', 'deer'):
             for l, q in (('', 1.), ('~', .42)): yield n + l, units.model('com', n, q).bake(), dict(ao=(.35, False), rig=1)

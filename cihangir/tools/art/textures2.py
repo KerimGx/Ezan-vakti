@@ -19,38 +19,44 @@ class Card:
     def done(s, wrapx=False):
         A0 = np.asarray(s.al, np.float32) / 255; g1 = np.linspace(0, 1, B); ed = np.minimum(g1, 1 - g1) > .006; mk = (ed[:, None] if wrapx else ed[:, None] * ed[None, :]); s.al = Image.fromarray((A0 * mk * 255).astype(np.uint8)); a = np.asarray(s.al.resize((N, N), Image.BOX), np.float32) / 255; im = np.asarray(s.im, np.float32) / 255; A = np.asarray(s.al, np.float32) / 255; g = im * A[..., None]; g = g.reshape(N, Q, N, Q, 3).sum((1, 3)); w = A.reshape(N, Q, N, Q).sum((1, 3)); c = g / np.maximum(w, 1e-3)[..., None]; hole = w < Q * Q * .3; i = distance_transform_edt(hole, return_distances=False, return_indices=True); c = c[i[0], i[1]]; m = np.stack([gaussian_filter(c[..., k], 9) for k in range(3)], -1); d = np.clip(distance_transform_edt(hole) / 40, 0, 1)[..., None]; c = c * (1 - d) + m * d
         return np.clip(c, 0, 1), a
-def cluster(seed, n, L, asp, cols, R=.44, twig='5a4630', out=.7, dark=.5, k=1.):
-    c = Card(); g = np.random.default_rng(seed); pal = [rgb(q) for q in cols]
-    for i in range(9): a = i * .7 + g.random(); c.line((.5, .5), (.5 + math.cos(a) * R * .8, .5 + math.sin(a) * R * .8), .012, rgb(twig))
-    P = []
-    for i in range(n): r = R * g.random() ** .55; a = g.random() * 6.283; lob = 1 + .14 * math.sin(a * 5 + seed) + .08 * math.sin(a * 9 + 2); P.append((r * lob, a))
-    P.sort(reverse=True)
-    for i, (r, a) in enumerate(P):
-        z = i / n; l = g.uniform(*L); b = a + g.normal() * .9 * (1.3 - out); x, y = .5 + math.cos(a) * r - math.cos(b) * l * .5, .5 + math.sin(a) * r - math.sin(b) * l * .5; q = pal[g.integers(len(pal))] * (dark + (1.12 - dark) * z + g.normal() * .06) * (1 - .22 * (y - .5) * 2); c.leaf(x, y, b, l, l * asp, q)
+def cluster(seed, n, L, asp, cols, R=.44, twig='5a4630', out=.7, dark=.5, k=1., tw=26, lob=.1):
+    """yapraklı dal ucu: ortadan dağılan ince dallar üstünde iki yana dizili küçük yapraklar; içi sık, kenarı yaprak yaprak"""
+    c = Card(); g = np.random.default_rng(seed); pal = [rgb(q) for q in cols]; P = []; W = np.linspace(0, 6.283, 64, endpoint=False); w = 1 + sum(lob / (i + 1) * np.sin(W * (3 + 2 * i) + g.random() * 6.283) for i in range(3)); edge = lambda a: R * np.interp(a % 6.283, W, w, period=6.283); kf = g.normal(size=tw) * R * .3
+    for i in range(tw):                                                     # dallar: dıştakiler önce çizilir, ortadakiler üste gelir
+        a = i * 2.39996 + g.random() * .5; r0 = R * (.0 if i < tw * .6 else g.uniform(.2, .5)); a1 = a + g.normal() * .35; E = edge(a1) * (g.uniform(.8, 1.) if i < tw * .6 else g.uniform(.45, .8)); A = np.array((.5 + math.cos(a) * r0, .5 + math.sin(a) * r0)); Z = np.array((.5 + math.cos(a1) * E, .5 + math.sin(a1) * E)); i < tw * .6 and c.line(A, Z, .009, rgb(twig) * .8); m = n // tw
+        for j in range(m):
+            t = (j + .6) / m; q = A + (Z - A) * t + g.normal(size=2) * .008; d = math.atan2(*(Z - A)[::-1]); sg = 1 if j % 2 else -1; P.append((np.hypot(*(q - .5)) + kf[i], q, d + sg * g.uniform(.45, 1.15) * out * 1.3 if j < m - 1 else d, g.uniform(*L) * (1.1 - .25 * t)))
+    for i in range(n // 4): r = R * .75 * g.random() ** .5; a = g.random() * 6.283; P.append((r, np.array((.5 + math.cos(a) * r, .5 + math.sin(a) * r)), a + g.normal() * .9, g.uniform(*L)))
+    P.sort(key=lambda p: -p[0] + g.normal() * R * .22)
+    for i, (r, p, b, l) in enumerate(P):
+        z = i / len(P); q = pal[g.integers(len(pal))] * (dark + (1.14 - dark) * z + g.normal() * .06) * (1 - .16 * (p[1] - .5) * 2); c.leaf(p[0] - math.cos(b) * l * .2, p[1] - math.sin(b) * l * .2, b, l, l * asp, q)
     return c.done()
 @tex
-def LEAFC(): a, al = cluster(700, 150, (.13, .2), .27, ['66803a', '788f45', '566f33', '8c9c50', '6f883e'], R=.42, dark=.42); return a, al * 0, al, .1
+def LEAFC(): a, al = cluster(700, 620, (.062, .092), .34, ['5c7836', '6d8a3e', '4c6930', '7f984a', '648038'], R=.43, dark=.3); return a, al * 0, al, .1
 @tex
-def BIRCHC(): a, al = cluster(705, 230, (.085, .135), .34, ['84974a', '97a856', '6e833e', 'aab465'], R=.43, out=.35, dark=.42); return a, al * 0, al, .1
+def BIRCHC(): a, al = cluster(705, 800, (.046, .07), .36, ['7c9447', '8fa552', '668039', 'a2b05e'], R=.43, dark=.32, tw=30, lob=.13); return a, al * 0, al, .1
 @tex
 def PINEC():
-    c = Card(); g = np.random.default_rng(710); C = [(.5, .5)] + [(.5 + math.cos(a) * r, .5 + math.sin(a) * r) for i in range(11) for a, r in ((i * 2.399, .13 + .025 * i),)]; C.sort(key=lambda p: -math.hypot(p[0] - .5, p[1] - .5)); [c.line((.5, .5), p, .014, rgb('6a5038')) for p in C]
-    for j, (x, y) in enumerate(C):
-        for i in range(74): a = g.random() * 6.283; L = g.uniform(.09, .17); z = i / 74 * .5 + j / len(C) * .4; q = mix(rgb('34482a'), rgb('8d9c58'), np.float32(np.clip(z + g.normal() * .12, 0, 1)).reshape(1, 1))[0, 0]; s = g.random() * .02; c.line((x + math.cos(a) * s, y + math.sin(a) * s), (x + math.cos(a) * L, y + math.sin(a) * L), .011, q)
+    # iğne yapraklı dal uçları: sürgün boyunca öne yatık iğneler, ortası sık
+    c = Card(); g = np.random.default_rng(710); C = sorted([(.42 * ((i + .5) / 46) ** .55 * g.uniform(.86, 1.06), i * 2.39996) for i in range(46)], reverse=True); [c.line((.5, .5), (.5 + math.cos(a) * r, .5 + math.sin(a) * r), .011, rgb('5a4432')) for r, a in C[:20]]
+    for j, (r, a) in enumerate(C):
+        z0 = np.clip(j / len(C) + g.normal() * .3, 0, 1.1); x, y = .5 + math.cos(a) * r, .5 + math.sin(a) * r; d = a + g.normal() * .3; sL = .13
+        for i in range(84):
+            t = i / 84; s_ = (t - .75) * sL; px, py = x + math.cos(d) * s_, y + math.sin(d) * s_; b = d + g.choice((-1, 1)) * g.uniform(.15, 1.15) * (1.1 - .35 * t); L = g.uniform(.045, .075); q = mix(rgb('2c4026'), rgb('86984f'), np.float32(np.clip(z0 * .6 + t * .34 + g.normal() * .1 - .06, 0, 1)).reshape(1, 1))[0, 0]; ex, ey = px + math.cos(b) * L, py + math.sin(b) * L; m = np.hypot(ex - .5, ey - .5); m < .492 and c.line((px, py), (ex, ey), .0075, q)
     a, al = c.done(); return a, al * 0, al, .1
 @tex
 def FIRC():
-    # ladin dalı: kök üstte (v=0), uç altta
-    c = Card(); g = np.random.default_rng(715); 
+    # ladin dalı: kök üstte (v=0), uç altta; ana dal boyunca karşılıklı yan dallar, onların üstünde sık kısa iğneler
+    c = Card(); g = np.random.default_rng(715)
     for lay in (0, 1):
-        for i in range(13):
-            v = .02 + (i + .5 * lay) / 13 * .86; W = .42 * (1 - v ** 1.5) * (.45 + .55 * min(1, v * 5)) + .04
+        for i in range(17):
+            v = .015 + (i + .5 * lay) / 17 * .9; W = .45 * (1 - v ** 1.35) * (.5 + .5 * min(1, v * 6)) + .03
             for sg in (-1, 1):
-                ex, ey = .5 + sg * W * g.uniform(.8, 1.08), v + W * .62 + g.normal() * .015; c.line((.5, v), (ex, ey), .011, rgb('54483a')); m = int(20 * W / .42) + 4
+                ex, ey = .5 + sg * W * g.uniform(.84, 1.06), min(.985, v + W * .55 + g.normal() * .012); c.line((.5, v), (ex, ey), .008, rgb('4c4034')); m = int(30 * W / .42) + 5
                 for k in range(m):
                     t = (k + g.random()) / m; px, py = .5 + (ex - .5) * t, v + (ey - v) * t; base = math.atan2(ey - v, ex - .5)
-                    for s2 in (-1, 1): a = base + s2 * g.uniform(.35, .8); L = g.uniform(.04, .062) * (1.12 - .45 * t); q = rgb('34492f') * (.6 + .4 * lay) + rgb('8a9c68') * (.1 + .55 * t * (.4 + .6 * lay)) * g.uniform(.6, 1.2); c.line((px, py), (px + math.cos(a) * L, py + math.sin(a) * L), .0105, q)
-    c.line((.5, 0), (.5, .93), .012, rgb('5a4630')); a, al = c.done(); return a, al * 0, al, .1
+                    for s2 in (-1, 1): a = base + s2 * g.uniform(.4, .95); L = g.uniform(.026, .042) * (1.15 - .4 * t); q = rgb('2f4630') * (.62 + .38 * lay) + rgb('86996a') * (.06 + .6 * t ** 1.4 * (.35 + .65 * lay)) * g.uniform(.6, 1.2); c.line((px, py), (px + math.cos(a) * L, min(.993, py + math.sin(a) * L)), .0072, q)
+    c.line((.5, 0), (.5, .95), .01, rgb('54412e')); a, al = c.done(); return a, al * 0, al, .1
 @tex
 def PALMC():
     c = Card(); g = np.random.default_rng(720)
@@ -61,14 +67,16 @@ def PALMC():
     c.line((.5, 0), (.5, .97), .02, rgb('a39a62')); a, al = c.done(); return a, al * 0, al, .1
 @tex
 def BLOSSOMC():
-    c = Card(); g = np.random.default_rng(725); [c.line((.5, .5), (.5 + math.cos(a) * .4, .5 + math.sin(a) * .4), .012, rgb('4a3630')) for a in np.arange(9) * .7]; P = sorted([(.45 * g.random() ** .55, g.random() * 6.283) for _ in range(330)], reverse=True); pal = [rgb(q) for q in ('f7d5de', 'f2b9ca', 'fbe9ec', 'eaa0b8', 'ffffff')]
+    # çiçekli dal ucu: küçük beş taç yapraklı çiçekler, aralarında birkaç taze yaprak
+    c = Card(); g = np.random.default_rng(725); [c.line((.5, .5), (.5 + math.cos(a) * .4, .5 + math.sin(a) * .4), .009, rgb('4a3630')) for a in np.arange(13) * .483]; ed = lambda a: 1 + .1 * math.sin(a * 5) + .06 * math.sin(a * 9 + 2); P = sorted([(.445 * g.random() ** .5, g.random() * 6.283) for _ in range(1250)], key=lambda p: -p[0] + g.normal() * .08); pal = [rgb(q) for q in ('f7d5de', 'f2b9ca', 'fbe9ec', 'eaa0b8', 'fff6f8', 'f6cbd8')]
     for i, (r, a) in enumerate(P):
-        z = i / 330; r *= 1 + .12 * math.sin(a * 5); x, y = .5 + math.cos(a) * r, .5 + math.sin(a) * r; R = g.uniform(.024, .036); t = g.random() * 6.283; q = pal[g.integers(5)] * (.68 + .36 * z)
-        for k in range(5): c.leaf(x, y, t + k * 1.2566, R, R * .42, q, rib=0)
-        c.poly([(x + math.cos(u) * R * .2, y + math.sin(u) * R * .2) for u in np.linspace(0, 5.5, 7)], rgb('d8506a') * (.7 + .3 * z))
+        z = i / len(P); r *= ed(a) * .93; x, y = .5 + math.cos(a) * r, .5 + math.sin(a) * r; R = g.uniform(.015, .023); t = g.random() * 6.283; q = pal[g.integers(6)] * (.62 + .42 * z ** .8)
+        if i % 41 == 0: c.leaf(x, y, a + g.normal(), .05, .014, rgb('8a9a52') * (.7 + .3 * z)); continue
+        for k in range(5): c.leaf(x, y, t + k * 1.2566, R, R * .46, q, rib=0)
+        c.poly([(x + math.cos(u) * R * .22, y + math.sin(u) * R * .22) for u in np.linspace(0, 5.2, 6)], rgb('d2587a') * (.7 + .3 * z))
     a, al = c.done(); return a, al * 0, al, .1
 @tex
-def BAMBOOC(): a, al = cluster(730, 210, (.13, .23), .11, ['7ea43a', '94b84a', '688f34', 'a9c65c'], R=.4, out=.8, twig='8a9a48'); return a, al * 0, al, .1
+def BAMBOOC(): a, al = cluster(730, 460, (.085, .135), .12, ['7ea43a', '94b84a', '688f34', 'a9c65c'], R=.4, out=.8, twig='8a9a48', dark=.45, tw=24, lob=.16); return a, al * 0, al, .1
 @tex
 def WHEATC():
     # sıra hâlinde başaklar; x yönünde döşenir
