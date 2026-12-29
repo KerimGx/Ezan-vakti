@@ -360,29 +360,17 @@ export const A = (F.A = {
     n.a.anim.speed = 0;
     n.a.anim.play('wave');
     await wait(0.5);
-    F.leave = async () => {
-      if (n.home) {
-        [n.x, n.z, n.ry] = n.home;
+    // sahne bitince (F.run) konuk gider, yerli kişi yerine döner
+    F.leave = () => {
+      F.leave = null;
+      for (const q of F.npcs.filter(q => q.tmp || q.home)) {
+        if (q.home) {
+          const [hx, hz, hr] = q.home;
+          q.home = null;
+          walkTo(q, hx, hz, hr);
+        } else walkTo(q, q.x + (q.x - F.p.x) * 5, q.z + (q.z - F.p.z) * 5, 0, true);
       }
     };
-    if (!F._w) {
-      F._w = 1;
-      const run = F.run.bind(F);
-      F.run = async f => {
-        await run(f);
-        if (F.leave) {
-          F.leave = null;
-          const m = F.npcs.filter(q => q.tmp || q.home);
-          for (const q of m) {
-            if (q.home) {
-              const [hx, hz, hr] = q.home;
-              q.home = null;
-              walkTo(q, hx, hz, hr);
-            } else walkTo(q, q.x + (q.x - F.p.x) * 5, q.z + (q.z - F.p.z) * 5, 0, true);
-          }
-        }
-      };
-    }
   },
   async starter() {
     const X = [

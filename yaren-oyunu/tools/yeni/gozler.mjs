@@ -73,7 +73,7 @@ dipfener | derin ofkeli #ff6a7f b=.85
 yunucan | yunus neseli #2f5fb0
 yunusay | yunus asil #5a4ab8 b=.7
 balinay | boncuk sakin #2a4a70 b=.4
-umbalina | yunus uykulu #2f6f7f b=.5
+umbalina | yunus uykulu #2f8f9f b=.82 sc=#eaf4fa
 incikef | balik tatli #7a8ab0 sc=#f4f7ff
 incisultan | balik asil #b03fa0 sc=#fff0fa kir=4
 kilcik | balik kararli #e0762a
@@ -292,7 +292,7 @@ zeybeyi | mantis sert #ffd870
 yelkenik | pay neseli #16304a
 firlanat | balik saskin #ff8a3d
 orkay | yunus yaramaz #2a5a80
-orkahan | kopekbaligi ofkeli #2a86a8 kas=.6
+orkahan | kopekbaligi ofkeli #5fd0f0 kas=.6 b=1.05
 burgubal | yunus sakin #3a5fb0
 dolunaz | balik uykulu #8a7ad8 sc=#fffbe0
 sisecik | balik saskin #2f7fb8

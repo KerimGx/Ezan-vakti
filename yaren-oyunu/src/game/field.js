@@ -382,6 +382,7 @@ export const F = {
     const px = this.p.x + Math.sin(this.ry) * 0.5,
       pz = this.p.z + Math.cos(this.ry) * 0.5;
     for (const n of this.npcs) {
+      if (n.tmp) continue; // sahneden giden konuk
       // yan yana duran iki kişiden görevin kişisi öne geçer
       const y = this.yon,
         d = hyp(n.x - px, n.z - pz) - (y?.tip === 'yer' && hyp(y.x - n.x, y.z - n.z) < 1.2 ? 0.9 : 0);
@@ -540,6 +541,7 @@ export const F = {
     this.busy--;
     if (!this.busy) {
       this.toparla?.();
+      this.leave?.();
       this.hud.visible(true);
       this.refresh();
     }
@@ -821,6 +823,8 @@ export const F = {
       if (o.a) {
         o.a.ayrinti(o.a.position.distanceTo(G.cam.position));
         o.a.update(dt);
+        // efsane, yaklaşana yüzünü döner
+        if (o.d.look === 'leg' && hyp(o.x - p.x, o.z - p.z) < 9) o.a.rotation.y = dampA(o.a.rotation.y, Math.atan2(p.x - o.x, p.z - o.z), 3, dt);
       }
       if (o.bead) {
         o.mesh.rotation.y += dt * 2;

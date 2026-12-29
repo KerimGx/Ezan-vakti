@@ -138,7 +138,7 @@ export const REIS = {
     evre: [{ h: 0.5, yaz: 'Çanlar hep bir ağızdan çaldı!', self: { hiz: 1 } }],
   },
   halit: {
-    can: 1.1,
+    can: 1,
     guc: 0.74,
     n: 'Taş Kapı',
     ipucu: 'Kapı kapalıyken vuruşlar işlemez: güçlen, iyileş, ışık topla. <b>Kapı açılınca</b> bütün gücünle vur!',

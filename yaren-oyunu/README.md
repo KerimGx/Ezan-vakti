@@ -3,7 +3,7 @@
 > Oyunun ilk adı "Yaren"di. Kodda, paket adında (`com.yaren.oyun`), kayıt anahtarlarında ve ağ adlarında `yaren` bilerek duruyor: değişirse eski kayıtlar ve üstüne kurma bozulur.
 
 Anadolu masallarından ilham alan, tamamen özgün, Türkçe bir ottomon (yaratık) dostluğu macerası. Tek başına çevrimdışı oynanır; istenirse bir arkadaşla çevrim içi oynanır.
-On beş diyar (dördü İkinci Kitap'la açılır), aralarında uzun yollar, 323 ottomon, girilebilen 64 iç mekân (13 büyük cami dâhil), sisin uğramadığı Mekke ve Kâbe, baştan sona umre, beş vakit namaz, her şehirde yöresel evler ve oyunlar.
+On beş diyar (dördü İkinci Kitap'la açılır), aralarında uzun yollar, 345 ottomon, girilebilen 64 iç mekân (13 büyük cami dâhil), sisin uğramadığı Mekke ve Kâbe, baştan sona umre, beş vakit namaz, her şehirde yöresel evler ve oyunlar.
 
 2.0 ile gelenler: iki kitaplık hikâye, on üç gönül görevi, Vefa Postası, on dört fenerin kendine özgü sınavı, reis savaşları, ottomon sırtında yolculuk, kayık, hüner engelleri, toplama ve ocak, ilan tahtası, izler (başarımlar), hava durumu, iki kişilik etkinlikler ve yol gösteren görev izi.
 
