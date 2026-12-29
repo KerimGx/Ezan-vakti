@@ -460,3 +460,4 @@ h1,h2,h3,.disp{font-family:Lemonada,serif;font-weight:700;margin:0;line-height:1
 .ozs button.off{opacity:.45}
 .shop .sh .seg.ks{margin:0;min-width:15rem}
 .p-kayit .sheet{flex:1;margin-right:4.4rem}.hvk{padding:.45rem 0;border-top:1px solid #0002}.hvk b{color:var(--gold2)}.hvk p{margin:.1rem 0;font-size:1.05rem;line-height:1.25}.hvk small{display:block;color:var(--ink2);font-size:.82rem;word-break:break-all}
+.elf{display:flex;gap:.3rem;margin:0 .2rem .6rem}.elf button{pointer-events:auto;flex:1;height:2.5rem;border-radius:.9rem;background:#3a2b5c;display:flex;align-items:center;justify-content:center;font-size:1.25rem}.elf button.on{background:#ffe9c0;box-shadow:0 0 0 .16rem #f0c45a}.elb{display:flex;justify-content:center;margin:.3rem 0 .1rem}.elb .el{width:4.4rem;height:4.4rem;padding:.8rem}.elb~.tags{flex-wrap:wrap;margin:.15rem 0 .55rem}

@@ -9,6 +9,8 @@ On beş diyar (dördü İkinci Kitap'la açılır), aralarında uzun yollar, 345
 
 2.2 ile gelenler: savaşta fiziksel ve yetenek hasarı, altı özellik, 48 yeni hareket ve her ottomonu ötekinden ayıran gelişim (aşağıda).
 
+3.1 ile gelenler: Hayalet elementi ve 22 hayalet ottomon (çoğu yalnızca geceleri çıkar, bakılınca saklanır), "Sahipsizler Sofrası" görevi, iki gece efsanesi, türe göre değişen gözler, yeniden düzenlenen elementler ve defterde element sayfaları.
+
 ## Savaş ve gelişim
 
 Kurallar `src/data/ozellik.js` (özellikler, huylar, marifetler, yaradılış), `src/data/moves.js` (hareketler) ve `src/game/rules.js` içindedir; çok kişilik motor (`meydan.js`) aynı işlevleri kullanır.
@@ -28,7 +30,7 @@ Kurallar `src/data/ozellik.js` (özellikler, huylar, marifetler, yaradılış), 
 ```bash
 npm install
 # 3B modeller: her model bir kez pişirilir (.cache/yeni), sonra hepsi paketlenir. BPY: içinde bpy ve pillow kurulu python (pip install bpy pillow)
-BPY=... node tools/yeni/pisir.mjs $(node tools/yeni/adlar.mjs)   # 430 model, uzun sürer
+BPY=... node tools/yeni/pisir.mjs $(node tools/yeni/adlar.mjs)   # 452 model, uzun sürer
 node tools/yeni/paket.mjs assets/models.bin                      # → assets/models.bin
 BPY=... node tools/yeni/yuzey.mjs                                # taş, ahşap, kiremit... yüzey dokuları → assets/doku/
 node tools/build-portraits.mjs   # ottomon portreleri   → assets/portreler.webp

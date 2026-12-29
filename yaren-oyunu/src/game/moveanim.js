@@ -12,7 +12,7 @@ export const LOOK = {
   simsek: { k: 'bolt', k2: 'star', c: ['#fff59a', '#ffd52e', '#ffffff'], g: 0, hit: 'simsek', col: '#ffd52e', core: '#fffde0' },
   buz: { k: 'flake', k2: 'dot', c: ['#e8faff', '#a8e2ff', '#ffffff'], g: 1.2, hit: 'buz', col: '#9fdcff', core: '#ffffff' },
   golge: { k: 'smoke', k2: 'glow', c: ['#8a5cff', '#5a34c0', '#c98cff'], c1: '#2a1460', g: -0.6, hit: 'golge', col: '#9a62ff', core: '#f0d8ff' },
-  hayalet: { k: 'smoke', k2: 'dot', c: ['#cfe0ff', '#8fa8ff', '#e8f4ff'], c1: '#4a5ab8', g: -0.9, hit: 'golge', col: '#9fb8ff', core: '#ffffff' },
+  hayalet: { k: 'smoke', k2: 'dot', c: ['#3f6cff', '#2a48c8', '#58b8e8'], c1: '#0e1650', g: -0.9, hit: 'golge', col: '#5a86ff', core: '#bcd8ff' },
   isik: { k: 'star', k2: 'glow', c: ['#fff6c8', '#ffe08a', '#ffc6dc'], g: -0.3, hit: 'isik', col: '#ffe6a0', core: '#ffffff' },
 };
 export function burst(F, p, el, big = 1) {

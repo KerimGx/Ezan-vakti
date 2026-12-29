@@ -379,7 +379,8 @@ const PAGES = {
   },
   defter(pg) {
     let cur = null,
-      fil = 'hepsi';
+      fil = 'hepsi',
+      el = null;
     const all = Object.values(SPECIES),
       L = col('1'),
       R = sheet('0 0 21rem'),
@@ -392,6 +393,7 @@ const PAGES = {
       ['eksik', 'Eksikler', s => !S.got[s.id]],
       ['kara', 'Karada', s => !suda(s.id)],
       ['su', 'Suda', s => suda(s.id)],
+      ['gece', 'Gece', s => nerede(s.id).some(q => /^gece/.test(q[1]))],
       ['efsane', 'Efsane', s => s.leg],
     ];
     const cells = new Map(),
@@ -418,8 +420,26 @@ const PAGES = {
       };
     const gr = h('div', 'grid'),
       fr = h('div', 'seg fil'),
+      er = h('div', 'elf'),
       doldur = () => {
-        gr.replaceChildren(...all.filter(FL.find(f => f[0] === fil)[2]).map(cell));
+        gr.replaceChildren(
+          ...all
+            .filter(FL.find(f => f[0] === fil)[2])
+            .filter(s => !el || s.el.includes(el))
+            .map(cell),
+        );
+        er.replaceChildren(
+          ...Object.keys(ELEM).map(e => {
+            const b = tap(h('button', 'touch' + (e === el ? ' on' : ''), elIcon(e)), () => {
+              el = e === el ? null : e;
+              cur = null;
+              doldur();
+              draw();
+            });
+            b.setAttribute('aria-label', ELEM[e].n);
+            return b;
+          }),
+        );
         if (!gr.children.length) gr.append(h('div', 'hint', 'Burada henüz kimse yok.'));
         fr.replaceChildren(
           ...FL.map(([k, n]) =>
@@ -432,10 +452,29 @@ const PAGES = {
       };
     const draw = () => {
       for (const [s, e] of cells) e.classList.toggle('sel', s === cur);
+      if (!cur && el) {
+        const B = all.filter(s => s.el.includes(el)),
+          ic = q => q.map(e => elTag(e));
+        R.replaceChildren(
+          h('div', 'elb', elIcon(el)),
+          h('h2', 'c', ELEM[el].n),
+          h('p', 'c', ELEM[el].t),
+          h('div', 'ln', 'Güçlü olduğu:'),
+          h('div', 'tags', ic(strongOf(el))),
+          h('div', 'ln', 'Zorlandığı:'),
+          h('div', 'tags', ic(Object.keys(ELEM).filter(e => strongOf(e).includes(el)))),
+          h('div', 'ln', 'Az işlediği:'),
+          h('div', 'tags', ic(weakOf(el))),
+          h('div', 'dx', h('b', '', B.filter(s => S.got[s.id]).length), ` / ${B.length} bağ kuruldu`),
+        );
+        R.scrollTop = 0;
+        return;
+      }
       if (!cur) {
         R.replaceChildren(
           h('h2', '', 'Ottomon Defteri'),
           h('p', '', 'Tanıştığın her ottomon bu sayfalara geçer. Toprakta yaşayanlar otların arasında, suda yaşayanlar göllerde ve denizde bulunur.'),
+          h('p', '', 'Yukarıdaki element simgelerine dokunursan o elementin ottomonlarını ve güçlü yanlarını görürsün.'),
           h('div', 'dx', h('b', '', gotN()), ' bağ kuruldu'),
           h('div', 'dx', h('b', '', Object.keys(S.seen).length), ' görüldü'),
           h('div', 'dx', h('b', '', all.length), ' toplam'),
@@ -502,7 +541,7 @@ const PAGES = {
       );
       R.scrollTop = 0;
     };
-    L.append(h('div', 'ph', h('h2', '', 'Ottomon Defteri'), h('span', '', `${gotN()} / ${all.length}`)), fr, gr);
+    L.append(h('div', 'ph', h('h2', '', 'Ottomon Defteri'), h('span', '', `${gotN()} / ${all.length}`)), fr, er, gr);
     doldur();
     pg.append(L, R);
     draw();

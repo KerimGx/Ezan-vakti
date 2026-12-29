@@ -1,15 +1,15 @@
 // Elementler: renkler, üstünlükler, durum etkileri
 export const ELEM = {
-  koz: { n: 'Köz', c: '#f2643d', d: '#a8321c', l: '#ffd0a8' },
-  su: { n: 'Su', c: '#3a93e0', d: '#1d5aa0', l: '#bfe6ff' },
-  yaprak: { n: 'Yaprak', c: '#56b04a', d: '#2f7434', l: '#d6f2b8' },
-  tas: { n: 'Toprak', c: '#b08a62', d: '#73543a', l: '#ecd9c0' },
-  yel: { n: 'Yel', c: '#38b8b0', d: '#1c7a7a', l: '#c9f5ee' },
-  simsek: { n: 'Şimşek', c: '#f0b41f', d: '#a06f08', l: '#fff0ae' },
-  buz: { n: 'Buz', c: '#62b9ea', d: '#3379b0', l: '#e2f6ff' },
-  golge: { n: 'Gölge', c: '#7a55c7', d: '#472c85', l: '#dccbff' },
-  isik: { n: 'Işık', c: '#f59fbb', d: '#b75d80', l: '#ffe9f0' },
-  hayalet: { n: 'Hayalet', c: '#7f8fd8', d: '#3f4a8f', l: '#e2e8ff' },
+  koz: { n: 'Köz', c: '#f2643d', d: '#a8321c', l: '#ffd0a8', t: 'Ocak, mangal, yanardağ. Sıcakkanlı, sabırsız, sofraya ilk oturan.' },
+  su: { n: 'Su', c: '#3a93e0', d: '#1d5aa0', l: '#bfe6ff', t: 'Deniz, göl, çeşme. Yüzenler, dalanlar ve yağmuru sevenler.' },
+  yaprak: { n: 'Yaprak', c: '#56b04a', d: '#2f7434', l: '#d6f2b8', t: 'Bağ, bahçe, orman. Çiçekler, meyveler ve ağaç dostları.' },
+  tas: { n: 'Toprak', c: '#b08a62', d: '#73543a', l: '#ecd9c0', t: 'Kaya, çömlek, bozkır. Ayağı yere basan, dayanıklı dostlar.' },
+  yel: { n: 'Yel', c: '#38b8b0', d: '#1c7a7a', l: '#c9f5ee', t: 'Kanat, bulut, ezgi. Uçanlar, esenler ve sesiyle rüzgâr çıkaranlar.' },
+  simsek: { n: 'Şimşek', c: '#f0b41f', d: '#a06f08', l: '#fff0ae', t: 'Yıldırım ve kıvılcım. Az bulunur, çok hızlıdır.' },
+  buz: { n: 'Buz', c: '#62b9ea', d: '#3379b0', l: '#e2f6ff', t: 'Kar, buzul, dondurma. Soğuk elli, sıcak yürekli.' },
+  golge: { n: 'Gölge', c: '#7a55c7', d: '#472c85', l: '#dccbff', t: 'Geceyi seven, sessiz yürüyen canlılar. Hayalet değildirler, yalnızca utangaçtırlar.' },
+  isik: { n: 'Işık', c: '#f59fbb', d: '#b75d80', l: '#ffe9f0', t: 'Kandil, yıldız, nazar. Sisi dağıtan, yol gösteren dostlar.' },
+  hayalet: { n: 'Hayalet', c: '#7f8fd8', d: '#3f4a8f', l: '#e2e8ff', t: 'Unutulmuş eşyaların, yarım kalmış masalların ottomonları. Çoğu hava kararınca çıkar.' },
 };
 const STRONG = {
   koz: ['yaprak', 'buz', 'hayalet'],
