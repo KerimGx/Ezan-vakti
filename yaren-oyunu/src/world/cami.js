@@ -1,5 +1,5 @@
 // Büyük camiler: klasik kubbeli, Selçuklu külahlı ve ahşap üsluplar; şadırvan, avlu, mahya (tümü özgün, kodla üretilir)
-import { Geo, rng, col, mixc, lerp, ss } from './kit.js';
+import { Geo, rng, col, mixc, lerp, ss, renkYuzey } from './kit.js';
 import { memo } from './props.js';
 const S = Math.sin,
   C = Math.cos,
@@ -161,7 +161,9 @@ export const revak = (g, n, b, hu, hT, th, c, c1, c2, o = {}) => {
     w = b - kal,
     hK = hu + (w / 2) * Math.sqrt(1.6),
     E = kemerEgri(w, hK, 6),
-    X0 = (-n * b) / 2;
+    X0 = (-n * b) / 2,
+    eski = g.renk;
+  g.renk = new Map([...(eski || []), ...renkYuzey({ mermer: [c1, c2] })]); // kemer taşları hangi renkte olursa olsun taştır
   for (let i = 0; i < n; i++) {
     const X = X0 + (i + 0.5) * b;
     for (const s of [1, -1]) {
@@ -230,6 +232,7 @@ export const revak = (g, n, b, hu, hT, th, c, c1, c2, o = {}) => {
       );
     }
   }
+  g.renk = eski;
 };
 /** mermer sütun: kaide, gövde, mukarnas başlık */
 export const sutun = (g, x, z, h, r = 0.2, c = '#efe8dc', c2 = '#d9cdb8') => {

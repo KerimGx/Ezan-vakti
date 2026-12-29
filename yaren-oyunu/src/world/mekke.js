@@ -1,5 +1,5 @@
 // Mekke: Kâbe, Harem avlusu, revaklar, Safa ile Merve arası, çarşı ve Hicaz evleri (tümü özgün, kodla üretilir). Bu şehre sis uğramaz.
-import { Geo, rng, mixc, lerp, ss, noise, fbm } from './kit.js';
+import { Geo, rng, mixc, lerp, ss, noise, fbm, renkYuzey } from './kit.js';
 import * as P from './props.js';
 import * as X from './props2.js';
 import { kubbe, alem, revak, sutun, minare, sivri, gece, doseme, sadirvan } from './cami.js';
@@ -388,6 +388,7 @@ const mataf = () =>
       y = 0.025,
       p = (a, r) => [S(a) * r, y, C(a) * r],
       R = [5, 7.2, 9.4, 11.6, 13.8, 16, 18.2, 20.4, 22.4];
+    g.mal = 'mermer';
     for (let j = 0; j < R.length - 1; j++)
       for (let i = 0; i < N; i++) {
         const a0 = (i / N) * 2 * PI,
@@ -434,7 +435,8 @@ const mataf = () =>
 const TAS = '#f3e9d6',
   TAS2 = '#dccfb6',
   KEM = '#c98a6a',
-  KUR = '#93a4ae';
+  KUR = '#93a4ae',
+  HAREM = renkYuzey({ mermer: [KEM, '#fbf4e6'], tas: [TAS, TAS2] }); // Harem'in yapıları kesme taş
 /** revak gözü dizisi, damı ve kubbeleri: n göz, iç hat z=0, derinlik d */
 const revakSira = (n, b, d) =>
   memo(['revsira', n, b, d].join(), () => {
@@ -442,6 +444,7 @@ const revakSira = (n, b, d) =>
       hu = 3.0,
       hT = 5.3,
       L = n * b;
+    g.renk = HAREM;
     revak(g, n, b, hu, hT, 0.5, TAS, KEM, '#fbf4e6', { kal: 0.55 });
     for (let i = 0; i <= n; i++) sutun(g, -L / 2 + i * b, 0, hu + 0.02, 0.24, '#efe8dc', TAS2);
     g.box(0, hT, d / 2, L, 0.36, d + 0.5, TAS2, { bottom: 1 });
@@ -471,6 +474,7 @@ const duvar = L =>
   memo('hduvar' + L.toFixed(2), () => {
     const g = G(),
       H = 7.4;
+    g.renk = HAREM;
     g.box(0, -0.6, 0, L, 0.9, 1.3, TAS2);
     g.box(0, 0.3, 0, L, H - 0.3, 1, TAS);
     g.box(0, 3.55, 0, L, 0.16, 1.12, TAS2);
@@ -511,6 +515,7 @@ const kapiG = (W = 7, H = 9.6) =>
   memo('hkapi' + W, () => {
     const g = G(),
       n = 9;
+    g.renk = HAREM;
     for (const s of [-1, 1]) {
       g.box(s * (W / 2 + 1.1), -0.5, 0, 2.2, H + 0.5, 2.2, TAS);
       g.box(s * (W / 2 + 1.1), H, 0, 2.5, 0.3, 2.5, TAS2);
