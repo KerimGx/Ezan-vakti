@@ -890,45 +890,35 @@ export const hurma = (v = 0) =>
       H = 4.4 + v * 0.7,
       e = (r() - 0.5) * 0.8;
     const pt = t => [e * t * t, H * t, 0.3 * S(t * 2) * (v % 2 ? 1 : -1)];
-    for (let i = 0; i < 7; i++) {
-      const a = pt(i / 7),
-        b = pt((i + 1) / 7);
+    // gövde: üst üste binen kesik yaprak dipleri
+    for (let i = 0; i < 13; i++) {
+      const a = pt(i / 13),
+        b = pt((i + 1.2) / 13),
+        q = 0.23 - (i / 13) * 0.07;
       if (!i) a[1] = -0.3;
-      g.rod(a, b, 0.24 - i * 0.014, 0.19 - i * 0.012, 8, i % 2 ? '#9a7a58' : '#a98a68');
+      g.rod(a, b, q * (i ? 0.84 : 1.2), q * 1.08, 9, i % 2 ? '#a98a68' : '#967552', { m: 'kabuk' });
     }
     const [tx, ty, tz] = pt(1);
-    g.blob(tx, ty, tz, [0.3, 0.34, 0.3], '#8a6a4a', { seg: 8, am: 0.1 });
-    for (let i = 0; i < 13; i++) {
-      const a = (i / 13) * 6.28 + r() * 0.2,
+    g.blob(tx, ty, tz, [0.27, 0.36, 0.27], '#8a6a4a', { seg: 9, am: 0.1, m: 'kabuk' });
+    // tepe: dışta sarkan, içte dik duran tüysü yapraklar
+    for (let i = 0; i < 22; i++) {
+      const ic = i > 13,
+        a = i * 2.39996 + r() * 0.25,
         dx = S(a),
         dz = C(a),
-        up = i % 2 ? 0.9 : 0.35,
-        L = 2.0 + r() * 0.35;
-      let p = [tx, ty + 0.15, tz],
-        w0 = 0.05;
-      for (let k = 1; k <= 5; k++) {
-        const t = k / 5,
-          q = [tx + dx * L * t, ty + 0.15 + up * S(t * 2.3) - t * t * 1.3, tz + dz * L * t],
-          w = 0.26 * S(PI * (0.12 + t * 0.82)),
-          s0 = [dz * w0, 0, -dx * w0],
-          s = [dz * w, 0, -dx * w],
-          A = [p[0] - s0[0], p[1] - 0.09, p[2] - s0[2]],
-          B = [p[0] + s0[0], p[1] - 0.09, p[2] + s0[2]],
-          D = [q[0] - s[0], q[1] - 0.09, q[2] - s[2]],
-          E = [q[0] + s[0], q[1] - 0.09, q[2] + s[2]],
-          c = i % 2 ? '#7fb35a' : '#6fa24f';
-        g.face([p, A, D, q], c);
-        g.face([B, p, q, E], '#5f9448');
-        g.face([A, p, q, D], '#4f8440');
-        g.face([p, B, E, q], '#578a44');
-        p = q;
-        w0 = w;
+        L = (ic ? 1.75 : 2.35) * (0.9 + r() * 0.2),
+        k = ic ? 1.25 : 0.45 + r() * 0.4,
+        D = [];
+      for (let q = 0; q <= 5; q++) {
+        const t = q / 5;
+        D.push([tx + dx * L * t * (1 - 0.14 * t), ty + 0.12 + L * (k * t - (ic ? 0.7 : 0.98) * t * t), tz + dz * L * t * (1 - 0.14 * t)]);
       }
+      g.dal(D, 0.92, 3, ic ? '#a9c878' : '#8fb464', '#5a7f42', { yan: [dz, 0, -dx], cati: 0.14, sway: 0.4, sw0: 0.08, ao: 0.66 });
     }
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * 6.28 + 0.3;
       for (let k = 0; k < 7; k++)
-        g.blob(tx + S(a) * (0.42 + r() * 0.16), ty - 0.2 - k * 0.09, tz + C(a) * (0.42 + r() * 0.16), 0.075, i % 2 ? '#b8702f' : '#8f4a22', {
+        g.blob(tx + S(a) * (0.34 + r() * 0.16), ty - 0.25 - k * 0.085, tz + C(a) * (0.34 + r() * 0.16), 0.07, i % 2 ? '#c07a34' : '#94501f', {
           seg: 6,
           rows: 4,
           am: 0.05,

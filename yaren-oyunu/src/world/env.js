@@ -489,7 +489,7 @@ export function makeWater(T, w, size) {
       vec4 a=texture2D(uGur,p*.045+vec2(uTime*.011,uTime*.006)), b=texture2D(uGur,p*.1-vec2(uTime*.013,-uTime*.017)), ince=texture2D(uGur,p*.33+vec2(uTime*.03,-uTime*.022));
       float yak = smoothstep(60.,8.,uz); vec2 eg=(vec2(a.r-b.g,a.g-b.r)*.42+(ince.rg-.5)*.3*yak)*(.55+.45*min(uWind,2.));
       if(uHava.z>.02&&uz<26.) { vec2 h=vec2(halka(p*1.7),halka(p*2.6+4.7)); eg+=(h-.5*h.yx)*uHava.z*.5*smoothstep(26.,12.,uz); }
-      vec3 N=normalize(vec3(eg.x,1.,eg.y)); float nv=max(dot(N,V),0.), fr=.04+.96*pow(1.-nv,4.);
+      vec3 N=normalize(vec3(eg.x,1.,eg.y)); float nv=clamp(dot(N,V),0.,1.), fr=.04+.96*pow(1.-nv,4.);
       float gun=max(max(uSunCol.r,uSunCol.g),uSunCol.b), gl=golgeAl(vWP,1.6);
       /* derinlik rengi: kıyıda dip görünür, açıkta koyulaşır */
       vec3 c=mix(uA,uB,1.-exp(-max(dep,0.)*.85)); c=mix(c,uB*.72,smoothstep(3.,7.,dep)*.45); c*=(.5+.5*uSunCol)*mix(.72,1.,gl); c*=mix(1.,.62,uGece);

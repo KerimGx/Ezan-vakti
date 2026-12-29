@@ -731,6 +731,12 @@ Y(
   },
 );
 
+/** kürek biçimli tek parça yüzgeç: p kökten e uca, uca doğru genişler */
+const kurek = (m, b, p, e, r1, r2, c) => {
+  const d = v.norm(v.sub(e, p)),
+    a = v.norm(v.sub([0, 1, 0], v.mul(d, d[1])));
+  m.cap(b, p, e, r1, r2, c, { flat: [a, 0.3], k: 0.04 });
+};
 const orka = (m, st) => {
   const q = st ? 2.0 : 1.2,
     y = st ? 0.74 : 0.48,
@@ -756,10 +762,7 @@ const orka = (m, st) => {
   mir((s, n) => {
     sub(m, 'yuzgec', 0.02 * (st ? 1.2 : 1), () => {
       const p = [s * k.a * 0.85, y - k.b * 0.35, k.c * 0.1];
-      m.chain('wing' + n, [p, add(p, [s * 0.13 * q, -0.05 * q, -0.05 * q]), add(p, [s * 0.23 * q, -0.11 * q, -0.15 * q])], [0.05 * q, 0.085 * q, 0.03 * q], K, {
-        flat: [[s * -0.35, 1, 0], 0.3],
-        k: 0.04,
-      });
+      kurek(m, 'wing' + n, p, add(p, [s * 0.23 * q, -0.11 * q, -0.15 * q]), 0.05 * q, 0.085 * 0.86 * q, K);
     });
     govde(m);
     m.paint('ball', [P(k.h, s * 0.82, 0.42, 0.18), [0.09 * q, 0.045 * q, 0.095 * q]], '#ffffff', { soft: 0.01 });
@@ -873,10 +876,7 @@ Y(
     sub(m, 'yuzgec', 0.021, () =>
       mir((s, n) => {
         const p = [s * k.a * 0.85, y - k.b * 0.4, k.c * 0.1];
-        m.chain('wing' + n, [p, add(p, [s * 0.09 * q, -0.05 * q, -0.03 * q]), add(p, [s * 0.16 * q, -0.1 * q, -0.1 * q])], [0.04 * q, 0.062 * q, 0.026 * q], K, {
-          flat: [[s * -0.35, 1, 0], 0.34],
-          k: 0.04,
-        });
+        kurek(m, 'wing' + n, p, add(p, [s * 0.16 * q, -0.1 * q, -0.1 * q]), 0.04 * q, 0.062 * 0.86 * q, K);
       }),
     );
     govde(m);

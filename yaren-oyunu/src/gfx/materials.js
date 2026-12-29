@@ -109,14 +109,16 @@ vec4 temas(vec2 p){ return uTemP.z>0.?texture2D(uTemas,p*uTemP.x+.5):vec4(0.); }
 /** yüzey dokusu: kabartma ekran türeviyle normale işlenir, teğet bilgisi gerekmez */
 export const glDok = /* glsl */ `
 uniform highp sampler2DArray uDok; vec3 gN2=vec3(0.,1.,0.); vec2 gDh=vec2(0.);
-vec3 egik(vec3 N,vec2 dh){ vec3 sx=dFdx(vWP),sy=dFdy(vWP),r1=cross(sy,N),r2=cross(N,sx); float d=dot(sx,r1); return normalize((abs(d)+1e-9)*N-sign(d)*(dh.x*r1+dh.y*r2)); }
+vec3 egik(vec3 N,vec2 dh){ vec3 sx=dFdx(vWP),sy=dFdy(vWP),r1=cross(sy,N),r2=cross(N,sx); float d=dot(sx,r1); vec3 g=dh.x*r1+dh.y*r2; float e=abs(d)+1e-9; return normalize(e*N-sign(d)*g*min(1.,1.1*e/(length(g)+1e-12))); }
+/* bazı çiziciler yönlü süzmede tek tük boş nokta döndürür: o noktada düz yüzey */
+vec4 dokG(vec3 p,vec2 dx,vec2 dy){ vec4 a=textureGrad(uDok,p,dx,dy); return a.r<.03||a.r>1.?vec4(.502,.502,.502,1.):a; }
 /* üç yönden kaplama: P doku karesinde konum, l katman; dh'ye eğim eklenir */
 vec4 ucYon(vec3 P,vec3 N,float l,float guc){ vec3 dx=dFdx(P),dy=dFdy(P),w=max(abs(N)-.28,0.); w*=w; w/=w.x+w.y+w.z+1e-5; vec4 t=vec4(0.);
-  if(w.y>.03){ vec4 a=textureGrad(uDok,vec3(P.xz,l),dx.xz,dy.xz); vec2 g=(a.gb-.502)*w.y*guc; t+=a*w.y; gDh+=vec2(dot(g,dx.xz),dot(g,dy.xz)); }
-  if(w.x>.03){ vec4 a=textureGrad(uDok,vec3(P.zy,l),dx.zy,dy.zy); vec2 g=(a.gb-.502)*w.x*guc; t+=a*w.x; gDh+=vec2(dot(g,dx.zy),dot(g,dy.zy)); }
-  if(w.z>.03){ vec4 a=textureGrad(uDok,vec3(P.xy,l),dx.xy,dy.xy); vec2 g=(a.gb-.502)*w.z*guc; t+=a*w.z; gDh+=vec2(dot(g,dx.xy),dot(g,dy.xy)); }
+  if(w.y>.03){ vec4 a=dokG(vec3(P.xz,l),dx.xz,dy.xz); vec2 g=(a.gb-.502)*w.y*guc; t+=a*w.y; gDh+=vec2(dot(g,dx.xz),dot(g,dy.xz)); }
+  if(w.x>.03){ vec4 a=dokG(vec3(P.zy,l),dx.zy,dy.zy); vec2 g=(a.gb-.502)*w.x*guc; t+=a*w.x; gDh+=vec2(dot(g,dx.zy),dot(g,dy.zy)); }
+  if(w.z>.03){ vec4 a=dokG(vec3(P.xy,l),dx.xy,dy.xy); vec2 g=(a.gb-.502)*w.z*guc; t+=a*w.z; gDh+=vec2(dot(g,dx.xy),dot(g,dy.xy)); }
   return t; }
-vec4 yatay(vec2 p,float l,float guc,vec2 dx,vec2 dy){ vec4 a=textureGrad(uDok,vec3(p,l),dx,dy); vec2 g=(a.gb-.502)*guc; gDh+=vec2(dot(g,dx),dot(g,dy)); return a; }
+vec4 yatay(vec2 p,float l,float guc,vec2 dx,vec2 dy){ vec4 a=dokG(vec3(p,l),dx,dy); vec2 g=(a.gb-.502)*guc; gDh+=vec2(dot(g,dx),dot(g,dy)); return a; }
 `;
 /**
  * Ortak malzeme. o: { attr:'acol' | null, map, sway, extraV, extraF, side, transparent, creature, decal, upN, noRim, noWave, noFog,
@@ -272,7 +274,7 @@ export function toon(o = {}) {
             ? `float ao=vAux.x; ${esya ? 'ao*=mix(.66,1.,smoothstep(0.,.5,vYer)); ao*=1.-tm.a*.5*smoothstep(.16,.02,vYer);' : ''} ${o.zemin ? 'ao*=1.-tm.a*.62;' : ''}
         outgoingLight*=mix(vec3(.40,.34,.50),vec3(1.),ao);
         float gl=vAux.y; ${esya ? 'gl=max(gl,uHava.x*.34*smoothstep(.1,.9,N.y));' : ''}
-        if(gl>.01){ vec3 H=normalize(V+uSun); float sp=pow(max(dot(N,H),0.),mix(18.,90.,gl)); outgoingLight+=uSunCol*sp*gl*.75*mix(.25,1.,gGol); float fr=pow(1.-max(dot(N,V),0.),4.); vec3 yn=gokYansi(reflect(-V,N)); ${canli ? '/* maden: parlaklık .9 yazılı yüzeyler çevreyi kendi rengiyle yansıtır */ float mt=smoothstep(.035,.012,abs(gl-.9)); if(mt>0.) outgoingLight=mix(outgoingLight,outgoingLight*.55+mix(vec3(dot(yn,vec3(.34))),yn,.2)*(.35+1.1*smoothstep(-.15,.45,reflect(-V,N).y))*diffuseColor.rgb*(1.15+fr)+uSunCol*diffuseColor.rgb*pow(max(dot(N,H),0.),14.)*.55*mix(.3,1.,gGol),mt);' : ''} outgoingLight+=yn*gl*(.07+fr*.4); }`
+        if(gl>.01){ vec3 H=normalize(V+uSun); float sp=pow(max(dot(N,H),0.),mix(18.,90.,gl)); outgoingLight+=uSunCol*sp*gl*.75*mix(.25,1.,gGol); float fr=pow(clamp(1.-dot(N,V),0.,1.),4.); vec3 yn=gokYansi(reflect(-V,N)); ${canli ? '/* maden: parlaklık .9 yazılı yüzeyler çevreyi kendi rengiyle yansıtır */ float mt=smoothstep(.035,.012,abs(gl-.9)); if(mt>0.) outgoingLight=mix(outgoingLight,outgoingLight*.55+mix(vec3(dot(yn,vec3(.34))),yn,.2)*(.35+1.1*smoothstep(-.15,.45,reflect(-V,N).y))*diffuseColor.rgb*(1.15+fr)+uSunCol*diffuseColor.rgb*pow(max(dot(N,H),0.),14.)*.55*mix(.3,1.,gGol),mt);' : ''} outgoingLight+=yn*gl*(.07+fr*.4); }`
             : 'float ao=1.;'
         }
         ${esya && o.sway ? '{ float yap=smoothstep(.03,.22,vAux.z)*(1.-vCol.a); if(yap>0.){ float ar=pow(max(dot(-V,uSun),0.),3.)*.75+max(dot(-N,uSun),0.)*.3; outgoingLight+=base*vec3(1.05,1.12,.45)*uSunCol*ar*yap*mix(.3,1.,gGol)*.85; } }' : ''}
@@ -280,11 +282,11 @@ export function toon(o = {}) {
         ${kosede ? 'outgoingLight+=base*vIsik.rgb;' : ''}
         /* el feneri, pencere ışığının üstüne binince yer yanmasın */
         outgoingLight+=lampLight(base,vWP,N)${o.zemin ? '*(1.-.55*min(1.,dot(tm.rgb,vec3(.45))*uTemP.y))' : o.dik ? '*(1.-.55*min(1.,dot(vIsik.rgb,vec3(.45))))' : ''};
-        ${o.noRim ? '' : 'float rim=pow(1.-max(dot(N,V),0.),2.8), yon=smoothstep(-.4,.7,dot(N,uSun)); outgoingLight+=(mix(uGokM*.55,uRim,yon)*rim*uRimP*smoothstep(-.5,.5,N.y+yon*.6))*(base*.75+.25)*ao*mix(.55,1.,gGol);'}
+        ${o.noRim ? '' : 'float rim=pow(clamp(1.-dot(N,V),0.,1.),2.8), yon=smoothstep(-.4,.7,dot(N,uSun)); outgoingLight+=(mix(uGokM*.55,uRim,yon)*rim*uRimP*smoothstep(-.5,.5,N.y+yon*.6))*(base*.75+.25)*ao*mix(.55,1.,gGol);'}
         ${
           esya
             ? `if(vKd.x>${YUZEY.length - 1.5}){ /* pencere camı: gündüz göğü yansıtır, akşam içerinin ışığı görünür */
-        vec3 R=reflect(-V,N); R.y=abs(R.y)*.75+.1; float nv=max(dot(N,V),0.), fr=.34+.55*pow(1.-nv,3.), bl=texture2D(uGur,R.xz*.3+R.y*.17).r;
+        vec3 R=reflect(-V,N); R.y=abs(R.y)*.75+.1; float nv=clamp(dot(N,V),0.,1.), fr=.34+.55*pow(1.-nv,3.), bl=texture2D(uGur,R.xz*.3+R.y*.17).r;
         vec3 gun=mix(base*vec3(.24,.19,.2)*(.55+.45*gGol),gokYansi(R)*(.62+.6*bl),fr)*mix(vec3(.55,.5,.62),vec3(1.),ao)+uSunCol*pow(max(dot(N,normalize(V+uSun)),0.),140.)*.8*gGol;
         outgoingLight=mix(gun,base*1.35+base*base*.5,smoothstep(.06,.5,uGece)*min(1.,vCol.a*1.35)*uGlow); } else`
             : ''
@@ -292,7 +294,7 @@ export function toon(o = {}) {
         ${o.attr ? 'outgoingLight=mix(outgoingLight,base*1.35+base*base*.5,' + (o.doku ? 'gEm' : 'vCol.a') + '*uGlow);' + (canli || o.zemin ? '' : ' if(vAux.w>.01) outgoingLight=mix(outgoingLight,mix(base*1.15,vec3(1.,.56,.16),.66)*1.25,vAux.w*uGece);') : ''}
         ${
           canli
-            ? `if(uMist>0.){ float n=vnoise(vWP.xy*4.+vec2(uTime*.35,uTime*.5))*.6+vnoise(vWP.zy*7.-uTime*.4)*.4; float l=dot(outgoingLight,vec3(.33)); vec3 mc=mix(vec3(.05,.02,.12),vec3(.42,.2,.72),l*1.3); outgoingLight=mix(outgoingLight,mc,uMist*(.52+.4*n)); outgoingLight+=vec3(.55,.2,1.)*pow(1.-max(dot(N,V),0.),3.)*uMist*.9; }
+            ? `if(uMist>0.){ float n=vnoise(vWP.xy*4.+vec2(uTime*.35,uTime*.5))*.6+vnoise(vWP.zy*7.-uTime*.4)*.4; float l=dot(outgoingLight,vec3(.33)); vec3 mc=mix(vec3(.05,.02,.12),vec3(.42,.2,.72),l*1.3); outgoingLight=mix(outgoingLight,mc,uMist*(.52+.4*n)); outgoingLight+=vec3(.55,.2,1.)*pow(clamp(1.-dot(N,V),0.,1.),3.)*uMist*.9; }
         if(uDiss>0.) outgoingLight+=uLampCol*2.*uDiss;`
             : ''
         }

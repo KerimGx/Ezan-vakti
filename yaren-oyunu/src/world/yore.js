@@ -96,6 +96,45 @@ const besik = (g, x, y, z, w, d, h, L, o = {}) => {
   );
   mahya(g, [[x - X, y + h + 0.03, z], [x + X, y + h + 0.03, z]], mixc(L[0], '#2a1a28', 0.2), 0.09);
 };
+/** etli yaprak: kökten a yönüne L uzunlukta; orta damardan hafifçe katlanır, ucu sarkar */
+const yaprak = (g, p, a, L, w, kalk, sark, c, c2) => {
+  const x = S(a),
+    z = C(a),
+    P = (t, k) => [p[0] + x * L * t + z * w * k, p[1] + kalk * S(t * 2.4) + sark * t * t + Math.abs(k) * w * 0.35, p[2] + z * L * t - x * w * k],
+    E = [0.12, 0.85, 1, 0.62, 0];
+  for (let i = 0; i < 4; i++) {
+    const t = i / 4,
+      u = (i + 1) / 4,
+      A = P(t, 0),
+      B = P(u, 0),
+      l = P(t, -E[i]),
+      m = P(u, -E[i + 1]),
+      o = P(t, E[i]),
+      n = P(u, E[i + 1]);
+    for (const [f, k] of [
+      [[A, o, n, B], c],
+      [[l, A, B, m], c],
+      [[B, n, o, A], c2],
+      [[m, B, A, l], c2],
+    ])
+      g.face(f[0] === f[3] || (i === 3 && k) ? f.filter((v, i, F) => !i || v.some((q, j) => Math.abs(q - F[i - 1][j]) > 1e-6)) : f, k);
+  }
+};
+/** beş taç yapraklı küçük çiçek: yer, baktığı yön, yarıçap */
+const cicek = (g, p, n, R, c, k = 0) => {
+  const l = Math.hypot(...n) || 1,
+    N = n.map(q => q / l),
+    U = Math.abs(N[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0],
+    X = [U[1] * N[2] - U[2] * N[1], U[2] * N[0] - U[0] * N[2], U[0] * N[1] - U[1] * N[0]],
+    Y = [N[1] * X[2] - N[2] * X[1], N[2] * X[0] - N[0] * X[2], N[0] * X[1] - N[1] * X[0]],
+    Q = (a, r, h) => [0, 1, 2].map(i => p[i] + (X[i] * S(a) + Y[i] * C(a)) * r + N[i] * h);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * 6.283 + k;
+    g.face([Q(a, R * 0.12, 0), Q(a - 0.48, R * 0.74, R * 0.26), Q(a, R, R * 0.16), Q(a + 0.48, R * 0.74, R * 0.26)].reverse(), mixc(c, '#ffffff', 0.12 + (i % 2) * 0.08));
+    g.face([Q(a, R * 0.12, 0), Q(a - 0.48, R * 0.74, R * 0.26), Q(a, R, R * 0.16), Q(a + 0.48, R * 0.74, R * 0.26)], mixc(c, '#3a1030', 0.22));
+  }
+  g.blob(...Q(0, 0, R * 0.12), R * 0.2, '#ffd75a', { seg: 5, rows: 3, am: 0 });
+};
 export const saksi = (c = '#e8443a', v = 0) =>
   memo('saksi' + c + v, () => {
     const g = G(),
@@ -112,10 +151,17 @@ export const saksi = (c = '#e8443a', v = 0) =>
       ['#c8653a', '#e6dccb', '#3f7fa8'][v % 3],
     );
     for (let i = 0; i < 4; i++) g.blob((r() - 0.5) * 0.2, 0.42 + r() * 0.1, (r() - 0.5) * 0.2, 0.13, '#7fb35e', { c2: '#3f7a44', seg: 7, rows: 5, sway: 0.1 });
-    for (let i = 0; i < 9; i++) {
-      const a = r() * 6.28,
-        q = r() * 0.2;
-      g.blob(S(a) * q, 0.5 + r() * 0.16, C(a) * q, 0.05, c, { seg: 5, rows: 4, am: 0 });
+    g.cyl(0, 0.3, 0, 0.17, 0.17, 0.02, 9, '#5a4030');
+    for (let i = 0; i < 11; i++) {
+      const a = i * 2.4 + r() * 0.5,
+        q = 0.05 + r() * 0.17,
+        x = S(a) * q,
+        z = C(a) * q;
+      cicek(g, [x, 0.57 + r() * 0.12 - q * 0.35, z], [x * 2.6, 0.55, z * 2.6], 0.062 + r() * 0.014, c, i);
+    }
+    for (let i = 0; i < 7; i++) {
+      const a = i * 0.9 + v;
+      yaprak(g, [S(a) * 0.12, 0.36, C(a) * 0.12], a, 0.2, 0.05, 0.05, -0.05, '#86bd62', '#4f8a42');
     }
     return g;
   });
@@ -770,37 +816,40 @@ export const aycicek = (v = 0) =>
       H = 1.35 + r() * 0.5,
       n0 = g.nv;
     g.rod([0, -0.1, 0], [0.05, H, 0.05], 0.035, 0.028, 4, '#6fa04a');
-    for (let i = 0; i < 4; i++) {
-      const a = i * 1.7 + v,
-        y = 0.35 + i * 0.22,
-        L = 0.5 - i * 0.05,
-        x = S(a),
-        z = C(a),
-        p = [
-          [x * 0.03, y, z * 0.03],
-          [x * L * 0.6 + z * 0.13, y + 0.1, z * L * 0.6 - x * 0.13],
-          [x * L, y - 0.03, z * L],
-          [x * L * 0.6 - z * 0.13, y + 0.1, z * L * 0.6 + x * 0.13],
-        ];
-      g.face(p, '#7fb35e');
-      g.face([...p].reverse(), '#5f9a4a');
+    for (let i = 0; i < 5; i++) {
+      const a = i * 2.2 + v,
+        y = 0.3 + i * 0.2,
+        L = 0.56 - i * 0.05;
+      yaprak(g, [S(a) * 0.03, y, C(a) * 0.03], a, L, L * 0.34, 0.16, -0.16, i % 2 ? '#7fb35e' : '#74a853', '#4f8a42');
     }
     const q = G(),
-      N = 12;
-    for (let i = 0; i < N; i++) {
-      const a = (i / N) * 6.283,
-        b = a + 0.3,
-        c = a - 0.3,
-        R = 0.3,
-        p = [
-          [S(c) * 0.13, C(c) * 0.13, 0.02],
-          [S(a) * R, C(a) * R, 0.05],
-          [S(b) * 0.13, C(b) * 0.13, 0.02],
-        ];
-      q.face([...p].reverse(), i % 2 ? '#ffc92e' : '#ffb41f', { em: 0.12 });
-      q.face(p, '#e09a1f');
+      N = 15;
+    // iki sıra taç yaprak: arkadakiler uzun ve koyu, öndekiler kısa ve parlak
+    for (let s = 0; s < 2; s++)
+      for (let i = 0; i < N; i++) {
+        const a = ((i + s * 0.5) / N) * 6.283 + (r() - 0.5) * 0.08,
+          R = (s ? 0.27 : 0.33) * (0.93 + r() * 0.14),
+          z = s ? 0.05 : 0.02,
+          d = [S(a), C(a)],
+          w = 0.048,
+          B = [d[0] * 0.11, d[1] * 0.11, z],
+          M = 0.62,
+          l = [d[0] * R * M - d[1] * w, d[1] * R * M + d[0] * w, z + 0.03],
+          m = [d[0] * R * M + d[1] * w, d[1] * R * M - d[0] * w, z + 0.03],
+          o = [d[0] * R * M, d[1] * R * M, z + 0.012],
+          T = [d[0] * R, d[1] * R, z + 0.005],
+          c = s ? '#ffcf3a' : '#ffb01f';
+        q.face([B, o, T, l], c, { em: 0.1 });
+        q.face([B, m, T, o], s ? '#ffbf2a' : '#f59c14', { em: 0.1 });
+        q.face([l, T, m, B], '#d98f1a');
+      }
+    q.blob(0, 0, 0.035, [0.15, 0.15, 0.055], '#6b3f22', { c2: '#8a5a2a', seg: 11, rows: 6, am: 0 });
+    // çekirdekler sarmal dizilir
+    for (let i = 0; i < 34; i++) {
+      const a = i * 2.39996,
+        R = 0.022 * Math.sqrt(i + 0.5);
+      q.blob(S(a) * R, C(a) * R, 0.088 - R * R * 1.9, [0.011, 0.011, 0.012], i > 22 ? '#c98a34' : '#4a2a18', { seg: 5, rows: 3, am: 0 });
     }
-    q.blob(0, 0, 0.03, [0.15, 0.15, 0.05], '#6b3f22', { c2: '#8a5a2a', seg: 9, rows: 5, am: 0 });
     q.blob(0, 0, -0.03, [0.13, 0.13, 0.04], '#6fa04a', { seg: 7, rows: 4, am: 0 });
     g.add(q, { x: 0.05, y: H + 0.08, z: 0.1, rx: -0.22, s: 1.55 });
     for (let i = n0; i < g.nv; i++) g.a[i * 4 + 2] = Math.max(0, g.p[i * 3 + 1]) * 0.07;

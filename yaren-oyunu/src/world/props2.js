@@ -836,7 +836,19 @@ export const saz = (v = 0) =>
         z = C(a) * q,
         l = (r() - 0.5) * 0.3;
       g.rod([x, -0.5, z], [x + l, h, z + l * 0.5], 0.025, 0.012, 4, i % 2 ? '#8fb04f' : '#6f9a48', { sway: 0.16 });
-      if (i % 3 === 0) g.rod([x + l * 0.8, h - 0.1, z + l * 0.4], [x + l, h + 0.22, z + l * 0.5], 0.055, 0.05, 6, '#8a5a3a', { sway: 0.16 });
+      if (i % 3 === 0) g.rod([x + l * 0.8, h - 0.1, z + l * 0.4], [x + l, h + 0.22, z + l * 0.5], 0.055, 0.05, 8, '#8a5a3a', { sway: 0.16, m: 'kumas' }).rod([x + l, h + 0.2, z + l * 0.5], [x + l * 1.05, h + 0.38, z + l * 0.5], 0.014, 0.004, 4, '#b89a5a', { sway: 0.16 });
+      // kılıç yaprak: dipten çıkıp uca doğru kıvrılır
+      const b = r() * 6.28,
+        u = 0.75 + r() * 0.8,
+        dx = S(b),
+        dz = C(b),
+        P = (t, k) => [x + dx * 0.55 * u * t * t + dz * k, -0.4 + (u + 0.4) * t - 0.35 * t * t * t, z + dz * 0.55 * u * t * t - dx * k];
+      for (let k = 0; k < 3; k++) {
+        const w = [0.03, 0.036, 0.024, 0.002],
+          F = [P(k / 3, -w[k]), P(k / 3, w[k]), P((k + 1) / 3, w[k + 1]), P((k + 1) / 3, -w[k + 1])];
+        g.face(F, i % 2 ? '#9dbd5a' : '#7fa84c', { sway: 0.14 });
+        g.face([...F].reverse(), '#6a9244', { sway: 0.14 });
+      }
     }
     return g;
   });
