@@ -32,7 +32,7 @@ async function yap(ad) {
     idx.push(i);
   }
   /** yüz çevresinde tüyü kısalt: nokta nokta, kaplamaya yazılır */
-  const bn = m.parts.find(q => q.name === 'burun')?.prims[0]?.c; const kisalt = p => { let l = bn ? .3 + .7 * ss(.03, .075, v.len(v.sub(p, bn))) : 1; for (const d of yf) { const q = v.sub(p, d.c); if (Math.abs(v.dot(q, d.n)) > .12) continue; const r = Math.hypot(v.dot(q, d.R) / d.w, v.dot(q, d.U) / d.h) * 2; l *= d.kind === 'mouth' || d.kind === 'nose' ? .06 + .94 * ss(.6, 1.3, r) : .12 * ss(.8, .95, r) + .88 * ss(.95, 1.75, r); } return l; };
+  const bn = m.parts.find(q => q.name === 'burun')?.prims[0]?.c; const kisalt = p => { let l = bn ? .3 + .7 * ss(.03, .075, v.len(v.sub(p, bn))) : 1; for (const d of yf) { const q = v.sub(p, d.c); if (Math.abs(v.dot(q, d.n)) > .12) continue; const [bx, by] = d.o.boy ? [d.o.boy[0] / .84, d.o.boy[1] / .84] : [1, 1], r = Math.hypot(v.dot(q, d.R) / (d.w * bx), v.dot(q, d.U) / (d.h * by)) * 2; l *= d.kind === 'mouth' || d.kind === 'nose' ? .06 + .94 * ss(.6, 1.3, r) : .12 * ss(.8, .95, r) + .88 * ss(.95, 1.75, r); } return l; };
   // 4) kaplama: her nokta yüzeyde hesaplanır
   const R = new Float32Array(N * N * 3), Hh = new Float32Array(N * N), E = new Float32Array(N * N), KS = new Float32Array(N * N).fill(1), dolu = new Uint8Array(N * N), KR = new Float32Array(N * N * 4), UCG = new Int32Array(N * N).fill(-1); let hm = 1e-6;
   /** kaplama noktası (i, j) t üçgeninde neye denk gelir: yer, yön, renk, yüzey */

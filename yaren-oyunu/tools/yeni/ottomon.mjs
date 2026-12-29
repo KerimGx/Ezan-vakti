@@ -4,13 +4,14 @@ import { v, hex } from '../sdf.mjs';
 import { quad, biped, face, petal, spike, tail, mir, defs as ESKI } from '../creatures.mjs';
 const S = Math.sin, C = Math.cos, PI = Math.PI, D = PI / 180, cl = (x, a = 0, b = 1) => (x < a ? a : x > b ? b : x), lp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 import { Model } from '../sdf.mjs';
+import { GOZ } from './gozler.mjs';
 export const defs = {};
 const def = (n, f) => { defs[n] = () => { const m = new Model(n); f(m); return m; }; };
 const LEG = [['FL', 1, 1], ['FR', -1, 1], ['BL', 1, -1], ['BR', -1, -1]];
 /** pati: üç parmak, aralarında ince yarık */
 function pati(m, o, c, pad) { const { lw, lz, lr } = o, fr = o.fr || lr * 1.08; for (const [n, sx, sz] of LEG) { const w = lw * (sz < 0 ? 1.03 : 1) * sx, z = sz * lz; for (const t of [-1, 0, 1]) m.ball('leg' + n + '2', [w + t * fr * .56, fr * .5, z + .025 + fr * (t ? .86 : 1.02)], [fr * .4, fr * .44, fr * .5], c, { k: .008, cs: .004 }); if (pad) m.paint('ball', [[w, 0, z + .03], [fr, fr * .16, fr * 1.4]], pad, { soft: .004 }); } }
 /** göz yuvası: gözün oturduğu hafif kabarık küre, kapanınca göz kapağı olur */
-function gozYuva(m, hp, hr, o, c) { const [rx, ry, rz] = hr, ex = o.ex, ey = o.ey, R = (rx + ry + rz) / 3, z = Math.sqrt(1 - ex * ex - ey * ey); mir(s => m.ball('head', [hp[0] + ex * s * rx * .93, hp[1] + ey * ry * .96, hp[2] + z * rz * .9], [o.es * R * .74, o.es * R * .92, o.es * R * .5], c, { k: .028, cs: .01, rot: [0, s * 32, 0] })); }
+function gozYuva(m, hp, hr, o0, c) { const G = GOZ[m.name] || {}, o = { ...o0, ex: G.x || o0.ex, es: o0.es * (G.b || 1) }, [rx, ry, rz] = hr, ex = o.ex, ey = o.ey, R = (rx + ry + rz) / 3, z = Math.sqrt(1 - ex * ex - ey * ey); mir(s => m.ball('head', [hp[0] + ex * s * rx * .93, hp[1] + ey * ry * .96, hp[2] + z * rz * .9], [o.es * R * .74, o.es * R * .92, o.es * R * .5], c, { k: .028, cs: .01, rot: [0, s * 32, 0] })); }
 
 // ================= KÖZ KUZUSU =================
 def('kozkuzu', m => {

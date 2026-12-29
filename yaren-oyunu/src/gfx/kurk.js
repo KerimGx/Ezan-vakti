@@ -139,7 +139,7 @@ export function kurkMalzeme(T, u) {
   m.blendSrc = THREE.OneFactor;
   m.blendDst = THREE.ZeroFactor;
   m.blendSrcAlpha = m.blendDstAlpha = THREE.OneFactor;
-  for (const k of ['uFlash', 'uHue', 'uMist', 'uDiss', 'uGlow', 'uBoy']) m.userData.u[k] = u[k];
+  for (const k of ['uFlash', 'uHue', 'uMist', 'uDiss', 'uGlow', 'uBoy', 'uHay', 'uHayY']) m.userData.u[k] = u[k];
   return m;
 }
 /** tüy ağı: yalnız tüylü üçgenler, katman sayısı kadar örnek */

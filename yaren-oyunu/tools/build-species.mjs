@@ -2,7 +2,7 @@
 import fs from 'fs';
 import path from 'path';
 import { TUR } from './yarenler.mjs';
-import './yarenler2.mjs';
+import './yarenler3.mjs';
 import { MOVES } from '../src/data/moves.js';
 const root = path.resolve(import.meta.dirname, '..'),
   by = Object.fromEntries(TUR.map(t => [t.id, t])),
@@ -136,7 +136,7 @@ const out = TUR.map(t => {
 });
 fs.writeFileSync(
   path.join(root, 'src/data/species2.js'),
-  '// tools/build-species.mjs üretir (kaynak: tools/yarenler.mjs, tools/yarenler2.mjs). [id, ad, elementler, [can,güç,sav,hız], bağ kolaylığı, seçenekler, öğrenilenler, hikâye]\nexport const YENI = [\n' +
+  '// tools/build-species.mjs üretir (kaynak: tools/yarenler.mjs, tools/yarenler2.mjs, tools/yarenler3.mjs). [id, ad, elementler, [can,güç,sav,hız], bağ kolaylığı, seçenekler, öğrenilenler, hikâye]\nexport const YENI = [\n' +
     out.map(x => JSON.stringify(x)).join(',\n') +
     '\n];\n',
 );

@@ -219,6 +219,12 @@ export class Actor extends THREE.Group {
     this.body.frustumCulled = o.cull !== false;
     this.add(this.body);
     this.u = mat.userData.u;
+    const hal = this.meta.hal; // hayalet: [renk, güç, dağılmanın alt ve üst yüksekliği]
+    if (hal) {
+      const c = new THREE.Color(hal[0]);
+      this.u.uHay.value.set(c.r, c.g, c.b, hal[1]);
+      this.u.uHayY.value.set(hal[2], hal[3]);
+    }
     if (E.tx) this.u.uDoku = mat.userData.u.uDoku = E.tx.hazir;
     if (E.k && KARE.tuy > 0) {
       this.kurk = new THREE.SkinnedMesh(E.k, kurkMalzeme(E.tx, this.u));

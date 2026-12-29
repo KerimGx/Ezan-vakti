@@ -1,10 +1,11 @@
 // Eski tariften zengin model: göz yuvası, kabartma burun, yüzey ve tüy bilgisi. İskelet hiç değişmez, bütün hareketler olduğu gibi çalışır
 import { v, hex, evalPart, shade, grad } from '../sdf.mjs';
 import { defs as ESKI } from '../creatures.mjs';
-import '../yarenler2.mjs';
+import '../yarenler3.mjs';
 import { defs as OZEL } from './ottomon.mjs';
 import { tur, yuzey, TUYLU, insanYuzey } from './tur2.mjs';
 import { defs as INSAN } from '../people.mjs';
+import { GOZ, cizim } from './gozler.mjs';
 import '../people2.mjs';
 export const defs = { ...ESKI, ...INSAN, ...OZEL };
 export { INSAN };
@@ -57,8 +58,13 @@ export function zengin(m, lo = 0) {
   m.olcek = oz ? 1 : olcek(m);
   m.meta.yuz = 2;
   m.yz = oz ? p => m.doku[p] || 'duz' : p => yuzey(m.name, p);
-  if (oz) return m;
   if (m.meta.plan === 'human') return insan(m);
+  const G = GOZ[m.name];
+  if (G) gozKur(m, G);
+  if (oz) {
+    if (G && !lo) kasKur(m, G);
+    return m;
+  }
   const Q = m.olcek,
     ad = i => m.bones[i].name;
   // kabartma burun: çıkartma yerine parlak küçük yumru
@@ -95,10 +101,83 @@ export function zengin(m, lo = 0) {
       const P = enYakin(m, d.c);
       if (!P || Math.abs(evalPart(P, ...d.c)) > 0.03 * Q) continue;
       const c = shade(m, P, d.c, d.n, true).col;
-      yumru(m, P, ad(d.bone), v.sub(d.c, v.mul(d.n, d.h * 0.1)), d.n, [d.w * 0.5, d.h * 0.5, d.h * 0.19], c, { k: 0.03 * Q, cs: 0.006 });
+      const [gx, gy] = d.o.boy || [0.8, 1],
+        oyuk = G && OYUK.has(G.t);
+      if (oyuk) yumru(m, P, ad(d.bone), v.add(d.c, v.mul(d.n, d.h * 0.12)), d.n, [d.w * gx * 0.52, d.h * gy * 0.52, d.h * 0.22], c, { neg: 1, k: 0.012 * Q });
+      else yumru(m, P, ad(d.bone), v.sub(d.c, v.mul(d.n, d.h * 0.1)), d.n, [d.w * gx * 0.62, d.h * gy * 0.56, d.h * 0.19], c, { k: 0.03 * Q, cs: 0.006 });
     }
+  if (G) kasKur(m, G);
   void T;
   return m;
+}
+/** taşa oyulan göz yuvaları */
+const OYUK = new Set(['tas', 'kaya', 'kor']);
+/** göz çıkartmalarını türün gözüne göre yerleştirir; ağız ve yanak bakışa uyar */
+const AGIZ = { sert: 'ciddi', ofkeli: 'somurt', kararli: 'ciddi', dik: 'ciddi', magrur: 'ciddi', kurnaz: 'sirit', yaramaz: 'sirit', uykulu: 'uyku', huzunlu: 'somurt' };
+const YANAKLI = new Set(['tatli', 'neseli', 'saskin', 'uykulu', 'yaramaz', undefined]),
+  YANAKSIZ = new Set(['balik', 'kopekbaligi', 'derin', 'kertenkele', 'yilan', 'ejder', 'kurbaga', 'petek', 'sinek', 'orumcek', 'mantis', 'golge', 'golgeyuvar', 'oyuk', 'fer', 'sis', 'tas', 'kaya', 'kor', 'kus', 'yirtici', 'simsek']);
+function gozKur(m, G) {
+  if (G.t === 'nazar' || G.t === 'yok') return;
+  const T = G.tip.o,
+    rx = T.rx / 80,
+    ry = (T.ry + (T.rb ?? T.ry)) / 160,
+    ek = [];
+  for (const d of m.decals) {
+    if (!/^eye[LRX]$/.test(d.kind)) continue;
+    const s = d.kind === 'eyeR' ? -1 : 1,
+      B = d.o.bas,
+      yer = (x, y, h) => {
+        const z = Math.sqrt(Math.max(0.05, 1 - x * x - y * y)),
+          n = v.norm([x / B.r[0], y / B.r[1], z / B.r[2]]);
+        return { c: [B.p[0] + x * B.r[0], B.p[1] + y * B.r[1], B.p[2] + z * B.r[2]], n: v.norm([n[0] * (G.yaw ?? B.yaw), n[1] * 0.6, n[2]]), w: h, h };
+      };
+    const h = d.h * (d.kind === 'eyeX' ? 1.1 : G.b ?? 1);
+    if (B && (G.x || G.y !== undefined)) Object.assign(d, yer(s * (G.x || B.x), G.y ?? B.y, h));
+    d.w = d.h = h;
+    d.o.roll = (G.t === 'bebek' ? d.o.roll || 0 : (d.o.roll || 0) * 0.4) + (G.e || 0) * s;
+    d.o.boy = [rx, ry];
+    if (B && G.n)
+      for (const [x, y, q] of [[0.17, 0.44, 0.46], [0.66, 0.34, 0.4], [0.42, 0.62, 0.32]].slice(0, G.n / 2 + 0.5)) ek.push({ ...d, ...yer(s * x, y, h * q), o: { ...d.o, bas: null, ekgoz: 1 } });
+    else if (G.n)
+      for (const [x, y, q] of [[-0.12, 0.74, 0.46], [0.62, 0.56, 0.4]].slice(0, G.n / 2)) ek.push({ ...d, c: v.add(d.c, [s * x * h, y * h, -0.2 * h]), n: v.norm([d.n[0] + s * x * 0.5, d.n[1] + 0.5, d.n[2]]), w: h * q, h: h * q, o: { ...d.o, ekgoz: 1 } });
+  }
+  m.decals.push(...ek);
+  m.meta.goz = cizim(G);
+  delete m.meta.eye;
+  delete m.meta.iris;
+  delete m.meta.iris2;
+  if (!m.meta.mouth && AGIZ[G.bak]) m.meta.mouth = AGIZ[G.bak];
+  if (!YANAKLI.has(G.bak) || YANAKSIZ.has(G.t)) m.decals = m.decals.filter(d => d.kind !== 'cheek');
+}
+/** kaş kemiği: gözün üstünde, bakışın eğimini izleyen gerçek kabartma */
+function kasKur(m, G) {
+  if (!G.kas) return;
+  const Q = m.olcek,
+    [ui, uo] = { sert: [0.36, 0.06], ofkeli: [0.5, 0.04], kurnaz: [0.3, 0.16], magrur: [0.36, 0.26], asil: [0.22, 0.12], dik: [0.3, 0.26], kararli: [0.26, 0.05] }[G.bak] || [0.1, 0.1];
+  for (const d of m.decals.filter(d => /^eye[LR]$/.test(d.kind) && !d.o.ekgoz)) {
+    const P = enYakin(m, d.c);
+    if (!P) continue;
+    const [R, U] = cerceve(d.n),
+      s = d.kind === 'eyeR' ? -1 : 1,
+      [gx, gy] = d.o.boy || [0.8, 0.9],
+      tek = m.decals.filter(e => /^eye[LR]$/.test(e.kind) && !e.o.ekgoz).length < 2,
+      yer = (x, y) => {
+        let p = v.add(d.c, v.add(v.mul(R, x * d.w * 0.5), v.mul(U, y * d.h * 0.5)));
+        for (let i = 0; i < 3; i++) p = v.sub(p, v.mul(grad((...q) => evalPart(P, ...q), ...p), evalPart(P, ...p)));
+        return p;
+      },
+      r = d.h * (0.075 + 0.055 * G.kas),
+      ic = gy * (1 - 1.7 * ui) + 0.2,
+      dis = gy * (1 - 1.7 * uo) + 0.2,
+      a = yer(-s * gx * 1.02, tek ? Math.max(ic, dis) : ic),
+      o = yer(0, Math.max((ic + dis) / 2 + 0.1, 0.3)),
+      b = yer(s * gx * 1.12, tek ? Math.max(ic, dis) : dis - 0.12),
+      c = shade(m, P, o, d.n, true).col,
+      k = m.cur;
+    m.cur = P;
+    m.cap(m.bones[d.bone].name, a, o, r * 1.05, r, c, { k: 0.016 * Q, cs: 0.006 }).cap(m.bones[d.bone].name, o, b, r, r * 0.6, c, { k: 0.016 * Q, cs: 0.006 });
+    m.cur = k;
+  }
 }
 /** rengine göre yüzey: davulun derisi, saatin kadranı ve yelkovanı */
 const RENKLI = {

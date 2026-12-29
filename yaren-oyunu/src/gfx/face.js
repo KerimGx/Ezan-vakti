@@ -1,5 +1,6 @@
 // Yüz çizimleri: göz/ağız/burun atlası (5 sütun = ifade, satır = parça)
 import * as THREE from 'three';
+import { gozCiz } from './goz.js';
 const K = '#2a1c2e',
   shade = (h, f) => {
     const c = new THREE.Color(h);
@@ -326,7 +327,52 @@ function mouth(g, st, k, c = K) {
     ell(g, 80, 90, 9, 10, '#d9606e');
     return;
   }
-  if (k === 'cat') {
+  if (k === 'ciddi') line(g, [46, 88, 80, 80, 114, 88], W, col);
+  else if (k === 'somurt') line(g, [42, 96, 80, 70, 118, 96], W, col);
+  else if (k === 'uyku') line(g, [58, 82, 80, 92, 102, 82], W, col);
+  else if (k === 'sirit') {
+    line(g, [40, 84, 88, 104, 124, 66], W, col);
+    line(g, [118, 58, 132, 72], W * 0.9, col);
+  } else if (k === 'sivridis') {
+    line(g, [36, 80, 80, 96, 124, 80], W, col);
+    g.fillStyle = '#fffaf0';
+    for (const x of [50, 98]) {
+      g.beginPath();
+      g.moveTo(x, 87);
+      g.lineTo(x + 13, 89);
+      g.lineTo(x + 6, 110);
+      g.fill();
+    }
+  } else if (k === 'hirla') {
+    g.beginPath();
+    g.moveTo(26, 74);
+    g.quadraticCurveTo(80, 92, 134, 74);
+    g.quadraticCurveTo(128, 112, 80, 114);
+    g.quadraticCurveTo(32, 112, 26, 74);
+    g.fillStyle = '#5a1626';
+    g.fill();
+    g.save();
+    g.clip();
+    g.fillStyle = '#fffaf0';
+    for (let i = 0; i < 9; i++) {
+      const x = 30 + i * 12.5,
+        y = 78 + Math.sin(((x - 26) / 108) * 3.14) * 6;
+      g.beginPath();
+      g.moveTo(x - 6.5, y - 6);
+      g.lineTo(x + 6.5, y - 6);
+      g.lineTo(x, y + (i === 1 || i === 7 ? 26 : 13));
+      g.fill();
+    }
+    g.restore();
+    g.beginPath();
+    g.moveTo(26, 74);
+    g.quadraticCurveTo(80, 92, 134, 74);
+    g.quadraticCurveTo(128, 112, 80, 114);
+    g.quadraticCurveTo(32, 112, 26, 74);
+    g.lineWidth = 5;
+    g.strokeStyle = col;
+    g.stroke();
+  } else if (k === 'cat') {
     line(g, [44, 74, 48, 100, 78, 96, 80, 72], W, col);
     line(g, [80, 72, 82, 96, 112, 100, 116, 74], W, col);
   } else if (k === 'o') {
@@ -385,7 +431,8 @@ export function faceAtlas(kinds, meta) {
       g.clip();
       const ir = meta.iris || '#6b4a2a',
         lid = meta.lid || '#fff';
-      if (k === 'eyeL') eye(g, c, 1, ir, meta.eye || 'round', lid, meta.yuz === 2);
+      if (meta.goz && /^eye/.test(k)) gozCiz(g, c, k === 'eyeR' ? -1 : 1, k === 'eyeR' && meta.goz.sag ? { ...meta.goz, c: meta.goz.sag } : meta.goz);
+      else if (k === 'eyeL') eye(g, c, 1, ir, meta.eye || 'round', lid, meta.yuz === 2);
       else if (k === 'eyeR') eye(g, c, -1, meta.iris2 || ir, meta.eye || 'round', lid, meta.yuz === 2);
       else if (k === 'eyeX') eye(g, c, 1, ir, 'evil', lid);
       else if (k === 'nazar') eye(g, c, 1, ir, 'nazar', lid);

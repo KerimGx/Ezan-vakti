@@ -32,6 +32,14 @@ yaz('comlek', 0, 'testicik kupdede');
 yaz('porselen', 0, 'cinicik cinihan nazarcik nazarhan kandilik avizar singirik canozan');
 yaz('kumas', 0, 'balonik uckilim hayalbaz carikcik takimyildiz kissahan unutus masalik');
 yaz('mum', 0, 'mumyacik mumyabey');
+// ---- hayaletler
+yaz('kumas', 0, 'nevresik nevreshan ucurtay korkulcuk korkulbey');
+yaz('kece', 0, 'kececik kepenaga');
+yaz('jole', 0, 'fescik fesefendi tayfacik sisreis takunyacik alazik alazhan kervankiran');
+yaz('maden', 0, 'dudukce karatren');
+yaz('kisa', 0.3, 'akgeyik');
+yaz('odun', 0, 'batikalyon tasplak konakhan');
+yaz('bitki', 0, 'unutmanaz');
 // ---- taş, hava, ışık
 yaz('kaya', 0, 'erciyan tasaslan nemrutan billurcuk billurdev komuruk karaelmas cakmakik yildiray tekercik devrantas basamik merdivan');
 yaz('traverten', 0, 'travercik traverdev sarkitik saatbaba hilalik mehtabi');
@@ -77,11 +85,12 @@ const OZEL = {
   suvan: { tail: 'tuy', foam: 'tuy' }, dalvan: { tail: 'yuzgec', foam: 'tuy' }, sahvan: { tail: 'yuzgec', foam: 'tuy', mane: 'yuzgec' }, firlanat: { kanat: 'yuzgec' }, aynacik: { kanat: 'kristal', cam: 'porselen' }, dikencik: { diken: 'diken' }, kestirpi: { diken: 'diken' }, dikenaz: { diken: 'boynuz' }, fofik: { diken: 'boynuz' }, fofodev: { diken: 'boynuz' },
   tespicik: { zirh: 'kitin' }, tespihan: { zirh: 'kitin' }, sisecik: { sise: 'porselen' }, tepegoz: { belt: 'kumas', club: 'odun', horn: 'boynuz' }, karabasan: { horn: 'kristal', rib: 'isik', core: 'isik', smoke: 'bulut' }, yusufcan: { cam: 'zar' }, yusufsah: { cam: 'zar' }, vizbal: { cam: 'zar' }, balsultan: { cam: 'zar', etek: 'kanat', yaka: 'tuy' }, ugurhan2: {}, imbathan: { yele: 'yuzgec' }, tasaslan: { yele: 'kaya' }, uluevren: { yele: 'tuy' }, vangol: { yele: 'yuzgec' },
   lalecik: { yaprak: 'yaprak' }, gunebak: { yaprak: 'cicek' }, gunebey: { yaprak: 'cicek' }, narsultan: { pelerin: 'kumas' }, mehtabi: { pelerin: 'kumas' }, vefakus: { kuyruk: 'kanat', percem: 'kanat' }, horozan: { kuyruk: 'kanat', ibik: 'mercan' }, kabarik: { sakal: 'mercan' }, mumyacik: { sargi: 'mum' }, mumyabey: { sargi: 'mum' }, kuyudede: { cati: 'kiremit' }, serendev: { cati: 'odun' }, degirdev: { dam: 'kiremit', yelken: 'kumas' }, orkay: { yelken: 'deri' }, orkahan: { yelken: 'deri' }, davulcan: { govde2: 'odun' }, etek: {}, pelte: { etek: 'jole' }, peltenur: { etek: 'jole' }, murekka: { etek: 'deri' }, hattatmur: { etek: 'deri' }, hayalbaz: { etek: 'kumas' }, takimyildiz: { etek: 'kumas' }, kissahan: { etek: 'kumas' }, unutus: { etek: 'kumas' }, ibrikan: { etek: 'su' }, kabakandil: { etek: 'kumas' },
+  fescik: { fes: 'kece' }, fesefendi: { fes: 'kece', papyon: 'kumas', body: 'kumas' }, tayfacik: { baslik: 'orgu' }, sisreis: { body: 'kumas' }, takunyacik: { havlu: 'kumas', tas3: 'maden' }, kervankiran: { body: 'kumas' }, korkulcuk: { cuval: 'kumas', saman: 'hasir', sapka: 'hasir' }, korkulbey: { cuval: 'kumas', saman: 'hasir', sapka: 'kece', karga: 'kanat', kandil: 'meyve' }, karatren: { dam: 'maden', baca: 'maden' }, tasplak: { plak: 'kitin', boru: 'maden' }, konakhan: { kapi: 'odun' }, ucurtay: { yama: 'kumas' }, dudukce: { metal: 'maden' }, carikcik: { orgu: 'orgu', kosele: 'kosele', yun: 'yun' }, bagbozan: { asma2: 'odun' },
   topragan: { pence: 'boynuz' }, mantarik: { sapka: 'mantar' }, mantaraga: { sapka: 'mantar' }, masalik: { cilt: 'kumas' }, marasik: { ust: 'kar' }, enginarslan: { yaprak: 'bitki' }, balonik: { bal: 'kumas', flame: 'isik' }, lambacin: { lamba: 'maden' }, badanak: { ev: 'siva', evince: 'odun' }, pansihan: { ev: 'siva', evince: 'odun' }, umbalina: { adacik: 'yaprak' }, cemretoprak: { cimen: 'yaprak' },
 };
 /** sırt dikenleri gövdeye göre: tüylüde yele, sürüngende boynuz */
 const sirt = y => (y === 'tuy' || y === 'kisa' ? 'tuy' : y === 'surungen' || y === 'balikpul' || y === 'deri' ? 'yuzgec' : 'boynuz');
-export const TOYNAK = new Set(L('kozkuzu korkoc volkoc buzag buzboga mandacik mandabas alacan alaguz domdom yabandom danacan yaylinek tulumcan tulumbey kayacan boynuzbey tiftik tiftikhan cemreyel cemretoprak zumrutay alkimar'));
+export const TOYNAK = new Set(L('akgeyik kozkuzu korkoc volkoc buzag buzboga mandacik mandabas alacan alaguz domdom yabandom danacan yaylinek tulumcan tulumbey kayacan boynuzbey tiftik tiftikhan cemreyel cemretoprak zumrutay alkimar'));
 export const TEKTOY = new Set(L('taycik yilkihan tulpar sipik merkebey cemresu'));
 /** patisi parmaksız kalsın (kalın ayaklı, taş, eşya) */
 export const PATISIZ = new Set(L('mamucuk mamudev serendev muhlamik kilimbaga karaelmas'));

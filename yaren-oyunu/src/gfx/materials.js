@@ -141,6 +141,8 @@ export function toon(o = {}) {
     uDiss: { value: 0 },
     uGlow: { value: 1 },
     uBoy: { value: 1 },
+    uHay: { value: new THREE.Vector4(0, 0, 0, 0) }, // hayalet: ışıltı rengi, gücü
+    uHayY: { value: new THREE.Vector2(0, 0.4) }, // eteğin dağıldığı yükseklik
     ...(o.uniforms || {}),
   });
   const key =
@@ -161,13 +163,14 @@ export function toon(o = {}) {
         `#include <common>
       varying vec3 vWP; varying vec3 vWN; ${o.attr ? 'attribute vec4 acol; attribute vec4 aux; varying vec4 vCol; varying vec4 vAux;' : ''}
       ${esya ? 'attribute float yer; varying float vYer; attribute vec2 kuv; attribute vec4 kd; varying vec2 vKuv; varying vec3 vYP; flat varying vec4 vKd; flat varying float vKr; uniform vec3 uDokP[' + YUZEY.length + '];' : ''}
-      ${kosede ? 'varying vec4 vIsik;' : ''}
+      ${kosede ? 'varying vec4 vIsik;' : ''} ${canli ? 'varying float vYk; uniform vec4 uHay; uniform vec2 uHayY;' : ''}
       uniform float uTime, uWind; uniform vec3 uPlayer; ${kosede ? 'uniform vec3 uSun; uniform float uBulG, uBoy; uniform sampler2D uGur;' + glGolge + glTemas : ''} ${o.declV || ''}
       ${o.decal ? 'attribute vec2 dcell; attribute vec2 duv; uniform vec4 uCells; varying vec2 vDuv;' : ''}`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
+      ${canli ? 'vYk=position.y; if(uHay.a>0.){ float hk=1.-smoothstep(uHayY.x,uHayY.y*1.6,position.y); transformed.x+=(sin(uTime*1.9+position.y*9.+position.z*4.)*.03+sin(uTime*3.3+position.y*17.)*.012)*hk; transformed.z+=cos(uTime*1.6+position.y*8.+position.x*5.)*.028*hk; }' : ''}
       ${o.attr ? 'vCol=vec4(pow(acol.rgb,vec3(2.2)),acol.a); vAux=aux;' : ''} ${esya ? 'vYer=(1.-yer)*12.7; { int dk=int(kd.x+.5); vec3 dp=uDokP[dk]; vKd=vec4(kd.x,kd.y,dp.x,dp.y); vKr=dp.z*(.94+kd.z*.0005); vKuv=kuv/512.; vYP=position; }' : ''}
       ${o.decal ? 'float dc=dcell.y<.5?uCells.x:(dcell.y<1.5?uCells.y:0.); vDuv=vec2((dc+.02+duv.x*.96)/5.,1.-(dcell.x+1.-(.02+duv.y*.96))/uCells.z);' : ''}
       ${
@@ -204,7 +207,7 @@ export function toon(o = {}) {
         '#include <common>',
         `#include <common>
       ${glCommon} ${glGolge} ${kosede ? 'varying vec4 vIsik;' : glTemas}
-      varying vec3 vWP; varying vec3 vWN; uniform vec4 uFlash; uniform float uHue,uMist,uDiss,uGlow; ${o.attr ? 'varying vec4 vCol; varying vec4 vAux;' : ''} ${esya ? 'varying float vYer;' : ''} ${o.declF || ''}
+      varying vec3 vWP; varying vec3 vWN; ${canli ? 'varying float vYk; uniform vec4 uHay; uniform vec2 uHayY;' : ''} uniform vec4 uFlash; uniform float uHue,uMist,uDiss,uGlow; ${o.attr ? 'varying vec4 vCol; varying vec4 vAux;' : ''} ${esya ? 'varying float vYer;' : ''} ${o.declF || ''}
       float gGol=1., gNL=0.;
       ${o.decal ? 'uniform sampler2D uAtlas; varying vec2 vDuv;' : ''}
       ${dok ? glDok : ''} ${esya ? 'varying vec2 vKuv; varying vec3 vYP; flat varying vec4 vKd; flat varying float vKr;' : ''}
@@ -238,7 +241,8 @@ export function toon(o = {}) {
       ${o.extraF || ''}
       ${
         canli
-          ? `if(uHue!=0.) diffuseColor.rgb=max(hueRot(diffuseColor.rgb,uHue),0.);
+          ? `if(uHay.a>0.&&vYk<uHayY.y){ /* etek dibe doğru sis gibi seyrelir */ float hs=smoothstep(uHayY.x,uHayY.y,vYk+(vnoise(vWP.xz*7.+vec2(uTime*.4,-uTime*.3))-.5)*.16), hn=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); if(hn>.12+.95*hs) discard; }
+      if(uHue!=0.) diffuseColor.rgb=max(hueRot(diffuseColor.rgb,uHue),0.);
       if(uDiss>0.){ float n=vnoise(vWP.xz*9.+vWP.y*7.)*.6+vnoise(vWP.xy*17.)*.4; if(n<uDiss) discard; }`
           : ''
       }
@@ -295,6 +299,7 @@ export function toon(o = {}) {
         ${
           canli
             ? `if(uMist>0.){ float n=vnoise(vWP.xy*4.+vec2(uTime*.35,uTime*.5))*.6+vnoise(vWP.zy*7.-uTime*.4)*.4; float l=dot(outgoingLight,vec3(.33)); vec3 mc=mix(vec3(.05,.02,.12),vec3(.42,.2,.72),l*1.3); outgoingLight=mix(outgoingLight,mc,uMist*(.52+.4*n)); outgoingLight+=vec3(.55,.2,1.)*pow(clamp(1.-dot(N,V),0.,1.),3.)*uMist*.9; }
+        if(uHay.a>0.){ float hf=1.-clamp(dot(N,V),0.,1.), hd=1.-smoothstep(uHayY.x,uHayY.y*1.5,vYk); outgoingLight+=uHay.rgb*uHay.a*(pow(hf,2.2)*.75+.1+hd*.35)*(.9+.1*sin(uTime*2.+vYk*6.)); }
         if(uDiss>0.) outgoingLight+=uLampCol*2.*uDiss;`
             : ''
         }
