@@ -4,11 +4,12 @@ import { h, html, tap, btn, icon, elTag, elIcon, itIcon, pic, root, fmt } from '
 import { HAVA, HAVA_NOT } from '../data/havalar.js';
 import { S, SET, saveSettings, save, fl, inv, beadN, gotN, TEAM } from '../game/state.js';
 import { ZOR, stats, nameOf, need, canUse, applyItem, MAX_LV, addXp, canEvolve, evolve, heal } from '../game/rules.js';
-import { SPECIES } from '../data/species.js';
+import { SOYU, SPECIES } from '../data/species.js';
 import { MOVES } from '../data/moves.js';
 import { ELEM, strongOf, weakOf } from '../data/elements.js';
 import { HUY, MARIFET, TUR, OZ, OZN } from '../data/ozellik.js';
 import { ITEMS, SHOPS, TAKAS, TALIM } from '../data/items.js';
+import { evrimDugme, evrimKutla, evrimYolu } from './evrim.js';
 import { ozellikler, gelisimSayfa, gelisimIlk, cevherTag, talimEsya, turIc } from './gelisim.js';
 import { ZONES, outer } from '../world/zones.js';
 import { objective } from '../data/story.js';
@@ -133,6 +134,8 @@ export function card(c, o = {}) {
       ),
     ),
     h('div', 'lvx', h('b', '', 'Sv ' + c.lv), h('div', 'bar xp', xp), h('small', '', c.lv >= MAX_LV ? 'En yüksek' : `${c.xp}/${need(c.lv)}`)),
+    evrimYolu(c.sp, { lv: c.lv, sh: c.sh, kucuk: 1 }),
+    o.edit && o.yenile && evrimDugme(c, o.yenile),
     sekme,
     ic,
     o.foot,
@@ -235,6 +238,7 @@ const PAGES = {
         ...[
           card(cur, {
             edit: 1,
+            yenile: draw,
             foot: h(
               'div',
               'row ft',
@@ -290,6 +294,7 @@ const PAGES = {
         ...(cur
           ? card(cur, {
               edit: 1,
+              yenile: draw,
               foot: h(
                 'div',
                 'row ft',
@@ -505,6 +510,14 @@ const PAGES = {
             : pre
               ? h('div', 'ln', `${S.seen[pre.id] ? pre.n : 'Bir ottomon'} büyüyünce bu hâli alır.`)
               : null,
+          SOYU[s.id].some(x => S.seen[x] || S.got[x])
+            ? evrimYolu(s.id, {
+                sec: x => {
+                  cur = x;
+                  draw();
+                },
+              })
+            : null,
         );
         return;
       }
@@ -516,6 +529,13 @@ const PAGES = {
         h('h2', 'c', s.n),
         h('div', 'sb c', `${no(s)} · ${s.t}`),
         h('div', 'tags c', s.el.map(elTag)),
+        evrimYolu(s.id, {
+          sec: x => {
+            cur = x;
+            draw();
+            cells.get(x)?.scrollIntoView({ block: 'nearest' });
+          },
+        }),
         h('p', '', g ? s.d : 'Bağ kurunca hikâyesi buraya yazılacak.'),
         h('div', 'ln', 'Yaradılışı: ', s.eg === 'k' ? [turIc('f'), turIc('y'), ' Fiziksel ve yetenek'] : [turIc(s.eg), ' ' + TUR[s.eg].n]),
         h(
@@ -535,8 +555,6 @@ const PAGES = {
                 ? 'Yalnızca efsanelerde geçer.'
                 : 'Nadiren görülür.',
         ),
-        wh.length && pre ? h('div', 'ln', `${S.seen[pre.id] ? pre.n : '???'} ottomonunun büyümüş hâli.`) : null,
-        s.ev && h('div', 'ln', `Sv ${s.ev[0]} olunca değişir: ${S.seen[s.ev[1]] ? SPECIES[s.ev[1]].n : '???'}`),
         b && h('div', 'ln', icon('olta'), ` ${b.n} kez tutuldu, en büyüğü ${b.max} cm`),
       );
       R.scrollTop = 0;
@@ -803,33 +821,7 @@ async function useItem(k, done) {
     for (const u of e) for (const m of u.nw) if (!c.mv.includes(m)) await learnDialog(c, m);
     const to = canEvolve(c);
     if (to) {
-      const n = nameOf(c);
-      evolve(c, to);
-      S.got[to] = S.seen[to] = 1;
-      music2();
-      const sh = h('div', 'shade');
-      const p = pic(to, '', { sh: c.sh });
-      p.style.cssText += ';width:13rem;height:13rem;margin:0 auto';
-      await new Promise(r => {
-        sh.append(
-          h(
-            'div',
-            'panel modal',
-            h('h2', '', 'Büyüdü!'),
-            p,
-            h('p', '', `${n} artık bir ${SPECIES[to].n}!`),
-            h(
-              'div',
-              'row',
-              btn('gold', 'Harika!', () => {
-                sh.remove();
-                r();
-              }),
-            ),
-          ),
-        );
-        root().append(sh);
-      });
+      await evrimKutla(c, to);
     }
   } else {
     applyItem(it, c, S.team);
@@ -838,7 +830,6 @@ async function useItem(k, done) {
   }
   done();
 }
-const music2 = () => music('evrim', { once: true });
 // ---- dükkân ----
 /** buralarda yalnız yiyecek ve kendi işi satılır */
 const YEMEKCI = ['firin', 'kahve', 'sifa', 'han', 'hali'];

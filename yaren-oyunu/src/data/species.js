@@ -1,7 +1,8 @@
 import { YENI } from './species2.js';
+import { ATA, GUC, SOY } from './evrim.js';
 import { USTA, MOVES, esi } from './moves.js';
 import { yaradilis } from './ozellik.js';
-// Yaren Defteri: türler. b: [can, güç, savunma, hız]. r: bağ kolaylığı. ev: [seviye, tür]
+// Ottomon Defteri: türler. b: [can, güç, savunma, hız]. r: bağ kolaylığı. ev: [seviye, tür] (soylar ve seviyeler: evrim.js)
 const S = {};
 let no = 0;
 const sp = (id, n, el, b, r, o) => {
@@ -270,8 +271,30 @@ sp('anka', 'Zümrüdüanka', 'koz isik', [108, 104, 94, 100], 0.1, {
   L: L('1:pirilti 8:kivilcim 18:isik_huzmesi 26:alev 32:sifa_isigi 38:safak 42:yanardag 46:gunes_halkasi'),
   d: "Kaf Dağı'nın ardında yaşar, her fener onun bir tüyünden yanar. Yanar, söner, yeniden doğar.",
 });
-// Yeni türler (tools/yarenler.mjs → species2.js)
+/** elle yazılanların ham hâli (tools/build-species.mjs okur) */
+export const ELLE = Object.fromEntries(Object.values(S).map(s => [s.id, { el: s.el.join(' '), b: s.b, L: [...s.L] }]));
+// Yeni türler (tools/yarenler.mjs, tools/evrim → species2.js)
 for (const [id, n, el, b, r, o, m, d] of YENI) sp(id, n, el, b, r, { ...o, L: L(m), d });
+/** soylar: evrim bağı, aşama, kök ve defter sırası. Soyun üyeleri defterde yan yanadır, efsaneler sonda */
+export const SOYU = {};
+{
+  const D = { ...S };
+  for (const k in S) delete S[k];
+  let i = 0;
+  for (const [z, ...sv] of SOY) {
+    const Z = z.split(' ').filter(x => D[x]);
+    Z.forEach((x, k) => {
+      const s = (S[x] = D[x]);
+      s.no = ++i;
+      s.as = k + 1;
+      s.kok = Z[0];
+      if (Z[k + 1]) s.ev = [sv[k], Z[k + 1]];
+      else delete s.ev;
+      if (GUC[x]) s.b = GUC[x];
+      SOYU[x] = Z;
+    });
+  }
+}
 /** usta hareketleri: her tür, elementine göre 50 ile 72 arasında öğrenir (tek elementliler ikisini, çift elementliler dördünü) */
 for (const k in S) {
   const [a, b] = S[k].el,
@@ -290,12 +313,9 @@ for (const k in S) {
 }
 /** yaradılış: soy boyunca aynı kalır. Fiziksel türler vuruşlarını fiziksel eşleriyle, yetenek türleri yetenek eşleriyle öğrenir; ikisine de yatkın olanlar karışık */
 {
-  const kok = { kervansah: 'devecan', yilkihan: 'taycik', avizar: 'kandilik', nazarhan: 'nazarcik', takimyildiz: 'yildizik', kissahan: 'masalik' };
-  for (const k in S) if (S[k].ev) kok[S[k].ev[1]] = k;
   for (const k in S) {
-    const s = S[k];
-    let a = k;
-    while (kok[a]) a = kok[a];
+    const s = S[k],
+      a = ATA[s.kok] || s.kok;
     Object.assign(s, yaradilis(a, S[a].el, s.b));
     const var_ = new Set(s.L.map(x => x[1]));
     let n = 0;
@@ -311,9 +331,8 @@ for (const k in S) {
     });
   }
 }
-Object.assign(S.hamsik, { h: 'su' });
-Object.assign(S.hamsikral, { h: 'su' });
-S.karetta.h = 'kiyi';
+for (const x of SOYU.hamsik) S[x].h = 'su';
+for (const x of SOYU.karetta) S[x].h = 'kiyi';
 export const SPECIES = S;
 export const DEX = Object.keys(S);
 /** yalnızca suda yaşar: karada görünmez, yürümez */

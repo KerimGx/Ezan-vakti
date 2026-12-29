@@ -2,7 +2,7 @@
 import { S } from '../state.js';
 import { BALIK, evAt } from '../../data/yasam.js';
 import { MAX_LV, ciftPay, heal, make, stats } from '../rules.js';
-import { SPECIES } from '../../data/species.js';
+import { SOYU, SPECIES } from '../../data/species.js';
 import { REIS } from '../../data/reisler.js';
 import { MACUN } from '../../data/items.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -48,8 +48,7 @@ let denizde = null;
 const balikMi = id => {
   if (!denizde) {
     denizde = new Set();
-    for (const b of Object.values(BALIK))
-      for (const q of [...(b.t || []), ...(b.dip || [])]) for (let k = q[0]; k && !denizde.has(k); k = SPECIES[k]?.ev?.[1]) denizde.add(k);
+    for (const b of Object.values(BALIK)) for (const q of [...(b.t || []), ...(b.dip || [])]) for (const k of SOYU[q[0]]) denizde.add(k);
   }
   return denizde.has(id);
 };
@@ -68,12 +67,12 @@ export function dalgaKur(z, i, L, kr) {
       return { f: [can(c, K)], rs: k };
     }
   }
-  const uy = Object.values(SPECIES).filter(s => !s.leg && !balikMi(s.id) && (!K.el || s.el[0] === K.el)),
-    al = lv > 26 && uy.filter(s => !s.ev).length > 2 ? uy.filter(s => !s.ev) : uy,
+  const uy = Object.values(SPECIES).filter(s => !s.leg && s.as === 1 && !balikMi(s.id) && (!K.el || s.el[0] === K.el)),
     bir = o => {
       let sp;
       for (let k = 0; k < 20; k++) {
-        sp = evAt(al[(Math.random() * al.length) | 0].id, lv, 0.2);
+        const k0 = uy[(Math.random() * uy.length) | 0].id;
+        sp = lv > 26 ? evAt(k0, lv, 1, () => 0) : evAt(k0, lv, 0.2);
         if (SPECIES[sp] && !SPECIES[sp].leg) break;
       }
       return can(make(sp, lv, { mist: 1, shiny: K.sh, ...o }), K);

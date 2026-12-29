@@ -5,6 +5,7 @@ import { yarenRow } from './pick.js';
 import { toast } from './hud.js';
 import { ZONES } from '../world/zones.js';
 import { SPECIES } from '../data/species.js';
+import { evAt } from '../data/yasam.js';
 import { make } from '../game/rules.js';
 import { sfx } from '../audio.js';
 import { kodDuzelt, kodYaz } from '../net/oda.js';
@@ -235,7 +236,11 @@ export function panelAc(A) {
           ),
           gv,
         ),
-        h('p', 'dip', 'Her ottomon kendi seviyesiyle savaşır. İkiniz de aynı anda seçersiniz; vuruş ve savunma halkalarını herkes kendi ekranında tutturur. Düelloda ottomonların yorulmaz, çanta kullanılmaz.'),
+        h(
+          'p',
+          'dip',
+          'Her ottomon kendi seviyesiyle savaşır. İkiniz de aynı anda seçersiniz; vuruş ve savunma halkalarını herkes kendi ekranında tutturur. Düelloda ottomonların yorulmaz, çanta kullanılmaz.',
+        ),
         h(
           'div',
           'row',
@@ -385,14 +390,19 @@ export function davetAc({ b, y, e, h: hy, sn, hr, ic }) {
 export function takimSec(a, team, sn) {
   let L = team;
   if (a.s) {
-    const pool = Object.values(SPECIES).filter(s => !s.leg && !s.ev && s.id !== 'karabasan');
+    const pool = Object.values(SPECIES).filter(s => !s.leg && s.as === 3);
     L = [];
     const el = new Set();
     for (let k = 0; L.length < 6 && k < 300; k++) {
       const s = pool[(Math.random() * pool.length) | 0];
-      if (L.some(c => c.sp === s.id) || (k < 200 && el.has(s.el[0]))) continue;
+      if (L.some(c => SPECIES[c.sp].kok === s.kok) || (k < 200 && el.has(s.el[0]))) continue;
       el.add(s.el[0]);
-      L.push(make(s.id, 40));
+      L.push(
+        make(
+          evAt(s.id, 40, 1, () => 0),
+          40,
+        ),
+      );
     }
   }
   const n = Math.min(a.n, L.length);

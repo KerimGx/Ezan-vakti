@@ -440,7 +440,12 @@ export class BattleScene {
       'mv' + (m.cost > en ? ' off' : ''),
       icon(m.el, 'big'),
       m.n,
-      h('small', '', h('span', 'cost', m.cost ? Array.from({ length: m.cost }, () => h('i')) : '+1 Işık'), m.pow ? h('span', 'mvt', icon(TUR[m.tr].ic), m.pow) : h('span', '', this.moveKind(m))),
+      h(
+        'small',
+        '',
+        h('span', 'cost', m.cost ? Array.from({ length: m.cost }, () => h('i')) : '+1 Işık'),
+        m.pow ? h('span', 'mvt', icon(TUR[m.tr].ic), m.pow) : h('span', '', this.moveKind(m)),
+      ),
       k > 1 ? h('span', 'ef', 'Etkili ▲') : k < 1 ? h('span', 'ef dn2', 'Zayıf ▼') : null,
     );
     e.style.setProperty('--c', ELEM[m.el].c);
@@ -709,7 +714,13 @@ export class BattleScene {
     G.shake = Math.max(G.shake, (k > 1 ? 0.2 : 0.1) + (cr ? 0.14 : 0) + Math.min(0.2, (n / can) * 0.4));
     if (SET.titre && (cr || k > 1 || m.cost > 2)) buzz(cr ? 60 : 30);
     if (ab) this.num(t, 'Kalkan −' + ab, 'wk');
-    if (n) this.num(t, tr ? [icon(TUR[tr].ic), String(n)] : n, 't' + tr + ' ' + (cr ? 'cr' : k > 1 ? 'big' : k < 1 ? 'wk' : ''), cr ? 'Can alıcı!' : k > 1 ? 'Çok etkili!' : k < 1 ? 'Pek etkili değil' : '');
+    if (n)
+      this.num(
+        t,
+        tr ? [icon(TUR[tr].ic), String(n)] : n,
+        't' + tr + ' ' + (cr ? 'cr' : k > 1 ? 'big' : k < 1 ? 'wk' : ''),
+        cr ? 'Can alıcı!' : k > 1 ? 'Çok etkili!' : k < 1 ? 'Pek etkili değil' : '',
+      );
     this.card(t);
     if (son) this.yavasla(0.24, 330);
     else if (cr || m.pow > 110) this.yavasla(0.25, 90);
@@ -1057,7 +1068,14 @@ export class BattleScene {
           f.style.width = (q.c.xp / need(q.c.lv)) * 100 + '%';
         }
       }, 350);
-      return h('div', 'xr', pic(q.c.sp, 'disc', { sh: q.c.sh }), h('div', '', h('div', '', nameOf(q.c), ' ', lv, emekSatir(q.em)), b), h('span', '', '+' + q.n + ' den.'), up);
+      return h(
+        'div',
+        'xr',
+        pic(q.c.sp, 'disc', { sh: q.c.sh }),
+        h('div', '', h('div', '', nameOf(q.c), ' ', lv, emekSatir(q.em)), b),
+        h('span', '', '+' + q.n + ' den.'),
+        up,
+      );
     });
     const sh = h('div', 'shade');
     sh.style.background = 'rgba(26,16,48,.28)';
@@ -1083,9 +1101,11 @@ export class BattleScene {
       root().append(sh);
     });
     for (const q of X) for (const id of q.nw) if (!q.c.mv.includes(id)) await learnDialog(q.c, id);
+    // bir savaştan sonra en çok iki evrim: ötekiler sırasını bekler (karttan da evrimleşebilir)
+    let evr = 0;
     for (const c of S.team) {
       const to = canEvolve(c);
-      if (to && c.hp > 0) await this.evolveScene(c, to);
+      if (to && c.hp > 0 && evr++ < 2) await this.evolveScene(c, to);
     }
   }
   newCard(c, w) {

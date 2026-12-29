@@ -9,6 +9,7 @@ import { glowSprite } from '../gfx/fx.js';
 import { S, SET, addYaren, avgLv, fl, give, healAll, set } from './state.js';
 import { MAX_LV, ciftPay, make, nameOf, stats } from './rules.js';
 import { SPECIES } from '../data/species.js';
+import { evAt } from '../data/yasam.js';
 import { REISLER, TR, reisPay, arasSp, starters, teamOf } from '../data/trainers.js';
 import { P, STORY } from '../data/story.js';
 import { MACUN } from '../data/items.js';
@@ -243,7 +244,17 @@ export const A = (F.A = {
     const k = typeof t === 'string' ? t : null,
       T = k ? TR[k] : null,
       yen = k || 'cift_' + (t.reis || t.foes[0][0]),
-      foes = k ? teamOf(T, S.st, make) : t.foes.map(f => (Array.isArray(f) ? make(...f) : f));
+      foes = k
+        ? teamOf(T, S.st, make)
+        : t.foes.map(f =>
+            Array.isArray(f)
+              ? make(
+                  evAt(f[0], f[1], 1, () => 0),
+                  f[1],
+                  f[2],
+                )
+              : f,
+          );
     for (const c of foes)
       if (c.boss) {
         c.boss *= ciftPay(c.lv);
@@ -677,13 +688,19 @@ export const A = (F.A = {
     healAll();
     let n = 0;
     const pool = Object.values(SPECIES)
-      .filter(s => !s.leg && !s.ev && s.id !== 'karabasan')
+      .filter(s => !s.leg && s.as === 3)
       .map(s => s.id);
     for (;;) {
       const lv0 = Math.round(Math.max(44, Math.min(75, avgLv() - 5)) + n * 0.5),
         lv = Math.min(MAX_LV, lv0),
         reis = n % 5 === 4,
-        foes = [0, 1, 2].map(i => make(pool[(r() * pool.length) | 0], lv, reis && i === 2 ? { boss: 1.5 } : {})),
+        foes = [0, 1, 2].map(i =>
+          make(
+            evAt(pool[(r() * pool.length) | 0], lv, 1, () => 0),
+            lv,
+            reis && i === 2 ? { boss: 1.5 } : {},
+          ),
+        ),
         saha = n < 5 ? null : GECE[(((n / 5) | 0) - 1) % GECE.length];
       const x = await runBattle({
         arena: ['cayir', 'kiyi', 'kanyon', 'magara', 'kar', 'sis'][n % 6],

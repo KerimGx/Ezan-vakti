@@ -6,7 +6,7 @@ import { TOPLA_YER } from '../data/topla_yer.js';
 import { HUNER } from '../data/huner.js';
 import { BINEK } from '../data/binek.js';
 import { ELEM } from '../data/elements.js';
-import { SPECIES } from '../data/species.js';
+import { SOYU, SPECIES } from '../data/species.js';
 import { P, STORY } from '../data/story.js';
 import { TR } from '../data/trainers.js';
 import { BALIK } from '../data/yasam.js';
@@ -91,12 +91,7 @@ const kisiler = z => (STORY[z]?.npc || []).filter(q => typeof q.who === 'string'
 const yabanlar = z =>
   (ZONES[z]?.wild || []).flatMap(g => (g.t || []).filter(q => q.length <= 4 && SPECIES[q[0]] && q[1] > 1).map(q => ({ sp: q[0], x: g.x, z: g.z, gc: g.gc || 0 })));
 /** en alt biçim: yabani büyümüş de olsa aynı aile sayılır */
-const ONCE = {};
-for (const k in SPECIES) if (SPECIES[k].ev) ONCE[SPECIES[k].ev[1]] = k;
-export const kokSp = sp => {
-  while (ONCE[sp]) sp = ONCE[sp];
-  return sp;
-};
+export const kokSp = sp => SOYU[sp][0];
 /** türler: o olabilir mi, u üret (alanları döner), p akçe katsayısı, un, ic simge, pano: iş tahtada teslim edilir */
 export const ILT = {
   teslim: {
@@ -739,7 +734,7 @@ eklenti({
   olay(ad, v, F) {
     if (!S.ilan || !F) return;
     if (ad === 'savas' && v.wild && /win|bond/.test(v.res)) for (const e of etkin('yaban', F.zone)) if (v.foes.some(c => kokSp(c.sp) === e.sp)) ilerle(F, e);
-    if (ad === 'balik') for (const e of etkin('balik', F.zone)) if (v.sp === e.sp) ilerle(F, e);
+    if (ad === 'balik') for (const e of etkin('balik', F.zone)) if (kokSp(v.sp) === kokSp(e.sp)) ilerle(F, e);
     if (ad === 'yuzer') for (const e of etkin('kayik', F.zone)) ilerle(F, e);
     if (ad === 'huner') for (const e of etkin('huner', v.z)) if (HUNER[v.z].some((_, i) => hunerId(v.z, i) === v.id)) ilerle(F, e);
     if (ad === 'topla' && etkin('ot', F.zone).length) F.refresh();
@@ -778,7 +773,7 @@ for (const z in PANO) {
         n: d.n,
         m: d.m,
         ai: 2,
-        team: e.T.map((sp, i) => [evol(sp, lv), Math.max(3, lv - (i ? 1 : 0))]),
+        team: e.T.map((sp, i) => [sp, Math.max(3, lv - (i ? 1 : 0))]),
         pay: 0,
         win: 'Helal olsun! Uzun zamandır böyle terlememiştim.',
       };
@@ -791,10 +786,6 @@ for (const z in PANO) {
     },
   });
 }
-const evol = (sp, lv) => {
-  for (let e = SPECIES[sp].ev; e && lv >= e[0] + 1; e = SPECIES[sp].ev) sp = e[1];
-  return sp;
-};
 for (let i = 0; i < YUVA; i++)
   gorevEkle({
     id: 'il' + i,

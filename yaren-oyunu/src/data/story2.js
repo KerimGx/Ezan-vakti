@@ -46,17 +46,12 @@ const kayip = () => KAYIP.filter(fl).length,
   balikTur = () => Object.keys(S.balik || {}).length,
   fidan = () => [0, 1, 2].filter(i => fl('fidan' + i)).length,
   can = () => [0, 1, 2].filter(i => fl('can' + i)).length;
-const lv = (k, a, b = 56) => cl(Math.round(avgLv() + k), a, b),
-  kok = new Set(
-    Object.values(SPECIES)
-      .filter(s => s.ev)
-      .map(s => s.ev[1]),
-  );
+const lv = (k, a, b = 56) => cl(Math.round(avgLv() + k), a, b);
 /** henüz tanışılmamış, gidilebilen bir diyarda yaşayan yaren için ipucu */
 export function ipucu(su) {
   const L = [];
   for (const s of Object.values(SPECIES)) {
-    if (S.got[s.id] || kok.has(s.id) || s.leg) continue;
+    if (S.got[s.id] || s.as > 1 || s.leg) continue;
     const y = nerede(s.id).filter(([z, t]) => fl('v_' + z) && ['su', 'dip', 'geceSu'].includes(t) === !!su);
     if (y.length) L.push([s, y[(r() * y.length) | 0]]);
   }

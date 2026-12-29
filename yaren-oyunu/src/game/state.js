@@ -1,6 +1,6 @@
 // Kayıt ve oyuncu durumu
 import { make, setUid, heal, stats, learnable, gelistir } from './rules.js';
-import { SPECIES } from '../data/species.js';
+import { SOYU, SPECIES } from '../data/species.js';
 import { olay } from './eklenti.js';
 export const S = {};
 const KEY = 'yaren.kayit',
@@ -135,7 +135,8 @@ export const lead = () => S.team.find(c => c.hp > 0) || S.team[0];
 export const avgLv = () => (S.team.length ? S.team.reduce((a, c) => a + c.lv, 0) / S.team.length : 5);
 export const beadN = () => Object.keys(S.beads).length;
 export const gotN = () => Object.keys(S.got).length;
-export const has = sp => S.team.concat(S.box).find(c => c.sp === sp);
+/** bu türden (ya da soyundan) bir dost var mı */
+export const has = sp => S.team.concat(S.box).find(c => SOYU[sp].includes(c.sp));
 export const newYaren = (sp, lv, o) => make(sp, lv, o);
 export const spn = id => SPECIES[id].n;
 /** umre: ihramdayken kahramanın kıyafeti değişir (erkekte iki parça beyaz örtü; hanımda sade, bol giysi) */

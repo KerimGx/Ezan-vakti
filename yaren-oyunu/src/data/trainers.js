@@ -1,5 +1,6 @@
 import { SET, avgLv } from '../game/state.js';
 import { stats, yetistir } from '../game/rules.js';
+import { SPECIES } from './species.js';
 import { evAt } from './yasam.js';
 import { REIS, reisAdi } from './reisler.js';
 // Düellocular. team: [tür, seviye, seçenek]. ai: 1 acemi, 2 usta, 3 bekçi
@@ -344,10 +345,10 @@ export const TR = {
     ai: 3,
     boss: 1,
     team: [
-      ['leyleka', 35],
-      ['kardelen', 36],
-      ['karapars', 36],
-      ['buzboga', 39, { boss: 1.4 }],
+      ['leyleka', 36],
+      ['kardelen', 37],
+      ['karapars', 37],
+      ['buzboga', 40, { boss: 1.4 }],
     ],
     pay: 2000,
     win: 'Buz bile bir gün suya karışır. Yolun açık olsun.',
@@ -671,11 +672,11 @@ export const IKINCI = {
     ['ucurtay', 53],
   ],
   beste: [
-    ['uckilim', 53],
-    ['yelkenik', 53],
-    ['pansihan', 54],
-    ['firtinabey', 54],
-    ['canozan', 55, 1.5],
+    ['uckilim', 54],
+    ['yelkenik', 54],
+    ['pansihan', 55],
+    ['firtinabey', 55],
+    ['canozan', 56, 1.5],
   ],
   // Güvercin Boğazı
   guvercinci: [
@@ -713,11 +714,11 @@ export const IKINCI = {
     ['devrantas', 57],
   ],
   halit: [
-    ['gergehan', 57],
-    ['kuyudede', 57],
-    ['tespihan', 58],
-    ['demirdoven', 58],
-    ['devrantas', 59, 1.45],
+    ['gergehan', 58],
+    ['kuyudede', 58],
+    ['tespihan', 59],
+    ['demirdoven', 59],
+    ['devrantas', 60, 1.45],
   ],
   // Sisli Dere
   cayci: [
@@ -756,11 +757,11 @@ export const IKINCI = {
   ],
   aras4: 'aras',
   gokce: [
-    ['muhlamik', 61],
-    ['davulbaz', 61],
-    ['egreltan', 62],
-    ['yildiray', 62],
-    ['tulumbey', 63, 1.55],
+    ['muhlamik', 62],
+    ['davulbaz', 62],
+    ['egreltan', 63],
+    ['yildiray', 63],
+    ['tulumbey', 64, 1.55],
   ],
   aksis1: [
     ['ayulu', 59],
@@ -806,10 +807,10 @@ export const IKINCI = {
     ['merdivan', 66],
   ],
   gece2: [
-    ['mehtabi', 65],
-    ['fesefendi', 65],
-    ['kissahan', 66],
-    ['karapars', 67, 1.5],
+    ['mehtabi', 66],
+    ['fesefendi', 66],
+    ['kissahan', 67],
+    ['karapars', 68, 1.5],
   ],
   aksis2: [
     ['hayalbaz', 66],
@@ -1033,8 +1034,13 @@ const GOZDE = [0, 1.3, 1.45],
   REISCAN = [0, 1, 1.35];
 /** reisin zorluğa göre can payı */
 export const reisPay = id => 1 + REISCAN[SET.zor ?? 1] * ((REIS[reisAdi(id)].can || 1.3) - 1);
+const hali = (s, l, koru) => {
+  const q = evAt(s, l + (koru ? 8 : 0), 1, () => 0);
+  return koru && SPECIES[q].as < SPECIES[s].as ? s : q;
+};
 export const teamOf = (t, st, make) => {
-  const L = (typeof t.team === 'function' ? t.team(st) : t.team).map(([s, l, o]) => make(s, l, o)),
+  // takımlar soyuyla yazılır: seviyesi neye yetiyorsa o hâliyle gelir. Reisin gözdesi erken büyümüştür, geri inmez
+  const L = (typeof t.team === 'function' ? t.team(st) : t.team).map(([s, l, o]) => make(hali(s, l, !!o?.boss), l, o)),
     g =
       !t.boss &&
       !t.reis &&

@@ -1,5 +1,6 @@
 // Kim nerede yaşar: kara grupları, su grupları, huylar, seviye uyarlaması
-import { SPECIES } from './species.js';
+import { SOYU, SPECIES } from './species.js';
+import { ATA } from './evrim.js';
 const g = (x, z, r, n, lv, t) => ({ x, z, r, n, lv, t });
 const yE = (u, v, ...q) => g(u, v, ...q),
   yN = (u, v, ...q) => g(v, -u, ...q),
@@ -1794,7 +1795,7 @@ export const BALIK = {
     ],
   },
 };
-/** saldırgan ve ürkek türler */
+/** saldırgan ve ürkek türler. Listede olmayan son hâl saldırgan, yavru ürkek huyunu soyundan alır */
 export const AGR = new Set(
   'cakcakal yarasis golpar karayaras akrebik simcakal karapars nazarhan kurtay ayulu vasik vasakar gulyabani kaplanur sirtik karakulik cayan porsun porsukaga gergedik gergehan kertik kertenkor domdom yabandom gakgak kargabey yengiz yengebas sandukkan cakmakik yildiray komuruk karaelmas nevreshan kepenaga karatren alazhan korkulbey sandukkan tekercik devrantas enginarslan zeybeyi tulumbey kartaslik kartaslan'.split(
     ' ',
@@ -1805,24 +1806,33 @@ export const SHY = new Set(
     ' ',
   ),
 );
-/** seviyeye göre evrimli hâl: k olasılığıyla büyür */
+for (const Z of new Set(Object.values(SOYU))) {
+  if (SPECIES[Z[0]].leg) continue;
+  const v = Z.map(x => (AGR.has(x) ? 1 : SHY.has(x) ? -1 : 0));
+  for (let i = 1; i < 3; i++) if (!v[i] && v[i - 1] > 0) AGR.add(Z[i], (v[i] = 1));
+  for (let i = 1; i >= 0; i--) if (!v[i] && v[i + 1] < 0) SHY.add(Z[i], (v[i] = -1));
+}
+/** tablolarda soyun ortasıyla anılanlar: yabanda yavrusu da gezer */
+const ORTA = new Set(Object.values(ATA));
+/**
+ * seviyeye göre soyun uygun hâli. Seviyesi yetmeyen yavrusuna iner, yeten k olasılığıyla büyür (k=1: kesin büyür).
+ * Yabanda seviye aştıkça büyümüşü çoğalır, son hâli hep seyrek kalır.
+ */
 export const evAt = (sp, lv, k = 1, rnd = Math.random) => {
-  for (let e = SPECIES[sp].ev; e && lv >= e[0] + (k < 1 ? 2 : 0) && rnd() < k; e = SPECIES[sp].ev) sp = e[1];
-  return sp;
+  const Z = SOYU[sp];
+  if (SPECIES[sp].leg) return sp;
+  let i = k < 1 && ORTA.has(sp) ? 0 : Z.indexOf(sp);
+  while (i && lv < SPECIES[Z[i - 1]].ev[0]) i--;
+  for (let e; (e = SPECIES[Z[i]].ev); i++) {
+    const d = lv - e[0] - (k < 1 ? 2 : 0);
+    if (d < 0 || (k < 1 && rnd() >= (i ? Math.min(0.35, k * 0.5 + d * 0.005) : Math.min(Math.max(k, 0.6), k + d * 0.008)))) break;
+  }
+  return Z[i];
 };
-const Y = Object.fromEntries(
-    Object.values(SPECIES)
-      .filter(s => s.ev)
-      .map(s => [s.ev[1], s.id]),
-  ),
-  kok = sp => {
-    while (Y[sp]) sp = Y[sp];
-    return sp;
-  };
-/** türün yaşadığı bölgeler (kök hâline göre) */
+/** türün yaşadığı bölgeler (soyu birlikte yaşar) */
 export const nerede = sp => {
-  const k = kok(sp),
-    has = t => t?.some(q => q[0] === k || q[0] === sp);
+  const Z = SOYU[sp],
+    has = t => t?.some(q => Z.includes(q[0]));
   const L = [];
   for (const z of new Set([...Object.keys(VAHSI), ...Object.keys(BALIK)])) {
     if (VAHSI[z]?.some(q => has(q.t))) L.push([z, 'kara']);

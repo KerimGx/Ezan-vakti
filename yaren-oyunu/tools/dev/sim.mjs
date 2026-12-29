@@ -128,7 +128,7 @@ const B2 = {
   gecit: { lv: [62, 64], tr: ['ipci', 'dinleyen', 'adsiz'], wild: 4 },
   kaf: { lv: [64, 68], tr: ['masalci', 'aynaci', 'tekerlemeci', 'tasadam'], boss: ['gece2', 'unutus'], wild: 8 },
 };
-const HAVUZ = Object.values(SPECIES).filter(s => !s.leg && !s.ev && s.id !== 'karabasan');
+const HAVUZ = Object.values(SPECIES).filter(s => !s.leg && s.as === 1);
 const pot = l => (l > 34 ? 'baklava' : l > 20 ? 'borek' : 'simit');
 export async function campaign(q, a, st, acc, zor = 1) {
   SET.zor = zor;
@@ -193,7 +193,7 @@ export async function campaign(q, a, st, acc, zor = 1) {
     for (const z in B) {
       const p = B[z],
         W = ad === 1 ? ZONES[z].wild : null;
-      for (const c of p.catch || []) if (team.length < 5) team.push(R.make(...c));
+      for (const [s, l] of p.catch || []) if (team.length < 5) team.push(R.make(evAt(s, l, 1, () => 0), l));
       const K = [...p.tr, ...(YAN[z] && ad === 1 ? YAN[z] : [])].map(t => () => hoca(t));
       for (const m of p.mist || []) K.push(() => fight(z + '-sisli', [R.make(...m, { mist: 1 })], { wild: 1, ai: 1 }));
       let w = p.wild;
