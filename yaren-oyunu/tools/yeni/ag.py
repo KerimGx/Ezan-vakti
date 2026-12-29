@@ -11,7 +11,7 @@ for i, p in enumerate(J['parca']):
 for o in obs: o.select_set(True)
 bpy.context.view_layer.objects.active = obs[0]; bpy.ops.object.join(); ob = bpy.context.view_layer.objects.active; me = ob.data
 bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.smart_project(angle_limit=math.radians(70), island_margin=0.0, area_weight=.2, correct_aspect=False, scale_to_bounds=False)
-bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=3.2 / N, rotate=True, margin_method='FRACTION'); bpy.ops.object.mode_set(mode='OBJECT')
+bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.uv.pack_islands(margin=3.2 / N, rotate=True, margin_method='FRACTION', shape_method='AABB', rotate_method='AXIS_ALIGNED'); bpy.ops.object.mode_set(mode='OBJECT')
 # gölge (Cycles)
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = int(sys.argv[3]); sc.render.threads_mode = 'FIXED'; sc.render.threads = 2; t1 = time.time(); w = bpy.data.worlds.new('w'); sc.world = w; w.light_settings.distance = J.get('uzak', .35)
 im = bpy.data.images.new('ao', N, N, float_buffer=True); mt = bpy.data.materials.new('m'); mt.use_nodes = True; nd = mt.node_tree.nodes.new('ShaderNodeTexImage'); nd.image = im; mt.node_tree.nodes.active = nd; me.materials.clear(); me.materials.append(mt)

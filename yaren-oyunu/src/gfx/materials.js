@@ -272,7 +272,7 @@ export function toon(o = {}) {
             ? `float ao=vAux.x; ${esya ? 'ao*=mix(.66,1.,smoothstep(0.,.5,vYer)); ao*=1.-tm.a*.5*smoothstep(.16,.02,vYer);' : ''} ${o.zemin ? 'ao*=1.-tm.a*.62;' : ''}
         outgoingLight*=mix(vec3(.40,.34,.50),vec3(1.),ao);
         float gl=vAux.y; ${esya ? 'gl=max(gl,uHava.x*.34*smoothstep(.1,.9,N.y));' : ''}
-        if(gl>.01){ vec3 H=normalize(V+uSun); float sp=pow(max(dot(N,H),0.),mix(18.,90.,gl)); outgoingLight+=uSunCol*sp*gl*.75*mix(.25,1.,gGol); float fr=pow(1.-max(dot(N,V),0.),4.); outgoingLight+=gokYansi(reflect(-V,N))*gl*(.07+fr*.4); }`
+        if(gl>.01){ vec3 H=normalize(V+uSun); float sp=pow(max(dot(N,H),0.),mix(18.,90.,gl)); outgoingLight+=uSunCol*sp*gl*.75*mix(.25,1.,gGol); float fr=pow(1.-max(dot(N,V),0.),4.); vec3 yn=gokYansi(reflect(-V,N)); ${canli ? '/* maden: parlaklık .9 yazılı yüzeyler çevreyi kendi rengiyle yansıtır */ float mt=smoothstep(.035,.012,abs(gl-.9)); if(mt>0.) outgoingLight=mix(outgoingLight,outgoingLight*.55+mix(vec3(dot(yn,vec3(.34))),yn,.2)*(.35+1.1*smoothstep(-.15,.45,reflect(-V,N).y))*diffuseColor.rgb*(1.15+fr)+uSunCol*diffuseColor.rgb*pow(max(dot(N,H),0.),14.)*.55*mix(.3,1.,gGol),mt);' : ''} outgoingLight+=yn*gl*(.07+fr*.4); }`
             : 'float ao=1.;'
         }
         ${esya && o.sway ? '{ float yap=smoothstep(.03,.22,vAux.z)*(1.-vCol.a); if(yap>0.){ float ar=pow(max(dot(-V,uSun),0.),3.)*.75+max(dot(-N,uSun),0.)*.3; outgoingLight+=base*vec3(1.05,1.12,.45)*uSunCol*ar*yap*mix(.3,1.,gGol)*.85; } }' : ''}

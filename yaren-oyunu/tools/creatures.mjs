@@ -1,4 +1,5 @@
 import { Model, v, hex, rotv } from './sdf.mjs';
+import { TOYNAK, TEKTOY, PATISIZ, tur } from './yeni/tur2.mjs';
 const S = Math.sin, C = Math.cos, PI = Math.PI, D = PI / 180;
 export const defs = {};
 export const def = (n, f) => { defs[n] = () => { const m = new Model(n); f(m); return m; }; };
@@ -17,8 +18,26 @@ export function quad(m, o) {
     m.bone('leg' + n, p, [sx * w, y - .04, z]).bone('leg' + n + '2', 'leg' + n, [sx * w, kn, z]);
     m.cap('leg' + n, [sx * w * .95, y - .05, z], [sx * w, kn, z + (sz < 0 ? -.015 : .005)], lr * 1.25, lr, leg, { k: .06 });
     m.cap('leg' + n + '2', [sx * w, kn, z + (sz < 0 ? -.015 : .005)], [sx * w, fr * .8, z + .005], lr, lr * .95, o.shin || leg, { k: .04 });
-    m.ball('leg' + n + '2', [sx * w, fr * .72, z + .025], [fr, fr * .74, fr * 1.18], foot, { k: .035, cs: .012 });
+    // omuz ve but kası, arka bacakta diz ardı
+    m.ball('leg' + n, [sx * w * .92, y - .015, z + (sz < 0 ? -.012 : .004)], [lr * 1.32, lr * (sz < 0 ? 2.05 : 1.75), lr * (sz < 0 ? 1.95 : 1.6)], leg, { k: .07, cs: .05 });
+    if (sz < 0) m.ball('leg' + n + '2', [sx * w, y * .36, z - lr * .5], [lr * .66, lr * .95, lr * .66], o.shin || leg, { k: .05 });
+    ayakUc(m, 'leg' + n + '2', [sx * w, 0, z + .025], fr, foot, foot === leg || foot === c);
   }
+}
+/** ayak ucu: çatal toynak, tek toynak ya da üç parmaklı pati (yastıklı) */
+export function ayakUc(m, bn, p, fr, c, ayni) {
+  const [x, , z] = p, tir = ayni ? v.lerp(typeof c === 'string' ? hex(c) : c, hex('#4a3338'), .72) : c, cat = TOYNAK.has(m.name), tek = TEKTOY.has(m.name);
+  if (cat) { m.ball(bn, [x, fr * .8, z - .004], [fr * .9, fr * .72, fr * .98], ayni ? c : c, { k: .035, cs: .012 }); for (const t of [-1, 1]) m.ball(bn, [x + t * fr * .5, fr * .5, z + fr * .16], [fr * .54, fr * .6, fr * 1.02], tir, { k: .006, cs: .004, gl: .5, s: 'boynuz' }); return; }
+  if (tek) { m.ball(bn, [x, fr * .95, z - .006], [fr * .84, fr * .7, fr * .9], c, { k: .035, cs: .012 }).cap(bn, [x, fr * .3, z + fr * .12], [x, fr * .72, z + fr * .02], fr * 1.02, fr * .86, tir, { k: .008, cs: .004, gl: .5, s: 'boynuz' }); return; }
+  m.ball(bn, [x, fr * .72, z], [fr, fr * .74, fr * 1.12], c, { k: .035, cs: .012 }); if (PATISIZ.has(m.name)) return;
+  for (const t of [-1, 0, 1]) m.ball(bn, [x + t * fr * .56, fr * .52, z + fr * (t ? .78 : .95)], [fr * .4, fr * .46, fr * .5], c, { k: .009, cs: .005 });
+  if (/^(surungen|deri)$/.test(tur(m.name).y)) for (const t of [-1, 0, 1]) m.cap(bn, [x + t * fr * .58, fr * .42, z + fr * (t ? 1.14 : 1.32)], [x + t * fr * .64, fr * .2, z + fr * (t ? 1.5 : 1.68)], fr * .17, fr * .05, '#f3e6cc', { k: .006, cs: .003, gl: .5, s: 'boynuz' }); else m.paint('ball', [[x, 0, z + .01], [fr * .9, fr * .14, fr * 1.3]], '#d99a94', { soft: .004 });
+}
+/** el: üç parmak ucu ve başparmak */
+export function elUc(m, bn, p, a, s, r, c) {
+  m.ball(bn, p, [r * .98, r * 1.06, r], c, { k: .04 }); if (PATISIZ.has(m.name)) return; const u = v.norm(a), k = v.add(p, v.mul(u, r * .5));
+  for (const t of [-1, 0, 1]) m.ball(bn, v.add(k, [-s * r * .06, 0, t * r * .52]), [r * .42, r * .5, r * .36], c, { k: r * .14, cs: .006 });
+  m.ball(bn, v.add(p, [-s * r * .5, r * .02, r * .72]), [r * .36, r * .42, r * .36], c, { k: r * .2, cs: .006 });
 }
 // Yüz: baş merkezi hp, yarıçap hr
 export function face(m, hp, hr, o = {}) {
@@ -101,14 +120,20 @@ function vancat(m, st) { m.cur.cell = .024;
 def('suvan', m => vancat(m, 0)); def('dalvan', m => vancat(m, 1)); def('sahvan', m => vancat(m, 2));
 
 // ---------- iki ayaklı kurucu ----------
+const YALIN = /^(maden|porselen|comlek|kaya|kar|kum|kumas|odun|seker|hamur|mum|kagit|bitki|meyve|mantar)$/;
+/** ayakta duranların ayağı: hayvanda üç parmak, eşya ve bitkide yuvarlak pabuç */
+function parmakli(m, bn, [x, , z], r, c) {
+  m.ball(bn, [x, r * .66, z], [r * 1.06, r * .68, r * 1.3], c, { k: .035 }); if (YALIN.test(tur(m.name).y)) return;
+  for (const t of [-1, 0, 1]) m.ball(bn, [x + t * r * .58, r * .5, z + r * (t ? .98 : 1.16)], [r * .4, r * .46, r * .44], c, { k: r * .12, cs: .005 });
+}
 export function biped(m, o) {
   const { y = .34, bh = .3, r = .22, hp, hr, c, belly, arm = c, leg = c, foot = leg, hand = arm, lr = .085, ar = .065, lw = .11, al = .26, sw = r * .92, ay = y + bh * .72 } = o;
   m.bone('hips', 'root', [0, y, 0]).bone('chest', 'hips', [0, y + bh * .5, 0]).bone('neck', 'chest', [0, y + bh, 0]).bone('head', 'neck', [0, v.lerp([0, y + bh, 0], hp, .3)[1], 0]);
   m.ball('hips', [0, y, 0], [r * 1.02, r * .95, r * .95], c, { k: .1 }).ball('chest', [0, y + bh * .62, 0], [r * .9, r * .9, r * .84], c, { k: .1 });
   if (belly) m.paint('ball', [[0, y + bh * .15, r * .8], [r * .68, bh * .78, r * .6]], belly, { soft: .014 });
   mir((s, n) => {
-    m.bone('leg' + n, 'hips', [s * lw, y - .08, 0]).bone('leg' + n + '2', 'leg' + n, [s * lw, y * .42, .01]); m.cap('leg' + n, [s * lw, y - .07, 0], [s * lw * 1.08, lr * 1.1, .01], lr * 1.15, lr, leg, { k: .06 }); m.ball('leg' + n + '2', [s * lw * 1.1, lr * .7, .045], [lr * 1.08, lr * .72, lr * 1.45], foot, { k: .04 });
-    const sh = [s * sw, ay, 0], a = [s * .62, -.78, .22], el = v.add(sh, v.mul(a, al * .5)), ha = v.add(sh, v.mul(a, al)); m.bone('arm' + n, 'chest', sh).bone('arm' + n + '2', 'arm' + n, el); m.cap('arm' + n, v.add(sh, [-s * .03, 0, 0]), el, ar * 1.1, ar, arm, { k: .06 }).cap('arm' + n + '2', el, ha, ar, ar * 1.05, arm, { k: .05 }).ball('arm' + n + '2', v.add(ha, v.mul(a, .015)), ar * 1.22, hand, { k: .04 });
+    m.bone('leg' + n, 'hips', [s * lw, y - .08, 0]).bone('leg' + n + '2', 'leg' + n, [s * lw, y * .42, .01]); m.cap('leg' + n, [s * lw, y - .07, 0], [s * lw * 1.08, lr * 1.1, .01], lr * 1.15, lr, leg, { k: .06 }); m.ball('leg' + n + '2', [s * lw * 1.1, lr * .72, .012], [lr * 1.04, lr * .72, lr * 1.1], foot, { k: .04 }); parmakli(m, 'leg' + n + '2', [s * lw * 1.1, 0, .05], lr, foot);
+    const sh = [s * sw, ay, 0], a = [s * .62, -.78, .22], el = v.add(sh, v.mul(a, al * .5)), ha = v.add(sh, v.mul(a, al)); m.bone('arm' + n, 'chest', sh).bone('arm' + n + '2', 'arm' + n, el); m.cap('arm' + n, v.add(sh, [-s * .03, 0, 0]), el, ar * 1.1, ar, arm, { k: .06 }).cap('arm' + n + '2', el, ha, ar, ar * 1.05, arm, { k: .05 }); elUc(m, 'arm' + n + '2', v.add(ha, v.mul(a, .015)), a, s, ar * 1.2, hand);
   });
 }
 // ================= 3. FINDIK AYISI =================

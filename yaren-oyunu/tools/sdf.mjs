@@ -30,7 +30,7 @@ export class Model {
   bp(name) { return this.bones[this.bi(name)].pos; }
   part(name, o = {}) { let p = this.parts.find(p => p.name === name); if (!p) { p = { name, cell: o.cell || 0.029, prims: [], o }; this.parts.push(p); } this.cur = p; return this; }
   _add(bone, d, c, br, color, o = {}) {
-    this.cur.prims.push({ b: this.bi(bone), d, c, br, col: typeof color === 'string' ? hex(color) : color, col2: o.c2 ? hex(o.c2) : null, grad: o.grad, k: o.k ?? 0.06, cs: o.cs ?? 0.02, em: o.em || 0, gl: o.gl || 0, neg: !!o.neg, paint: !!o.paint, soft: o.soft ?? 0.01, fn: o.fn, n: o.noise || 0 });
+    this.cur.prims.push({ b: this.bi(bone), d, c, br, col: typeof color === 'string' ? hex(color) : color, col2: o.c2 ? hex(o.c2) : null, grad: o.grad, k: o.k ?? 0.06, cs: o.cs ?? 0.02, em: o.em || 0, gl: o.gl || 0, neg: !!o.neg, paint: !!o.paint, soft: o.soft ?? 0.01, fn: o.fn, n: o.noise || 0, s: o.s });
     return this;
   }
   // elipsoid
@@ -41,7 +41,7 @@ export class Model {
       x -= c[0]; y -= c[1]; z -= c[2];
       if (m) { const a = m[0] * x + m[3] * y + m[6] * z, b = m[1] * x + m[4] * y + m[7] * z, d = m[2] * x + m[5] * y + m[8] * z; x = a; y = b; z = d; }
       const ax = x * irx, ay = y * iry, az = z * irz, k0 = Math.sqrt(ax * ax + ay * ay + az * az); if (k0 < 1e-4) return -mn;
-      const bx = ax * irx, by = ay * iry, bz = az * irz; return k0 * (k0 - 1) / Math.sqrt(bx * bx + by * by + bz * bz) - rho;
+      const bx = ax * irx, by = ay * iry, bz = az * irz, d = k0 * (k0 - 1) / Math.sqrt(bx * bx + by * by + bz * bz); if (!rho || d <= 0) return d - rho; /* yassı elipsoitte tahmin uzakta küçük kalır: kutu uzaklığı alt sınır */ const qx = Math.max(0, Math.abs(x) - rx), qy = Math.max(0, Math.abs(y) - ry), qz = Math.max(0, Math.abs(z) - rz); return Math.max(d, Math.sqrt(qx * qx + qy * qy + qz * qz)) - rho;
     }, c, br, color, o);
   }
   // yuvarlak koni (iki uçlu kapsül)
@@ -163,7 +163,7 @@ export function shade(m, part, p, n, azAO) {
   // AO
   let ao = 1; let occ = 0; for (const [h, w] of [[.04, .3], [.1, .3], [.2, .25], [.36, .2]]) { const d = evalAll(m, p[0] + n[0] * h, p[1] + n[1] * h, p[2] + n[2] * h); occ += w * clamp((h - d) / h, 0, 1); }
   ao = clamp(1 - occ * .95, .15, 1);
-  return { col, em, gl, bs, ao };
+  return { col, em, gl, bs, ao, ds };
 }
 
 export function bake(m, cellMul = 1) {
