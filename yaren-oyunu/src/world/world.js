@@ -4,16 +4,20 @@ import { toon, U } from '../gfx/materials.js';
 import { Terrain, makeGrass, makeWater, makeSky, makeMountains } from './env.js';
 import { ZONES, ARENAS, suArena } from './zones.js';
 import * as P from './props.js';
-import { rng, Geo, ss, lerp } from './kit.js';
+import { rng, Geo, ss, lerp, kuvYaz } from './kit.js';
 import { PLACES } from '../data/places.js';
 import { Isiltilar } from '../gfx/fx.js';
 import { GUN, gunUygula, gunK } from './gun.js';
 import { temasKur, haleKur } from './temas.js';
 import { havaKare, HAVA } from './hava.js';
+import { G } from '../core.js';
 const S = Math.sin,
   C = Math.cos;
-const statMat = () => toon({ attr: 'acol', sway: 'aux', key: 'stat', extraF: YAKIN });
-let SM = null;
+const statMat = () => toon({ attr: 'acol', sway: 'aux', key: 'stat', extraF: YAKIN }),
+  /** yaprak kartları: çok örnekli çizimde kenarları yumuşak örtülür */
+  kartMat = () => toon({ attr: 'acol', sway: 'aux', key: 'kart', extraF: YAKIN, kart: G.r?.getContextAttributes().antialias ? 2 : 1, side: THREE.DoubleSide });
+let SM = null,
+  KM = null;
 /** kameranın dibine giren dal, flama ve direkler noktalanarak saydamlaşır */
 const YAKIN =
   '{ float nd=distance(cameraPosition,vWP); if(nd<3.4){ float t=smoothstep(1.5,3.4,nd), b=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715)))); if(b>=t) discard; } }';
@@ -40,6 +44,7 @@ class Baker {
   }
   /** dy: parçanın dibinin yerden yüksekliği */
   add(g, M, dy = 0) {
+    g.bitir();
     const e = M.elements,
       k = Math.round(e[12] / this.cell) + ',' + Math.round(e[14] / this.cell);
     let a = this.m.get(k);
@@ -52,23 +57,32 @@ class Baker {
     const nm = new THREE.Matrix3();
     for (const list of this.m.values()) {
       let nv = 0,
-        ni = 0;
+        ni = 0,
+        nj = 0;
       for (const q of list) {
         const e = q[1].elements;
         q[3] = enBoy(q[0]) * Math.sqrt(e[4] * e[4] + e[5] * e[5] + e[6] * e[6]);
         nv += q[0].nv;
         ni += q[0].i.length;
+        nj += q[0].j.length;
       }
       list.sort((a, b) => b[3] - a[3]); // büyükten küçüğe: baştan bir bölümü çizmek yeter
       const p = new Float32Array(nv * 3),
         n = new Int8Array(nv * 4),
         c = new Uint8ClampedArray(nv * 4),
         a = new Uint8ClampedArray(nv * 4),
-        ix = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+        T = nv > 65535 ? Uint32Array : Uint16Array,
+        ix = new T(ni),
+        jx = new T(nj),
+        ku = new Int16Array(nv * 2),
+        kd = new Uint8ClampedArray(nv * 4);
       let v = 0,
         q = 0,
+        w0 = 0,
         nG = 0,
-        nU = 0;
+        nU = 0,
+        yG = 0,
+        yU = 0;
       for (const [g, M, dy, boy] of list) {
         const [e0, e1, e2, , e4, e5, e6, , e8, e9, e10, , e12, e13, e14] = M.elements;
         nm.getNormalMatrix(M);
@@ -109,12 +123,23 @@ class Baker {
           a[w + 2] = ga[i4 + 2] * 255;
           a[w + 3] = ga[i4 + 3] * 255;
         }
+        kuvYaz(g.u, ku, v * 2);
+        const gk = g.k,
+          olc = boy / enBoy(g);
+        for (let i = 0, o = v * 4; i < gk.length; i += 4, o += 4) {
+          kd[o] = gk[i];
+          kd[o + 1] = gk[i + 1];
+          kd[o + 2] = gk[i + 2];
+          kd[o + 3] = gk[i + 3] * olc;
+        }
+        for (let i = 0; i < g.j.length; i++) jx[w0 + i] = v + g.j[i];
+        w0 += g.j.length;
         const M3 = gi.length;
         for (let i = 0; i < M3; i++) ix[q + i] = v + gi[i];
         v += N;
         q += M3;
-        if (boy > 0.42) nG = q;
-        if (boy > 0.95) nU = q;
+        if (boy > 0.42) (nG = q), (yG = w0);
+        if (boy > 0.95) (nU = q), (yU = w0);
       }
       const G = new THREE.BufferGeometry(),
         nb = new THREE.InterleavedBuffer(n, 4);
@@ -123,6 +148,8 @@ class Baker {
       G.setAttribute('yer', new THREE.InterleavedBufferAttribute(nb, 1, 3, true));
       G.setAttribute('acol', new THREE.BufferAttribute(c, 4, true));
       G.setAttribute('aux', new THREE.BufferAttribute(a, 4, true));
+      G.setAttribute('kuv', new THREE.BufferAttribute(ku, 2));
+      G.setAttribute('kd', new THREE.BufferAttribute(kd, 4));
       G.setIndex(new THREE.BufferAttribute(ix, 1));
       G.computeBoundingSphere();
       G.userData.golgeN = nG;
@@ -131,6 +158,18 @@ class Baker {
       m.castShadow = m.receiveShadow = true;
       m.matrixAutoUpdate = false;
       group.add(m);
+      if (!nj || !Q.grass) continue; // en hafif düzeyde ağaçlar yalnız öbek
+      const K = new THREE.BufferGeometry();
+      for (const k in G.attributes) K.setAttribute(k, G.attributes[k]);
+      K.setIndex(new THREE.BufferAttribute(jx, 1));
+      K.boundingSphere = G.boundingSphere;
+      K.userData.golgeN = yG;
+      K.userData.uzakN = yU;
+      const y = new THREE.Mesh(K, KM);
+      y.castShadow = y.receiveShadow = true;
+      y.kart = 1;
+      y.matrixAutoUpdate = false;
+      group.add(y);
     }
     this.m.clear();
   }
@@ -185,6 +224,7 @@ export class World {
   }
   constructor(id, { arena = false, lit = true } = {}) {
     SM = SM || statMat();
+    KM = KM || kartMat();
     this.odak = new THREE.Vector3();
     this.isik = [];
     this.isilti = new Isiltilar();

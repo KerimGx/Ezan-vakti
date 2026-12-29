@@ -1,6 +1,7 @@
 // Oyunun ortak görünümü: iki tonlu yumuşak ışık, kenar ışığı, boyalı gölge, renk dalgası, yönlü sis, ıslaklık ve kar
 import * as THREE from 'three';
 import { gurultu } from './gurultu.js';
+import { YUZEY } from './yuzeyler.js';
 const bosDoku = () => {
   const t = new THREE.DataTexture(new Uint8Array(4), 1, 1);
   t.needsUpdate = true;
@@ -12,7 +13,15 @@ const bosGolge = () => {
   t.needsUpdate = true;
   return t;
 };
+const bosDizi = () => {
+  const n = YUZEY.length,
+    t = new THREE.DataArrayTexture(new Uint8Array(4 * n).fill(128).map((x, i) => (i % 4 === 3 ? 255 : x)), 1, 1, n);
+  t.needsUpdate = true;
+  return t;
+};
 export const U = {
+  uDok: { value: bosDizi() }, // yüzey dokuları (gfx/doku.js doldurur)
+  uDokP: { value: YUZEY.map(y => new THREE.Vector3(1 / y.m, 0, y.r)) }, // 1/boy, kabartma, renk payı
   uTime: { value: 0 },
   uSun: { value: new THREE.Vector3(0.4, 0.8, 0.3).normalize() },
   uSunCol: { value: new THREE.Color(1, 0.95, 0.85) },
@@ -33,6 +42,10 @@ export const U = {
   uGolH: { value: bosGolge() }, // gölge kapalıyken de karşılaştırmalı bir doku bağlı kalmalı; yoksa kart çizimi reddeder
   uGolM: { value: new THREE.Matrix4() },
   uGolP: { value: new THREE.Vector4(0, 0, 0, 0) },
+  // uzak gölge: bölgenin tamamı, seyrek
+  uGolH2: { value: bosGolge() },
+  uGolM2: { value: new THREE.Matrix4() },
+  uGolP2: { value: new THREE.Vector4(0, 0, 0, 0) },
   uDisk: { value: new THREE.Vector4(0, 1, 0, 1) }, // gökte görünen güneş ya da ay: yön ve parlaklık (suya düşen yol)
   uGolT: { value: new THREE.Color(0.9, 0.95, 1.08) },
   // yere değen eşyanın gölgesi (A) ve gece ışık havuzları (RGB): kuş bakışı harita; (ölçek, ışık gücü, açık)
@@ -73,12 +86,18 @@ float halka(vec2 p){ vec2 i=floor(p); float h=hash12(i), t=fract(uTime*(.9+h*.5)
 `;
 /** gölge haritası ve bulut gölgesi okuma */
 export const glGolge = /* glsl */ `
-uniform highp sampler2DShadow uGolH; uniform mat4 uGolM; uniform vec4 uGolP; uniform vec3 uGolT;
+uniform highp sampler2DShadow uGolH,uGolH2; uniform mat4 uGolM,uGolM2; uniform vec4 uGolP,uGolP2; uniform vec3 uGolT;
+float golgeUzak(vec3 wp){ if(uGolP2.x<=0.) return 1.; vec3 s=(uGolM2*vec4(wp,1.)).xyz; vec2 e=abs(s.xy-.5); float kn=max(e.x,e.y); if(kn>=.5||s.z>=1.) return 1.;
+  float t=uGolP2.y, z=s.z-.0006; vec4 g=vec4(texture(uGolH2,vec3(s.xy+vec2(.5,-1.2)*t,z)),texture(uGolH2,vec3(s.xy+vec2(1.2,.5)*t,z)),texture(uGolH2,vec3(s.xy+vec2(-.5,1.2)*t,z)),texture(uGolH2,vec3(s.xy+vec2(-1.2,-.5)*t,z)));
+  return mix(dot(g,vec4(.25)),1.,smoothstep(.46,.5,kn)); }
 float golgeAl(vec3 wp, float yay){
   if(uGolP.x<=0.) return 1.;
-  vec3 s=(uGolM*vec4(wp,1.)).xyz; vec2 e=abs(s.xy-.5); float kn=max(e.x,e.y); if(kn>=.5||s.z>=1.) return 1.;
-  float t=uGolP.y*yay; vec4 g=vec4(texture(uGolH,vec3(s.xy+vec2(.4,-1.1)*t,s.z)),texture(uGolH,vec3(s.xy+vec2(1.1,.4)*t,s.z)),texture(uGolH,vec3(s.xy+vec2(-.4,1.1)*t,s.z)),texture(uGolH,vec3(s.xy+vec2(-1.1,-.4)*t,s.z)));
-  return mix(dot(g,vec4(.25)),1.,smoothstep(.42,.5,kn));
+  vec3 s=(uGolM*vec4(wp,1.)).xyz; vec2 e=abs(s.xy-.5); float kn=max(e.x,e.y); if(kn>=.5) return golgeUzak(wp); if(s.z>=1.) return 1.;
+  float t=uGolP.y*yay; float r;
+  if(uGolP.w>1.5&&yay<2.){ /* dokuz örnekli yumuşak çadır */ float u=t*1.7; r=texture(uGolH,s)*4.; r+=(texture(uGolH,vec3(s.xy+vec2(u,0.),s.z))+texture(uGolH,vec3(s.xy-vec2(u,0.),s.z))+texture(uGolH,vec3(s.xy+vec2(0.,u),s.z))+texture(uGolH,vec3(s.xy-vec2(0.,u),s.z)))*2.; r+=texture(uGolH,vec3(s.xy+u,s.z))+texture(uGolH,vec3(s.xy-u,s.z))+texture(uGolH,vec3(s.xy+vec2(u,-u),s.z))+texture(uGolH,vec3(s.xy+vec2(-u,u),s.z)); r*=.0625; }
+  else { vec4 g=vec4(texture(uGolH,vec3(s.xy+vec2(.4,-1.1)*t,s.z)),texture(uGolH,vec3(s.xy+vec2(1.1,.4)*t,s.z)),texture(uGolH,vec3(s.xy+vec2(-.4,1.1)*t,s.z)),texture(uGolH,vec3(s.xy+vec2(-1.1,-.4)*t,s.z)));
+  r=dot(g,vec4(.25)); }
+  float w=smoothstep(.42,.5,kn); return w>0.?mix(r,golgeUzak(wp),w):r;
 }
 float bulutG(vec2 p){ return uBulG<=0.?1.:1.-uBulG*smoothstep(.5,.68,texture2D(uGur,p*.0045+vec2(uTime*.0016,uTime*.0007)).r); }
 `;
@@ -87,9 +106,21 @@ export const glTemas = /* glsl */ `
 uniform sampler2D uTemas; uniform vec4 uTemP;
 vec4 temas(vec2 p){ return uTemP.z>0.?texture2D(uTemas,p*uTemP.x+.5):vec4(0.); }
 `;
+/** yüzey dokusu: kabartma ekran türeviyle normale işlenir, teğet bilgisi gerekmez */
+export const glDok = /* glsl */ `
+uniform highp sampler2DArray uDok; vec3 gN2=vec3(0.,1.,0.); vec2 gDh=vec2(0.);
+vec3 egik(vec3 N,vec2 dh){ vec3 sx=dFdx(vWP),sy=dFdy(vWP),r1=cross(sy,N),r2=cross(N,sx); float d=dot(sx,r1); return normalize((abs(d)+1e-9)*N-sign(d)*(dh.x*r1+dh.y*r2)); }
+/* üç yönden kaplama: P doku karesinde konum, l katman; dh'ye eğim eklenir */
+vec4 ucYon(vec3 P,vec3 N,float l,float guc){ vec3 dx=dFdx(P),dy=dFdy(P),w=max(abs(N)-.28,0.); w*=w; w/=w.x+w.y+w.z+1e-5; vec4 t=vec4(0.);
+  if(w.y>.03){ vec4 a=textureGrad(uDok,vec3(P.xz,l),dx.xz,dy.xz); vec2 g=(a.gb-.502)*w.y*guc; t+=a*w.y; gDh+=vec2(dot(g,dx.xz),dot(g,dy.xz)); }
+  if(w.x>.03){ vec4 a=textureGrad(uDok,vec3(P.zy,l),dx.zy,dy.zy); vec2 g=(a.gb-.502)*w.x*guc; t+=a*w.x; gDh+=vec2(dot(g,dx.zy),dot(g,dy.zy)); }
+  if(w.z>.03){ vec4 a=textureGrad(uDok,vec3(P.xy,l),dx.xy,dy.xy); vec2 g=(a.gb-.502)*w.z*guc; t+=a*w.z; gDh+=vec2(dot(g,dx.xy),dot(g,dy.xy)); }
+  return t; }
+vec4 yatay(vec2 p,float l,float guc,vec2 dx,vec2 dy){ vec4 a=textureGrad(uDok,vec3(p,l),dx,dy); vec2 g=(a.gb-.502)*guc; gDh+=vec2(dot(g,dx),dot(g,dy)); return a; }
+`;
 /**
  * Ortak malzeme. o: { attr:'acol' | null, map, sway, extraV, extraF, side, transparent, creature, decal, upN, noRim, noWave, noFog,
- *   zemin: arazi (ıslaklık, kar, temas), dik: gölge ve ışık köşede hesaplanır (çim) }
+ *   zemin: arazi (ıslaklık, kar, temas), dik: gölge ve ışık köşede hesaplanır (çim), kart: yaprak kartları (1 keskin kenar, 2 yumuşak örtü) }
  */
 export function toon(o = {}) {
   const m = new THREE.MeshLambertMaterial({
@@ -112,11 +143,12 @@ export function toon(o = {}) {
   });
   const key =
     'toon' +
-    JSON.stringify([o.attr, !!o.map, o.sway, o.creature, o.key || 0, o.decal, o.flatN, o.zemin, o.dik, o.upN, o.noRim, o.doku]) +
+    JSON.stringify([o.attr, !!o.map, o.sway, o.creature, o.key || 0, o.decal, o.flatN, o.zemin, o.dik, o.upN, o.noRim, o.doku, o.kart]) +
     (o.extraV || '').length +
     (o.extraF || '').length;
   const canli = !!o.creature,
     esya = !!o.attr && !canli && !o.zemin, // binalar, ağaçlar, eşya
+    dok = esya || o.zemin,
     kosede = canli || o.dik; // gölge köşede: canlının bütünü için tek örnek, çimde yaprak başına
   m.customProgramCacheKey = () => key;
   m.onBeforeCompile = s => {
@@ -126,7 +158,7 @@ export function toon(o = {}) {
         '#include <common>',
         `#include <common>
       varying vec3 vWP; varying vec3 vWN; ${o.attr ? 'attribute vec4 acol; attribute vec4 aux; varying vec4 vCol; varying vec4 vAux;' : ''}
-      ${esya ? 'attribute float yer; varying float vYer;' : ''}
+      ${esya ? 'attribute float yer; varying float vYer; attribute vec2 kuv; attribute vec4 kd; varying vec2 vKuv; varying vec3 vYP; flat varying vec4 vKd; flat varying float vKr; uniform vec3 uDokP[' + YUZEY.length + '];' : ''}
       ${kosede ? 'varying vec4 vIsik;' : ''}
       uniform float uTime, uWind; uniform vec3 uPlayer; ${kosede ? 'uniform vec3 uSun; uniform float uBulG, uBoy; uniform sampler2D uGur;' + glGolge + glTemas : ''} ${o.declV || ''}
       ${o.decal ? 'attribute vec2 dcell; attribute vec2 duv; uniform vec4 uCells; varying vec2 vDuv;' : ''}`,
@@ -134,7 +166,7 @@ export function toon(o = {}) {
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-      ${o.attr ? 'vCol=vec4(pow(acol.rgb,vec3(2.2)),acol.a); vAux=aux;' : ''} ${esya ? 'vYer=(1.-yer)*12.7;' : ''}
+      ${o.attr ? 'vCol=vec4(pow(acol.rgb,vec3(2.2)),acol.a); vAux=aux;' : ''} ${esya ? 'vYer=(1.-yer)*12.7; { int dk=int(kd.x+.5); vec3 dp=uDokP[dk]; vKd=vec4(kd.x,kd.y,dp.x,dp.y); vKr=dp.z*(.94+kd.z*.0005); vKuv=kuv/512.; vYP=position; }' : ''}
       ${o.decal ? 'float dc=dcell.y<.5?uCells.x:(dcell.y<1.5?uCells.y:0.); vDuv=vec2((dc+.02+duv.x*.96)/5.,1.-(dcell.x+1.-(.02+duv.y*.96))/uCells.z);' : ''}
       ${
         o.sway
@@ -145,7 +177,14 @@ export function toon(o = {}) {
         float w=${o.sway === 'aux' ? 'aux.z' : 'max(0.,position.y)'}; float ph=ip.x*.5+ip.z*.37+position.x*.6+position.z*.21; transformed.x+=(sin(uTime*1.7+ph)*.06+sin(uTime*3.1+ph*2.)*.025)*w*uWind; transformed.z+=cos(uTime*1.4+ph)*.045*w*uWind; transformed.y+=sin(uTime*2.3+ph*1.7)*.018*w*uWind; }`
           : ''
       }
-      ${o.extraV || ''}`,
+      ${o.extraV || ''}
+      ${
+        o.kart
+          ? /* yaprak öbeği bakana doğru döner, ama öbeğin yüzüne de yaslanır */ `if(kd.y>9.){ float kk=kd.y-10., ka=kd.z*.0246, kb=kd.w*.005; vec2 kq=vec2(mod(kk,2.),floor(kk*.5+.01))*2.-1.; kq=mat2(cos(ka),sin(ka),-sin(ka),cos(ka))*kq;
+        vec3 kv=normalize(cameraPosition-(modelMatrix*vec4(position,1.)).xyz), kn=normalize(mix(normal,kv,.7)), kt=normalize(cross(vec3(0.,1.,.001),kn)), kc=cross(kn,kt);
+        float kr=sin(uTime*2.3+position.x*3.1+position.z*2.3+kd.z)*.05*uWind; transformed+=(kt*(kq.x+kr*kq.y)+kc*kq.y)*kb+kn*kb*.12; }`
+          : ''
+      }`,
       )
       .replace(
         '#include <project_vertex>',
@@ -166,6 +205,7 @@ export function toon(o = {}) {
       varying vec3 vWP; varying vec3 vWN; uniform vec4 uFlash; uniform float uHue,uMist,uDiss,uGlow; ${o.attr ? 'varying vec4 vCol; varying vec4 vAux;' : ''} ${esya ? 'varying float vYer;' : ''} ${o.declF || ''}
       float gGol=1., gNL=0.;
       ${o.decal ? 'uniform sampler2D uAtlas; varying vec2 vDuv;' : ''}
+      ${dok ? glDok : ''} ${esya ? 'varying vec2 vKuv; varying vec3 vYP; flat varying vec4 vKd; flat varying float vKr;' : ''}
       vec3 hueRot(vec3 c,float a){ const vec3 k=vec3(.57735); float ca=cos(a); return c*ca+cross(k,c)*sin(a)+k*dot(k,c)*(1.-ca); }`,
       )
       .replace(
@@ -185,6 +225,14 @@ export function toon(o = {}) {
         `
       ${o.attr ? 'diffuseColor.rgb*=vCol.rgb;' : ''}
       ${o.decal ? 'vec4 dt=texture2D(uAtlas,vDuv); if(dt.a<.02) discard; diffuseColor=vec4(dt.rgb/max(dt.a,.001),dt.a);' : ''}
+      ${
+        esya
+          ? `gN2=normalize(vWN); ${o.kart ? '' : 'if(!gl_FrontFacing) gN2=-gN2;'}
+      { vec4 dk; if(vKd.y>2.5&&vKd.y<3.5) dk=ucYon(vYP*vKd.z,gN2,vKd.x,vKd.w); else { dk=texture(uDok,vec3(vKuv,vKd.x)); vec2 g=(dk.gb-.502)*vKd.w; gDh=vec2(dot(g,dFdx(vKuv)),dot(g,dFdy(vKuv))); }
+        float kl=dk.r*1.992; diffuseColor.rgb*=mix(1.,kl*kl,vKr);
+        ${o.kart ? `vec2 kx=dFdx(vKuv)*512.,ky=dFdy(vKuv)*512.; float al=dk.a*(1.+max(0.,.5*log2(max(dot(kx,kx),dot(ky,ky))))*.32); ${o.kart === 2 ? 'al=clamp((al-.5)/max(fwidth(al),.02)+.5,0.,1.); if(al<.04) discard; diffuseColor.a=al;' : 'if(al<.5) discard;'}` : ''} }`
+          : ''
+      }
       ${o.extraF || ''}
       ${
         canli
@@ -202,19 +250,21 @@ export function toon(o = {}) {
       )
       .replace(
         '#include <normal_fragment_begin>',
-        o.upN
+        dok
+          ? 'if(!gl_FrontFacing&&' + (o.zemin ? 'true' : 'false') + ') gN2=-gN2; gN2=egik(gN2,gDh); vec3 normal=normalize((viewMatrix*vec4(gN2,0.)).xyz); vec3 nonPerturbedNormal=normal;'
+          : o.upN
           ? 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;'
           : '#include <normal_fragment_begin>' + (o.doku ? '\ngN2=normalize(vWN); if(!gl_FrontFacing) gN2=-gN2; ' + (o.doku === 1 ? 'if(uDoku>.5&&vKuv.x>0.) gN2=kabart(gN2);' : '') + ' normal=normalize((viewMatrix*vec4(gN2,0.)).xyz);' : ''),
       )
       .replace(
         '#include <lights_lambert_fragment>',
         `#include <lights_lambert_fragment>
-      ${kosede ? 'gGol=vIsik.a;' : 'gGol=golgeAl(vWP+normalize(vWN)*uGolP.z,1.)*bulutG(vWP.xz);'}`,
+      ${kosede ? 'gGol=' + (canli ? 'uGolP.w>.5?golgeAl(vWP+normalize(vWN)*(uGolP.z*1.5)+uSun*.03,1.)*bulutG(vWP.xz):' : '') + 'vIsik.a;' : 'gGol=golgeAl(vWP+normalize(vWN)*uGolP.z,1.)*bulutG(vWP.xz);'}`,
       )
       .replace(
         '#include <opaque_fragment>',
         `
-      { vec3 N=normalize(vWN), V=normalize(cameraPosition-vWP); ${o.doku ? 'N=gN2;' : o.upN ? '' : 'if(!gl_FrontFacing) N=-N;'} vec3 base=diffuseColor.rgb;
+      { vec3 N=normalize(vWN), V=normalize(cameraPosition-vWP); ${o.doku || dok ? 'N=gN2;' : o.upN ? '' : 'if(!gl_FrontFacing) N=-N;'} vec3 base=diffuseColor.rgb;
         /* gölgede kalan yer ortamın rengine çalar */
         outgoingLight*=mix(uGolT,vec3(1.),smoothstep(0.,.75,gNL));
         ${
@@ -247,5 +297,13 @@ export function toon(o = {}) {
       #include <opaque_fragment>`,
       );
   };
+  if (o.kart === 2) {
+    // örtü çok örnekli kenar yumuşatmaya verilir; saydamlık tuvale sızmasın diye ayrı toplanır
+    m.alphaToCoverage = true;
+    m.blending = THREE.CustomBlending;
+    m.blendSrc = THREE.OneFactor;
+    m.blendDst = THREE.ZeroFactor;
+    m.blendSrcAlpha = m.blendDstAlpha = THREE.OneFactor;
+  }
   return m;
 }

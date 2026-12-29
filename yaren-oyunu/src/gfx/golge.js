@@ -6,9 +6,10 @@ const V3 = THREE.Vector3,
   UZAK = 62, // ışık kamerası odaktan bu kadar geride
   DILIM = 5; // duran eşya haritası en çok bu kadar kareye bölünerek yenilenir
 /** gölge malzemeleri: iskeletli, düz ve örnekli ağlar ayrı ki program değişip durmasın */
-const mal = () =>
+const mal = kart =>
   new THREE.ShaderMaterial({
-    side: THREE.BackSide,
+    side: kart ? THREE.DoubleSide : THREE.BackSide,
+    uniforms: kart ? { uDok: U.uDok } : {},
     colorWrite: false,
     blending: THREE.NoBlending,
     polygonOffset: true,
@@ -16,16 +17,26 @@ const mal = () =>
     polygonOffsetUnits: 3,
     vertexShader: `#include <common>
 #include <skinning_pars_vertex>
+${kart ? 'attribute vec2 kuv; attribute vec4 kd; varying vec3 vK;' : ''}
 void main(){
 #include <skinbase_vertex>
 #include <begin_vertex>
 #include <skinning_vertex>
+${
+  kart
+    ? /* yaprak öbeği ışığa döner: gölgesi de yapraklı düşer (yeri ve boyu malzemedekiyle aynı) */ `vK=vec3(kuv/512.,kd.x);
+if(kd.y>9.){ float kk=kd.y-10., ka=kd.z*.0246, kb=kd.w*.005; vec2 kq=vec2(mod(kk,2.),floor(kk*.5+.01))*2.-1.; kq=mat2(cos(ka),sin(ka),-sin(ka),cos(ka))*kq;
+  vec3 kv=normalize(cameraPosition-(modelMatrix*vec4(position,1.)).xyz), kn=normalize(mix(normal,kv,.7)), kt=normalize(cross(vec3(0.,1.,.001),kn)), kc=cross(kn,kt); transformed+=(kt*kq.x+kc*kq.y)*kb; }`
+    : ''
+}
 #include <project_vertex>
 }`,
-    fragmentShader: 'void main(){ gl_FragColor=vec4(1.); }',
+    fragmentShader: kart ? 'uniform highp sampler2DArray uDok; varying vec3 vK; void main(){ if(texture(uDok,vK).a<.5) discard; gl_FragColor=vec4(1.); }' : 'void main(){ gl_FragColor=vec4(1.); }',
   });
 let M = null,
   hedefler = null, // [duran ön, duran arka, bileşik]
+  uzak2 = null, // bütün bölgenin seyrek yenilenen haritaları: [ön, arka]
+  boy2 = 0,
   boy = 0,
   kopyaYok = false;
 const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 140),
@@ -42,10 +53,9 @@ const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 140),
 sahne.matrixWorldAutoUpdate = false;
 /** ölçüm: son karedeki gölge çizim çağrısı ve üçgeni */
 export const GOLGE = { c: 0, u: 0, pisen: 0 };
-const D = { W: null, on: null, yap: null, hucre: null }; // on: ekrandaki duran harita {x,y,z merkez, yön, R, M}; yap: kurulan
-function kurHedef(n) {
-  hedefler?.forEach(t => t.dispose());
-  hedefler = [0, 1, 2].map(() => {
+const D = { W: null, on: null, yap: null, hucre: null, uOn: null, uYap: null }; // on: ekrandaki duran harita {x,y,z merkez, yön, R, M}; yap: kurulan
+const yapHedef = (n, adet) =>
+  Array.from({ length: adet }, () => {
     const d = new THREE.DepthTexture(n, n, THREE.UnsignedShortType);
     d.compareFunction = THREE.LessEqualCompare;
     d.minFilter = d.magFilter = THREE.LinearFilter;
@@ -57,6 +67,9 @@ function kurHedef(n) {
       generateMipmaps: false,
     });
   });
+function kurHedef(n) {
+  hedefler?.forEach(t => t.dispose());
+  hedefler = yapHedef(n, 3);
   boy = n;
   D.on = D.yap = null;
 }
@@ -126,7 +139,7 @@ function hucreler(W) {
       g.boundingSphere = m.geometry.boundingSphere;
       g.setDrawRange(0, m.geometry.userData.golgeN);
     }
-    const p = new THREE.Mesh(g, M.duz);
+    const p = new THREE.Mesh(g, m.kart ? M.kart : M.duz);
     p.matrixAutoUpdate = false;
     p.frustumCulled = false;
     m.updateWorldMatrix(true, false);
@@ -144,7 +157,7 @@ const bosalt = () => {
 export function golgeSil(W) {
   if (W && D.W !== W) return;
   bosalt();
-  D.W = D.on = D.yap = null;
+  D.W = D.on = D.yap = D.uOn = D.uYap = null;
 }
 const kesit = new THREE.Frustum(),
   gz = new V3();
@@ -175,21 +188,55 @@ function ciz(r, L, hedef, sil) {
   }
   if (L.length) r.render(sahne, cam);
 }
+/** bölgenin tamamı: yakın haritanın dışında kalan ağaç ve yapıların gölgesi. Güneş kıpırdayınca kareler arasına bölünerek yenilenir */
+function uzakKare(r, W, n) {
+  if (!n || W.arena || W.Z.indoor) {
+    U.uGolP2.value.x = 0;
+    return;
+  }
+  if (boy2 !== n) {
+    uzak2?.forEach(t => t.dispose());
+    uzak2 = yapHedef(n, 2);
+    boy2 = n;
+    D.uOn = D.uYap = null;
+  }
+  const son = D.uYap || D.uOn;
+  if (!D.uYap && (!son || son.yon.dot(W.sunDir) < 0.99995)) D.uYap = { c: new V3(), yon: W.sunDir.clone(), R: Math.min(74, W.T.off * 1.12), i: 0, hemen: !D.uOn };
+  const y = D.uYap;
+  if (y) {
+    kamera(y);
+    const L = D.hucre,
+      adet = y.hemen ? L.length : 3;
+    LS.length = 0;
+    for (let i = 0; i < adet && y.i + i < L.length; i++) LS.push(L[y.i + i]);
+    ciz(r, LS, uzak2[1], y.i === 0);
+    y.i += adet;
+    if (y.i >= L.length) {
+      uzak2.reverse();
+      D.uOn = y;
+      D.uYap = null;
+    }
+  }
+  const o = D.uOn;
+  U.uGolH2.value = uzak2[0].depthTexture;
+  U.uGolM2.value.copy(o.M);
+  U.uGolP2.value.set(1, 1 / n, 0.05 + (o.R / n) * 1.3, 0);
+}
 const LS = [],
   LD = [];
 /** her karede asıl çizimden önce. cm: bakan kamera */
 export function golgeKare(r, W, cm, Q) {
   const n = Q.shadow;
   if (!W || !n || !W.sunDir) {
-    U.uGolP.value.x = 0;
+    U.uGolP.value.x = U.uGolP2.value.x = 0;
     return;
   }
-  M = M || { duz: mal(), iskelet: mal(), cok: mal() };
+  M = M || { duz: mal(), iskelet: mal(), cok: mal(), kart: mal(1) };
   if (boy !== n) kurHedef(n);
   if (D.W !== W) {
     bosalt();
     D.W = W;
-    D.on = D.yap = null;
+    D.on = D.yap = D.uOn = D.uYap = null;
     D.hucre = hucreler(W);
   }
   const f = W.golgeAlan ? W.golgeAlan() : null, // iç mekân ve savaş alanı: sabit yer
@@ -208,6 +255,7 @@ export function golgeKare(r, W, cm, Q) {
     ac = r.autoClear;
   r.autoClear = false;
   info.autoReset = false;
+  uzakKare(r, W, Q.golge2 || 0);
   // --- duran harita eskidi mi? ---
   const son = D.yap || D.on;
   eksen(W.sunDir);
@@ -278,5 +326,5 @@ export function golgeKare(r, W, cm, Q) {
   GOLGE.u = info.render.triangles - u0;
   U.uGolH.value = ek.depthTexture;
   U.uGolM.value.copy(h.M);
-  U.uGolP.value.set(1, 1 / n, 0.03 + (R / n) * 0.9, 0);
+  U.uGolP.value.set(1, 1 / n, 0.03 + (R / n) * 0.9, Q.golgeK || 0);
 }

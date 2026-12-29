@@ -13,7 +13,8 @@ const kur = () => {
       polygonOffsetFactor: -3,
       polygonOffsetUnits: -6,
       vertexShader: 'varying vec2 q; void main(){ q=position.xz; gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.); }',
-      fragmentShader: 'varying vec2 q; void main(){ float k=max(0.,1.-dot(q,q)); gl_FragColor=vec4(.05,.03,.12,k*k*.55); }',
+      uniforms: { uK: { value: 0.55 } },
+      fragmentShader: 'varying vec2 q; uniform float uK; void main(){ float k=max(0.,1.-dot(q,q)); gl_FragColor=vec4(.05,.03,.12,k*k*uK); }',
     });
   M = new THREE.InstancedMesh(g, m, N);
   M.frustumCulled = false;
@@ -21,13 +22,10 @@ const kur = () => {
   M.renderOrder = 1;
   M.userData.hava = 1; // bölge sökülürken yok edilmez
 };
-/** W: çizilen bölge; ac: gölge haritası kapalı mı */
+/** W: çizilen bölge; ac: gölge haritası kapalı mı (o zaman leke gölgenin yerini tutar) */
 export function lekeKare(W, ac) {
-  if (!ac) {
-    if (M?.parent) M.removeFromParent();
-    return;
-  }
   if (!M) kur();
+  M.material.uniforms.uK.value = ac ? 0.55 : 0.34; // gölge haritası varken yalnız ayak dibinin koyuluğu
   if (M.parent !== W.scene) W.scene.add(M);
   const a = M.instanceMatrix.array,
     k = KARE.p;
@@ -42,7 +40,7 @@ export function lekeKare(W, ac) {
     const y = W.height(p.x, p.z),
       yuk = p.y - y;
     if (yuk > 3 || yuk < -0.6) continue;
-    const r = Math.min(1.6, o.radius * o.scale.x * 1.15) * (1 - Math.max(0, yuk) * 0.2),
+    const r = Math.min(1.6, o.radius * o.scale.x * (ac ? 1.15 : 0.85)) * (1 - Math.max(0, yuk) * 0.2),
       i = n++ * 16;
     a[i] = a[i + 5] = a[i + 10] = r;
     a[i + 12] = p.x;

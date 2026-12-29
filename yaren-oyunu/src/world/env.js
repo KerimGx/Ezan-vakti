@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { toon, U, glCommon, glGolge, glTemas } from '../gfx/materials.js';
 import { col, mixc, noise, fbm, ss, lerp, rng } from './kit.js';
+import { YUZEY, YN } from '../gfx/yuzeyler.js';
 const segD = (x, z, a, b) => {
   const dx = b[0] - a[0],
     dz = b[1] - a[1],
@@ -276,8 +277,8 @@ export class Terrain {
       noRim: 1,
       zemin: 1,
       key: 'ter',
-      uniforms: { uYol: { value: lin(pa) }, uYolK: { value: lin(pb) }, uKiyi: { value: Z.water && !wa ? wl0 : -99 } },
-      declF: 'uniform vec3 uYol,uYolK; uniform float uKiyi;',
+      uniforms: { uYol: { value: lin(pa) }, uYolK: { value: lin(pb) }, uKiyi: { value: Z.water && !wa ? wl0 : -99 }, uKat: { value: yerKat(Z) }, uKum: { value: Z.snow ? YN.kar : YN.kum } },
+      declF: 'uniform vec3 uYol,uYolK; uniform float uKiyi,uKum; uniform vec4 uKat; uniform vec3 uDokP[' + YUZEY.length + '];',
       extraF: ZEMIN,
     });
     const M = new THREE.Mesh(g, m);
@@ -285,26 +286,38 @@ export class Terrain {
     return M;
   }
 }
-/** yer boyası: iri renk dalgası, fırça izi, ot benekleri, keskin ve pürüzlü yol kenarı, ıslak kıyı */
+/** yer boyası: iri renk dalgası, ot / yol / kaya / boş toprak dokuları, keskin ve pürüzlü yol kenarı, ıslak kıyı. uKat: katman sıraları */
 const ZEMIN = /* glsl */ `{
   vec2 p=vWP.xz; vec4 g1=texture2D(uGur,p*.021), g2=texture2D(uGur,p*.11+.37), g3=texture2D(uGur,p*.43);
-  float egim=normalize(vWN).y, ot=vAux.w;
+  gN2=normalize(vWN); float egim=gN2.y, ot=vAux.w; vec2 dx=dFdx(p), dy=dFdy(p);
   vec3 c=diffuseColor.rgb;
-  c*=.84+g1.r*.2+g2.g*.13;
-  c=mix(c,c*vec3(1.16,1.05,.72),ot*smoothstep(.55,.85,g1.g)*.6);
-  c=mix(c,c*vec3(.78,.96,1.02),ot*smoothstep(.45,.15,g1.g)*.55);
-  c*=1.+ot*(smoothstep(.62,.72,g3.r)*.13-smoothstep(.38,.3,g3.g)*.13);
-  float kaya=smoothstep(.8,.62,egim);
-  if(kaya>.01){ vec3 k=texture2D(uGur,vec2((p.x+p.y)*.05,vWP.y*.16)).rgb; c*=mix(1.,.72+k.b*.5+step(.62,k.g)*.07,kaya); }
-  float e=(vAux.z-.5)*2.+(g2.r-.5)*.75+(g3.a-.5)*.22, yol=1.-smoothstep(-.06,.05,e);
-  vec3 yr=mix(uYol,uYolK,smoothstep(.3,.75,g2.r)); yr*=.9+g3.b*.2; yr*=1.-.2*smoothstep(-.42,-.04,e);
-  float tas=smoothstep(.66,.7,g3.g); yr=mix(yr,yr*1.18+.012,tas*.8);
-  c=mix(c,yr,yol*(1.-kaya)*step(vAux.z,.99));
-  c*=1.-.16*smoothstep(.34,.02,e)*(1.-yol)*step(vAux.z,.99);
-  float ky=vWP.y-uKiyi-(g2.g-.5)*.16; if(ky<.5){ c*=mix(.66,1.,smoothstep(.04,.34+.08*sin(uTime*.9+p.x*.3+p.y*.2),ky)); }
+  c*=.86+g1.r*.2+g2.g*.09;
+  c=mix(c,c*vec3(1.18,1.05,.7),ot*smoothstep(.55,.85,g1.g)*.6);
+  c=mix(c,c*vec3(.76,.95,1.02),ot*smoothstep(.45,.15,g1.g)*.55);
+  float kaya=smoothstep(.83,.68,egim+(g2.r-.5)*.2);
+  if(kaya>.01){ float k=texture2D(uGur,vec2((p.x+p.y)*.03,vWP.y*.1)).b; c*=mix(1.,.8+k*.42,kaya); }
+  float ic=step(vAux.z,.99), e=(vAux.z-.5)*2.+(g2.r-.5)*.75+(g3.a-.5)*.2+(g3.r-.5)*.24, yol=(1.-smoothstep(-.05,.05,e))*ic*(1.-kaya);
+  vec3 yr=mix(uYol,uYolK,smoothstep(.3,.75,g2.r)); yr*=.93+g3.b*.14; yr*=1.-.24*smoothstep(-.5,-.02,e);
+  c=mix(c,yr,yol);
+  c*=1.-.22*smoothstep(.4,.0,e)*(1.-yol)*ic;
+  float ky=vWP.y-uKiyi-(g2.g-.5)*.16, wk=smoothstep(1.1,.5,ky)*(1.-smoothstep(.3,.7,ot));
+  float wo=smoothstep(.22,.55,ot+(g3.g-.5)*.3)*(1.-yol)*(1.-kaya), wb=max(0.,1.-kaya-yol-wo), L=0.;
+  if(wo>.02){ vec3 q=uDokP[int(uKat.x)]; float a=yatay(p*q.x,uKat.x,q.y*wo,dx*q.x,dy*q.x).r, b=texture2D(uGur,p*.19).g; L+=wo*mix(1.,a*1.992*(.86+b*.28),q.z); }
+  if(yol>.02){ vec3 q=uDokP[int(uKat.y)]; L+=yol*mix(1.,yatay(p*q.x,uKat.y,q.y*yol,dx*q.x,dy*q.x).r*1.992,q.z); }
+  if(kaya>.02){ vec3 q=uDokP[int(uKat.z)]; L+=kaya*mix(1.,ucYon(vWP*q.x,gN2,uKat.z,q.y*kaya).r*1.992,q.z); }
+  if(wb>.02){ float l=wk>.5?uKum:uKat.w; vec3 q=uDokP[int(l)]; L+=wb*mix(1.,yatay(p*q.x,l,q.y*wb,dx*q.x,dy*q.x).r*1.992,q.z); }
+  c*=L*L;
+  if(ky<.5){ c*=mix(.62,1.,smoothstep(.04,.34+.08*sin(uTime*.9+p.x*.3+p.y*.2),ky)); }
   c*=1.-.13*smoothstep(.45,.95,dot(c,vec3(.3,.59,.11))); /* kar ve ak kum yanmasın */
   diffuseColor.rgb=c;
 }`;
+/** bölgenin yer dokuları: [ot, yol, kaya, boş]. Bölge tanımında Z.yuzey ile değiştirilebilir */
+const yerKat = Z => {
+  const P = Z.pal,
+    kar = !!Z.snow,
+    y = { ot: kar ? 'kar' : 'cim', yol: kar ? 'kar' : 'toprak', kaya: P.band ? 'tabaka' : 'kaya', bos: kar ? 'kar' : 'toprak', ...(Z.yuzey || {}) };
+  return new THREE.Vector4(YN[y.ot], YN[y.yol], YN[y.kaya], YN[y.bos]);
+};
 // ---- çimen + çiçek: oyuncunun çevresinde sarmalayan örnekler ----
 /** çim basamakları: [yakın yarıçap, m² başına yakın öbek, uzak yarıçap, m² başına uzak öbek, çiçek] */
 const CIM = [

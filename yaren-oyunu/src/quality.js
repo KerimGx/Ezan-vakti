@@ -3,11 +3,11 @@ import { Q, World } from './world/world.js';
 import { SET, saveSettings } from './game/state.js';
 import { G } from './core.js';
 const L = [
-    { grass: 0, shadow: 0, dpr: 0.9, far: 0.8, golgeR: 20, depo: 1, parla: 0 },
-    { grass: 1, shadow: 0, dpr: 1.1, far: 0.95, golgeR: 20, depo: 2, parla: 0 },
-    { grass: 2, shadow: 1024, dpr: 1.3, far: 1, golgeR: 22, depo: 3, parla: 0 },
-    { grass: 2, shadow: 1024, dpr: 1.65, far: 1, golgeR: 24, depo: 4, parla: 0 },
-    { grass: 3, shadow: 1536, dpr: 2, far: 1, golgeR: 26, depo: 4, parla: 1 },
+    { grass: 0, shadow: 0, golge2: 0, golgeK: 0, dpr: 0.9, far: 0.8, golgeR: 20, depo: 1, parla: 0 },
+    { grass: 1, shadow: 0, golge2: 0, golgeK: 0, dpr: 1.1, far: 0.95, golgeR: 20, depo: 2, parla: 0 },
+    { grass: 2, shadow: 1024, golge2: 1024, golgeK: 0, dpr: 1.3, far: 1, golgeR: 22, depo: 3, parla: 0 },
+    { grass: 2, shadow: 1536, golge2: 1024, golgeK: 1, dpr: 1.65, far: 1, golgeR: 24, depo: 4, parla: 0 },
+    { grass: 3, shadow: 2048, golge2: 2048, golgeK: 2, dpr: 2, far: 1, golgeR: 26, depo: 4, parla: 1 },
   ],
   TOP = L.length - 1,
   EN_AZ = 0.7; // çözünürlük çarpanı 0.7–1, 0.1 adımla
