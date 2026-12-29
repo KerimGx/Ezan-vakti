@@ -3,7 +3,7 @@ from kit import *
 import anim as A
 import heads
 from heads import HY, HS, eye
-from anim import HIPS, CHEST, HEAD, ARM_R, FORE_R, ARM_L, FORE_L, TH_R, SH_R, TH_L, SH_L, WR, WL, CAPE, HB, HN, HH, L0, L0b, L1, L1b, L2, L2b, L3, L3b, TAIL, SEAT
+from anim import HIPS, CHEST, HEAD, ARM_R, FORE_R, ARM_L, FORE_L, TH_R, SH_R, TH_L, SH_L, WR, WL, CAPE, HB, HN, HH, L0, L0b, L1, L1b, L2, L2b, L3, L3b, TAIL, SEAT, FT_R, FT_L
 SKN = lambda h: tuple(col(h) * (1.05, 1.32, 1.7))  # ten dokusunun turuncusunu dengeler
 SK = {k: SKN(v) for k, v in dict(osm='e0ae88', gok='d8a478', vik='f2cab0', biz='deae88', ing='f2cab2', jap='eabf98').items()}
 HR = dict(osm='3a2a20', gok='1c1816', vik='c88a3c', biz='4a3020', ing='8a5a30', jap='1a1614')
@@ -21,10 +21,10 @@ def body(m, skin, torso=(K.CLOTH, 1., 1), sleeve=None, pants=(K.CLOTH, 'b09a7a',
         if brace: m.loft([(X(.71), .708, 0, .05, .052, b), (X(.66), .66, .003, .0485, .05, b), (X(.585), .585, .005, .041, .043, b)], 10, brace[0], brace[1])
         if pad: heads.pad(m, X(.93), pad[2] if len(pad) > 2 else .085, pad[0], pad[1], pad[3] if len(pad) > 3 else 0, a)
         # bacaklar
-        th, sh = (TH_R, SH_R) if sg < 0 else (TH_L, SH_L); q = lambda y: sg * (.075 + (.6 - y) * .018)
+        th, sh, fo = (TH_R, SH_R, FT_R) if sg < 0 else (TH_L, SH_L, FT_L); q = lambda y: sg * (.075 + (.6 - y) * .018)
         m.loft([(q(.6), .6, 0, .062 * f, .074 * f, HIPS, th, .4), (q(.5), .5, 0, .067 * f, .077 * f, th), (q(.37), .37, .004, .057 * f, .06 * f, th, sh, .8), (q(.31), .31, .004, .054 * f, .057 * f, th, sh, .2), (q(.22), .22, 0, .053 * f, .056 * f, sh), (q(.13), .13, 0, .045, .047, sh)], 9, **kw(pants))
-        m.loft([(q(.24), .25, -.002, .06, .062, sh), (q(.2), .2, 0, .056, .059, sh), (q(.1), .1, 0, .049, .053, sh), (q(.06), .055, .008, .05, .062, sh)], 9, K.LEATHER, boots)
-        with m.on(sh): m.ball(.052, q(.05), .036, .052, 8, 5, K.LEATHER, boots, sy=.72, sz=1.75)
+        m.loft([(q(.24), .25, -.002, .06, .062, sh), (q(.2), .2, 0, .056, .059, sh), (q(.1), .1, 0, .049, .053, sh, fo, .55), (q(.06), .055, .008, .05, .062, fo)], 9, K.LEATHER, boots)
+        with m.on(fo): m.ball(.052, q(.05), .036, .052, 8, 5, K.LEATHER, boots, sy=.72, sz=1.75)
     if skirt:
         L, sm, st, tm = skirt[:4]; fl = skirt[4] if len(skirt) > 4 else .05; n0 = len(m.parts); Y = .66
         for k, sh in ((0, 1), (1, .45)): # astar dış kumaşla aynı halkalarda: bacak açılınca dışarı taşmaz
@@ -364,7 +364,7 @@ ANIMAL = dict(sheep=(sheep, 's_'), deer=(deer, 'd_'))
 UPPER = (CHEST, HEAD, ARM_R, FORE_R, ARM_L, FORE_L, WR, WL, CAPE)
 def lift(m, seat=0.):
     """modeller eski ölçüyle kurulur; bacaklar burada LIFT kadar uzar, gövde ve silahlar birlikte yükselir"""
-    up = np.zeros(A.NB, bool); up[list(UPPER)] = True; lo = np.zeros(A.NB, bool); lo[[HIPS, TH_R, SH_R, TH_L, SH_L]] = True
+    up = np.zeros(A.NB, bool); up[list(UPPER)] = True; lo = np.zeros(A.NB, bool); lo[[HIPS, TH_R, SH_R, TH_L, SH_L, FT_R, FT_L]] = True
     for p in m.parts: a, b, w = p[5][:, 0].astype(int), p[5][:, 1].astype(int), p[5][:, 2]; k = np.clip((p[0][:, 1] - seat - .07) / .53, 0, 1); s = lambda i: np.where(up[i], 1., np.where(lo[i], k, 0.)); p[0][:, 1] += A.LIFT * (s(a) * w + s(b) * (1 - w))
 def model(c, n, q=1.):
     m = M(q); m.civ = c; r = 'human'

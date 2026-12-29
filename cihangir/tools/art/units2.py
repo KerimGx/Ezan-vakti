@@ -197,7 +197,7 @@ def ele_rider(m, kind='war'):
     lift(h, 0.); Y, Z = A.EUP[1], A.EUP[2]
     for p in h.parts:
         P, B = p[0].copy(), p[5].copy(); P[:, 1] += Y; P[:, 2] += Z
-        for i in (0, 1): B[np.isin(B[:, i], (TH_R, SH_R, TH_L, SH_L)), i] = HIPS
+        for i in (0, 1): B[np.isin(B[:, i], (TH_R, SH_R, TH_L, SH_L, A.FT_R, A.FT_L)), i] = HIPS
         m.parts.append((P, p[1], p[2], p[3], p[4], B, p[6]))
 def mahoutman(s): c = 'bab'; body(s, SK[c], S('f4ead8'), pants=S('f0e4cc'), skirt=(.2, K.CLOTH, 'f4ead8', 0)); sash(s, 1., 1, tail=False); face(s, SK[c], HR[c], must=HR[c]); hat(s, 'pagri', 1., team=1); U_.weapon(s, 'waxe')
 def war_elephant(m, kind):

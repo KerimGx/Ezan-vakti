@@ -3,21 +3,27 @@ from kit import *
 import sculpt as C
 from sculpt import ell, cone, chain, U, mir, both, cut, grow, st, mixc
 import anim as A
-from anim import HB, HN, HH, L0, L0b, L1, L1b, L2, L2b, L3, L3b, TAIL
-def qweights(R, top, bot, neck=(.07, .2), head=.05, kn=.05):
-    """dört ayaklı ağırlıkları: R dinlenme eklemleri; top/bot: bacağın gövdeye karıştığı yükseklikler (ön, arka)"""
-    nd = nrm(R[HH] - R[HN])
+from anim import HB, HN, HH, L0, L0b, L1, L1b, L2, L2b, L3, L3b, TAIL, L0a, L0c, L1a, L1c, L2a, L2c, L3a, L3c, HC, TAIL2
+def qweights(R, top, bot, neck=(.07, .2), head=.05, kn=.04):
+    """dört ayaklı ağırlıkları: R dinlenme eklemleri; top/bot: bacağın gövdeye karıştığı yükseklikler (ön, arka).
+    Her bacak dört kemik: omuz/but, üst, incik, toynak; gövde iki kemik (göğüs, sağrı)"""
+    nd = nrm(R[HH] - R[HN]); g = R['rig']; ls = g['ls'][1]
+    def side(P, a, j, b, k): # eklemin açıortay düzlemine göre alt taraf 0..1
+        d = nrm(nrm(j - a) + nrm(b - j)); return st(-k, k, (P[:, 1] - j[0]) * d[0] + (P[:, 2] - j[1]) * d[1])
     def w(P):
-        n = len(P); o = np.zeros((n, 3)); o[:, 0] = o[:, 1] = HB; o[:, 2] = 1; x, y, z = P.T; s = (P - R[HN]) @ nd; wn = st(-neck[0], neck[1], s) * st(.1, .22, z); i = wn > 0; o[i] = np.stack([np.full(i.sum(), HN), np.full(i.sum(), HB), wn[i]], 1)
-        hd = nrm(np.array([0, -.42, .9])); s2 = (P - R[HH]) @ hd; wh = st(-head, head, s2) * (s > .1); i = wh > 0; o[i] = np.stack([np.full(i.sum(), HH), np.full(i.sum(), HN), wh[i]], 1)
-        for fr, (a, b), (c, d) in ((1, (L0, L1), (L0b, L1b)), (0, (L2, L3), (L2b, L3b))):
-            k = 0 if fr else 1; zl = R[a][2]; near = (z > 0) if fr else (z < 0); wl = 1 - st(bot[k], top[k], y); reach = 1 - st(.13, .24, np.abs(z - zl)); wl = np.where(y < bot[k] - .04, 1., wl * reach * st(0, .07, np.abs(x))); i = near & (wl > 0) & (wh <= 0) & ((wn <= 0) | (y < bot[k])); L = np.where(x < 0, a, b); Lb = np.where(x < 0, c, d); o[i] = np.stack([L[i], np.full(i.sum(), HB), wl[i]], 1)
-            ky = R[c][1]; lo = near & (y < ky + kn); wk = st(ky + kn, ky - kn, y); o[lo] = np.stack([Lb[lo], L[lo], wk[lo]], 1)
+        n = len(P); o = np.zeros((n, 3)); o[:, 0] = HC; o[:, 1] = HB; x, y, z = P.T; o[:, 2] = 1 - st(ls - .17, ls + .1, z); s = (P - R[HN]) @ nd; wn = st(-neck[0], neck[1], s) * st(.1, .22, z); i = wn > 0; o[i] = np.stack([np.full(i.sum(), HN), np.full(i.sum(), HB), wn[i]], 1)
+        hd = nrm(np.array([0, -.42, .9])); s2 = (P - R[HH]) @ hd; wh = st(-head, head, s2) * (s > .1); i = wh > 0; o[i] = np.stack([np.full(i.sum(), HH), np.full(i.sum(), HN), wh[i]], 1); ax = np.abs(x)
+        for fr, J, (Ba, Bu, Bb, Bc) in ((1, g['f'], ((L0a, L1a), (L0, L1), (L0b, L1b), (L0c, L1c))), (0, g['h'], ((L2a, L3a), (L2, L3), (L2b, L3b), (L2c, L3c)))):
+            q = 0 if fr else 1; t0, j1, j2, F, T = (J['SP'], J['E'], J['C'], J['F'], J['T']) if fr else (J['H'], J['S'], J['K'], J['F'], J['T']); near = (z > 0) if fr else (z < 0); zl = np.interp(y, [j1[0], t0[0]], [j1[1] + (.02 if fr else -.06), t0[1] + (.05 if fr else 0)])
+            up = t0[0] + (.0 if fr else .05); wl = (1 - st(bot[q], up, y)); reach = 1 - st(.12, .25 if fr else .27, np.abs(z - zl)); wl = np.where(y < bot[q] - .04, 1., wl * reach * st(0, .08, ax)); act = near & (wl > .004) & (wh <= 0) & ((wn <= .02) | (y < bot[q] + .1))
+            pk = lambda pr: np.where(x < 0, *pr); u1, u2, u3 = side(P, t0, j1, j2, .075), side(P, j1, j2, F, kn), side(P, j2, F, T, kn * .62); full = act & (wl > .97)
+            dom = np.where(u1 > .5, pk(Bu), pk(Ba)); a = act & ~full; o[a] = np.stack([dom[a], np.full(a.sum(), HB if fr else HC), wl[a]], 1)
+            for lo, hi, uu, m_ in ((Bu, Ba, u1, u2 <= 0), (Bb, Bu, u2, (u2 > 0) & (u3 <= 0)), (Bc, Bb, u3, u3 > 0)): e = full & m_; o[e] = np.stack([pk(lo)[e], pk(hi)[e], uu[e]], 1)
         return o
     return w
 def hooves(m, R, pts, t, w=.04, l=.05, h=.06, cloven=False):
     """pts: ön ve arka ayak ucu (x, z)"""
-    for (x, z), (r, s) in zip(pts, ((L0b, L1b), (L2b, L3b))):
+    for (x, z), (r, s) in zip(pts, ((L0c, L1c), (L2c, L3c))):
         for X, b in ((-x, r), (x, s)):
             with m.on(b):
                 if cloven: [m.loft([(X + d * w * .5, h, z - .004, w * .42, l * .62), (X + d * w * .55, h * .45, z + .006, w * .5, l * .85), (X + d * w * .55, 0, z + .012, w * .5, l)], 7, K.LEATHER, t) for d in (-1, 1)]
@@ -63,13 +69,18 @@ def hair(m, kind, tint, q):
         def w(P): wn = st(-.06, .1, (P - A.HREST[HN]) @ nrm(A.HREST[HH] - A.HREST[HN])); wh = st(-.06, .06, (P - A.HREST[HH]) @ hd); return np.where((wh > .02)[:, None], np.stack([np.full(len(P), HH), np.full(len(P), HN), wh], 1), np.stack([np.full(len(P), HN), np.full(len(P), HB), wn], 1))
     else:
         T = [(0, .955, -.5), (0, .945, -.585), (0, .83, -.655), (0, .66, -.675), (0, .5, -.665), (0, .36, -.65)]; f = [chain([(*T[0], .026), (*T[1], .034), (*T[2], .045), (*T[3], .055), (*T[4], .046), (*T[5], .008)], .02)]; f += [chain([(x * .3, .86, -.64 + z * .3, .02), (x, .64, -.67 + z, .03), (x * 1.1, .44 + .05 * abs(x) * 10, -.655 + z, .008)], .012) for x, z in ((.045, .01), (-.045, .015), (.02, -.03), (-.025, -.035))]; g = C.mesh(('tail', q), U(.016, *f), (-.14, .28, -.8), (.14, 1.02, -.44), .0135, int(330 * q ** 1.3), sym=False)
-        w = lambda P: np.stack([np.full(len(P), TAIL), np.full(len(P), HB), st(-.5, -.56, P[:, 2])], 1)
+        w = lambda P: np.where((P[:, 1] < .8)[:, None], np.stack([np.full(len(P), TAIL2), np.full(len(P), TAIL), st(.8, .62, P[:, 1])], 1), np.stack([np.full(len(P), TAIL), np.full(len(P), HC), st(-.5, -.56, P[:, 2])], 1))
     b = col(tint); C.put(m, g, K.HAIR, lambda P, N: b * (1.15 + .25 * np.sin(P[:, 2] * 60 + P[:, 1] * 25))[:, None], w)
+def drapew(P):
+    """at örtüsü: önde göğüs, arkada sağrı kemiği; etek uçları bacağın üst bölümüyle salınır"""
+    x, y, z = P.T; o = np.zeros((len(P), 3)); o[:, 0] = HC; o[:, 1] = HB; o[:, 2] = 1 - st(-.37, -.1, z); lo = st(.8, .5, y) * st(.05, .14, np.abs(x)) * .55
+    for m_, q, b in ((z > .1, (L0a, L1a), HB), (z < -.24, (L2a, L3a), HC)): i = m_ & (lo > .02); o[i] = np.stack([np.where(x < 0, *q)[i], np.full(i.sum(), b), lo[i] * (st(.1, .22, z) if b == HB else st(-.24, -.34, z))[i]], 1)
+    return o
 def tack(m, blanket, saddle, barding, armor):
     """eyer takımı: belleme, eyer, kolan, göğüs kayışı, üzengi, dizgin; istenirse zırh/örtü"""
     q = m.q; H = lambda P: np.tile((HB, HB, 1.), (len(P), 1)); LT = K.LEATHER
     if barding:
-        bm, bt, tm = barding; cloth = bm not in (K.LAMELLAR, K.CHAIN); yl = .46 if cloth else .555; yw = .78; drop = lambda P: HTORSO(np.stack([P[:, 0] / (1 + (.35 if cloth else .12) * np.clip(yw - P[:, 1], 0, 1)), np.maximum(P[:, 1], yw), P[:, 2] / (1 + .06 * np.clip(yw - P[:, 1], 0, 1))], 1)); hem = lambda P: np.maximum(np.maximum(yl + (.012 * np.sin(P[:, 2] * 38) if cloth else .012 * np.abs(np.sin(P[:, 2] * 30))) - P[:, 1], P[:, 2] - .47), 0 * P[:, 0] - 9); g = C.mesh(('bard', cloth, q), both(grow(drop, .02), hem), (-.36, .38, -.68), (.36, 1.12, .52), .021, int(900 * q ** 1.2), keep=lambda c, n: ~((n[:, 1] < -.6) & (c[:, 1] < yl + .05))); C.put(m, g, bm, bt, H, team=tm)
+        bm, bt, tm = barding; cloth = bm not in (K.LAMELLAR, K.CHAIN); yl = .46 if cloth else .555; yw = .78; drop = lambda P: HTORSO(np.stack([P[:, 0] / (1 + (.35 if cloth else .12) * np.clip(yw - P[:, 1], 0, 1)), np.maximum(P[:, 1], yw), P[:, 2] / (1 + .06 * np.clip(yw - P[:, 1], 0, 1))], 1)); hem = lambda P: np.maximum(np.maximum(yl + (.012 * np.sin(P[:, 2] * 38) if cloth else .012 * np.abs(np.sin(P[:, 2] * 30))) - P[:, 1], P[:, 2] - .47), 0 * P[:, 0] - 9); g = C.mesh(('bard', cloth, q), both(grow(drop, .02), hem), (-.36, .38, -.68), (.36, 1.12, .52), .021, int(900 * q ** 1.2), keep=lambda c, n: ~((n[:, 1] < -.6) & (c[:, 1] < yl + .05))); C.put(m, g, bm, bt, drapew, team=tm)
         nb = both(grow(C.chain([(0, .84, .27, .205), (0, 1.02, .42, .152), (0, 1.17, .54, .118), (0, 1.27, .615, .095)], .03, 1.5), .02), lambda P: np.maximum(-(P - (0, .8, .3)) @ nrm(np.array([0, .8, .6])), (P - (0, 1.285, .625)) @ nrm(np.array([0, .8, .6])))); g = C.mesh(('neckb', q), nb, (-.22, .66, .1), (.22, 1.42, .74), .019, int(420 * q ** 1.2)); C.put(m, g, bm, bt, HW, team=tm)
         hf = both(grow(HHEAD, .011), lambda P: np.maximum((P - (0, 1.245, .73)) @ nrm(np.array([0, -.62, -.45])) - .035, .0 * P[:, 0] + (P - (0, 1.13, .87)) @ nrm(np.array([0, -.62, .78])))); g = C.mesh(('chan', q), hf, (-.12, 1.02, .55), (.12, 1.4, .98), .0125, int(260 * q)); C.put(m, g, K.STEEL if armor else bm, 1. if armor else bt, (HH, HH, 1.), team=0 if armor else tm)
         if armor: m.box(.016, .03, .12, 0, 1.235, .8, K.GOLD, 1.05, bone=(HH, HH, 1), bev=.004) if False else None
@@ -116,7 +127,7 @@ def deer(m):
     def tint(P, N):
         x, y, z = P.T; c = np.tile(b, (len(P), 1)); c = mixc(c, col('5a3a26'), st(1.02, 1.1, y) * st(.2, .3, z) * .25 + .6 * st(.72, 1.0, y) * st(.3, .42, z) * (1 - st(1.16, 1.24, y))); c = mixc(c, col('6a4630'), st(.55, .3, y) * .8); c = mixc(c, col('e8d4b0'), st(-.2, -.7, N[:, 1]) * st(.5, .6, y) * (y < .85) * (np.abs(z) < .4) * .8); c = mixc(c, col('ead9b8'), st(-.4, -.47, z) * st(.68, .78, y) * st(-.1, -.5, N[:, 2])); c = mixc(c, col('4a2e1e'), st(.03, .0, np.abs(x)) * st(.85, .95, y) * (z < .2) * .5); hd = st(1.19, 1.14, y) * st(.72, .8, z); return mixc(c, col('cdb594'), hd * .6 * (N[:, 1] < 0)) * .95
     C.put(m, g, K.FLAT, tint, DW); hooves(m, A.DREST, ((.092, .25), (.1, -.42)), '1c1512', .027, .036, .045, True)
-    m.loft([(0, .955, -.45, .02, .02, HB, TAIL, .4), (0, .93, -.515, .034, .026, TAIL), (0, .85, -.545, .036, .02, TAIL), (0, .775, -.535, .008, .006, TAIL)], 8, K.FLAT, 'a8683c')
+    m.loft([(0, .955, -.45, .02, .02, HC, TAIL, .4), (0, .93, -.515, .034, .026, TAIL), (0, .85, -.545, .036, .02, TAIL, TAIL2, .5), (0, .775, -.535, .008, .006, TAIL2)], 8, K.FLAT, 'a8683c')
     with m.on(HH):
         eyes(m, .0535, 1.268, .635, .0145); ears(m, (.05, 1.31, .55), (.17, 1.375, .5), .036, K.HAIR, b * 1.15); m.ball(.021, 0, 1.165, .832, 8, 6, K.FLAT, '140e0c', sy=.75, sz=.6)
         for X in (-1, 1): # çatallı boynuz

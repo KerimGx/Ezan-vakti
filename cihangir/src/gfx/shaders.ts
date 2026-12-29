@@ -62,7 +62,9 @@ in vec4 aK;
 #endif
 #ifdef SKIN
 uniform sampler2D uAnim; 
-mat4 bone(float b, float row){ int x = int(b + .5) * 3; int y = int(row); float f = fract(row); vec4 a = texelFetch(uAnim, ivec2(x, y), 0), c = texelFetch(uAnim, ivec2(x + 1, y), 0), d = texelFetch(uAnim, ivec2(x + 2, y), 0); if (f > .002) { a = mix(a, texelFetch(uAnim, ivec2(x, y + 1), 0), f); c = mix(c, texelFetch(uAnim, ivec2(x + 1, y + 1), 0), f); d = mix(d, texelFetch(uAnim, ivec2(x + 2, y + 1), 0), f); } return mat4(a.x, c.x, d.x, 0., a.y, c.y, d.y, 0., a.z, c.z, d.z, 0., a.w, c.w, d.w, 1.); }
+/* kareler 2048 satırlık sayfalara dizili: 38 kemik x 3 = 114 sütun */
+ivec2 kare(int x, int y){ return ivec2(x + (y >> 11) * 114, y & 2047); }
+mat4 bone(float b, float row){ int x = int(b + .5) * 3; int y = int(row); float f = fract(row); vec4 a = texelFetch(uAnim, kare(x, y), 0), c = texelFetch(uAnim, kare(x + 1, y), 0), d = texelFetch(uAnim, kare(x + 2, y), 0); if (f > .002) { a = mix(a, texelFetch(uAnim, kare(x, y + 1), 0), f); c = mix(c, texelFetch(uAnim, kare(x + 1, y + 1), 0), f); d = mix(d, texelFetch(uAnim, kare(x + 2, y + 1), 0), f); } return mat4(a.x, c.x, d.x, 0., a.y, c.y, d.y, 0., a.z, c.z, d.z, 0., a.w, c.w, d.w, 1.); }
 /* iC.x: oynayan klibin (kesirli) karesi, iC.y: önceki klip, iC.z: önceki klibin payı, iC.w: yana yatma, iB.z - 1: öne eğilme */
 mat4 sk(float b, float w){ mat4 m = bone(b, iC.x); return iC.z > .004 ? m * (1. - iC.z) + bone(b, iC.y) * iC.z : m; }
 #endif

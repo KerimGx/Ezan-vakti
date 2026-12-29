@@ -24,12 +24,12 @@ def figure(m, fn, Mx, x, y, z, ry=0, sc=.94, q=.55, base=HIPS, legs=None, drop=0
     for P, N, UV, C, ex, B, F in s.parts:
         a, b, w = B[:, 0].astype(int), B[:, 1].astype(int), B[:, 2][:, None]; P2 = f(a, P, 1) * w + f(b, P, 1) * (1 - w); N2 = f(a, N, 0) * w + f(b, N, 0) * (1 - w); P2 = P2 @ T[:3, :3].T + T[:3, 3]; N2 = nrm(N2 @ np.linalg.inv(T[:3, :3])); B2 = np.zeros_like(B); B2[:, 0] = base; B2[:, 1] = base; B2[:, 2] = 1.
         if legs:
-            r = np.isin(a, (TH_R, SH_R)) * B[:, 2] + np.isin(b, (TH_R, SH_R)) * (1 - B[:, 2]); l = np.isin(a, (TH_L, SH_L)) * B[:, 2] + np.isin(b, (TH_L, SH_L)) * (1 - B[:, 2]); B2[:, 1] = np.where(l > r, legs[1], legs[0]); B2[:, 2] = 1 - np.maximum(l, r)
+            mp = np.full(A.NB, legs[0]); mp[[TH_R, SH_R, A.FT_R, TH_L, SH_L, A.FT_L]] = legs[1:]; B2[:, 0], B2[:, 1], B2[:, 2] = mp[a], mp[b], B[:, 2]
         m.parts.append((P2, N2, UV, C, ex, B2, F))
-def push(): return A.solve(A.mrg(dict(fR=(-.1, .07, 0), fL=(.1, .07, 0), hips=(0, -.02, 0), hipr=(.12, 0, 0), chest=(.3, 0, 0), head=(-.3, 0, 0), cape=0), dict(hR=(-.17, .8, .34), hL=(.17, .8, .34), wR=((0, 0, 1), (0, 1, 0)))))
+def push(): return A.solve(A.PUSH0)
 def crew(m, k):
     from units import villager
-    for (x, z, s), lg in zip(MACH[k].get('crew', ()), ((L0, L1), (L2, L3))): figure(m, lambda q: villager(q, m.civ, False), push(), x, 0, z, 0, s, base=HB, legs=lg)
+    for (x, z, s), lg in zip(MACH[k].get('crew', ()), A.CREW): figure(m, lambda q: villager(q, m.civ, False), push(), x, 0, z, 0, s, base=HB, legs=lg)
 def frame4(m, X, Z, y=.26, r=.2, xw=.45, n=3, solid=False):
     for x in (-X, X): m.box(.09, .1, 2 * Z + .2, x, y, 0, K.BEAM)
     [m.box(2 * X + .04, .08, .09, 0, y + .02, z, K.BEAM) for z in np.linspace(-Z, Z, n)]

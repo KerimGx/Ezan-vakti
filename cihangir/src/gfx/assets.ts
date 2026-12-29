@@ -31,8 +31,16 @@ export async function loadCore(half: boolean, halfN: boolean, aniso: number, tic
   let d = 0; const w = <X>(p: Promise<X>) => p.then(x => { tick(++d / 7); return x; }); tex.noise = noiseTex();
   await Promise.all([w(arrayTex('mat_a.webp', 64, 8, true, half, aniso)).then(t => tex.matA = t), w(arrayTex('mat_n.webp', 64, 8, false, halfN, half ? 1 : 2)).then(t => tex.matN = t), w(arrayTex('ter_a.webp', 10, 5, true, half, aniso)).then(t => tex.terA = t), w(arrayTex('ter_n.webp', 10, 5, false, halfN, 1)).then(t => tex.terN = t), w(loadAnim()), w(loadPack('common')), w(Promise.resolve())]);
 }
+/** animasyon dokusunun sayfa boyu: bazı telefonlar 2048'den uzun dokuyu açmaz, fazlası yana dizilir (gölgelendiricideki `kare` ile aynı) */
+export const NB = 38, SAYFA = 2048;
 async function loadAnim() {
-  const [m, b] = await Promise.all([get('anim.json').then(r => r.json()), bin('anim')]); const W = m.nb * 3; const t = new T.DataTexture(new Uint16Array(b), W, m.rows, T.RGBAFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; anim.tex = t; for (const k in m.clips) anim.clips[k] = { row: m.clips[k][0], n: m.clips[k][1], loop: !!m.clips[k][2] };
+  const [m, b] = await Promise.all([get('anim.json').then(r => r.json()), bin('anim')]); if (m.nb !== NB) throw new Error('anim'); const S = new Uint16Array(b), P = Math.ceil(m.rows / SAYFA), W = NB * 3 * P, H = P > 1 ? SAYFA : m.rows, D = new Uint16Array(W * H * 4); let o = 0;
+  for (const k in m.clips) {
+    const [r0, n, loop, U] = m.clips[k] as [number, number, number, number[]], E = r0 + n + loop, on = new Set(U);
+    for (let r = r0; r < E; r++) { const q = ((r % SAYFA) * W + Math.floor(r / SAYFA) * NB * 3) * 4; for (let e = 0; e < NB; e++) { const d = q + e * 12; if (on.has(e)) { for (let i = 0; i < 12; i++) D[d + i] = S[o + i]; o += 12; } else D[d] = D[d + 5] = D[d + 10] = 0x3c00; } }
+    anim.clips[k] = { row: r0, n, loop: !!loop };
+  }
+  const t = new T.DataTexture(D, W, H, T.RGBAFormat, T.HalfFloatType); t.minFilter = t.magFilter = T.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; anim.tex = t;
 }
 export const TREE = /^(oak|autumn|pine|birch|olive|palm|sakura|bamboo|snow)\d?$/;
 /** uzak görünüm ve gölge için: köşeleri ızgarada birleştirip aynı tampon üzerinde seyrek bir dizin üretir */

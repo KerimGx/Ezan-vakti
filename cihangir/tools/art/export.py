@@ -50,8 +50,9 @@ def run(g):
         meta[n] = dict(o=off, n=len(v), i=len(F) * 3, s=float(s), w=F.itemsize, b=[[round(float(x), 3) for x in P.min(0)], [round(float(x), 3) for x in P.max(0)]], **({'a': d['anchors']} if d.get('anchors') else {}), **{k: v2 for k, v2 in o.items() if k in ('rig', 'thin', 'size', 'clips', 'card')}); blob += [a, b]; off += len(a) + len(b)
     open(f'{OUT}/{g}.bin', 'wb').write(b''.join(blob)); json.dump(meta, open(f'{OUT}/{g}.json', 'w'), separators=(',', ':')); print(g, len(meta), 'model', round(off / 1e6, 2), 'MB', sum(m['i'] // 3 for m in meta.values()), 'üçgen', round(time.time() - t, 1), 's', flush=True)
 def anims():
-    import anim; cl = anim.allclips(); rows = []; meta = {}; r = 0
-    for n, (f, loop) in cl.items(): meta[n] = [r, len(f) - int(loop), int(loop)]; rows.append(f); r += len(f)
-    A = np.concatenate(rows).astype(np.float32); open(f'{OUT}/anim.bin', 'wb').write(A.astype(np.float16).tobytes()); json.dump(dict(nb=anim.NB, rows=r, clips=meta), open(f'{OUT}/anim.json', 'w'), separators=(',', ':')); print('anim', r, 'kare', A.nbytes // 2)
+    """klipler: her klipte yalnız kımıldayan kemikler yazılır, oyun yüklerken 38 kemiğe açar"""
+    import anim; cl = anim.allclips(); out = []; meta = {}; r = 0; I = np.eye(4)[:3]
+    for n, (f, loop) in cl.items(): u = np.where(np.abs(f - I).max((0, 2, 3)) > 2e-4)[0]; meta[n] = [r, len(f) - int(loop), int(loop), [int(b) for b in u]]; out.append(f[:, u].astype(np.float16).ravel()); r += len(f)
+    A = np.concatenate(out); open(f'{OUT}/anim.bin', 'wb').write(A.tobytes()); json.dump(dict(nb=anim.NB, rows=r, clips=meta), open(f'{OUT}/anim.json', 'w'), separators=(',', ':')); print('anim', r, 'kare', A.nbytes)
 if __name__ == '__main__':
     for g in sys.argv[1:]: anims() if g == 'anim' else run(g)

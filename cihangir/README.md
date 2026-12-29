@@ -12,6 +12,7 @@ On tarihsel devletin (Osmanlı, Selçuklu, Göktürk, Moğol, Babür, Çin, Japo
 - **Dört harita boyu** (112–208 kare), ele geçirilen köyler, haydut kampları ve hazine sandıkları.
 - **Ordu yönetimi**: dört düzen, üç duruş, devriye, kuleye sığınma, tehlike çanı, kıdem, yandan ve arkadan vuruş.
 - **Görüntü**: geniş ışık aralığı (HDR), ışıma, ortam gölgelemesi, rüzgârda dalgalanan çim, iklime ve saate göre renk düzeni; hasar aldıkça büyüyen bina yangınları, parça parça çöken binalar; dört kalite düzeyi.
+- **Gerçeğe yakın hareketler**: insanlar topuktan basıp parmak ucundan iterek yürür ve koşar; atlar hızına göre yürüyüş, tırıs ve dörtnala geçer; vuruşlar kalçadan başlayıp silaha ulaşır, darbe alan asker sarsılır. Basan ayak yerinde kalır, adım hızı birliğin gerçek hızına bağlıdır.
 - **Gece ve gündüz**, yağmur, kar, kum fırtınası; ağaç ve bina arkasındaki birlikler siluet olarak görünür.
 - Surlar, kapılar, kuşatma araçları, savaş sisi, birlik grupları, otomatik kayıt.
 
@@ -50,5 +51,7 @@ Her cihaz aynı simülasyonu çalıştırır; ağdan yalnız emirler geçer. Kur
 Paketler oda kodundan türetilen anahtarla (AES‑GCM) şifrelenir. İnternette herkese açık MQTT aracıları buluşma noktasıdır, olabiliyorsa bağlantı WebRTC ile doğrudan kurulur. Aynı Wi‑Fi'de `Lan.java` UDP duyurusu ve TCP kullanır, internet gerekmez.
 
 İmzalı sürüm için `CIHANGIR_KEYSTORE` ve `CIHANGIR_KEYSTORE_PASS` ortam değişkenlerini verin. İmza anahtarı depoda **yoktur**.
+
+Hareketler elle, yürüyüş incelemelerindeki eklem açısı ve adım ölçülerine göre kuruldu (`tools/art/insan.py`, `tools/art/dort.py`, `tools/art/anim.py`); at yürüyüşü ve tırısı Eadweard Muybridge'in 1887 tarihli, kamu malı fotoğraf dizileriyle karşılaştırıldı. Hazır hareket kaydı (motion capture) kullanılmadı.
 
 Yazı tipleri Metamorphous ve Alegreya Sans (SIL OFL 1.1), çizim kitaplığı three.js (MIT): `public/LISANSLAR.txt`.

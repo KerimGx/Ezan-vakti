@@ -3,7 +3,7 @@
 import type { View } from './view'; import { anim } from './assets'; import { GAIA, type Site } from '../sim/sim';
 interface Kisi { x: number; z: number; tx: number; tz: number; yaw: number; sp: number; run: boolean; t: number; ph: number; c: string; o: string; op: number; w: number; f: boolean; y: number; job: string }
 interface Koy { L: Kisi[]; fear: number; scan: number; cry: number; own: number }
-const N = 5, STR: Record<string, number> = { w: .7, r: 1.29 }, R = Math.random;
+const N = 5, STR: Record<string, number> = { w: 1.071, r: 1.265 }, R = Math.random;
 export class Halk {
   private K = new Map<number, Koy>(); /** kaçış başlarken: kadın mı, nerede */ onFlee: ((f: boolean, x: number, z: number) => void) | null = null;
   constructor(private v: View) { }
@@ -32,7 +32,7 @@ export class Halk {
         else { if (k.run) k.run = false; if (K.fear <= 0) { if (k.job === 'don') k.job = ''; if ((k.t -= dt) < 0) { k.t = 3 + R() * 8; const r = R(); if (r < .5) { k.job = ''; this.spot(s, k); } else k.job = r < .7 ? 'hoe' : r < .85 ? 'gather' : ''; } } }
       }
       const mv = k.sp > .28 && go, nm = k.f ? 'vilf' : 'vilm', gp = v.civ(s.own >= 0 ? s.own : g.me), cl = v.mdl(gp, nm).clips, kind = cl?.[0].slice(cl[0].indexOf('_') + 1) ?? ''; const c = mv ? (k.sp > 1.25 ? 'r_' : 'w_') + kind : K.fear <= 0 && k.job && clips[k.job] ? k.job : K.fear > 0 && clips['g_' + kind] ? 'g_' + kind : cl![0], C = clips[c]; if (!C) continue;
-      if (c !== k.c) { if (k.c) { k.o = k.c; k.op = k.ph; k.w = 1; } k.c = c; if (!/^[wr]_/.test(k.o) || !mv) k.ph = mv ? R() : 0; } k.w = Math.max(0, k.w - dt / .16); k.ph += mv ? k.sp * dt / STR[c[0]] : dt / (c === 'hoe' ? 1.6 : c === 'gather' ? 1.5 : 4.2);
+      if (c !== k.c) { if (k.c) { k.o = k.c; k.op = k.ph; k.w = 1; } k.c = c; if (!/^[wr]_/.test(k.o) || !mv) k.ph = mv ? R() : 0; } k.w = Math.max(0, k.w - dt / .2); k.ph += mv ? k.sp * dt / STR[c[0]] : dt / (c === 'hoe' ? 1.75 : c === 'gather' ? 3.1 : 7);
       const O = k.w > 0 ? clips[k.o] : null, at = (q: typeof C, p: number) => q.row + (q.loop ? p % 1 : Math.min(.999, p % 1)) * (q.loop ? q.n : q.n - 1), r0 = at(C, k.ph), y = v.h(k.x, k.z); k.y += (y - k.y) * Math.min(1, dt * 14); if (!g.all && !v.lit(k.x, k.z)) continue; const lo = v.far(k.x, k.y, k.z) > near + i ? '~' : '', tm = s.own >= 0 ? v.col(s.own) : 8;
       v.pool(gp, nm + lo).add(k.x, k.y, k.z, k.yaw, 1.02, tm, 1, 0, r0, O ? at(O, k.op) : r0, O ? k.w * k.w * (3 - 2 * k.w) : 0, 0); if (c === 'hoe') v.pool('common', 'tool_hoe').add(k.x, k.y, k.z, k.yaw, 1.02, tm, 1, 0, r0, r0, 0, 0);
     }

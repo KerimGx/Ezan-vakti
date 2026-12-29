@@ -3,7 +3,7 @@ from kit import *
 import sculpt as C
 from sculpt import ell, cone, chain, U, mir, both, cut, grow, st, mixc
 import anim as A
-from anim import HIPS, CHEST, HB, HN, HH, L0, L0b, L1, L1b, L2, L2b, L3, L3b, TAIL, TH_R, SH_R, TH_L, SH_L, V, mrg
+from anim import HIPS, CHEST, HB, HN, HH, L0, L0b, L1, L1b, L2, L2b, L3, L3b, TAIL, L0a, L0c, L1a, L1c, L2a, L2c, L3a, L3c, TAIL2, TH_R, SH_R, TH_L, SH_L, V, mrg
 E = A.EREST; FLOOR = 1.4
 def _ele():
     torso = U(.09, ell((0, 1.05, -.02), (.36, .385, .52)), ell((0, 1.17, -.2), (.29, .335, .4)), ell((0, 1.07, -.45), (.32, .37, .29)), ell((0, 1.12, .33), (.315, .36, .26)), ell((0, 1.32, -.2), (.13, .2, .36)))
@@ -21,9 +21,14 @@ def EW(P):
     def put(w, a, b): i = w > 0; o[i, 0] = np.broadcast_to(a, n)[i]; o[i, 1] = np.broadcast_to(b, n)[i]; o[i, 2] = w[i]
     wn = st(-.14, .16, (P - (0, 1.36, .6)) @ nrm(np.array([0, .3, .95]))) * st(.86, 1.02, y + (z > .7)); put(wn, HN, HB)
     tr = (z > .9) & (ax < .15) & (y < 1.4); put(st(1.37, 1.17, y) * st(.92, 1.03, z) * st(.14, .1, ax) * tr, HH, HN); put(st(1.03, .83, y) * tr * (z > .95), TH_R, HH); put(st(.7, .5, y) * tr, TH_L, TH_R)
-    for a, b, c, d, zl, top, bot in ((L0, L1, L0b, L1b, .37, 1.02, .7), (L2, L3, L2b, L3b, -.4, 1.08, .72)):
-        near = ((z > 0) & (z < .7) if zl > 0 else (z < 0) & (z > -.7)) & (wn < .02) & ((y > .66) | (ax > .06)); L = np.where(x < 0, a, b); Lb = np.where(x < 0, c, d); wl = np.where(y < bot, 1., (1 - st(bot, top, y)) * (1 - st(.12, .3, np.abs(z - zl))) * st(0, .12, ax)); put(wl * near, L, HB); lo = near & (y < .6); put(np.where(lo, np.maximum(st(.6, .4, y), 1e-3), 0), Lb, L)
-    put(st(1.32, 1.18, y) * (z < -.7) * (ax < .06), TAIL, HB); return o
+    g = E['rig']; pk = lambda a, b: np.where(x < 0, a, b)
+    def side(a, j, b, k): d = nrm(nrm(j - a) + nrm(b - j)); return st(-k, k, (y - j[0]) * d[0] + (z - j[1]) * d[1])
+    for J, zl, top, bot, (Aa, Uu, Bb, Cc) in ((g['f'], .37, 1.02, .7, ((L0a, L1a), (L0, L1), (L0b, L1b), (L0c, L1c))), (g['h'], -.4, 1.08, .72, ((L2a, L3a), (L2, L3), (L2b, L3b), (L2c, L3c)))):
+        fr = zl > 0; near = ((z > 0) & (z < .7) if fr else (z < 0) & (z > -.7)) & (wn < .02) & ((y > .66) | (ax > .06)); wl = np.where(y < bot, 1., (1 - st(bot, top, y)) * (1 - st(.12, .3, np.abs(z - zl))) * st(0, .12, ax)) * near
+        t0, j1, j2 = (J['SP'], J['E'], J['C']) if fr else (J['H'], J['S'], J['K']); u1, u2, u3 = side(t0, j1, j2, .11), side(j1, j2, J['F'], .07), side(j2, J['F'], J['T'], .035); full = wl > .97
+        put(np.where(full, 0, wl), np.where(u1 > .5, pk(*Uu), pk(*Aa)), HB)
+        for lo, hi, uu, m_ in ((Uu, Aa, u1, u2 <= 0), (Bb, Uu, u2, (u2 > 0) & (u3 <= 0)), (Cc, Bb, u3, u3 > 0)): put(np.where(full & m_, np.maximum(uu, 1e-3), 0), pk(*lo), pk(*hi))
+    tl = (z < -.7) & (ax < .06); put(st(1.32, 1.18, y) * tl, TAIL, HB); put(st(1., .76, y) * tl, TAIL2, TAIL); return o
 def skin(base, pink=.7, seed=2):
     b = col(base) * 1.22; L = C.lumps(1., 9., seed); L2_ = C.lumps(1., 40., seed + 3); pk = col('b98a7c')
     def f(P, N):
@@ -40,11 +45,11 @@ def elephant(m, coat='8a8480', cloth=None, hem=(K.GOLD, 1.), face=None, tusk=1.,
             T = [(X * .115, 1.17, 1.02), (X * .15, 1.05, 1.16), (X * .175, .98, 1.32), (X * .175, .985, 1.47), (X * .155, 1.05, 1.59)]; T = T if tusk >= 1 else T[:4]; r = (.05, .046, .04, .031, .008); [m.rod(a, b, r0, K.FLAT, 'efe6d2', r1, 9) for a, b, r0, r1 in zip(T, T[1:], r, r[1:])]
             for i, c0 in ((1, 1.1), (2, 1.05)): a = np.array(T[i]); d = nrm(np.array(T[i + 1]) - T[i]); m.rod(tuple(a - d * .018), tuple(a + d * .018), r[i] * 1.22, K.GOLD, c0, seg=10)
             with m.at(X * .172, 1.415, .925, X * 1.05): m.ball(.021, 0, 0, 0, 8, 6, K.FLAT, '1c120c', sz=.6); m.ball(.03, 0, .012, -.012, 8, 5, K.FILDERI, col(coat) * .8, sy=.6)
-    m.loft([(0, .68, -.78, .02, .02), (0, .58, -.78, .036, .03), (0, .46, -.775, .008, .008)], 7, K.HAIR, '1a1614', bone=(TAIL, TAIL, 1))
-    for x, z, b in ((-.212, .4, L0b), (.212, .4, L1b), (-.217, -.4, L2b), (.217, -.4, L3b)): # tırnaklar
+    with m.on(TAIL2): m.loft([(0, .7, -.78, .02, .02), (0, .58, -.78, .036, .03), (0, .46, -.775, .008, .008)], 7, K.HAIR, '1a1614')
+    for x, z, b in ((-.212, .4, L0c), (.212, .4, L1c), (-.217, -.4, L2c), (.217, -.4, L3c)): # tırnaklar
         with m.on(b): [m.ball(.027, x + math.sin(a) * .104, .035, z + math.cos(a) * .104 - .015, 6, 4, K.FLAT, 'c8b8a0', sy=1.05, sz=.8) for a in (-.75, 0, .75)] if q > .6 else None; m.lathe_ = 0
         if q > .6 and bells:
-            with m.on(b), m.at(x, .2, z - .03): m.lathe([(.108, -.018), (.122, 0), (.108, .018)], 14, K.GOLD, 1.05)
+            with m.on({L0c: L0b, L1c: L1b, L2c: L2b, L3c: L3b}[b]), m.at(x, .2, z - .03): m.lathe([(.108, -.018), (.122, 0), (.108, .018)], 14, K.GOLD, 1.05)
     if cloth:
         mt, tn, tm = cloth; y0 = .68; k = .16; wd = lambda P: TORSO(np.stack([P[:, 0] / (1 + k * np.clip(1.05 - P[:, 1], 0, 1)), np.maximum(P[:, 1], 1.05), P[:, 2]], 1)); lo = lambda P: y0 + .1 * np.clip(np.abs(P[:, 2] + .05) / .55, 0, 1) ** 3 * 0 + .012 * np.sin(P[:, 2] * 30)
         reg = lambda P: np.maximum(np.maximum(P[:, 2] - .3 - .1 * st(1.0, 1.3, P[:, 1]), -.66 - P[:, 2]), lo(P) - P[:, 1]); bx = ((-.52, .6, -.8), (.52, 1.65, .48)); kp = lambda c, n: ~((n[:, 1] < -.55) & (c[:, 1] < y0 + .05))
