@@ -7,7 +7,7 @@ const S = Math.sin,
   C = Math.cos,
   PI = Math.PI,
   T2 = PI * 2,
-  G = () => new Geo();
+  G = () => Object.assign(new Geo(), { huy: 'kaya' });
 const TUF = ['#dcb98c', '#d2ac7e', '#e4c598', '#cfa678'],
   KOYU = '#4a2f28',
   AC = '#f0d6ac',

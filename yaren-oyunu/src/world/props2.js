@@ -1,6 +1,6 @@
 // Yeni diyarların yapıları: liman, orman, bozkır
 import { Geo, rng, mixc, col, ss, lerp } from './kit.js';
-import { memo, tiled, win } from './props.js';
+import { memo, tiled, win, egik } from './props.js';
 const S = Math.sin,
   C = Math.cos,
   PI = Math.PI,
@@ -374,23 +374,18 @@ export const kulube = (o = {}) =>
       R = 1.9,
       cs = [roof, mixc(roof, '#2f4a2a', 0.25), mixc(roof, '#c9e08a', 0.2)],
       r = rng(7);
-    for (const s of [-1, 1])
-      for (let j = 0; j < 6; j++) {
-        const a = j / 6,
-          b = (j + 1) / 6,
-          n = 12;
-        for (let i = 0; i < n; i++) {
-          const x0 = -X + (i * 2 * X) / n,
-            x1 = x0 + (2 * X) / n,
-            f = [
-              [x0, Y + R * a + 0.05, s * Z * (1 - a)],
-              [x1, Y + R * a + 0.05, s * Z * (1 - a)],
-              [x1, Y + R * b, s * Z * (1 - b)],
-              [x0, Y + R * b, s * Z * (1 - b)],
-            ];
-          g.face(s > 0 ? f : f.reverse(), cs[(r() * 3) | 0], { ao: s > 0 ? [0.8, 0.8, 1, 1] : [1, 1, 0.8, 0.8] });
-        }
-      }
+    for (const s of [-1, 1]) {
+      egik(g, [-s * X, Y + 0.05, s * Z], [s * X, Y + 0.05, s * Z], [-s * X, Y + R, 0], [s * X, Y + R, 0], cs[0]);
+      const q = [
+        [-X, Y - 0.02, s * Z],
+        [X, Y - 0.02, s * Z],
+        [X, Y + R - 0.08, 0],
+        [-X, Y + R - 0.08, 0],
+      ];
+      g.face(s > 0 ? q.reverse() : q, W2, { ao: [0.7, 0.7, 0.7, 0.7], m: 'tahta' });
+      g.box(0, Y - 0.06, s * Z, 2 * X, 0.13, 0.07, W2, { m: 'ahsap', keskin: 1 });
+      for (const e of [-1, 1]) g.rod([e * X, Y, s * Z], [e * X, Y + R, 0], 0.06, 0.06, 5, W2);
+    }
     for (const s of [-1, 1]) {
       const f = [
         [s * (w / 2 + 0.06), Y, d / 2 + 0.3],
@@ -538,7 +533,7 @@ export const mantarEv = (c = '#e2574c') =>
   });
 export const cadir = (c = '#b8323a', k = 0) =>
   memo('cadir' + c + k, () => {
-    const g = G(),
+    const g = Object.assign(G(), { mal: 'kumas' }),
       N = 16;
     if (k === 0) {
       g.lathe(
@@ -698,7 +693,7 @@ export const kervansaray = () =>
   });
 export const tasBas = (v = 0) =>
   memo('tasbas' + v, () => {
-    const g = G(),
+    const g = Object.assign(G(), { mal: 'kaya' }),
       c = ['#cbbfae', '#bfb2a2', '#d6cab8'][v % 3],
       c2 = '#8f8478';
     g.box(0, -0.5, 0, 2.3, 0.9, 2.0, c2, { ry: v });
@@ -802,28 +797,16 @@ export const tuz = (v = 0) =>
 export const kavak = (v = 0) =>
   memo('kavak' + v, () => {
     const g = G(),
+      r = rng(v + 61),
       H = 6 + v * 0.8;
-    g.rod([0, -0.2, 0], [0, 1.8, 0], 0.16, 0.13, 6, '#c9bfa8');
-    g.lathe(
-      [
-        [0.1, 1.0],
-        [0.6, 1.7],
-        [0.78, 2.9],
-        [0.66, H * 0.62],
-        [0.34, H * 0.86],
-        [0.01, H],
-      ],
-      10,
-      '#9cc05a',
-      { wob: (q, y) => 1 + 0.14 * S(q * 4 + y * 2.4), sway: 0.03, aof: y => 0.6 + (y / H) * 0.4 },
-    );
-    for (let i = 0; i < g.nv; i++)
-      if (g.p[i * 3 + 1] > 1.9) {
-        const k = mixc('#6f9f45', '#cfe07a', ss(1, H, g.p[i * 3 + 1]));
-        g.c[i * 4] = k[0];
-        g.c[i * 4 + 1] = k[1];
-        g.c[i * 4 + 2] = k[2];
-      }
+    g.rod([0, -0.2, 0], [0, H * 0.6, 0], 0.17, 0.07, 7, '#c9bfa8', { m: 'kabuk' });
+    const n = 7;
+    for (let i = 0; i < n; i++) {
+      const f = i / (n - 1),
+        q = lerp(0.72, 0.3, f * f) * (i ? 1 : 0.8),
+        c = mixc('#8db850', '#cfe07a', f);
+      g.blob((r() - 0.5) * 0.3, 1.7 + f * (H - 2.1), (r() - 0.5) * 0.3, [q, q * 1.35, q], c, { c2: '#5f8f3f', seg: 8, rows: 6, seed: i + v * 9, sway: 0.03, yap: 3, am: 0.16 });
+    }
     return g;
   });
 export const asma = (v = 0) =>
@@ -906,28 +889,19 @@ export const egrelti = (v = 0) =>
   memo('egrelti' + v, () => {
     const g = G(),
       r = rng(v + 12);
-    for (let i = 0; i < 9; i++) {
-      const a = (i / 9) * 6.28 + r() * 0.3,
-        L = 0.7 + r() * 0.4;
-      let p = [0, 0.02, 0];
-      for (let k = 1; k <= 4; k++) {
-        const t = k / 4,
-          q = [S(a) * L * t, 0.62 * S(t * 2.3), C(a) * L * t],
-          w = 0.15 * S(PI * (0.12 + t * 0.84)),
-          w0 = k === 1 ? 0.03 : 0.15 * S(PI * (0.12 + (t - 0.25) * 0.84)),
-          s = [C(a), 0, -S(a)];
-        const f = [
-          [p[0] - s[0] * w0, p[1], p[2] - s[2] * w0],
-          [p[0] + s[0] * w0, p[1], p[2] + s[2] * w0],
-          [q[0] + s[0] * w, q[1], q[2] + s[2] * w],
-          [q[0] - s[0] * w, q[1], q[2] - s[2] * w],
-        ];
-        g.face(f, i % 2 ? '#6fae4f' : '#8cc45c');
-        g.face([...f].reverse(), '#4f8a42');
-        p = q;
+    for (let i = 0; i < 11; i++) {
+      const a = i * 2.39996 + r() * 0.3,
+        L = (i < 7 ? 0.95 : 0.7) * (0.85 + r() * 0.35),
+        k = i < 7 ? 0.62 : 1.0,
+        x = S(a),
+        z = C(a),
+        D = [];
+      for (let j = 0; j <= 4; j++) {
+        const t = j / 4;
+        D.push([x * L * t, 0.02 + L * k * S(t * 2.2) * 0.95, z * L * t]);
       }
+      g.dal(D, L * 0.72, 2, i % 2 ? '#7fbd58' : '#9ace66', '#3f7a3c', { yan: [z, 0, -x], cati: 0.05, sway: 0.16, ao: 0.55 });
     }
-    for (let i = 0; i < g.nv; i++) g.a[i * 4 + 2] = Math.max(0, g.p[i * 3 + 1]) * 0.2;
     return g;
   });
 export const yosunTas = (h = 2.6, v = 0) =>
@@ -1015,6 +989,7 @@ export const savasHavuz = (R = 1.5, c = '#4fc9dc', kenar = 0) =>
     const wb = q => 1 + 0.05 * S(q * 3 + 1) + 0.03 * S(q * 7);
     const b = g.nv,
       c0 = mixc(c, '#1f5f9a', 0.45);
+    g.kat = [0, 0, 0, 0];
     g.vert(0, 0.05, 0, 0, 1, 0, c0, 0.18, 1, 1);
     for (let k = 0; k <= n; k++) {
       const q = (k / n) * 6.283;

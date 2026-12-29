@@ -11,21 +11,39 @@ export const memo = (k, f) => {
   return g;
 };
 const G = () => new Geo();
+/** ağaç gövdesi: köke doğru genişler, birkaç kök toprağa girer */
+export const govde = (g, H, r0, r1, tx, tz, c, v = 0) => {
+  g.rod([0, 0.24, 0], [tx * 0.5, H * 0.5, tz * 0.5], r0 * 0.98, lerp(r0, r1, 0.5), 8, c);
+  g.rod([tx * 0.5, H * 0.5, tz * 0.5], [tx, H, tz], lerp(r0, r1, 0.5), r1, 8, c);
+  g.rod([0, -0.3, 0], [0, 0.26, 0], r0 * 1.5, r0 * 0.98, 8, c);
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.57 + v * 0.7;
+    g.rod([S(a) * r0 * 0.5, r0 * 1.5, C(a) * r0 * 0.5], [S(a) * r0 * 2.7, -0.14, C(a) * r0 * 2.7], r0 * 0.5, r0 * 0.2, 5, c);
+  }
+};
 // ---------- ağaçlar ----------
 export const trees = {
   yaprakli: (v = 0, c = '#7cc05a', c2 = '#3f8a4a') =>
     memo(['y', v, c, c2].join(), () => {
       const g = G(),
         r = rng(v + 11),
-        H = 2.1 + r() * 0.8;
-      g.rod([0, -0.2, 0], [0.12 - r() * 0.24, H, 0.1 - r() * 0.2], 0.2, 0.12, 7, '#8a5f42');
-      g.rod([0, H * 0.6, 0], [0.6, H * 1.05, 0.1], 0.09, 0.05, 5, '#8a5f42');
+        H = 2.1 + r() * 0.8,
+        [cr, cg, cb] = col(c),
+        yap = cr > cg * 0.98 && cb > cg * 0.72 ? 4 : 1, // pembe ve ak ağaç çiçek açmış demektir
+        tx = 0.12 - r() * 0.24,
+        tz = 0.1 - r() * 0.2,
+        gv = yap === 4 ? '#7a5650' : '#8a5f42';
+      g.mal = 'kabuk';
+      govde(g, H, 0.2, 0.11, tx, tz, gv, v);
+      g.rod([tx * 0.6, H * 0.6, tz * 0.6], [0.6, H * 1.05, 0.1], 0.09, 0.05, 5, gv);
+      g.rod([tx * 0.7, H * 0.72, tz * 0.7], [-0.5, H * 1.12, -0.3], 0.08, 0.04, 5, gv);
+      g.mal = null;
       const n = 5;
-      g.blob(0, H + 0.75, 0, [1.25, 1.05, 1.25], c, { c2, sway: 0.16, seed: v * 3 + 1, seg: 12, am: 0.16 });
+      g.blob(0, H + 0.75, 0, [1.25, 1.05, 1.25], c, { c2, sway: 0.16, seed: v * 3 + 1, seg: 10, am: 0.16, yap });
       for (let i = 0; i < n; i++) {
         const a = (i / n) * 6.28 + r(),
           q = 0.85 + r() * 0.2;
-        g.blob(S(a) * q, H + 0.35 + r() * 0.6, C(a) * q, 0.72 + r() * 0.28, c, { c2, sway: 0.16, seed: i + v * 7, seg: 10, am: 0.16 });
+        g.blob(S(a) * q, H + 0.35 + r() * 0.6, C(a) * q, 0.72 + r() * 0.28, c, { c2, sway: 0.16, seed: i + v * 7, seg: 8, am: 0.16, yap });
       }
       return g;
     }),
@@ -33,6 +51,7 @@ export const trees = {
     memo('cinar', () => {
       const g = G(),
         r = rng(3);
+      g.mal = 'kabuk';
       g.lathe(
         [
           [1.7, -0.4, '#7d6350'],
@@ -45,6 +64,10 @@ export const trees = {
         '#94765c',
         { wob: q => 1 + 0.14 * S(q * 5) + 0.07 * S(q * 9 + 1) },
       );
+      for (let i = 0; i < 7; i++) {
+        const a = i * 0.9 + 0.3;
+        g.rod([S(a) * 0.85, 0.75, C(a) * 0.85], [S(a) * 2.5, -0.25, C(a) * 2.5], 0.34, 0.1, 7, '#8a6d56');
+      }
       const br = [
         [2.6, 5.4, 0.5],
         [-2.4, 5.6, 0.9],
@@ -56,6 +79,7 @@ export const trees = {
         g.rod([b[0] * 0.12, 3.2, b[2] * 0.12], [b[0] * 0.6, 4.6, b[2] * 0.6], 0.42, 0.28, 7, '#a08268');
         g.rod([b[0] * 0.6, 4.6, b[2] * 0.6], b, 0.28, 0.14, 6, '#94765c');
       }
+      g.mal = null;
       for (let i = 0; i < 24; i++) {
         const a = i * 2.4,
           q = 1.1 + 2.9 * Math.sqrt(i / 24),
@@ -68,107 +92,168 @@ export const trees = {
     memo('cam' + v + snow, () => {
       const g = G(),
         r = rng(v + 31),
-        H = 3.2 + r() * 1.3;
-      g.rod([0, -0.2, 0], [0, H * 0.5, 0], 0.17, 0.12, 6, '#7a5440');
-      const c1 = snow ? '#5f9a94' : '#4f9a5e',
-        c2 = snow ? '#35676d' : '#256350';
+        H = 3.2 + r() * 1.3,
+        T = 0.75 + H * 0.98,
+        uc = snow ? '#e6f2f6' : '#79b86c',
+        dip = snow ? '#4a8580' : '#2c6b50';
+      g.rod([0, -0.2, 0], [0, H * 0.8, 0], 0.17, 0.06, 7, '#7a5440', { m: 'kabuk' });
+      // içi: koyu külahlar; dallar üstüne biner
       for (let i = 0; i < 4; i++) {
-        const y = 0.75 + i * H * 0.2,
-          R = 1.2 * (1 - i * 0.19),
-          h = H * 0.38;
+        const y = 0.85 + i * H * 0.2,
+          R = 0.8 * (1 - i * 0.19),
+          h = H * 0.36;
         g.lathe(
           [
-            [0.05, h * 0.12, c2],
-            [R, 0, c1],
-            [R * 0.55, h * 0.45, snow ? '#f4faff' : c1],
-            [0.02, h, snow ? '#ffffff' : '#7fc07a'],
+            [0.05, h * 0.12],
+            [R, 0],
+            [R * 0.55, h * 0.45],
+            [0.02, h],
           ],
-          11,
-          c1,
-          { y, sway: 0.02, wob: q => 1 + 0.1 * S(q * 5 + i * 2) + 0.05 * S(q * 11), aof: q => 0.72 + (q / h) * 0.28 },
+          9,
+          mixc(dip, snow ? '#9fc4c4' : '#3f8058', 0.35),
+          { y, m: 'yaprak', sway: 0.02, wob: q => 1 + 0.12 * S(q * 5 + i * 2), aof: q => 0.55 + (q / h) * 0.3 },
         );
       }
+      const n = 8;
+      for (let t = 0; t < n; t++) {
+        const f = t / (n - 1),
+          y = 0.72 + f * (T * 0.9 - 0.72),
+          R = 1.36 * (1 - f * 0.84),
+          m = 9 - Math.round(f * 4);
+        for (let k = 0; k < m; k++) {
+          const a = (k / m) * 6.283 + t * 1.1 + r() * 0.25,
+            L = R * (0.88 + r() * 0.24),
+            x = S(a),
+            z = C(a);
+          g.dal(
+            [
+              [x * 0.05, y + L * 0.32, z * 0.05],
+              [x * L * 0.55, y + L * 0.17, z * L * 0.55],
+              [x * L, y - L * 0.14, z * L],
+            ],
+            L * 1.02,
+            0,
+            mixc(uc, dip, r() * 0.3),
+            dip,
+            { yan: [z, 0, -x], cati: L * 0.15, sway: 0.16, sw0: 0.02 * y, ao: 0.6 + 0.2 * f },
+          );
+        }
+      }
+      for (const [x, z] of [
+        [1, 0],
+        [0, 1],
+      ])
+        g.dal(
+          [
+            [0, T * 0.82, 0],
+            [0, T * 1.05, 0],
+          ],
+          0.42,
+          0,
+          uc,
+          dip,
+          { yan: [x, 0, z], n: [z * 0.5, 0.8, x * 0.5], sway: 0.05, sw0: 0.02 * T, ao: 0.9 },
+        );
       return g;
     }),
   servi: (v = 0) =>
     memo('servi' + v, () => {
       const g = G(),
-        H = 4 + v * 0.7;
-      g.rod([0, -0.2, 0], [0, 0.7, 0], 0.13, 0.12, 6, '#7a5440');
-      g.lathe(
-        [
-          [0.1, 0.4],
-          [0.46, 0.95],
-          [0.55, 1.7],
-          [0.44, H * 0.62],
-          [0.22, H * 0.86],
-          [0.01, H],
+        r = rng(v + 51),
+        H = 4 + v * 0.7,
+        P = [
+          [0.4, 0.1],
+          [0.95, 0.46],
+          [1.7, 0.55],
+          [H * 0.62, 0.44],
+          [H * 0.86, 0.22],
+          [H, 0.01],
         ],
-        10,
+        R = y => {
+          for (let k = 1; k < P.length; k++) if (y <= P[k][0]) return lerp(P[k - 1][1], P[k][1], Math.max(0, (y - P[k - 1][0]) / (P[k][0] - P[k - 1][0])));
+          return 0.01;
+        },
+        ton = y => mixc('#2c6249', '#6fae68', ss(0.5, H, y));
+      g.rod([0, -0.2, 0], [0, 0.7, 0], 0.13, 0.12, 6, '#7a5440', { m: 'kabuk' });
+      g.lathe(
+        P.map(([y, q]) => [q * 0.86, y, mixc(ton(y), '#1f4a3a', 0.35)]),
+        9,
         '#3f7f56',
-        { wob: (q, y) => 1 + 0.13 * S(q * 4 + y * 3), sway: 0.025, aof: y => 0.6 + (y / H) * 0.4 },
+        { m: 'yaprak', wob: (q, y) => 1 + 0.1 * S(q * 4 + y * 3), sway: 0.025, aof: y => 0.5 + (y / H) * 0.35 },
       );
-      for (let i = 0; i < g.nv; i++)
-        if (g.p[i * 3 + 1] > 1) {
-          const t = ss(0.5, H, g.p[i * 3 + 1]),
-            k = mixc('#2f6a50', '#6fae68', t);
-          g.c[i * 4] = k[0];
-          g.c[i * 4 + 1] = k[1];
-          g.c[i * 4 + 2] = k[2];
+      const n = 8;
+      for (let j = 0; j < n; j++) {
+        const y = 0.45 + (j / n) * (H * 0.88 - 0.45),
+          L = H * 0.27,
+          m = j > 5 ? 5 : 7;
+        for (let k = 0; k < m; k++) {
+          const a = (k / m) * 6.283 + j * 0.45 + r() * 0.2,
+            x = S(a),
+            z = C(a),
+            r0 = R(y) * 0.9 + 0.03,
+            r1 = R(Math.min(H, y + L * 0.5)) + 0.07,
+            r2 = R(Math.min(H, y + L)) * 0.95 + 0.05;
+          g.dal(
+            [
+              [x * r0, y, z * r0],
+              [x * r1, y + L * 0.5, z * r1],
+              [x * r2, y + L, z * r2],
+            ],
+            0.52,
+            1,
+            mixc(ton(y + L), '#ffffff', r() * 0.08),
+            ton(y),
+            { yan: [z, 0, -x], n: [x, 0.35, z], cati: 0.07, sway: 0.05, sw0: 0.025 * y, ao: 0.72 },
+          );
         }
+      }
       return g;
     }),
   zeytin: (v = 0) =>
     memo('zeytin' + v, () => {
       const g = G(),
         r = rng(v + 5);
-      g.rod([0, -0.2, 0], [0.18, 0.8, 0.05], 0.25, 0.17, 7, '#8d7763');
+      g.mal = 'kabuk';
+      govde(g, 0.8, 0.25, 0.17, 0.18, 0.05, '#8d7763', v + 2);
       g.rod([0.18, 0.8, 0.05], [-0.3, 1.6, 0.2], 0.15, 0.08, 6, '#8d7763');
       g.rod([0.18, 0.8, 0.05], [0.65, 1.55, -0.15], 0.14, 0.07, 6, '#8d7763');
+      g.mal = null;
       for (const [x, y, z, q] of [
         [-0.4, 1.95, 0.25, 0.72],
         [0.75, 1.9, -0.15, 0.75],
         [0.15, 2.25, 0, 0.82],
         [0.2, 1.8, 0.6, 0.55],
       ])
-        g.blob(x, y, z, q, '#b4c79a', { c2: '#6f8a68', sway: 0.1, am: 0.2, seed: v + x * 5, seg: 9 });
+        g.blob(x, y, z, q, '#b4c79a', { c2: '#6f8a68', sway: 0.1, am: 0.2, seed: v + x * 5, seg: 9, yap: 2 });
       return g;
     }),
   palmiye: () =>
     memo('palm', () => {
-      const g = G();
-      const P = [
-        [0, -0.2, 0],
-        [0.18, 1.2, 0],
-        [0.45, 2.4, 0.05],
-        [0.6, 3.5, 0.1],
-      ];
-      for (let i = 0; i < 3; i++) g.rod(P[i], P[i + 1], 0.2 - i * 0.03, 0.17 - i * 0.03, 8, '#a98a68');
-      for (let i = 0; i < 9; i++) {
-        const a = (i / 9) * 6.28,
-          dx = S(a),
-          dz = C(a);
-        let p = [0.6, 3.5, 0.1];
-        for (let k = 1; k <= 4; k++) {
-          const t = k / 4,
-            q = [0.6 + dx * 1.7 * t, 3.5 + 0.55 * S(t * 2.2) - t * t * 0.9, 0.1 + dz * 1.7 * t],
-            w = 0.26 * S(PI * (0.15 + t * 0.8));
-          const s = [dz * w, 0, -dx * w],
-            w0 = k === 1 ? 0.05 : 0.26 * S(PI * (0.15 + (t - 0.25) * 0.8)),
-            s0 = [dz * w0, 0, -dx * w0];
-          const A = [p[0] - s0[0], p[1] - 0.07, p[2] - s0[2]],
-            B = [p[0] + s0[0], p[1] - 0.07, p[2] + s0[2]],
-            D = [q[0] - s[0], q[1] - 0.07, q[2] - s[2]],
-            E = [q[0] + s[0], q[1] - 0.07, q[2] + s[2]];
-          g.face([p, A, D, q], '#7fbf5a');
-          g.face([B, p, q, E], '#5fa64f');
-          g.face([A, p, q, D], '#4f9447');
-          g.face([p, B, E, q], '#4f9447');
-          p = q;
-        }
+      const g = G(),
+        r = rng(77),
+        P = t => [0.6 * t * t * (1.4 - 0.4 * t), -0.2 + 3.7 * t, 0.1 * t],
+        n = 11;
+      // gövde: üst üste binen eski yaprak dipleri
+      for (let i = 0; i < n; i++) {
+        const q = 0.19 - (i / n) * 0.055;
+        g.rod(P(i / n), P((i + 1.25) / n), q * (i ? 0.86 : 1.25), q * 1.08, 9, i % 2 ? '#a98a68' : '#9a7b5a', { m: 'kabuk' });
       }
-      for (let i = 0; i < 4; i++) g.blob(0.6 + S(i * 1.6) * 0.16, 3.3, 0.1 + C(i * 1.6) * 0.16, 0.1, '#c98a3a', { seg: 6 });
-      for (let i = 0; i < g.nv; i++) g.a[i * 4 + 2] = Math.max(0, g.p[i * 3 + 1] - 2.5) * 0.12;
+      const T = P(1);
+      for (let i = 0; i < 17; i++) {
+        const ic = i > 10, // içteki genç yapraklar daha dik
+          a = i * 2.39996 + r() * 0.2,
+          dx = S(a),
+          dz = C(a),
+          L = (ic ? 1.5 : 2.15) * (0.9 + r() * 0.2),
+          k = ic ? 1.15 : 0.62 + r() * 0.25,
+          D = [];
+        for (let j = 0; j <= 5; j++) {
+          const t = j / 5;
+          D.push([T[0] + dx * L * t * (1 - 0.12 * t), T[1] + L * (k * t - (ic ? 0.75 : 0.95) * t * t), T[2] + dz * L * t * (1 - 0.12 * t)]);
+        }
+        g.dal(D, 1.05, 3, ic ? '#a5d86a' : '#86c65c', '#4f8f45', { yan: [dz, 0, -dx], cati: 0.13, sway: 0.5, sw0: 0.1, ao: 0.7 });
+      }
+      for (let i = 0; i < 6; i++) g.blob(T[0] + S(i * 1.05) * 0.17, T[1] - 0.2 - (i % 2) * 0.08, T[2] + C(i * 1.05) * 0.17, 0.1, '#c98a3a', { seg: 6, am: 0 });
       return g;
     }),
   olu: (v = 0) =>
@@ -176,6 +261,7 @@ export const trees = {
       const g = G(),
         r = rng(v + 9),
         c = '#5a4d66';
+      g.mal = 'kabuk';
       const br = (p, d, L, w, n) => {
         const q = [p[0] + d[0] * L, p[1] + d[1] * L, p[2] + d[2] * L];
         g.rod(p, q, w, w * 0.6, 5, c);
@@ -198,7 +284,7 @@ export const trees = {
       }
       for (let i = 0; i < 6; i++) {
         const a = i * 1.1;
-        g.blob(S(a) * 0.5, 1.05 + r() * 0.5, C(a) * 0.5, 0.48 + r() * 0.15, '#9ccc5e', { c2: '#4f8f45', sway: 0.1, seed: i + v, seg: 8, am: 0.18 });
+        g.blob(S(a) * 0.5, 1.05 + r() * 0.5, C(a) * 0.5, 0.48 + r() * 0.15, '#9ccc5e', { c2: '#4f8f45', sway: 0.1, seed: i + v, seg: 8, am: 0.18, yap: 3 });
       }
       for (let i = 0; i < 6; i++) {
         const a = i * 2.1;
@@ -260,53 +346,98 @@ export const crystal = (c = '#b98cff', c2 = '#7a4fe0', v = 0, em = 0.55) =>
     return g;
   });
 // ---------- binalar ----------
+/** kiremitli eğik yüz: alt kenar A→B, üst kenar A1→B1 (tek nokta da olur). kal: ortasının çökmesi (saçak kalkar) */
+export function egik(g, A, B, A1, B1, c, o = {}) {
+  const m = g.yuzey('face', c, { m: o.m || 'kiremit' }, 2),
+    l = Math.hypot(B[0] - A[0], B[2] - A[2]) || 1,
+    U = [(B[0] - A[0]) / l, 0, (B[2] - A[2]) / l],
+    kal = o.kal ?? Math.hypot(A1[0] - A[0], A1[1] - A[1], A1[2] - A[2]) * 0.035,
+    T = [0, 0.3, 0.65, 1],
+    ko = mixc(c, '#3a1a28', 0.3),
+    P = (p, q, t) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t) - kal * 4 * t * (1 - t), lerp(p[2], q[2], t)],
+    u = p => (p[0] * U[0] + p[2] * U[2]) / m + 0.25;
+  let v = 0;
+  for (let k = 0; k < 3; k++) {
+    const a = P(A, A1, T[k]),
+      b = P(B, B1, T[k]),
+      d = P(B, B1, T[k + 1]),
+      e = P(A, A1, T[k + 1]),
+      oa = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2],
+      od = [(e[0] + d[0]) / 2, (e[1] + d[1]) / 2, (e[2] + d[2]) / 2],
+      v1 = v + Math.hypot(oa[0] - od[0], oa[1] - od[1], oa[2] - od[2]) / m,
+      c0 = mixc(ko, c, 0.35 + 0.65 * T[k]),
+      c1 = mixc(ko, c, 0.35 + 0.65 * T[k + 1]),
+      ay = Math.hypot(d[0] - e[0], d[1] - e[1], d[2] - e[2]) < 0.02;
+    if (ay) g.face([a, b, d], c, { uv: [[u(a), v], [u(b), v], [u(d), v1]], cs: [c0, c0, c1], ao: [0.9, 0.9, 1] });
+    else g.face([a, b, d, e], c, { uv: [[u(a), v], [u(b), v], [u(d), v1], [u(e), v1]], cs: [c0, c0, c1, c1], ao: [0.9, 0.9, 1, 1] });
+    v = v1;
+  }
+  return P;
+}
+/** mahya: sırt boyunca dizilen yuvarlak kiremitler */
+export const mahya = (g, L, c, r = 0.075) => {
+  for (let k = 0; k < L.length - 1; k++) g.rod(L[k], L[k + 1], r * 1.06, r * 0.94, 6, c, { m: 'kiremit' });
+};
 export function tiled(g, x, y, z, w, d, h, c, o = {}) {
   // kırma kiremit çatı
   const X = w / 2,
     Z = d / 2,
-    k = Math.min(X, Z) * 0.92,
-    rl = Math.max(0, X - k),
-    rz = Math.max(0, Z - k),
-    N = Math.max(4, Math.round(h * 5)),
-    L = t => ({ x: lerp(X, rl, t), z: lerp(Z, rz, t), y: y + h * t });
-  const c1 = col(c),
-    c2 = mixc(c, '#5a2430', 0.28),
-    c3 = mixc(c, '#ffd9a8', 0.22),
-    r = rng(Math.round(w * 13 + d * 7));
-  g.box(x, y - 0.12, z, w * 1.0, 0.13, d * 1.0, o.eave || '#7a4f38', { bottom: 1, ao: 0.7 });
-  const side = (A, B, A1, B1, n) => {
-    const m = Math.max(3, Math.round(Math.hypot(B[0] - A[0], B[2] - A[2]) / 0.32));
-    for (let i = 0; i < m; i++) {
-      const P = (p, q, t) => [lerp(p[0], q[0], t), lerp(p[1], q[1], t), lerp(p[2], q[2], t)],
-        a = i / m,
-        b = (i + 1) / m,
-        cl = [c1, c2, c3][Math.floor(r() * 2.6)];
-      const up = 0.035;
-      const p = [P(A, B, a), P(A, B, b), P(A1, B1, b), P(A1, B1, a)];
-      p[2][1] += 0;
-      g.face(p, cl, { cs: [mixc(cl, '#3a1a28', 0.25), mixc(cl, '#3a1a28', 0.25), cl, cl], ao: [0.8, 0.8, 1, 1] });
-    }
-  };
-  for (let i = 0; i < N; i++) {
-    const a = L(i / N),
-      b = L((i + 1) / N),
-      dy = 0.05;
-    const p = (q, sx, sz, e = 0) => [x + sx * q.x, q.y + e, z + sz * q.z];
-    side(p(a, -1, 1, dy), p(a, 1, 1, dy), p(b, -1, 1), p(b, 1, 1));
-    side(p(a, 1, -1, dy), p(a, -1, -1, dy), p(b, 1, -1), p(b, -1, -1));
-    side(p(a, 1, 1, dy), p(a, 1, -1, dy), p(b, 1, 1), p(b, 1, -1));
-    side(p(a, -1, -1, dy), p(a, -1, 1, dy), p(b, -1, -1), p(b, -1, 1));
-  }
+    k = Math.min(X, Z),
+    rl = X - k,
+    rz = Z - k,
+    e = o.eave || '#7a4f38',
+    Y = y + 0.05,
+    a = (sx, sz) => [x + sx * X, Y, z + sz * Z],
+    b = (sx, sz) => [x + sx * rl, y + h, z + sz * rz],
+    ko = mixc(c, '#4a1f2a', 0.22),
+    q = Math.min(0.085, 0.03 + h * 0.045);
+  g.box(x, y - 0.12, z, w, 0.15, d, e, { bottom: 1, ao: 0.7, m: 'ahsap' });
+  let P;
+  P = egik(g, a(-1, 1), a(1, 1), b(-1, 1), b(1, 1), c);
+  egik(g, a(1, -1), a(-1, -1), b(1, -1), b(-1, -1), c);
+  egik(g, a(1, 1), a(1, -1), b(1, 1), b(1, -1), c);
+  egik(g, a(-1, -1), a(-1, 1), b(-1, -1), b(-1, 1), c);
+  for (const sx of [-1, 1])
+    for (const sz of [-1, 1])
+      mahya(
+        g,
+        [0, 0.3, 0.65, 1].map(t => {
+          const n = P(a(sx, sz), b(sx, sz), t);
+          n[1] += 0.015;
+          return n;
+        }),
+        ko,
+        q,
+      );
+  if (rl > 0.05 || rz > 0.05) mahya(g, [[x - rl, y + h + 0.02, z - rz], [x + rl, y + h + 0.02, z + rz]], ko, q * 1.15);
+  else g.blob(x, y + h + 0.04, z, q * 1.5, ko, { seg: 7, rows: 5, am: 0, m: 'duz' });
 }
+/** köşe taşları: duvarın dört köşesinde bir uzun bir kısa */
+export const koseTas = (g, x, y, z, w, d, h, L, o = {}) => {
+  const n = Math.max(2, Math.round(h / (o.b || 0.34))),
+    b = h / n,
+    t = o.t || 0.05;
+  for (let j = 0; j < n; j++)
+    for (const sx of [-1, 1])
+      for (const sz of [-1, 1]) {
+        const u = (j + (sx * sz > 0 ? 1 : 0)) % 2,
+          a = u ? 0.44 : 0.26,
+          e = u ? 0.26 : 0.44;
+        g.box(x + sx * (w / 2 - a / 2 + t), y + j * b + 0.01, z + sz * (d / 2 - e / 2 + t), a, b - 0.02, e, L[(j * 3 + sx + sz * 2 + 6) % L.length], { ao: 0.9, m: 'kaya' });
+      }
+};
 export function win(g, x, y, z, w, h, ry, o = {}) {
   const q = G();
   const fr = o.fr || '#7a4f38',
     gl = o.glass || '#ffd98a';
-  q.box(0, 0, 0, w + 0.14, h + 0.14, 0.07, fr);
-  q.box(0, 0.07, 0.025, w, h, 0.05, gl, { em: o.em ?? 0.75, ao: 1 });
-  q.box(0, 0.07, 0.045, 0.045, h, 0.04, fr);
-  q.box(0, 0.07 + h * 0.55, 0.045, w, 0.045, 0.04, fr);
-  if (o.shut) for (const s of [-1, 1]) q.box(s * (w * 0.75 + 0.1), 0.03, 0.02, w * 0.44, h + 0.06, 0.05, o.shut);
+  // kasa içeri gömük cam, dışa taşan denizlik
+  for (const s of [-1, 1]) q.box(s * (w / 2 + 0.035), 0, 0.015, 0.07, h + 0.14, 0.1, fr, { m: 'ahsap' });
+  for (const yy of [0, h + 0.07]) q.box(0, yy, 0.015, w, 0.07, 0.1, fr, { m: 'ahsap', keskin: 1 });
+  q.box(0, 0.05, 0, w + 0.02, h + 0.04, 0.05, gl, { em: o.em ?? 0.75, ao: 1, m: o.cm || 'cam', keskin: 1 });
+  q.box(0, 0.07, 0.025, 0.04, h, 0.04, fr, { m: 'ahsap', keskin: 1 });
+  q.box(0, 0.07 + h * 0.55, 0.025, w, 0.04, 0.04, fr, { m: 'ahsap', keskin: 1 });
+  if (!o.fl) q.box(0, -0.05, 0.05, w + 0.26, 0.06, 0.18, fr, { m: 'ahsap', keskin: 1 });
+  if (o.shut) for (const s of [-1, 1]) q.box(s * (w * 0.75 + 0.1), 0.03, 0.02, w * 0.44, h + 0.06, 0.05, o.shut, { m: 'tahta' });
   if (o.fl) {
     q.box(0, -0.12, 0.1, w + 0.16, 0.14, 0.16, '#8a5a3a');
     const r = rng(Math.round(x * 9 + y * 5));
@@ -325,22 +456,10 @@ export const house = (o = {}) =>
       d2 = d + 0.8;
     g.box(0, -0.8, 0, w + 0.25, 1.0, d + 0.25, '#a3968c', { ao: 0.7 });
     const r = rng(seed + 5);
-    g.box(0, 0.2, 0, w, h1 - 0.2, d, '#c9b9a4', { top: '#b5a48f' });
-    for (let i = 0; i < 26; i++) {
-      const s = i % 4,
-        u = (r() - 0.5) * 0.92,
-        y = 0.3 + r() * 1.2,
-        q = [
-          [u * w, d / 2, 0],
-          [u * w, -d / 2, PI],
-          [w / 2, u * d, PI / 2],
-          [-w / 2, u * d, -PI / 2],
-        ][s];
-      const X = s < 2 ? q[0] : q[0],
-        Z = s < 2 ? q[1] : q[1];
-      g.box(X, y, Z, s < 2 ? 0.42 : 0.06, 0.2, s < 2 ? 0.06 : 0.42, ['#b3a18c', '#d9ccb8', '#a8988a'][i % 3]);
-    }
-    g.box(0, h1, 0, w2, h2, d2, c, { bottom: 1, ao: 0.82 });
+    g.box(0, 0.2, 0, w, h1 - 0.2, d, '#d2c3ae', { top: '#b5a48f', m: 'tas' });
+    koseTas(g, 0, 0.2, 0, w, d, h1 - 0.28, ['#d9ccb8', '#c4b49e', '#e0d5c4']);
+    for (let i = 0; i < 8; i++) for (const s of [-1, 1]) g.box(-w / 2 + 0.25 + (i * (w - 0.5)) / 7, h1 - 0.13, s * (d / 2 + 0.17), 0.09, 0.12, 0.42, wood, { m: 'ahsap', keskin: 1 });
+    g.box(0, h1, 0, w2, h2, d2, c, { bottom: 1, ao: 0.82, m: 'siva' });
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.box(((sx * w2) / 2) * 0.985, h1, ((sz * d2) / 2) * 0.985, 0.16, h2, 0.16, wood);
     for (const s of [-1, 1]) {
       g.box(0, h1 - 0.02, (s * d2) / 2, w2 + 0.1, 0.14, 0.1, wood);
@@ -352,7 +471,7 @@ export const house = (o = {}) =>
         g.rod([i * w * 0.4, h1 - 0.55, (s * d) / 2], [i * w * 0.4, h1, s * (d2 / 2 - 0.05)], 0.055, 0.055, 5, wood);
       }
     // cumba
-    g.box(0, h1 + 0.1, d2 / 2 + 0.28, w * 0.42, h2 - 0.2, 0.6, c, { bottom: 1 });
+    g.box(0, h1 + 0.1, d2 / 2 + 0.28, w * 0.42, h2 - 0.2, 0.6, c, { bottom: 1, m: 'siva' });
     for (const s of [-1, 1]) g.box(s * w * 0.21, h1 + 0.08, d2 / 2 + 0.57, 0.09, h2 - 0.16, 0.09, wood);
     g.box(0, h1 + 0.04, d2 / 2 + 0.3, w * 0.46, 0.1, 0.68, wood, { bottom: 1 });
     tiled(g, 0, h1 + h2 - 0.12, d2 / 2 + 0.22, w * 0.56, 0.95, 0.34, roof, { eave: wood });
@@ -361,13 +480,22 @@ export const house = (o = {}) =>
     for (const s of [-1, 1]) for (const z of [-0.25, 0.25]) win(g, s * (w2 / 2 + 0.02), h1 + 0.5, z * d2, 0.46, 0.74, (s * PI) / 2, { shut });
     for (const s of [-0.28, 0.28]) win(g, s * w2, h1 + 0.5, -d2 / 2 - 0.02, 0.46, 0.74, PI, { shut });
     g.box(-w * 0.22, 0.2, d / 2 + 0.02, 0.95, 1.4, 0.1, wood);
-    g.box(-w * 0.22, 0.2, d / 2 + 0.06, 0.76, 1.28, 0.08, o.door || '#3f8f9a');
+    g.box(-w * 0.22, 0.2, d / 2 + 0.06, 0.76, 1.28, 0.08, o.door || '#3f8f9a', { m: 'tahta' });
+    for (const s of [-1, 1]) for (const [yy, hh] of [[0.3, 0.42], [0.82, 0.5]]) g.box(-w * 0.22 + s * 0.18, yy, d / 2 + 0.105, 0.26, hh, 0.02, mixc(o.door || '#3f8f9a', '#ffffff', 0.14), { m: 'ahsap', keskin: 1 });
     g.blob(-w * 0.22 + 0.26, 0.82, d / 2 + 0.12, 0.045, '#f6c945', { seg: 6 });
     g.box(-w * 0.22, 0, d / 2 + 0.3, 1.2, 0.2, 0.6, '#b8aa9c');
     win(g, w * 0.25, 0.72, d / 2 + 0.02, 0.5, 0.55, 0, { em: 0.6 });
     tiled(g, 0, h1 + h2, 0, w2 + 0.9, d2 + 0.9, 1.25, roof, { eave: wood });
-    g.box(w * 0.28, h1 + h2 + 0.5, -d * 0.2, 0.42, 1.1, 0.42, '#c9b9a4', { top: '#5a4a48' });
-    g.box(w * 0.28, h1 + h2 + 1.6, -d * 0.2, 0.54, 0.12, 0.54, '#a05040');
+    g.box(w * 0.28, h1 + h2 + 0.5, -d * 0.2, 0.42, 1.1, 0.42, '#c98a6c', { top: '#5a4a48', m: 'tugla', mt: 'duz' });
+    g.box(w * 0.28, h1 + h2 + 1.6, -d * 0.2, 0.54, 0.12, 0.54, '#a05040', { m: 'kaya' });
+    // saçak altı mertekleri
+    for (let i = 0; i < 9; i++) for (const s of [-1, 1]) g.box(-w2 / 2 + 0.2 + (i * (w2 - 0.4)) / 8, h1 + h2 - 0.21, s * (d2 / 2 + 0.2), 0.07, 0.1, 0.42, wood, { m: 'ahsap', keskin: 1 });
+    // kimi evin köşesine sarmaşık tırmanır
+    if (r() < 0.45) {
+      const s = r() < 0.5 ? -1 : 1;
+      for (let i = 0; i < 7; i++)
+        g.blob(s * (w / 2 - 0.1 + r() * 0.12), 0.25 + i * 0.36, d / 2 + 0.1 + (i > 4 ? 0.36 : 0) - r() * 0.1, [0.3 + r() * 0.12, 0.28, 0.16], '#7fb85a', { c2: '#3f7a44', seg: 7, rows: 4, seed: i + seed, sway: 0.01, yap: 1, am: 0.15 });
+    }
     return g;
   });
 export const tower = (o = {}) =>
@@ -557,8 +685,8 @@ export const stall = (c = '#e2574c', k = 0) =>
         [b, 2.0, 1.05],
         [b, 2.5, -0.9],
       ];
-      g.face(p, q);
-      g.face([...p].reverse(), q, { ao: [0.6, 0.6, 0.6, 0.6] });
+      g.face(p, q, { m: 'kumas' });
+      g.face([...p].reverse(), q, { ao: [0.6, 0.6, 0.6, 0.6], m: 'kumas' });
       g.face(
         [
           [a, 2.0, 1.05],
@@ -567,6 +695,7 @@ export const stall = (c = '#e2574c', k = 0) =>
           [b, 2.0, 1.05],
         ],
         q,
+        { m: 'kumas' },
       );
     }
     const r = rng(4 + k);
@@ -631,12 +760,13 @@ export const wallStone = (L = 3, h = 0.8) =>
   memo('wall' + L + h, () => {
     const g = G(),
       r = rng(L * 3);
-    g.box(0, -0.4, 0, L, h * 0.85 + 0.4, 0.36, '#9a8c80');
-    for (let y = 0; y < Math.round(h / 0.22); y++)
-      for (let x = 0; x < L / 0.42; x++) {
-        const c = ['#c9bba8', '#b3a493', '#d6c9b8', '#a89a8c'][Math.floor(r() * 4)];
-        g.box(-L / 2 + 0.21 + x * 0.42 + (y % 2) * 0.1, y * 0.22, 0, 0.39, 0.2, 0.44 + r() * 0.06, c, { ao: 0.75 });
-      }
+    g.box(0, -0.4, 0, L, h * 0.82 + 0.4, 0.44, '#b9ab9a', { m: 'tas', ao: 0.7 });
+    // üstünde düzensiz kapak taşları
+    for (let x = -L / 2; x < L / 2 - 0.05; ) {
+      const b = Math.min(L / 2 - x, 0.42 + r() * 0.3);
+      g.box(x + b / 2, h * 0.8 + r() * 0.03, (r() - 0.5) * 0.04, b - 0.025, 0.17 + r() * 0.05, 0.52 + r() * 0.05, ['#c9bba8', '#b3a493', '#d6c9b8', '#a89a8c'][Math.floor(r() * 4)], { m: 'kaya', ao: 0.85 });
+      x += b;
+    }
     return g;
   });
 export const bridge = (L = 9, w = 2.6) =>
@@ -693,7 +823,7 @@ export const bridge = (L = 9, w = 2.6) =>
   });
 export const chimneyRock = (v = 0, h = 6, door = 1) =>
   memo(['peri', v, h, door].join(), () => {
-    const g = G(),
+    const g = Object.assign(G(), { mal: 'kaya' }),
       r = rng(v * 7 + 3),
       R = h * 0.24 + 0.5,
       P = [],
@@ -850,6 +980,7 @@ export const travPool = (r = 2.2, w = '#5fdbe8') =>
       { wob: q => 1 + 0.06 * S(q * 3 + r) + 0.035 * S(q * 7 + r * 5), gl: 0.25 },
     );
     const b = g.nv;
+    g.kat = [0, 0, 0, 0];
     g.vert(0, 0, 0, 0, 1, 0, col('#3fc3dc'), 0.3, 1, 1);
     for (let k = 0; k <= 22; k++) {
       const q = (k / 22) * 6.283,
@@ -861,7 +992,7 @@ export const travPool = (r = 2.2, w = '#5fdbe8') =>
   });
 export const igloo = () =>
   memo('igloo', () => {
-    const g = G();
+    const g = Object.assign(G(), { mal: 'kar' });
     for (let j = 0; j < 5; j++) {
       const a0 = ((j / 5) * PI) / 2,
         a1 = (((j + 1) / 5) * PI) / 2,
@@ -883,7 +1014,7 @@ export const igloo = () =>
 export const castle = () =>
   memo('castle', () => {
     // Sis Kalesi
-    const g = G(),
+    const g = Object.assign(G(), { mal: null }),
       a = '#5a4f78',
       b = '#463c62',
       t = '#7a4fc0';
@@ -926,7 +1057,7 @@ export const castle = () =>
     g.box(0, -0.2, 2.0, 2.8, 4, 0.5, '#1f1838');
     for (const s of [-1, 1]) {
       win(g, s * 3.6, 3.2, 1.62, 0.7, 1.7, 0, { glass: '#c48cff', fr: '#33285a', em: 0.9 });
-      g.box(s * 5, 1.5, 1.75, 1.0, 3.6, 0.06, t);
+      g.box(s * 5, 1.5, 1.75, 1.0, 3.6, 0.06, t, { m: 'kumas' });
       g.box(s * 5, 2.7, 1.79, 0.5, 0.5, 0.04, '#ff5d8f', { em: 0.7 });
     }
     return g;
@@ -968,7 +1099,7 @@ export const brazier = (on = 0) =>
   });
 export const balloon = (c = ['#ff6b5e', '#fff4dc', '#58c4d6', '#ffd15c']) =>
   memo('balloon' + c, () => {
-    const g = G(),
+    const g = Object.assign(G(), { mal: 'kumas' }),
       N = 16;
     g.lathe(
       [
@@ -1083,19 +1214,42 @@ export const basket = () =>
   });
 export const rug = (c = '#c8392f') =>
   memo('rug' + c, () => {
-    const g = G(),
-      q = [c, '#27406f', '#fbe9c6', '#eeb23f', '#2f8f86'];
-    const W = 9,
-      H = 13,
-      s = 0.15;
-    for (let i = 0; i < W; i++)
-      for (let j = 0; j < H; j++) {
-        const a = Math.abs(i - (W - 1) / 2),
-          b = Math.abs((j % 6) - 2.5),
-          e = i === 0 || i === W - 1 || j === 0 || j === H - 1;
-        const k = e ? 1 : a + b < 1.6 ? 3 : a + b < 2.6 ? 2 : a + b < 3.6 ? 4 : 0;
-        g.box((i - W / 2) * s, 0.015, (j - H / 2) * s, s, 0.02, s, q[k], { ao: 1 });
+    const g = Object.assign(G(), { mal: 'hali' }),
+      q = [c, '#27406f', '#fbe9c6', '#eeb23f', '#2f8f86'].map(col),
+      W = 21,
+      H = 31,
+      s = 1.35 / W,
+      X = (W * s) / 2,
+      Z = (H * s) / 2;
+    g.box(0, 0, 0, W * s, 0.03, H * s, q[1], { ao: 1 });
+    // iç içe basamaklı baklavalar, dişli kenar suyu
+    for (let i = 0; i < W; i++) {
+      let j0 = 0,
+        k0 = -1;
+      for (let j = 0; j <= H; j++) {
+        const u = Math.abs(i - (W - 1) / 2),
+          y = (j + 0.5) % 10.34,
+          v = Math.abs(y - 5.17),
+          ke = Math.min(i, W - 1 - i, j, H - 1 - j),
+          d = u + Math.floor(v / 1.02),
+          k = j === H ? -2 : ke === 0 ? 1 : ke === 1 ? 2 : ke === 2 ? ((i + j) % 2 ? 3 : 1) : ke === 3 ? 2 : d < 1.5 ? 1 : d < 2.6 ? 2 : d < 4.2 ? 3 : d < 5.2 ? 2 : d < 6.4 ? 4 : (i * 3 + j * 5) % 17 === 0 ? 3 : 0;
+        if (k === k0) continue;
+        if (k0 >= 0)
+          g.face(
+            [
+              [-X + i * s, 0.033, -Z + j * s],
+              [-X + (i + 1) * s, 0.033, -Z + j * s],
+              [-X + (i + 1) * s, 0.033, -Z + j0 * s],
+              [-X + i * s, 0.033, -Z + j0 * s],
+            ],
+            q[k0],
+          );
+        j0 = j;
+        k0 = k;
       }
+    }
+    // saçaklar
+    for (const e of [-1, 1]) for (let i = 0; i < 14; i++) g.box(-X + ((i + 0.5) * 2 * X) / 14, 0.005, e * (Z + 0.04), 0.022, 0.012, 0.09, q[2], { m: 'duz' });
     return g;
   });
 export const iceSpike = (v = 0) => crystal('#c9f4ff', '#7fc8ee', v + 40, 0.3);

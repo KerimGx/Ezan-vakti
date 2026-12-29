@@ -1,6 +1,6 @@
 // Yöre evleri ve eşyaları: her şehrin kendi yapı geleneği (tümü özgün, kodla üretilir). Ön yüz +z yönüdür
 import { Geo, rng, mixc, col } from './kit.js';
-import { memo, tiled, win } from './props.js';
+import { memo, tiled, win, egik, mahya, koseTas } from './props.js';
 const S = Math.sin,
   C = Math.cos,
   PI = Math.PI,
@@ -32,9 +32,9 @@ const F3 = (g, P, z, c, o) =>
 export const kemer = (g, x, y, z, w, h, ry, o = {}) => {
   const q = G();
   q.box(0, -0.06, 0.02, w + 0.34, 0.08, 0.16, o.fr || '#cfae7c');
-  F3(q, kem(w + 0.3, h + 0.17), 0.035, o.fr || '#cfae7c');
+  F3(q, kem(w + 0.3, h + 0.17), 0.035, o.fr || '#cfae7c', { m: 'kaya' });
   if (o.cift) F3(q, kem(w + 0.5, h + 0.3), 0.02, o.cift);
-  F3(q, kem(w, h), 0.06, o.kapi || o.cam || '#ffd98a', o.kapi ? {} : { em: 0.75 });
+  F3(q, kem(w, h), 0.06, o.kapi || o.cam || '#ffd98a', o.kapi ? { m: 'tahta' } : { em: 0.75, m: 'cam' });
   if (o.kapi) {
     for (const s of [-1, 1]) q.box(s * w * 0.24, 0.05, 0.075, w * 0.4, h * 0.62, 0.03, mixc(o.kapi, '#ffffff', 0.14));
     q.blob(w * 0.1, h * 0.4, 0.11, 0.045, '#f6c945', { seg: 6, rows: 4, am: 0 });
@@ -45,24 +45,10 @@ export const kemer = (g, x, y, z, w, h, ry, o = {}) => {
   if (o.kepenk) for (const s of [-1, 1]) q.box(s * (w * 0.74 + 0.12), 0, 0.03, w * 0.46, h - 0.12, 0.05, o.kepenk);
   g.add(q, { x, y, z, ry });
 };
-/** kesme taş duvar: taban kutusu ve üstüne serpilmiş taşlar */
+/** kesme taş duvar: taş dokulu kutu, köşelerinde iri taşlar */
 const tas = (g, x, y, z, w, h, d, L, sd, n = 10) => {
-  g.box(x, y, z, w, h, d, L[0], { ao: 0.8 });
-  const r = rng(sd),
-    sat = Math.max(2, Math.round(h / 0.34)),
-    sh = h / sat;
-  for (let j = 0; j < sat; j++)
-    for (let k = 0; k < n; k++) {
-      const s = k % 4,
-        on = s < 2,
-        U = on ? w : d,
-        bw = 0.4 + r() * 0.34,
-        u = (r() - 0.5) * (U - bw - 0.05),
-        c = L[1 + ((r() * (L.length - 1)) | 0)],
-        yy = y + j * sh + 0.02;
-      if (on) g.box(x + u, yy, z + ((s ? -1 : 1) * d) / 2, bw, sh - 0.05, 0.05, c, { ao: 0.9 });
-      else g.box(x + ((s === 2 ? 1 : -1) * w) / 2, yy, z + u, 0.05, sh - 0.05, bw, c, { ao: 0.9 });
-    }
+  g.box(x, y, z, w, h, d, mixc(L[0], L[1], 0.5), { ao: 0.8, m: 'tas' });
+  koseTas(g, x, y, z, w, d, h, L, { b: 0.36, t: 0.035 });
 };
 /** x eksenine dik yuvarlak kapak */
 const kapak = (g, x, y, z, r, s, c) => {
@@ -70,46 +56,23 @@ const kapak = (g, x, y, z, r, s, c) => {
   q.cyl(0, 0, 0, r, r, 0.012, 16, c);
   g.add(q, { x, y, z, rz: (-s * PI) / 2 });
 };
-/** beşik çatı: mahya x boyunca. c renk dizisi, sac: saçak payı */
+/** beşik çatı: mahya x boyunca. L renk dizisi (ilki asıl renk) */
 const besik = (g, x, y, z, w, d, h, L, o = {}) => {
-  const N = o.n || 5,
-    m = Math.max(4, Math.round(w / 0.5)),
-    r = rng(Math.round(w * 17 + d * 5)),
-    Z = d / 2,
-    X = w / 2;
+  const Z = d / 2,
+    X = w / 2,
+    c = mixc(L[0], L[1], 0.5);
   for (const s of [-1, 1])
-    for (let j = 0; j < N; j++) {
-      const t0 = j / N,
-        t1 = (j + 1) / N,
-        z0 = s * Z * (1 - t0),
-        z1 = s * Z * (1 - t1),
-        y0 = y + h * t0 + 0.06,
-        y1 = y + h * t1;
-      for (let i = 0; i < m; i++) {
-        const a = -X + (w * i) / m,
-          b = -X + (w * (i + 1)) / m,
-          c = L[(r() * L.length) | 0],
-          q = [
-            [x + a, y0, z + z0],
-            [x + b, y0, z + z0],
-            [x + b, y1, z + z1],
-            [x + a, y1, z + z1],
-          ];
-        g.face(s > 0 ? q : q.reverse(), c, {
-          cs: s > 0 ? [mixc(c, '#2a1a28', 0.25), mixc(c, '#2a1a28', 0.25), c, c] : [c, c, mixc(c, '#2a1a28', 0.25), mixc(c, '#2a1a28', 0.25)],
-        });
-      }
-    }
+    egik(g, [x - s * X, y + 0.07, z + s * Z], [x + s * X, y + 0.07, z + s * Z], [x - s * X, y + h + 0.02, z], [x + s * X, y + h + 0.02, z], c, { kal: 0.04 });
   const ek = o.eave || W2;
   for (const s of [-1, 1]) {
     const q = [
-      [x - X, y + 0.02, z + s * Z],
-      [x + X, y + 0.02, z + s * Z],
-      [x + X, y + h - 0.02, z],
-      [x - X, y + h - 0.02, z],
+      [x - X, y, z + s * Z],
+      [x + X, y, z + s * Z],
+      [x + X, y + h - 0.05, z],
+      [x - X, y + h - 0.05, z],
     ];
-    g.face(s > 0 ? q : [...q].reverse(), L[0]);
-    g.face(s > 0 ? [...q].reverse() : q, ek, { ao: [0.7, 0.7, 0.7, 0.7] });
+    g.face(s > 0 ? [...q].reverse() : q, ek, { ao: [0.7, 0.7, 0.7, 0.7], m: 'tahta' });
+    g.box(x, y - 0.03, z + s * Z, w, 0.12, 0.06, ek, { m: 'ahsap', keskin: 1 });
   }
   for (const s of [-1, 1]) {
     const B = [
@@ -131,7 +94,7 @@ const besik = (g, x, y, z, w, d, h, L, o = {}) => {
     o.eave || W2,
     { ao: [0.6, 0.6, 0.6, 0.6] },
   );
-  g.rod([x - X, y + h + 0.02, z], [x + X, y + h + 0.02, z], 0.07, 0.07, 5, o.eave || W2);
+  mahya(g, [[x - X, y + h + 0.03, z], [x + X, y + h + 0.03, z]], mixc(L[0], '#2a1a28', 0.2), 0.09);
 };
 export const saksi = (c = '#e8443a', v = 0) =>
   memo('saksi' + c + v, () => {
@@ -159,10 +122,10 @@ export const saksi = (c = '#e8443a', v = 0) =>
 /** begonvil: duvardan sarkan öbek */
 const begonvil = (g, x, y, z, w, h, sd, c = '#d8428f') => {
   const r = rng(sd);
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 11; i++) {
     const u = (r() - 0.5) * w,
       v = -r() * r() * h;
-    g.blob(x + u, y + v, z + r() * 0.1, 0.12 + r() * 0.09, i % 3 ? c : '#f06fb0', { c2: '#8f2f6f', seg: 7, rows: 5, am: 0.22, seed: i + sd, sway: 0.02 });
+    g.blob(x + u, y + v, z + r() * 0.1, 0.17 + r() * 0.1, i % 3 ? c : '#f06fb0', { c2: '#8f2f6f', seg: 7, rows: 4, am: 0.2, seed: i + sd, sway: 0.02, yap: 4 });
   }
   for (let i = 0; i < 6; i++) g.blob(x + (r() - 0.5) * w, y + 0.06 - r() * h * 0.5, z, 0.16, '#6fae58', { c2: '#3f7a44', seg: 6, rows: 4, seed: i });
 };

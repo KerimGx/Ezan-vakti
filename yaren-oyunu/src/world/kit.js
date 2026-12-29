@@ -79,12 +79,20 @@ const hsv = c => {
 };
 const yesil = (h, s, v) => h > 62 && h < 175 && s > 0.17 && v > 0.16;
 /** yüzeyi söylenmemiş parça: rengi, biçimi ve boyu neye benziyorsa. b: en uzun kenar, e: en kısa kenar (m) */
-const tani = (tur, c, gl, b, e) => {
+const tani = (tur, c, gl, b, e, em) => {
   const [h, s, v] = hsv(c);
+  if (em > 0.2) return em > 0.5 && b > 0.28 && (tur === 'box' || tur === 'face') && h > 30 && h < 54 && s > 0.24 && s < 0.72 && v > 0.9 ? 'cam' : 'duz';
   if (gl > 0.55) return s > 0.3 && h > 18 && h < 56 ? 'metal' : 'duz';
-  if (tur === 'blob') return yesil(h, s, v) ? 'yaprak' : s < 0.3 && v > 0.3 && v < 0.86 && b > 0.16 ? 'kaya' : 'duz';
+  if (tur === 'blob') {
+    if (yesil(h, s, v)) return 'yaprak';
+    if (h > 34 && h < 54 && s > 0.45 && v > 0.6 && b > 0.7) return 'saman';
+    return v > 0.3 && v < 0.88 && b > 0.16 && (s < 0.3 ? !(h > 235 && h < 335 && s > 0.13) : s < 0.48 && b > 0.6 && h > 8 && h < 48) ? 'kaya' : 'duz';
+  }
   if (yesil(h, s, v)) return tur === 'box' && b > 0.3 && s < 0.62 ? 'ahsap' : 'duz';
   if (s < 0.15) return v > 0.84 ? (b > 1.3 && tur !== 'rod' ? 'siva' : 'duz') : v > 0.42 ? (b > 0.9 && tur !== 'rod' ? 'tas' : b > 0.25 ? 'kaya' : 'duz') : 'duz';
+  if (h > 36 && h < 54 && s > 0.45 && v > 0.62 && tur === 'lathe' && b > 0.45) return 'saman';
+  if (tur === 'lathe' && h < 26 && s > 0.48 && v > 0.58 && b < 1.7) return 'duz'; // toprak kap
+  if (h > 200 && h < 300 && v < 0.62 && b > 1.6 && tur !== 'rod' && tur !== 'face') return 'tas'; // karanlık diyarın taşı
   if (h > 8 && h < 48) {
     if (s < 0.38 && v > 0.78) return b > 1.3 && tur !== 'rod' ? 'siva' : 'duz';
     if (s < 0.33 && v > 0.45) return b > 0.7 && tur !== 'rod' ? 'tas' : b > 0.25 ? 'kaya' : 'duz';
@@ -93,6 +101,8 @@ const tani = (tur, c, gl, b, e) => {
   return tur === 'box' ? (b > 0.35 ? 'ahsap' : 'duz') : tur === 'face' && b > 0.6 ? 'kumas' : 'duz';
 };
 let sayac = 0;
+/** rengi belli parçaların yüzeyi: {yüzey: [renkler]} */
+export const renkYuzey = o => new Map(Object.entries(o).flatMap(([y, L]) => L.filter(Boolean).map(c => [col(c), y])));
 /** kaplama yeri 1/512 karelik adımlarla (±64 kare) */
 export const kuvYaz = (u, o, k) => {
   for (let i = 0; i < u.length; i++) {
@@ -130,9 +140,15 @@ export class Geo {
     this.k.push(k[0], k[1], k[2], k[3]);
     return this.nv - 1;
   }
+  /** huy: taştan oyulmuş yerde açık kahverengi parça ahşap değil taştır */
+  huyla(m, c, b) {
+    if (!this.huy || (m !== 'ahsap' && m !== 'tahta' && m !== 'duz' && m !== 'siva')) return m;
+    const [h, s, v] = hsv(col(c));
+    return h > 14 && h < 48 && s > 0.12 && s < 0.5 && v > 0.55 && b > 0.3 ? this.huy : m;
+  }
   /** parçanın yüzeyini seçer; dokusu olan karenin boyunu (m) döndürür */
   yuzey(tur, c, o, b, e = b) {
-    const m = o.m ?? this.mal ?? ((o.em || 0) > 0.2 ? 'duz' : tani(tur, col(c), o.gl || 0, b, e)),
+    const m = o.m ?? this.mal ?? ((o.em || 0) > 0.2 ? null : this.renk?.get(col(c))) ?? this.huyla(tani(tur, col(c), o.gl || 0, b, e, o.em || 0), c, b),
       q = YN[m] || 0;
     this.kat = [q, 0, zarla(), 0];
     return YUZEY[q].m;
@@ -397,6 +413,8 @@ export class Geo {
       q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
     const g = new Geo();
     g.mal = this.mal;
+    g.renk = this.renk;
+    g.huy = this.huy;
     g.lathe(
       [
         [r0, 0],

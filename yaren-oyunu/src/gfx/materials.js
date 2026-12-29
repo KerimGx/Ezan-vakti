@@ -74,7 +74,7 @@ vec3 waveSat(vec3 c, vec3 wp){
   return c+uLampCol*(hat*mix(.1,1.15,bu)+kuyruk*kuyruk*.3*bu*(.4+.6*texture2D(uGur,wp.xz*.11+uTime*.05).g));
 }
 vec3 atmos(vec3 c, vec3 wp, vec3 cam){
-  vec3 v=wp-cam; float d=length(v); v/=d; float f=smoothstep(uFogP.x,uFogP.y,d); f*=f*.35+.65;
+  vec3 v=wp-cam; float d=length(v); v/=d; float f=smoothstep(uFogP.x,uFogP.y,d); f*=f*.6+.4;
   float h=exp(-max(wp.y-uFogP.z,0.)*.35)*uFogP.w*smoothstep(4.,40.,d);
   float s=pow(max(dot(v,uSun),0.),5.); vec3 fc=mix(uFogA,uFogB,s*.85); return mix(c,fc,clamp(max(f,h),0.,1.))+serpinti();
 }
@@ -281,6 +281,14 @@ export function toon(o = {}) {
         /* el feneri, pencere ışığının üstüne binince yer yanmasın */
         outgoingLight+=lampLight(base,vWP,N)${o.zemin ? '*(1.-.55*min(1.,dot(tm.rgb,vec3(.45))*uTemP.y))' : o.dik ? '*(1.-.55*min(1.,dot(vIsik.rgb,vec3(.45))))' : ''};
         ${o.noRim ? '' : 'float rim=pow(1.-max(dot(N,V),0.),2.8), yon=smoothstep(-.4,.7,dot(N,uSun)); outgoingLight+=(mix(uGokM*.55,uRim,yon)*rim*uRimP*smoothstep(-.5,.5,N.y+yon*.6))*(base*.75+.25)*ao*mix(.55,1.,gGol);'}
+        ${
+          esya
+            ? `if(vKd.x>${YUZEY.length - 1.5}){ /* pencere camı: gündüz göğü yansıtır, akşam içerinin ışığı görünür */
+        vec3 R=reflect(-V,N); R.y=abs(R.y)*.75+.1; float nv=max(dot(N,V),0.), fr=.34+.55*pow(1.-nv,3.), bl=texture2D(uGur,R.xz*.3+R.y*.17).r;
+        vec3 gun=mix(base*vec3(.24,.19,.2)*(.55+.45*gGol),gokYansi(R)*(.62+.6*bl),fr)*mix(vec3(.55,.5,.62),vec3(1.),ao)+uSunCol*pow(max(dot(N,normalize(V+uSun)),0.),140.)*.8*gGol;
+        outgoingLight=mix(gun,base*1.35+base*base*.5,smoothstep(.06,.5,uGece)*min(1.,vCol.a*1.35)*uGlow); } else`
+            : ''
+        }
         ${o.attr ? 'outgoingLight=mix(outgoingLight,base*1.35+base*base*.5,' + (o.doku ? 'gEm' : 'vCol.a') + '*uGlow);' + (canli || o.zemin ? '' : ' if(vAux.w>.01) outgoingLight=mix(outgoingLight,mix(base*1.15,vec3(1.,.56,.16),.66)*1.25,vAux.w*uGece);') : ''}
         ${
           canli

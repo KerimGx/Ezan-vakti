@@ -25,5 +25,6 @@ export const YUZEY = [
   { ad: 'kum', m: 3, k: 0.55, r: 1 },
   { ad: 'hali', m: 0.5, k: 0.1, r: 0.8 },
   { ad: 'sac', m: 0.6, k: 0.3, r: 1 },
+  { ad: 'cam', m: 1.2, k: 0, r: 0, yok: 1 }, // pencere camı: gündüz göğü yansıtır, gece içeriden ışır
 ];
 export const YN = Object.fromEntries(YUZEY.map((y, i) => [y.ad, i]));

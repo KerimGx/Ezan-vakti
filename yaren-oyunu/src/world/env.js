@@ -302,8 +302,8 @@ const ZEMIN = /* glsl */ `{
   c*=1.-.22*smoothstep(.4,.0,e)*(1.-yol)*ic;
   float ky=vWP.y-uKiyi-(g2.g-.5)*.16, wk=smoothstep(1.1,.5,ky)*(1.-smoothstep(.3,.7,ot));
   float wo=smoothstep(.22,.55,ot+(g3.g-.5)*.3)*(1.-yol)*(1.-kaya), wb=max(0.,1.-kaya-yol-wo), L=0.;
-  if(wo>.02){ vec3 q=uDokP[int(uKat.x)]; float a=yatay(p*q.x,uKat.x,q.y*wo,dx*q.x,dy*q.x).r, b=texture2D(uGur,p*.19).g; L+=wo*mix(1.,a*1.992*(.86+b*.28),q.z); }
-  if(yol>.02){ vec3 q=uDokP[int(uKat.y)]; L+=yol*mix(1.,yatay(p*q.x,uKat.y,q.y*yol,dx*q.x,dy*q.x).r*1.992,q.z); }
+  if(wo>.02){ vec3 q=uDokP[int(uKat.x)]; vec2 pr=mat2(.79,.61,-.61,.79)*p*.41; float uz=smoothstep(10.,46.,distance(vWP,cameraPosition)), a=yatay(p*q.x,uKat.x,q.y*wo*(1.-uz*.6),dx*q.x,dy*q.x).r, a2=texture(uDok,vec3(pr*q.x,uKat.x)).r, b=texture2D(uGur,p*.19).g; a=mix(a*.6+a2*.4,a2*.55+.226,uz); L+=wo*mix(1.,a*1.992*(.84+b*.32),q.z); }
+  if(yol>.02){ vec3 q=uDokP[int(uKat.y)]; L+=yol*mix(1.,mix(yatay(p*q.x,uKat.y,q.y*yol,dx*q.x,dy*q.x).r*1.992,texture2D(uGur,p*.16+.6).g*.5+.75,.3),q.z); }
   if(kaya>.02){ vec3 q=uDokP[int(uKat.z)]; L+=kaya*mix(1.,ucYon(vWP*q.x,gN2,uKat.z,q.y*kaya).r*1.992,q.z); }
   if(wb>.02){ float l=wk>.5?uKum:uKat.w; vec3 q=uDokP[int(l)]; L+=wb*mix(1.,yatay(p*q.x,l,q.y*wb,dx*q.x,dy*q.x).r*1.992,q.z); }
   c*=L*L;
@@ -577,6 +577,7 @@ export function makeSky() {
   return M;
 }
 // uzak dağ silüetleri: her sıra uzaklaştıkça havanın rengine karışır, dibi pus içinde
+/** ufuktaki dağlar: iki halka hâlinde gerçek kabartma; yamaçlar güneşe göre ışır, etek ot, yukarısı kaya, tepe kar */
 export function makeMountains(Z) {
   const M = Z.mount;
   if (!M) return null;
@@ -587,59 +588,102 @@ export function makeMountains(Z) {
       [130, 30, '#a9c4dc', 2.3],
     ],
     kar = new THREE.Color(M.snow || '#ffffff'),
+    P = Z.pal || {},
+    ot = new THREE.Color(P.g2 || '#6db858'),
+    kaya = new THREE.Color(P.rock || '#a89a90'),
     p = [],
+    nr = [],
     hs = [],
     rk = [],
     ix = [],
-    n = 180;
-  // bütün sıralar tek ağ: hd = (yan açı, sıranın uzaklık payı, yüksekliği, yarıçapı)
+    n = 220,
+    m = 11;
   L.forEach(([R, H, c, sd], sira) => {
     const C = new THREE.Color(c),
-      b = p.length / 3;
+      b = p.length / 3,
+      W = n + 1,
+      Y = new Float32Array(W * (m + 1)),
+      yer = (i, k) => {
+        const a = (i / n) * Math.PI * 2,
+          r = R * (0.88 + 0.22 * (k / m));
+        return [Math.cos(a) * r, Math.sin(a) * r];
+      };
     for (let i = 0; i <= n; i++) {
-      const a = (i / n) * Math.PI * 2,
-        q = i === n ? 0 : a,
+      const q = i === n ? 0 : (i / n) * Math.PI * 2,
         rd = M.ridged
           ? 1 - Math.abs(fbm(Math.cos(q) * 3.4 + sd * 9, Math.sin(q) * 3.4 + sd, 4) * 2 - 1) * 1.6
           : fbm(Math.cos(q) * 3 + sd * 9, Math.sin(q) * 3 + sd, 4) * 1.3,
         h = H * Math.max(0.15, rd) * (1 + (noise(q * 26, sd * 7) - 0.5) * 0.1);
-      p.push(Math.cos(a) * R, -12, Math.sin(a) * R, Math.cos(a) * R, h, Math.sin(a) * R);
-      for (let k = 0; k < 2; k++) {
-        hs.push(a, sira / L.length, H, R);
-        rk.push(C.r, C.g, C.b);
+      for (let k = 0; k <= m; k++) {
+        const t = k / m,
+          [x, z] = yer(i === n ? 0 : i, k),
+          s = 1 - Math.abs(fbm(x * 0.075 + sd * 5, z * 0.075, 4) * 2 - 1), // sırt ve dereler
+          e = ss(0, 1, t) * 0.55 + t * 0.45;
+        Y[k * W + i] = -12 + (h + 12) * e * (0.72 + 0.42 * s * (0.35 + 0.65 * t)) + (noise(x * 0.35, z * 0.35) - 0.5) * H * 0.05 * t;
       }
-      if (i < n) ix.push(b + i * 2, b + i * 2 + 1, b + i * 2 + 2, b + i * 2 + 1, b + i * 2 + 3, b + i * 2 + 2);
     }
+    for (let k = 0; k <= m; k++)
+      for (let i = 0; i <= n; i++) {
+        const [x, z] = yer(i, k),
+          y = Y[k * W + i],
+          i0 = i ? i - 1 : n - 1,
+          i1 = i < n ? i + 1 : 1,
+          k0 = Math.max(0, k - 1),
+          k1 = Math.min(m, k + 1),
+          A = yer(i0, k),
+          B = yer(i1, k),
+          D = yer(i, k0),
+          E = yer(i, k1),
+          u = [B[0] - A[0], Y[k * W + i1] - Y[k * W + i0], B[1] - A[1]],
+          v = [E[0] - D[0], Y[k1 * W + i] - Y[k0 * W + i], E[1] - D[1]],
+          q = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]],
+          l = (q[1] < 0 ? -1 : 1) * (Math.hypot(...q) || 1);
+        p.push(x, y, z);
+        nr.push(q[0] / l, q[1] / l, q[2] / l);
+        hs.push((i / n) * Math.PI * 2, sira / L.length, H, R);
+        rk.push(C.r, C.g, C.b);
+        if (i < n && k < m) {
+          const o = b + k * W + i;
+          ix.push(o, o + W, o + 1, o + 1, o + W, o + W + 1);
+        }
+      }
   });
   const G = new THREE.BufferGeometry();
   G.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  G.setAttribute('normal', new THREE.Float32BufferAttribute(nr, 3));
   G.setAttribute('hd', new THREE.Float32BufferAttribute(hs, 4));
   G.setAttribute('hr', new THREE.Float32BufferAttribute(rk, 3));
   G.setIndex(ix);
-  const m = new THREE.ShaderMaterial({
+  const mt = new THREE.ShaderMaterial({
     side: THREE.DoubleSide,
     uniforms: {
       ...U,
       ...u,
       uKar: { value: new THREE.Vector4(kar.r, kar.g, kar.b, M.snow ? 0.52 : 1e4) },
+      uOt: { value: ot },
+      uKaya: { value: kaya },
     },
     vertexShader:
-      'attribute vec4 hd; attribute vec3 hr; varying vec3 vWP,vC; varying vec4 vD; void main(){ vec4 p=modelMatrix*vec4(position,1.); vWP=p.xyz; vD=hd; vC=hr; gl_Position=projectionMatrix*viewMatrix*p; }',
-    fragmentShader: `${glCommon} varying vec3 vWP,vC; varying vec4 vD; uniform vec3 uTon; uniform vec4 uKar; uniform float uPus;
-      void main(){ vec2 q=vec2(vD.x*vD.w*.06,vWP.y*.022); vec4 g=texture2D(uGur,q*vec2(1.,.6)+vD.y), g2=texture2D(uGur,q*vec2(2.6,1.3)+g.r*.12);
-        /* sırtlar: eğik boya izleri güneş yönünde açılır */
-        vec2 yn=normalize(vWP.xz-cameraPosition.xz); float yan=dot(vec2(-yn.y,yn.x),normalize(uSun.xz+1e-4)), sirt=g.r-texture2D(uGur,(q+vec2(.02,.012))*vec2(1.,.6)+vD.y).r;
-        vec3 c=vC*(.86+g2.g*.22); c*=1.+clamp(sirt*yan*7.,-.24,.26); c=mix(c,c*vec3(.86,.94,1.06),smoothstep(.6,.3,g.r)*.5);
-        c=mix(c,uKar.rgb,smoothstep(uKar.w*vD.z-1.5,uKar.w*vD.z+2.5,vWP.y+(g2.r-.5)*vD.z*.3)*(.8+.2*g2.g)); c=mix(c,vec3(.86,.9,.97),uHava.y*.55*smoothstep(.1,.5,vWP.y/vD.z)); c*=uTon;
+      'attribute vec4 hd; attribute vec3 hr; varying vec3 vWP,vC,vN; varying vec4 vD; void main(){ vec4 p=modelMatrix*vec4(position,1.); vWP=p.xyz; vD=hd; vC=hr; vN=normal; gl_Position=projectionMatrix*viewMatrix*p; }',
+    fragmentShader: `${glCommon} uniform highp sampler2DArray uDok; varying vec3 vWP,vC,vN; varying vec4 vD; uniform vec3 uTon,uOt,uKaya; uniform vec4 uKar; uniform float uPus;
+      void main(){ vec2 q=vec2(vD.x*vD.w,vWP.y); vec4 g=texture2D(uGur,q*vec2(.012,.02)+vD.y), g2=texture2D(uGur,q*vec2(.05,.07)+g.r*.12);
+        vec4 t=texture(uDok,vec3(q/15.,${YN.tabaka}.)), t2=texture(uDok,vec3(q.yx/9.+.3,${YN.kaya}.));
+        vec3 N=normalize(vN), T=vec3(-sin(vD.x),0.,cos(vD.x)); vec2 dh=(t.gb-.502)*.9+(t2.bg-.502)*.6; N=normalize(N-(T*dh.x+vec3(0.,1.,0.)*dh.y)*1.1);
+        float yk=clamp((vWP.y+4.)/(vD.z+4.),0.,1.), dik=1.-N.y, isik=max(dot(N,uSun),0.);
+        /* etek ot, sarp ve yüksek yer kaya */
+        vec3 yer=mix(uOt*(.55+.3*g2.g),uKaya*(.5+.55*t.r)*(.7+.6*t2.r),smoothstep(.28,.62,dik*.55+yk*.62+(g2.r-.5)*.35));
+        vec3 c=mix(yer,vC,mix(.34,.66,vD.y*2.));
+        c=mix(c,uKar.rgb*.84,smoothstep(uKar.w*vD.z-1.5,uKar.w*vD.z+2.5,vWP.y+(g2.r-.5)*vD.z*.34-dik*vD.z*.14)*(.86+.14*g2.g)); c=mix(c,vec3(.86,.9,.97),uHava.y*.6*smoothstep(.75,.35,dik));
+        c*=mix(vec3(.46,.54,.74),vec3(1.12,1.06,.96),smoothstep(-.05,.9,isik))*(.86+.28*t.a); c*=uTon;
         float s=pow(max(dot(normalize(vWP-cameraPosition),uSun),0.),5.); vec3 fc=mix(uFogA,uFogB,s*.8);
-        float pus=mix(.16,.42,vD.y)+exp(-max(vWP.y+1.,0.)/(vD.z*.3))*.75; c=mix(c,fc,clamp(pus+uPus,0.,.985));
+        float pus=mix(.13,.36,vD.y)+exp(-max(vWP.y+1.,0.)/(vD.z*.26))*.62; c=mix(c,fc,clamp(pus+uPus,0.,.985));
         float des=uWave.z<900.?uWave.w*.75:0.; float l=dot(c,vec3(.3,.59,.11)); c=mix(c,vec3(l)*vec3(.88,.9,1.),des);
         gl_FragColor=vec4(c+serpinti(),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   });
-  const e = new THREE.Mesh(G, m);
+  const e = new THREE.Mesh(G, mt);
   e.renderOrder = 0.4;
   e.frustumCulled = false;
   g.add(e);

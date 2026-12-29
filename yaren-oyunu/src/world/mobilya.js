@@ -1,14 +1,15 @@
 // Ev eşyaları: iç mekânları dolduran parçalar (z- arka duvar, +z ön)
-import { Geo, rng, mixc, col } from './kit.js';
+import { Geo, rng, mixc, col, renkYuzey } from './kit.js';
 import { memo, rug, win } from './props.js';
 const S = Math.sin,
   C = Math.cos,
   PI = Math.PI,
-  G = () => new Geo();
+  G = () => Object.assign(new Geo(), { renk: RENK });
 const W1 = '#a8703f',
   W2 = '#7a4f38',
   W3 = '#c9965f',
-  KU = ['#c8392f', '#27608f', '#f0b03f', '#2f8f86', '#8f4f8f'];
+  KU = ['#c8392f', '#27608f', '#f0b03f', '#2f8f86', '#8f4f8f'],
+  RENK = renkYuzey({ kumas: [...KU, '#fbe9c6', '#fff4e0', '#fff8ea', '#ffffff'] });
 /** oda kabuğu: zemin, üç duvar, ön eşik. o: {w,d,h,wall,low,floor,trim,beam} */
 export const shell = o =>
   memo('oda' + JSON.stringify(o), () => {
@@ -26,7 +27,9 @@ export const shell = o =>
       mermer: ['#f4efe8', '#e3ebec', '#fbf8f2'],
       cini: ['#f7f3ea', '#3f8fb8', '#f7f3ea'],
       mor: ['#5f527f', '#55486f', '#6a5c8c'],
-    }[fc || floor];
+    }[fc || floor],
+      zy = { tas: 'kaya', buz: 'kar', toprak: 'toprak', mermer: 'mermer', cini: 'duz', mor: 'kaya' }[floor],
+      dy = wall === '#fbf0dc' || col(wall)[2] > 0.62 ? 'siva' : undefined;
     g.box(0, -0.5, 0, w + 0.5, 0.44, d + 0.5, mixc(F[0], '#2a1a2a', 0.5));
     if (floor === 'tahta' || floor === 'koyu') {
       const n = Math.round(w / 0.42);
@@ -46,12 +49,13 @@ export const shell = o =>
         for (let j = 0; j < m; j++)
           g.box(-X + ((i + 0.5) * w) / n, -0.08, -Z + ((j + 0.5) * d) / m, w / n - 0.03, 0.08, d / m - 0.03, floor === 'cini' ? F[(i + j) % 2] : F[(r() * 3) | 0], {
             ao: 0.8,
+            m: zy,
             gl: floor === 'mermer' || floor === 'cini' || floor === 'buz' ? 0.5 : 0,
           });
     }
     const wl = (x, z, L, ry) => {
       const q = G();
-      q.box(0, -0.1, -0.12, L, h + 0.1, 0.24, wall, { ao: 0.72 });
+      q.box(0, -0.1, -0.12, L, h + 0.1, 0.24, wall, { ao: 0.72, m: dy });
       q.box(0, -0.05, 0.02, L, 1.0, 0.06, low);
       q.box(0, 0.95, 0.04, L, 0.08, 0.1, trim);
       q.box(0, 0, 0.05, L, 0.16, 0.08, trim);
@@ -63,7 +67,7 @@ export const shell = o =>
     wl(-X, 0, d, PI / 2);
     wl(X, 0, d, -PI / 2);
     for (const s of [-1, 1]) {
-      g.box(s * (X / 2 + 0.45), -0.1, Z + 0.1, X - 0.9, 0.5, 0.24, wall);
+      g.box(s * (X / 2 + 0.45), -0.1, Z + 0.1, X - 0.9, 0.5, 0.24, wall, { m: dy });
       g.box(s * (X / 2 + 0.45), 0.4, Z + 0.1, X - 0.86, 0.08, 0.32, trim);
       g.box(s * 0.92, -0.1, Z + 0.1, 0.16, 0.95, 0.36, trim);
       g.blob(s * 0.92, 0.95, Z + 0.1, 0.13, '#f0c04a', { seg: 8, am: 0, gl: 1 });
@@ -123,7 +127,7 @@ export const round = o =>
             [S(b) * B, y1, C(b) * B],
           ],
           c,
-          { ao: j ? 1 : [0.75, 0.75, 1, 1] },
+          { ao: j ? 1 : [0.75, 0.75, 1, 1], m: stripe ? 'kumas' : undefined },
         );
       }
       g.face(
@@ -1044,7 +1048,7 @@ export const tut = (c = '#7fb35e') =>
 export const pencere = (w = 0.9, h = 1.0, c = '#bfe9ff', shut) =>
   memo('penc' + w + h + c + shut, () => {
     const g = G();
-    win(g, 0, 0, 0, w, h, 0, { glass: c, em: 0.85, shut, fl: 1 });
+    win(g, 0, 0, 0, w, h, 0, { glass: c, em: 0.85, shut, fl: 1, cm: 'duz' });
     for (const s of [-1, 1]) g.box(s * (w * 0.62), -0.05, 0.1, w * 0.26, h + 0.35, 0.04, '#fff4e0', { taper: 0.8 });
     g.rod([-w * 0.85, h + 0.28, 0.1], [w * 0.85, h + 0.28, 0.1], 0.025, 0.025, 5, W2);
     return g;

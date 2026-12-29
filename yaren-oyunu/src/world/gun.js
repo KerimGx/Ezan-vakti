@@ -99,7 +99,7 @@ export function gunUygula(W, h = GUN.h) {
     U.uFogA.value.lerp(c1, S * 0.7);
     U.uFogB.value.lerp(c1.setRGB(1, 0.93, 0.8).multiplyScalar(1 - 0.8 * g), S * 0.55);
   }
-  const ac = Z.dark ? 1.15 : 1.4; // açık havada uzak yapılar seçilsin
+  const ac = Z.dark ? 1.2 : 1.55; // açık havada uzak yapılar seçilsin
   U.uFogP.value.set(ac * f.near * W.uzakK * (1 - 0.72 * S) * (1 - 0.2 * K), ac * f.far * W.uzakK * (1 - 0.6 * S) * (1 - 0.14 * K), f.y + S * 1.6, f.h * 0.7 + S * 0.3);
   // Ak Sis (hikâye): 0-1, sis beyazlaşır ve yaklaşır
   const ak = W.akSis || 0;

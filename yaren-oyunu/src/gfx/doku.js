@@ -47,7 +47,7 @@ export function dokuYukle(N = 512, kok = 'doku/') {
     const cx = cv.getContext('2d', { willReadFrequently: true });
     await Promise.all(
       YUZEY.map(async (y, i) => {
-        if (!i) return;
+        if (!i || y.yok) return;
         const r = await fetch(kok + y.ad + '.webp'),
           b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }),
           kat = Math.round(b.height / b.width); // 2, kartlarda 3

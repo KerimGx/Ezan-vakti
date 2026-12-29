@@ -1,11 +1,11 @@
 // Cami içleri: saf çizgili halı, mihrap, minber, kürsü, avize, çini ve vitraylar. Kıble duvarı z−, kapı z+
-import { Geo, rng, mixc, lerp } from './kit.js';
+import { Geo, rng, mixc, lerp, renkYuzey } from './kit.js';
 import { memo } from './props.js';
 import { pencere, sutun } from './cami.js';
 const S = Math.sin,
   C = Math.cos,
   PI = Math.PI,
-  G = () => new Geo(),
+  G = () => Object.assign(new Geo(), { renk: RENK }),
   L90 = PI / 2,
   R90 = -PI / 2;
 export const CW = 15,
@@ -152,6 +152,14 @@ export const IC = {
     tahta: 1,
   }),
 };
+/** cami içindeki renklerin yüzeyleri */
+const RENK = renkYuzey({
+  mermer: Object.values(IC).map(o => o.mermer),
+  siva: Object.values(IC).map(o => o.duvar),
+  duz: Object.values(IC).flatMap(o => [o.cini, o.cini2, o.cini3, o.trim]),
+  ahsap: Object.values(IC).map(o => o.ahsap),
+  hali: Object.values(IC).flatMap(o => [o.hali, o.hali2, o.hali3]),
+});
 const sivri = (w, h, n = 5) => {
   const r = w / 2,
     e = 0.3,

@@ -1005,6 +1005,7 @@ export const MEKKE = {
       ic: (x, z) => x > -30.2 && x < -20.8 && Math.abs(z) < 5,
     },
     sad: { x: -25, z: -9.2, ry: PI / 2, h: 1 },
+    yuzey: { ot: 'toprak', bos: 'kum' },
     pal: { g1: '#e2cb9c', g2: '#d8bd8c', g3: '#cfb27e', path: '#ecdcb8', sand: '#ecdcb8', rock: '#b08f70', rock2: '#866a55', cl0: 0.62, cl1: 0.84 },
     flowers: ['#ffffff', '#ffd54a', '#ff8fae'],
     grassH: 0,
