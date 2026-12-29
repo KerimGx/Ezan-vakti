@@ -7,7 +7,9 @@ export const packs: Record<string, Record<string, Model>> = {};
 export const anim = { tex: null as T.DataTexture | null, clips: {} as Record<string, Clip> };
 export const tex = { matA: null as any, matN: null as any, terA: null as any, terN: null as any, noise: null as any };
 const base = 'gfx/';
-const get = async (u: string) => { const r = await fetch(base + u); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
+/** sitede dosya adına sürüm eklenir: tarayıcının sakladığı eski model yeni iskeletle karışmasın */ declare const SURUM: string | undefined;
+const V = typeof SURUM === 'undefined' ? '' : SURUM;
+const get = async (u: string) => { const r = await fetch(base + u + V); if (!r.ok) throw new Error(u + ' ' + r.status); return r; };
 /** yayın paketinde model dosyaları gzip'lidir (.binz, üçte bir boy); geliştirmede ham .bin okunur */ declare const PAKET: boolean | undefined;
 const bin = async (n: string): Promise<ArrayBuffer> => {
   if (typeof PAKET === 'undefined' || !PAKET) return (await get(n + '.bin')).arrayBuffer(); const r = await get(n + '.binz');
