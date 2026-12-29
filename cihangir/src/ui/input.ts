@@ -7,7 +7,7 @@ const HALKA = [46, 170, 1.1];
 const KENAR = 46;
 export class Input {
   pts = new Map<number, Pt>(); mode: 'none' | 'tap' | 'pan' | 'pinch' | 'box' | 'ghost' | 'halka' = 'none'; hold = 0; vx = 0; vz = 0; lastTap = { t: 0, x: 0, y: 0 }; keys = new Set<string>(); pd = 0; pm = { x: 0, y: 0 };
-  private off: (() => void)[] = []; private boxEl: HTMLElement; private ring: HTMLElement; private ringT = 0; /** kutunun haritadaki başlangıcı: ekran kaysa da yerinde kalır */ private bw = { x: 0, z: 0 };
+  private off: (() => void)[] = []; private boxEl: HTMLElement; private ring: HTMLElement; private ringT = 0; private ringB = 0; /** kutunun haritadaki başlangıcı: ekran kaysa da yerinde kalır */ private bw = { x: 0, z: 0 };
   /** iki parmakla kısa dokunuş: başlangıç anı; parmaklar oynarsa 0 */ private two = 0;
   constructor(public s: Session, public cv: HTMLCanvasElement) {
     const mk = (c: string) => { const e = document.createElement('div'); e.className = c; document.body.append(e); return e; }; this.boxEl = mk('selbox'); this.ring = mk('selring');
@@ -43,14 +43,15 @@ export class Input {
   private get p1() { return [...this.pts.values()][0] as Pt | undefined; }
   private clear() { clearTimeout(this.hold); this.boxEl.style.display = this.ring.style.display = 'none'; }
   // --- basılı tutma: parmağın çevresinde büyüyen halka; bırakınca içindekiler seçilir, kaydırınca kutuya döner ---
-  private ringStart() { const p = this.p1; if (!p) return; this.mode = 'halka'; this.ringT = 0; this.s.boxHint(); const r = this.ring.style; r.left = p.sx + 'px'; r.top = p.sy + 'px'; r.display = 'block'; this.ringDraw(0); }
+  private ringStart() { const p = this.p1; if (!p) return; this.mode = 'halka'; this.ringT = 0; this.ringB = performance.now(); this.s.boxHint(); const r = this.ring.style; r.left = p.sx + 'px'; r.top = p.sy + 'px'; r.display = 'block'; this.ringDraw(); }
   private get ringR() { const [a, b, T] = HALKA; return a + (b - a) * Math.min(1, this.ringT / T); }
-  private ringDraw(dt: number) { this.ringT += dt; const d = this.ringR * 2 + 'px', r = this.ring; r.style.width = r.style.height = d; const n = String(this.s.v.ringPick(this.p1!.sx, this.p1!.sy, this.ringR).length || ''); if (r.textContent !== n) r.textContent = n; }
+  private ringDraw() { this.ringT = (performance.now() - this.ringB) / 1000; const d = this.ringR * 2 + 'px', r = this.ring; r.style.width = r.style.height = d; /* halka üst çubuğun arkasına uzanınca sayı aşağı iner, hep okunur */ r.style.paddingTop = Math.max(4, 66 - (this.p1!.sy - this.ringR)) + 'px'; const n = String(this.s.v.ringPick(this.p1!.sx, this.p1!.sy, this.ringR).length || ''); if (r.textContent !== n) r.textContent = n; }
   private boxStart() { const p = this.p1; if (!p) return; this.mode = 'box'; this.bw = this.s.v.world(p.sx, p.sy); this.box(); }
   private box() { const p = this.p1; if (!p) return; const b = this.boxEl.style; b.display = 'block'; b.left = Math.min(p.sx, p.x) + 'px'; b.top = Math.min(p.sy, p.y) + 'px'; b.width = Math.abs(p.x - p.sx) + 'px'; b.height = Math.abs(p.y - p.sy) + 'px'; }
   up(e: PointerEvent, cancel = false) {
     const s = this.s, p = this.pts.get(e.pointerId); this.pts.delete(e.pointerId); clearTimeout(this.hold); if (!p) return; let m = this.mode; const d = Math.hypot(p.x - p.sx, p.y - p.sy);
     /* ekran takıldığı için geç işlenen kısa dokunuş basılı tutma sayılmaz: süre parmağın gerçek anından ölçülür */ if (m === 'halka' && e.timeStamp - p.t < 300) { this.clear(); m = 'tap'; }
+    /* tersi de geçerli: sayaç hiç işleyemeden kalkan ama uzun süre basmış parmak, süresi kadar büyümüş halkadır */ else if (m === 'tap' && !cancel && e.pointerType !== 'mouse' && !s.place && e.timeStamp - p.t > 380) { this.ringT = (e.timeStamp - p.t - 330) / 1000; m = 'halka'; }
     if (m === 'pinch') { if (this.pts.size) { const q = this.p1!; q.sx = q.x; q.sy = q.y; if (!this.two) { this.mode = this.pts.size > 1 ? 'pinch' : 'pan'; if (this.pts.size > 1) this.pinch(true); } this.vx = this.vz = 0; return; } this.mode = 'none'; if (this.two && !cancel && e.timeStamp - this.two < 420) s.geri(); this.two = 0; return; }
     if (m === 'halka') { this.clear(); if (!cancel) s.halka(p.sx, p.sy, this.ringR); }
     else if (m === 'box') { this.clear(); if (cancel) s.boxMode = false; else if (d > 12) s.box(p.sx, p.sy, p.x, p.y); else { s.boxMode = false; s.hud.dirty = true; } }
@@ -60,7 +61,7 @@ export class Input {
   }
   frame(dt: number) {
     const s = this.s; if (this.mode !== 'pan' && Math.hypot(this.vx, this.vz) > .0005) { s.nudge(this.vx, this.vz); const k = Math.exp(-dt * 6); this.vx *= k; this.vz *= k; } else if (this.mode === 'pan') { this.vx *= .85; this.vz *= .85; }
-    if (this.mode === 'halka' && this.p1) this.ringDraw(dt); const go = (x: number, y: number, v: number) => s.nudge((x + y) * .707 * v, (y - x) * .707 * v);
+    if (this.mode === 'halka' && this.p1) this.ringDraw(); const go = (x: number, y: number, v: number) => s.nudge((x + y) * .707 * v, (y - x) * .707 * v);
     /* yapı ya da kutu kenara sürüklenince harita o yana kayar */ if (this.mode === 'ghost' || this.mode === 'box') { const p = this.p1; if (p && Math.hypot(p.x - p.sx, p.y - p.sy) > 24) { const W = innerWidth, H = innerHeight, f = (a: number) => Math.max(0, Math.min(1, (KENAR - a) / KENAR)), x = f(W - p.x) - f(p.x), y = f(H - p.y) - f(p.y); if (x || y) { go(x, y, dt * s.dist * .85); if (this.mode === 'ghost') s.ghostDrag(p.x, p.y); } } if (p && this.mode === 'box') { const q = s.v.screen(this.bw, 0); p.sx = q.x; p.sy = q.y; this.box(); } }
     const K = this.keys; let x = 0, y = 0; if (K.has('w') || K.has('arrowup')) y--; if (K.has('s') || K.has('arrowdown')) y++; if (K.has('a') || K.has('arrowleft')) x--; if (K.has('d') || K.has('arrowright')) x++; if (x || y) go(x, y, dt * s.dist * .75);
   }
