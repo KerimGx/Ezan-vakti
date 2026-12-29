@@ -16,6 +16,16 @@ On tarihsel devletin (Osmanlı, Selçuklu, Göktürk, Moğol, Babür, Çin, Japo
 - **Gece ve gündüz**, yağmur, kar, kum fırtınası; ağaç ve bina arkasındaki birlikler siluet olarak görünür.
 - Surlar, kapılar, kuşatma araçları, savaş sisi, birlik grupları, otomatik kayıt.
 
+## Dokunmatik oynanış
+
+- **Sol başparmak** harita ve seçim (küçük haritanın dört köşesi, komutan ve üç birlik yuvası), **sağ başparmak** emirler. Köşedeki düğme her zaman *Bırak / Kapat / Vazgeç* olur. Ayarlar › Oynanış bölümünden düzen sol ele çevrilir.
+- Tek parmak kaydırır, iki parmak yakınlaştırır; iki parmakla kısa dokunuş bir adım geri alır.
+- Basılı tutunca büyüyen halka içindekileri seçer, basılıyken sürüklemek kutu çizer; çift dokunuş aynı türü seçer.
+- *İnşa* ve *Eğit* her yerden çalışır; *Sürekli* bir birliği durmadan eğitir; köylü seçiliyken kaynak düğmeleri en uygun işi bulur.
+- Tek kişilik oyunda duraklatma düğmesi oyunu dondurur, emir vermek serbest kalır.
+
+`node tools/build.mjs && node tools/dokun.cjs 800 360` derlenmiş oyunu gerçek dokunma olaylarıyla baştan sona dener (Playwright gerekir).
+
 ## Klasörler
 
 | Yol | İçerik |
