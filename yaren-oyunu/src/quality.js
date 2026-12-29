@@ -2,6 +2,7 @@
 import { Q, World } from './world/world.js';
 import { SET, saveSettings } from './game/state.js';
 import { G } from './core.js';
+import { KARE } from './gfx/kare.js';
 const L = [
     { grass: 0, shadow: 0, golge2: 0, golgeK: 0, dpr: 0.9, far: 0.8, golgeR: 20, depo: 1, parla: 0 },
     { grass: 1, shadow: 0, golge2: 0, golgeK: 0, dpr: 1.1, far: 0.95, golgeR: 20, depo: 2, parla: 0 },
@@ -21,6 +22,7 @@ const put = i => {
   if (i !== lv) World.bosalt(); // saklanan bölgeler eski kaliteyle kurulmuştu
   lv = i;
   Object.assign(Q, L[i]);
+  KARE.kap = i < 2 || (navigator.deviceMemory || 4) < 3 ? 256 : 0; // canlı kaplamalarının boyu (0: tam)
   if (G.r) G.resize?.();
 };
 const olcek = k => {

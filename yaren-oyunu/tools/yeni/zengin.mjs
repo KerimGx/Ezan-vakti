@@ -66,7 +66,7 @@ export function zengin(m, lo = 0) {
   if (nb.length) {
     m.decals = m.decals.filter(d => !nb.includes(d));
     for (const d of nb) {
-      const c = typeof m.meta.nose === 'string' ? m.meta.nose : '#3a2a30',
+      const c = m.meta.nose === 'cat' ? '#e0788c' : /^#/.test(m.meta.nose) ? m.meta.nose : '#3a2a30',
         P = enYakin(m, d.c);
       let p = d.c;
       if (P) for (let i = 0; i < 3; i++) p = v.sub(p, v.mul(grad((...q) => evalPart(P, ...q), ...p), evalPart(P, ...p)));
@@ -86,6 +86,8 @@ export function zengin(m, lo = 0) {
       yumru(m, bp, ad(d.bone), v.add(p, v.add(v.mul(d.n, d.h * 0.02), [0, -d.h * 0.2, 0])), d.n, [d.w * 0.2, d.h * 0.32, d.h * 0.3], c, { gl: 1, k: 0.012 * Q });
     }
   }
+  const rk = RENKLI[m.name];
+  if (rk) for (const p of m.parts) for (const q of p.prims) for (const h in rk) if (!q.s && hex(h).every((x, i) => Math.abs(x - q.col[i]) < 0.004)) q.s = rk[h];
   if (lo) return m;
   // göz yuvası: gözün oturduğu yumuşak kabarıklık
   if (!['nazarcik', 'nazarhan', 'dolunaz', 'aynacik', 'yelkenik'].includes(m.name))
@@ -98,6 +100,13 @@ export function zengin(m, lo = 0) {
   void T;
   return m;
 }
+/** rengine göre yüzey: davulun derisi, saatin kadranı ve yelkovanı */
+const RENKLI = {
+  davulcan: { '#fff0d8': 'davulderi' },
+  davulbaz: { '#fff0d8': 'davulderi' },
+  tefik: { '#fff0d8': 'davulderi' },
+  saatbaba: { '#fffaf0': 'duz', '#3a2a28': 'duz', '#e8b64a': 'maden' },
+};
 /** insan: rengine ve parçasına göre ten, saç, kumaş, deri, maden */
 function insan(m) {
   m.olcek = 1;
@@ -108,6 +117,8 @@ function insan(m) {
   };
   for (const p of m.parts)
     for (const q of p.prims) {
+      if (p.name !== 'head') q.cs = Math.min(q.cs, 0.0025); // giysi parçaları birbirine renk vermesin
+      if (p.name === 'cloth' && !q.neg) q.k = Math.min(q.k, 0.014); // atkı ile yelek arasında kat izi
       if (q.s || q.neg) continue;
       for (const y in m.renk) if (m.renk[y].some(h => ayni(q.col, h))) q.s = y;
       if (q.em > 0.3) q.s = 'isik';

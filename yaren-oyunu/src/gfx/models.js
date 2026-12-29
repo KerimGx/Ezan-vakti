@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { tekKare, KARE } from './kare.js';
+import { komsular, tahmin, AYNI, ORTA, KENAR } from './tahmin.js';
 import { inflateSync } from 'fflate';
 import { toon } from './materials.js';
 import { faceAtlas } from './face.js';
@@ -41,33 +42,13 @@ export function trimModels(keep = 26) {
 export const modelCount = () => geoCache.size;
 /** kaplaması olan modellerin görselleri açılana dek bekle (araçlar ve ön yükleme) */
 export const kaplamaBekle = ad => Promise.all(ad.filter(n => HEAD.has(n)).map(n => geos(n).tx?.bitti));
-// delta + bayt düzlemi çözücü. pad: hedef adım (ör. 3->4)
-function un(e, n, st, bytes, T, pad = st) {
-  const a = raw(e),
-    o = new T(n * pad);
-  for (let c = 0; c < st; c++) {
-    let v = 0;
-    if (bytes === 1)
-      for (let i = 0, k = c * n; i < n; i++) {
-        v = (v + a[k + i]) & 255;
-        o[i * pad + c] = v;
-      }
-    else
-      for (let i = 0, k = c * 2 * n; i < n; i++) {
-        const z = a[k + i] | (a[k + n + i] << 8);
-        v += (z >>> 1) ^ -(z & 1);
-        o[i * pad + c] = v;
-      }
-  }
-  return o;
-}
-// değişken uzunluklu tam sayılar. Dizinin dışı hiç okunmaz, bir sayı en çok 4 bayttır: bozuk veride bile döngü biter
-function unIdx(e, n, big) {
+/** üçgenler: her sayı "görülen en yeni köşeden kaç geride" (0: yeni köşe). Dizinin dışı hiç okunmaz, bir sayı en çok 4 bayttır: bozuk veride bile döngü biter */
+function ucgenler(e, n, nv) {
   const a = raw(e),
     L = a.length,
-    o = big ? new Uint32Array(n) : new Uint16Array(n);
+    o = nv > 65535 ? new Uint32Array(n) : new Uint16Array(n);
   let p = 0,
-    v = 0;
+    en = 0;
   for (let i = 0; i < n; i++) {
     let d = 0;
     for (let s = 0; s < 28 && p < L; s += 7) {
@@ -76,18 +57,51 @@ function unIdx(e, n, big) {
       d = d | ((b & 127) << s);
       if (b < 128) break;
     }
-    v = (v + (d & 1 ? -((d + 1) >> 1) : d >> 1)) | 0;
-    o[i] = v;
+    o[i] = en - d;
+    if (!d) en = (en + 1) | 0;
   }
   return o;
 }
-const BA = THREE.BufferAttribute;
-function posAttr(e, n, S) {
-  const q = un(e, n, 3, 2, Float32Array),
-    k = S / 16383;
-  for (let i = 0; i < q.length; i++) q[i] *= k;
-  return new BA(q, 3);
+/** bayt düzlemlerindeki farklar + komşudan tahmin → iç içe değerler. T: çıktı dizisi, pad: hedef adım (ör. 3 → 4) */
+function coz(e, n, st, bayt, K, tur, T, pad = st) {
+  const a = raw(e),
+    o = new T(n * pad);
+  for (let c = 0; c < st; c++)
+    if (bayt === 1) for (let v = 0, k = c * n; v < n; v++) o[v * pad + c] = tahmin(K, tur, o, pad, c, v) + a[k + v];
+    else
+      for (let v = 0, k = c * 2 * n; v < n; v++) {
+        const z = a[k + v] | (a[k + n + v] << 8);
+        o[v * pad + c] = tahmin(K, tur, o, pad, c, v) + ((z >>> 1) ^ -(z & 1));
+      }
+  return o;
 }
+const BA = THREE.BufferAttribute;
+const yer = (e, n, K, k) => {
+  const q = coz(e, n, 3, 2, K, KENAR, Int32Array),
+    o = new Float32Array(q.length);
+  for (let i = 0; i < q.length; i++) o[i] = q[i] * k;
+  return new BA(o, 3);
+};
+/** sekizyüzlü açılımdan birim normal */
+const yonler = (e, n, K) => {
+  const q = coz(e, n, 2, 1, K, ORTA, Uint8Array),
+    o = new Int8Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    let x = q[i * 2] / 63 - 1,
+      y = q[i * 2 + 1] / 63 - 1;
+    const z = 1 - Math.abs(x) - Math.abs(y);
+    if (z < 0) {
+      const t = (1 - Math.abs(y)) * (x < 0 ? -1 : 1);
+      y = (1 - Math.abs(x)) * (y < 0 ? -1 : 1);
+      x = t;
+    }
+    const l = 127 / Math.sqrt(x * x + y * y + z * z);
+    o[i * 4] = x * l;
+    o[i * 4 + 1] = y * l;
+    o[i * 4 + 2] = z * l;
+  }
+  return new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(o, 4), 3, 0, true);
+};
 function geos(name) {
   if (geoCache.has(name)) return geoCache.get(name);
   const h = HEAD.get(name);
@@ -95,25 +109,26 @@ function geos(name) {
   const n = h.nv;
   open(h);
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', posAttr(h.p, n, h.S));
-  const nrm = (e, n) => new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(un(e, n, 3, 1, Int8Array, 4), 4), 3, 0, true);
-  g.setAttribute('normal', nrm(h.nn, n));
-  g.setAttribute('acol', new BA(un(h.c, n, 4, 1, Uint8Array), 4, true));
-  g.setAttribute('aux', new BA(un(h.a, n, 2, 1, Uint8Array, 4), 4, true));
-  g.setAttribute('skinIndex', new BA(un(h.si, n, 2, 1, Uint8Array, 4), 4));
-  g.setAttribute('skinWeight', new BA(un(h.sw, n, 2, 1, Uint8Array, 4), 4, true));
-  const ix = unIdx(h.i, h.ni, n > 65535);
+  const ix = ucgenler(h.i, h.ni, n),
+    K = komsular(ix, n);
+  g.setAttribute('position', yer(h.p, n, K, h.S / h.Y));
+  g.setAttribute('normal', yonler(h.nn, n, K));
+  g.setAttribute('acol', new BA(coz(h.c, n, 4, 1, K, ORTA, Uint8Array), 4, true));
+  g.setAttribute('aux', new BA(coz(h.a, n, 2, 1, K, ORTA, Uint8Array, 4), 4, true));
+  g.setAttribute('skinIndex', new BA(coz(h.si, n, 2, 1, K, AYNI, Uint8Array, 4), 4));
+  g.setAttribute('skinWeight', new BA(coz(h.sw, n, 2, 1, K, ORTA, Uint8Array, 4), 4, true));
   g.setIndex(new BA(ix, 1));
   let k = null,
     tx = null;
   if (h.t) {
-    const q = un(h.t.uv, n, 2, 2, Float32Array),
-      f = un(h.t.f, n, 4, 1, Uint8Array);
-    for (let i = 0; i < q.length; i++) q[i] /= 32767;
-    g.setAttribute('kuv', new BA(q, 2));
+    const u = coz(h.t.uv, n, 2, 2, K, KENAR, Int32Array),
+      q = new Uint16Array(n * 2),
+      f = h.t.f ? coz(h.t.f, n, 4, 1, K, ORTA, Uint8Array) : new Uint8Array(n * 4);
+    for (let i = 0; i < q.length; i++) q[i] = Math.round((u[i] / 4095) * 65535);
+    g.setAttribute('kuv', new BA(q, 2, true));
     g.setAttribute('kurk', new BA(f, 4, true));
     tx = dokuTakimi(raw(h.t.r).slice(), raw(h.t.k).slice());
-    k = [ix, f];
+    if (h.t.f) k = [ix, f];
   }
   const R = Math.max(h.bb[1], h.bb[2]) * 1.3;
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, h.bb[1] / 2, 0), R);
@@ -122,12 +137,14 @@ function geos(name) {
   if (h.d) {
     const q = h.d,
       n = q.nv,
-      k = raw(q.k),
-      b = raw(q.b);
+      dx = ucgenler(q.i, q.ni, n),
+      K = komsular(dx, n),
+      k = coz(q.k, n, 1, 1, K, AYNI, Uint8Array),
+      b = coz(q.b, n, 1, 1, K, AYNI, Uint8Array);
     d = new THREE.BufferGeometry();
-    d.setAttribute('position', posAttr(q.p, n, h.S));
-    d.setAttribute('normal', nrm(q.nn, n));
-    d.setAttribute('duv', new BA(un(q.uv, n, 2, 1, Uint8Array), 2, true));
+    d.setAttribute('position', yer(q.p, n, K, h.S / h.Y));
+    d.setAttribute('normal', yonler(q.nn, n, K));
+    d.setAttribute('duv', new BA(coz(q.uv, n, 2, 1, K, KENAR, Uint8Array), 2, true));
     const dc = new Float32Array(n * 2),
       si = new Uint8Array(n * 4),
       sw = new Uint8Array(n * 4);
@@ -141,7 +158,7 @@ function geos(name) {
     d.setAttribute('dcell', new BA(dc, 2));
     d.setAttribute('skinIndex', new BA(si, 4));
     d.setAttribute('skinWeight', new BA(sw, 4, true));
-    d.setIndex(new BA(unIdx(q.i, q.ni), 1));
+    d.setIndex(new BA(dx, 1));
     d.boundingSphere = g.boundingSphere;
   }
   if (k) k = kurkAgi(g, ...k);

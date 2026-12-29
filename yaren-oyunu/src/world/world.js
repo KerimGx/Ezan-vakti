@@ -35,6 +35,13 @@ const enBoy = g => {
   }
   return (g._boy = Math.max(b[0] - a[0], b[1] - a[1], b[2] - a[2]));
 };
+/** en hafif düzeyde yaprak kartları çizilmez; çam, servi, eğrelti ve palmiye dalları kalır */
+const kartlar = g => (Q.grass ? g.j : g.jd || (g.jd = dallar(g)));
+const dallar = g => {
+  const o = [];
+  for (let i = 0; i < g.j.length; i += 3) if (g.k[g.j[i] * 4 + 1] === 2) o.push(g.j[i], g.j[i + 1], g.j[i + 2]);
+  return o;
+};
 class Baker {
   // hücrelere ayrılmış birleşik ağlar
   constructor(cell = 24) {
@@ -64,7 +71,7 @@ class Baker {
         q[3] = enBoy(q[0]) * Math.sqrt(e[4] * e[4] + e[5] * e[5] + e[6] * e[6]);
         nv += q[0].nv;
         ni += q[0].i.length;
-        nj += q[0].j.length;
+        nj += kartlar(q[0]).length;
       }
       list.sort((a, b) => b[3] - a[3]); // büyükten küçüğe: baştan bir bölümü çizmek yeter
       const p = new Float32Array(nv * 3),
@@ -132,8 +139,9 @@ class Baker {
           kd[o + 2] = gk[i + 2];
           kd[o + 3] = gk[i + 3] * olc;
         }
-        for (let i = 0; i < g.j.length; i++) jx[w0 + i] = v + g.j[i];
-        w0 += g.j.length;
+        const gj = kartlar(g);
+        for (let i = 0; i < gj.length; i++) jx[w0 + i] = v + gj[i];
+        w0 += gj.length;
         const M3 = gi.length;
         for (let i = 0; i < M3; i++) ix[q + i] = v + gi[i];
         v += N;
@@ -158,7 +166,7 @@ class Baker {
       m.castShadow = m.receiveShadow = true;
       m.matrixAutoUpdate = false;
       group.add(m);
-      if (!nj || !Q.grass) continue; // en hafif düzeyde ağaçlar yalnız öbek
+      if (!nj) continue;
       const K = new THREE.BufferGeometry();
       for (const k in G.attributes) K.setAttribute(k, G.attributes[k]);
       K.setIndex(new THREE.BufferAttribute(jx, 1));

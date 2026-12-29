@@ -1,4 +1,3 @@
-import { deflateRawSync } from 'node:zlib';
 // Yumuşak birleşimli SDF modelleyici: primitif -> yüzey ağı (surface nets) -> kemikli, boyalı, AO'lu mesh
 export const hex = h => { h = h.replace('#', ''); if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255); };
 const len = (x, y, z) => Math.sqrt(x * x + y * y + z * z);
@@ -211,23 +210,4 @@ export function yuzler(m, cellMul = 1) {
 }
 
 // ---- paketleme ----
-/** Her model kendi başına sıkıştırılır: bellekte küçük durur, gerektiğinde tek tek açılır */
-export function pack(baked) {
-  const head = [], out = []; let bufs = [], off = 0, at = 0;
-  const put = (ta) => { const pad = (4 - off % 4) % 4; if (pad) { bufs.push(Buffer.alloc(pad)); off += pad; } const b = Buffer.from(ta.buffer, ta.byteOffset, ta.byteLength), o = off; bufs.push(b); off += b.length; return [o, ta.length]; };
-  for (const b of baked) {
-    let S = 0; for (const p of [...b.pos, ...b.decal.pos]) S = Math.max(S, Math.abs(p)); S *= 1.0001; const q16 = a => Int16Array.from(a, x => Math.round(x / S * 32767)), q8 = a => Int8Array.from(a, x => Math.round(clamp(x, -1, 1) * 127)), u8 = a => Uint8Array.from(a, x => Math.round(clamp(x, 0, 1) * 255));
-    bufs = []; off = 0; const nv = b.pos.length / 3; let y0 = 1e9, y1 = -1e9, r = 0; for (let i = 0; i < nv; i++) { y0 = Math.min(y0, b.pos[i * 3 + 1]); y1 = Math.max(y1, b.pos[i * 3 + 1]); r = Math.max(r, Math.hypot(b.pos[i * 3], b.pos[i * 3 + 2])); }
-    const two = a => Uint8Array.from({ length: nv * 2 }, (_, i) => a[(i >> 1) * 4 + (i & 1)]);
-    const pl = (a, st, bytes) => { const n = a.length / st, o = new Uint8Array(a.length * bytes); for (let c = 0; c < st; c++) { let pr = 0; for (let i = 0; i < n; i++) { const d = a[i * st + c] - pr; pr = a[i * st + c]; if (bytes === 1) o[c * n + i] = d & 255; else { const z = ((d << 1) ^ (d >> 31)) & 0x1ffff; if (z > 65535) throw new Error('delta'); o[c * 2 * n + i] = z & 255; o[(c * 2 + 1) * n + i] = z >> 8; } } } return o; };
-    const ix = a => { const o = []; let pr = 0; for (const x of a) { let d = x - pr; pr = x; d = d < 0 ? -d * 2 - 1 : d * 2; while (d > 127) { o.push(d & 127 | 128); d >>>= 7; } o.push(d); } return Uint8Array.from(o); };
-    /* adım: konum 4/16383 (1,5 m'lik modelde 0,3 mm), normal 2/127; gözle ayırt edilmez, dosyayı küçültür */ const ad = b.name.endsWith('@lo') ? 8 : 4, q15 = a => Int16Array.from(a, x => Math.round(x / S * 16383 / ad) * ad), n8 = a => Int8Array.from(a, x => Math.max(-126, Math.min(126, Math.round(x * 63.5) * 2))); void q16;
-    head.push({ n: b.name, S: +S.toFixed(5), bones: b.bones.map(x => [x.name, x.parent, ...x.pos.map(c => +c.toFixed(4))]), meta: b.meta, bb: [y0, y1, r].map(x => +x.toFixed(3)), nv, ni: b.idx.length,
-      p: put(pl(q15(b.pos), 3, 2)), nn: put(pl(n8(b.nor), 3, 1)), c: put(pl(u8(b.col), 4, 1)), a: put(pl(u8(b.aux.filter((_, i) => i % 4 < 2)), 2, 1)), si: put(pl(two(b.si), 2, 1)), sw: put(pl(two(b.sw), 2, 1)), i: put(ix(b.idx)),
-      d: b.decal.pos.length ? { nv: b.decal.kind.length, ni: b.decal.idx.length, p: put(pl(q15(b.decal.pos), 3, 2)), nn: put(pl(n8(b.decal.nor), 3, 1)), uv: put(pl(Uint8Array.from(b.decal.uv, x => Math.round(x * 255)), 2, 1)), k: put(Uint8Array.from(b.decal.kind)), b: put(Uint8Array.from(b.decal.bone)), i: put(ix(b.decal.idx)), kinds: b.decal.kinds } : null,
-      /* yenilenen modeller: kaplama yeri, tüy (boy, yön), renk ve kabartma görseli */ ...(b.t ? { t: { uv: put(pl(Int16Array.from(b.t.uv, x => Math.round(clamp(x, 0, 1) * 32767)), 2, 2)), f: put(pl(Uint8Array.from(b.t.kurk), 4, 1)), r: put(new Uint8Array(Buffer.from(b.t.renk, 'base64'))), k: put(new Uint8Array(Buffer.from(b.t.kab, 'base64'))), tb: b.t.tb } } : {}) });
-    const rw = Buffer.concat(bufs), z = deflateRawSync(rw, { level: 9 }); head[head.length - 1].z = [at, z.length, rw.length]; out.push(z); at += z.length;
-  }
-  const j = Buffer.from(JSON.stringify(head)), jl = Buffer.alloc(8); jl.write('YRN2', 0); const jp = Buffer.concat([j, Buffer.alloc((4 - j.length % 4) % 4, 32)]); jl.writeUInt32LE(jp.length, 4);
-  return Buffer.concat([jl, jp, ...out]);
-}
+export { pack } from './paket.mjs';

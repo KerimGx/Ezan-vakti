@@ -113,5 +113,5 @@ ins('isik', 'alev');
 /** insanda parça + başlık türü → yüzey */
 export const insanYuzey = (parca, baslik) => (parca === 'hat' ? { wool: 'orgu', straw: 'hasir', fes: 'kece', sikke: 'kece', takke: 'kece', bork: 'kece', diver: 'kosele', goggles: 'kosele', crownice: 'kristal', band: 'kumas', kasket: 'kumas' }[baslik] || 'etekkumas' : I[parca] || 'kumas');
 /** yüzeyin parlaklığı ve kürk davranışı */
-export const PARLAK = { maden: 0.9, porselen: 0.85, meyve: 0.5, kitin: 0.55, balikpul: 0.4, deri: 0.3, kristal: 0.9, jole: 0.75, boynuz: 0.35, kabuklu: 0.4, surungen: 0.22, findik: 0.5, mum: 0.35, su: 0.8, kabukt: 0.35, seker: 0.15, burun: 1, zar: 0.35, yuzgec: 0.35, ayakderi: 0.2, bitki: 0.15, yaprak: 0.18, odun: 0.12, diken: 0.2, mercan: 0.25, kor: 0.3, ten: 0.1, sac: 0.3, kosele: 0.35 };
+export const PARLAK = { maden: 0.9, porselen: 0.85, meyve: 0.5, kitin: 0.55, balikpul: 0.4, deri: 0.3, kristal: 0.9, jole: 0.75, boynuz: 0.35, kabuklu: 0.4, surungen: 0.22, findik: 0.5, mum: 0.35, su: 0.8, kabukt: 0.35, seker: 0.15, burun: 1, zar: 0.35, yuzgec: 0.35, ayakderi: 0.2, bitki: 0.15, yaprak: 0.18, odun: 0.12, diken: 0.2, mercan: 0.25, kor: 0.3, ten: 0.1, sac: 0.18, kosele: 0.35 };
 export const TUYLU = { tuy: 1, kisa: 1, kus: 1, bulut: 1.5, yun: 0.8 };

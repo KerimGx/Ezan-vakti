@@ -12,7 +12,9 @@ const yukle = (bayt, renkli) => {
   t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.anisotropy = 4;
-  t.bitti = createImageBitmap(new Blob([bayt], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }).then(b => {
+  const o = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' };
+  if (KARE.kap) Object.assign(o, { resizeWidth: KARE.kap, resizeHeight: KARE.kap, resizeQuality: 'medium' }); // zayıf cihaz: dörtte bir bellek
+  t.bitti = createImageBitmap(new Blob([bayt], { type: 'image/webp' }), o).then(b => {
     t.image = b;
     t.needsUpdate = true;
   });

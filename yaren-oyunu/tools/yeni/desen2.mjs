@@ -374,6 +374,15 @@ export const DESEN = {
 DESEN.yaprak = o => (o.uv ? D1.yaprak(o) : DESEN.bitki(o));
 DESEN.yuzgec = o => (o.uv ? D1.yuzgec(o) : DESEN.deri(o));
 Object.assign(DESEN, {
+  // davul, tef: önü arkası gerilmiş deri, yanı ahşap kasnak
+  davulderi: o => {
+    const { p, n } = o;
+    if (Math.abs(n[2]) < 0.62) return DESEN.odun(o);
+    const r = Math.hypot(p[0], p[1]),
+      a = fbm(p[0] * 9, p[1] * 9, p[2] * 9),
+      b = fbm(p[0] * 70, p[1] * 70, p[2] * 70, 2);
+    return [kat(canli(o.c, p), 0.9 + a * 0.12 + b * 0.05 - ss(0.1, 0.4, r) * 0.03), b * 0.0006, o.em];
+  },
   // ---- insanlar
   ten: o => {
     const { p } = o,
@@ -384,12 +393,13 @@ Object.assign(DESEN, {
   // saç: tepeden aşağı dökülen teller, ışık halkası
   sac: o => {
     const { p, n, y } = o,
-      a = tel(p, y, 95, 0.12),
-      b = tel(p, y, 260, 0.07),
-      t = fbm(p[0] * 10, p[1] * 10, p[2] * 10),
-      h = o.part === 'beard' ? 0 : ss(0.2, 0, Math.abs(n[1] - 0.58 + (a - 0.5) * 0.3)),
-      q = a * 0.62 + b * 0.38;
-    return [kar(kat(canli(o.c, p), 0.62 + q * 0.62 + (t - 0.5) * 0.16), BEYAZ, h * 0.16 * q), a * 0.0062 + b * 0.002, 0];
+      a = tel(p, y, 46, 0.1),
+      b = tel(p, y, 92, 0.07),
+      t = fbm(p[0] * 9, p[1] * 5, p[2] * 9),
+      h = o.part === 'beard' ? 0 : ss(0.2, 0, Math.abs(n[1] - 0.58 + (a - 0.5) * 0.35)),
+      q = a * 0.66 + b * 0.34,
+      ac = 0.12 * (1 - (o.c[0] + o.c[1] + o.c[2]) / 3); // koyu saçta teller açık tonla okunur
+    return [kar(kat(canli(o.c, p), 0.66 + q * 0.58 + (t - 0.5) * 0.18), BEYAZ, (h * 0.13 + ac * ss(0.45, 0.85, q)) * q), a * 0.0072 + b * 0.0022, 0];
   },
   kosele: o => {
     const { p } = o,
