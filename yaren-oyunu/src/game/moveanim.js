@@ -80,9 +80,9 @@ export const LOOK = {
     col: '#8ff0e0',
     core: '#ffffff',
     add: 0.55,
-    c0: '#4fb8aa',
-    c2: '#ffffff',
-    gv: '#b2f5ea',
+    c0: '#3a9c98',
+    c2: '#eafff9',
+    gv: '#86dccf',
     m: 'yel',
     iz: 'sarmal',
     izc: '#c8fff4',
@@ -326,7 +326,7 @@ const PATLA = {
   },
   yel(F, p, b) {
     const q = Math.sqrt(b);
-    F.emit({ kind: 'swirl', n: 3 * b, p, r: 0.25, c: LOOK.yel.c, s: 0.6 * q, s1: 2.2 * q, life: [0.35, 0.6], spin: [7, 12], add: 0.6, a: 0.8 });
+    F.emit({ kind: 'swirl', n: 3 * b, p, r: 0.25, c: LOOK.yel.c, ck: '#e8fffa', s: 0.6 * q, s1: 2.2 * q, life: [0.35, 0.6], spin: [7, 12], add: 0.35, a: 0.6 });
     F.emit({ kind: 'kivil', n: 10 * b, p, r: 0.2, sp: [2.5, 5.5 * q], c: ['#ffffff', '#c8fff4'], s: [0.05, 0.1], life: [0.25, 0.5], uz: 0.13, drag: 3, a: 0.8 });
     F.emit({
       kind: 'feather',
@@ -422,7 +422,20 @@ const PATLA = {
       spin: [-2, 2],
       drag: 1.6,
     });
-    F.emit({ kind: 'sis', n: 5 * b, p, r: 0.3 * q, sp: [0.4, 1.4], c: ['#a06aff', '#c98cff'], s: [0.7 * q, 1.3 * q], life: [0.5, 0.9], add: 0.8, spin: [-2, 2] });
+    F.emit({
+      kind: 'sis',
+      n: 5 * b,
+      p,
+      r: 0.3 * q,
+      sp: [0.4, 1.4],
+      c: ['#8a50f0', '#a868f0'],
+      ck: '#d0a8ff',
+      s: [0.7 * q, 1.3 * q],
+      life: [0.5, 0.9],
+      add: 0.4,
+      a: 0.65,
+      spin: [-2, 2],
+    });
     F.emit({ kind: 'kivil', n: 10 * b, p, r: 0.1, sp: [2, 5 * q], c: ['#c98cff', '#8a4dff'], s: [0.05, 0.09], life: [0.35, 0.7], drag: 2, uz: 0.09, tb: 4 });
     F.emit({ kind: 'shadow', p, c: '#120428', s: 1.4 * q, s1: 0.4, life: 0.35, add: 0, a: 0.7, fin: 0.05 });
   },
@@ -436,10 +449,11 @@ const PATLA = {
       sp: [0.5, 1.9],
       v: [0, 0.7, 0],
       c: LOOK.hayalet.c,
-      ck: '#ffffff',
+      ck: '#b4ccff',
       s: [0.7 * q, 1.4 * q],
       life: [0.6, 1.1],
-      add: 0.75,
+      add: 0.45,
+      a: 0.7,
       spin: [-1.5, 1.5],
     });
     F.emit({
@@ -700,6 +714,7 @@ export class Hamle {
   async atil(tur, f, o = {}) {
     const { F, a, d, dir, L, B, s } = this,
       st = a.position.clone(),
+      ev = o.ev || st, // vurunca döneceği yer
       to = d.position.clone().addScaledVector(dir, -(0.5 + d.radius * 0.7 * d.scale.x + a.radius * 0.5 * a.scale.x)),
       hiz = o.d || 0.2;
     a.anim.speed = 0;
@@ -758,8 +773,8 @@ export class Hamle {
     setTimeout(
       () =>
         tween(0.32, k => {
-          a.position.lerpVectors(to, st, k);
-          a.position.y = to.y + (st.y - to.y) * k + Math.sin(k * Math.PI) * 0.42;
+          a.position.lerpVectors(to, ev, k);
+          a.position.y = to.y + (ev.y - to.y) * k + Math.sin(k * Math.PI) * 0.42;
         }),
       170 / G.speed,
     );
@@ -775,7 +790,7 @@ export class Hamle {
       for (let i = -1; i < 2; i++) k(D.clone().add(V(i * 0.2, i * 0.05, 0)), (t ? -1 : 1) * 0.75 + i * 0.07, b * (i ? 0.92 : 1.12));
       if (tur === 'kiskac') k(D, (t ? 1 : -1) * 0.75, b);
     } else if (tur === 'isir') {
-      F.emit({ kind: 'dis', p: D, c: L.core, ck: '#ffffff', s: 2.6 * b, s1: 1.25 * b, life: 0.3, rot: 0, fin: 0.2, add: 0.45, fl: 1 });
+      F.emit({ kind: 'dis', p: D, c: L.col, ck: '#ffffff', s: 2.5 * b, s1: 1.2 * b, life: 0.3, rot: 0, fin: 0.12, add: 0.35, fl: 1 });
       await wait(0.09);
       k(D, 1.57, b * 0.8);
     } else if (tur === 'kafa' || tur === 'gaga' || tur === 'tekme')

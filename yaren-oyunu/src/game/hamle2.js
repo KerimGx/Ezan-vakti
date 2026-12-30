@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { wait, tween, E, G } from '../core.js';
 import { sfx } from '../audio.js';
-import { akis, dalga, halka, hayal, hortum, isikVer, isin, kesik, koy, kubbe, kuyruk, los, muhur, nesne, serit, simsek, sivri, top } from '../gfx/efekt.js';
+import { akis, dalga, geceMal, halka, hayal, hortum, isikVer, isin, kesik, koy, kubbe, kuyruk, los, muhur, nesne, serit, simsek, sivri, top } from '../gfx/efekt.js';
 import { aura, burst, charge } from './moveanim.js';
 import { balyoz, solu, yelpaze } from './hamle.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z),
@@ -478,7 +478,7 @@ export const HAMLE2 = {
     let o = a;
     for (const q of [...P, D]) {
       isin(F, o, q, { ...C.rk, w: 0.17, d: 0.42, sar: 1, add: 0.55 });
-      F.emit({ kind: 'yildiz8', p: q, c: '#e8faff', s: 0.4, s1: 1.7, life: 0.2 });
+      F.emit({ kind: 'parilti', p: q, c: '#bfeaff', ck: '#ffffff', s: 0.6, s1: 2, life: 0.22 });
       sfx('boncuk', { r: 1.2 });
       o = q;
       await wait(0.065);
@@ -1025,7 +1025,7 @@ export const HAMLE2 = {
       E.lin,
     );
     sfx(C.snd);
-    F.emit({ kind: 'yildiz8', p: p.clone().add(on), c: '#fff0d8', s: 1, s1: 5, life: 0.4 });
+    F.emit({ kind: 'parilti', p: p.clone().add(on), c: '#fff0d8', s: 1, s1: 4.5, life: 0.4 });
     halka(F, p.clone().add(on), { c0: '#ff8a4a', c1: '#ffd8a0', c2: '#ffffff', R: 2.4, d: 0.5, yuz: C.kam });
     isikVer(p, '#c08aff', 2, 8, 0.9);
     isin(F, p, ground, { ...GECE, w: 0.62, d: 0.65, sar: 4, add: 0.15 });
@@ -1054,7 +1054,10 @@ export const HAMLE2 = {
     muhur(F, ground, 'havuz', { c: '#0a0218', ck: '#7a42e8', R: 2.5, d: 1.2, ac: 0.5, don: 3, a: 1 });
     muhur(F, ust(ground, 0.05), 'sarmal', { c: '#8a4dff', ck: '#f0d0ff', R: 2.3, d: 1.1, ac: 0.6, don: -10, add: 0.6 });
     const p = ust(D, 0.7 + C.boy * 0.4),
-      g = top(F, p, { c0: '#05010c', c1: '#1a0838', c2: '#6a30d8', R: 0.05, add: 0, er: -0.6, fr: 0.2 });
+      g = top(F, p, { c1: '#6a30d8', c2: '#e8c8ff', R: 0.05, mal: geceMal({ c: '#020006', c1: '#1c0a40', k: '#a060ff', yl: 0.35 }) }),
+      // kuyuyu saran eğik ışık halkası
+      hk = muhur(F, p, 'sarmal', { c: '#8a4dff', ck: '#ffe0ff', R: 1.7, d: 0.75, ac: 0.35, don: -16, dik: C.kam, add: 0.7 });
+    hk.rotateX(-1.15);
     sfx('dol');
     F.stream(0.85, 110, () => {
       const b = R() * 6.28,
@@ -1096,17 +1099,11 @@ export const HAMLE2 = {
     C.muhur(1.6, 1);
     aura(F, a.position, a.height, 'golge', 1, 0.4);
     const r = 1.35 + C.boy * 0.45,
-      m = koy(
-        F,
-        new THREE.SphereGeometry(1, 28, 14, 0, 6.2832, 0, Math.PI * 0.56),
-        akis({ c0: '#0c0324', c1: '#2a1260', c2: '#8a5af0', add: 0, ns: [2, 1, 4, 2], ky: [0.06, 0.04, -0.05, 0.02], er: 1.3 }),
-        ground.clone(),
-        5,
-      );
+      m = koy(F, new THREE.SphereGeometry(1, 28, 14, 0, 6.2832, 0, Math.PI * 0.56), geceMal({ er: 0.9 }), ground.clone(), 5);
     m.scale.setScalar(r);
     sfx('lanet');
     await tween(0.4, k => {
-      m.material.uniforms.er.value = 1.3 - k * 1.9;
+      m.material.uniforms.er.value = 0.9 * (1 - k);
       m.position.y = ground.y + (1 - k) * 2.2;
     });
     F.stream(0.5, 44, () => ({
@@ -1125,7 +1122,7 @@ export const HAMLE2 = {
       tween(
         0.3,
         k => {
-          m.material.uniforms.er.value = -0.6 + k * 2;
+          m.material.uniforms.er.value = 0.15 + k * 0.7;
           m.scale.setScalar(r * (1 + k * 0.5));
         },
         E.lin,
@@ -1228,7 +1225,7 @@ export const HAMLE2 = {
     await C.atil(
       'dal',
       () => {
-        C.F.emit({ kind: 'yildiz8', p: C.D, c: '#ffe8a0', ck: '#ffffff', s: 0.8, s1: 3.4, life: 0.35, rot: 0 });
+        C.F.emit({ kind: 'parilti', p: C.D, c: '#ffd070', ck: '#ffffff', s: 1, s1: 3.4, life: 0.35, rot: 0 });
         C.iz('kafa', { R: 1.2 });
         C.patla(1.2);
       },
@@ -1274,7 +1271,7 @@ export const HAMLE2 = {
             { c0: '#d88a1a', c1: '#ffd84a', c2: '#ffffff', w: 0.15, d: 0.3, sar: 1 },
           );
         C.iz('kafa', { R: 1.4 });
-        F.emit({ kind: 'yildiz8', p: D, c: '#ffe08a', s: 0.8, s1: 3, life: 0.3 });
+        F.emit({ kind: 'parilti', p: D, c: '#ffd070', ck: '#ffffff', s: 1, s1: 3.2, life: 0.3 });
         C.patla(1.45, { sars: 0.3 });
         tween(0.25, k => (m.material.uniforms.er.value = k), E.lin).then(() => F.kill(m));
       },
@@ -1503,7 +1500,7 @@ export const HAMLE2 = {
       E.lin,
     );
     h.bit();
-    F.emit({ kind: 'yildiz8', p, c: '#fff0b0', s: 0.6, s1: 2.6, life: 0.4 });
+    F.emit({ kind: 'parilti', p, c: '#ffe08a', ck: '#ffffff', s: 1, s1: 3, life: 0.4 });
     F.emit({ kind: 'star', n: 16, p, r: 0.2, sp: [0.8, 2.4], v: [0, -0.4, 0], c: C.L.c, s: [0.16, 0.36], life: [0.7, 1.2], g: 1.2, drag: 1.4, spin: 3 });
     halka(F, alt, { ...C.rk, R: 1.8, d: 0.5, duvar: a.height * 0.8 });
     await wait(0.2);
@@ -2033,7 +2030,7 @@ export const HAMLE2 = {
     }
     sfx('gurle');
     sfx(C.snd);
-    F.emit({ kind: 'yildiz8', p, c: '#e0eeff', s: 1, s1: 5, life: 0.3 });
+    F.emit({ kind: 'parilti', p, c: '#a8c4ff', ck: '#ffffff', s: 1.4, s1: 4.6, life: 0.35 });
     await tween(
       0.14,
       k => {

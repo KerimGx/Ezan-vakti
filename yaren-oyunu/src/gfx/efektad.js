@@ -37,6 +37,7 @@ export const SEKIL = [
     'hayaletcik',
     'yarasa',
     'kart',
+    'parilti',
     'elektrik0',
     'elektrik1',
     'elektrik2',

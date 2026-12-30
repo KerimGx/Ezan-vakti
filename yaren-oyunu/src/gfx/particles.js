@@ -64,7 +64,8 @@ const FS = /* glsl */ `
 uniform sampler2D m; varying vec2 u; varying vec4 c; varying vec3 h; varying vec4 r;
 vec2 yer(float i){ return (vec2(mod(i,8.),floor(i/8.+.001))+clamp(u,.004,.996))/8.; }
 void main(){ float i=floor(r.x+.5), d, k; vec3 col;
-  if(i<64.){ vec2 a=texture2D(m,yer(i)).rg; if(r.y>0.) a=mix(a,texture2D(m,yer(i+1.)).rg,r.y); d=a.r; k=a.g/max(d,.08); }
+  if(i<64.){ vec2 a=texture2D(m,yer(i)).rg; if(r.y>0.) a=mix(a,texture2D(m,yer(i+1.)).rg,r.y); d=a.r; k=a.g/max(d,.08);
+    if(i>47.){ /* su: dolu yeri saydam, üst kıyısı köpük */ vec2 t=yer(i); float e=clamp(d*2.-texture2D(m,t+vec2(-.0035,-.0045)).r-texture2D(m,t+vec2(.0035,-.0045)).r,0.,1.); k=clamp(max(k*.75,e*1.3),0.,1.); d*=mix(.5,1.,smoothstep(.3,.75,k)); } }
   else if(i<128.){ float a=texture2D(m,yer(i-64.)).b; if(r.y>0.) a=mix(a,texture2D(m,yer(i-63.)).b,r.y); d=a; k=smoothstep(.35,1.,a); }
   else { float a=texture2D(m,yer(i-128.)).b; d=min(1.,a*3.2); k=a*a*.92; }
   float al=d*c.a; if(al<.004) discard;

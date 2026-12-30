@@ -193,6 +193,32 @@ export const kubbeMal = o =>
     KUBBE_F,
     { side: o.hy ? THREE.DoubleSide : THREE.FrontSide },
   );
+/** gece: içi yıldızlı karanlık, kenarı ışıyan yüzey (kubbe ve kuyu). o: c derin, c1 sis, k kenar, yl yıldız miktarı */
+export const geceMal = o =>
+  mal(
+    {
+      uGur: U.uGur,
+      uTime: U.uTime,
+      c: renk(o.c || '#0a0420'),
+      c1: renk(o.c1 || '#34186e'),
+      k: renk(o.k || '#b48aff'),
+      a: { value: o.a ?? 1 },
+      er: { value: o.er || 0 },
+      yl: { value: o.yl ?? 1 },
+      add: { value: 0.05 },
+    },
+    KUBBE_V,
+    /* glsl */ `
+uniform sampler2D uGur; uniform vec3 c,c1,k; uniform float a,er,yl,add,uTime; varying vec3 n,v,w; varying vec2 u;
+float kar(vec2 p){ return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453); }
+void main(){ float f=abs(dot(normalize(n),normalize(v)));
+  float g=texture2D(uGur,u*vec2(3.,1.2)+vec2(uTime*.05,0.)).r, g2=texture2D(uGur,u*vec2(6.,3.)-vec2(uTime*.08,uTime*.05)).g, s=g*.6+g2*.4;
+  vec3 col=mix(c,c1,smoothstep(.34,.72,s)*(.35+.65*(1.-f)));
+  if(yl>0.) for(int i=0;i<2;i++){ vec2 q=u*vec2(34.,17.)*(1.+float(i)*.8), h=floor(q); float z=kar(h+float(i)*17.); if(z>.72){ vec2 d=fract(q)-vec2(.3+.4*kar(h+3.),.3+.4*kar(h+7.)); d*=vec2(1.,1.2); float r=length(d), p=.5+.5*sin(uTime*5.+z*90.); col+=yl*mix(k,vec3(1.),.6)*(smoothstep(.1,.02,r)+smoothstep(.3,.0,r)*.3+smoothstep(.02,.0,abs(d.x))*smoothstep(.24,.0,abs(d.y))+smoothstep(.02,.0,abs(d.y))*smoothstep(.24,.0,abs(d.x)))*(.4+.6*p); } }
+  col+=k*pow(1.-f,2.6)*1.1; float e=smoothstep(er-.02,er+.1,s); if(er>0.) col+=k*smoothstep(.2,.0,s-er)*1.2; float al=(.9+.1*(1.-f))*(er>0.?e:1.)*a; if(al<.004) discard;
+  ${CIKTI}
+}`,
+  );
 // ================= ortak geometriler =================
 const G0 = new Map(),
   ortak = (ad, f) => {
@@ -746,6 +772,10 @@ export function top(F, p, o = {}) {
       }),
     ),
     k = new THREE.Mesh(kure(), kubbeMal({ c: o.c1, k: o.c2, add: 0.8, a: 0.9 }));
+  if (o.mal) {
+    m.material.dispose();
+    m.material = o.mal;
+  }
   k.scale.setScalar(1.18);
   g.add(m, k);
   for (const x of [m, k]) {
@@ -806,7 +836,7 @@ export async function dalga(F, a, b, o, f) {
   const m = koy(
     F,
     dalgaG(),
-    akis({ c0: o.c0, c1: o.c1, c2: o.c2, add: o.add ?? 0.08, pr: 2, ns: [1.4, 0.7, 3.4, 2.2], ky: [0.05, 0.75, -0.08, 1.3], ke: [0.1, 0.1, 0.1, 0.03] }),
+    akis({ c0: o.c0, c1: o.c1, c2: o.c2, add: o.add ?? 0.08, a: o.a ?? 1, pr: 2, ns: [1.4, 0.7, 3.4, 2.2], ky: [0.05, 0.75, -0.08, 1.3], ke: [0.1, 0.1, 0.1, 0.03] }),
     a,
     6,
   );
@@ -833,10 +863,10 @@ export async function dalga(F, a, b, o, f) {
 export async function hortum(F, p, o = {}) {
   const Rr = o.R || 1.1,
     h = o.h || 2.4,
-    A = { c0: o.c0, c1: o.c1, c2: o.c2, add: o.add ?? 0.4 },
+    A = { c0: o.c0, c1: o.c1, c2: o.c2, add: (o.add ?? 0.4) * 0.6 },
     K = [
-      [1, 1.9, [2, 0.9, 5, 1.6], 0.75],
-      [0.68, -2.6, [2, 0.7, 4, 1.3], 0.9],
+      [1, 1.9, [1, 2.6, 3, 4.5], o.a ?? 0.7],
+      [0.66, 2.7, [1, 2, 2, 3.6], o.a ?? 0.8],
     ].map(([s, hz, ns, a]) => {
       const m = koy(F, huniG(), akis({ ...A, a, ns, ky: [hz * 0.35, -0.35, hz * 0.6, -0.8], ke: [0, 0, 0.1, 0.3], dis: 0.22, er: 1.3 }), p, 7);
       return [m, s];
@@ -862,7 +892,7 @@ export async function hortum(F, p, o = {}) {
       for (const [m, c] of K) {
         m.position.copy(p);
         m.scale.set(Rr * c * (0.5 + 0.5 * b + s * 0.35), h * b, Rr * c * (0.5 + 0.5 * b + s * 0.35));
-        u(m, 'er', 1.3 - b * 1.3 + s * 1.5);
+        u(m, 'er', 1.3 - b * (1.3 - (o.er ?? 0.2)) + s * 1.3);
       }
       S.forEach((m, i) => {
         m.position.copy(p);

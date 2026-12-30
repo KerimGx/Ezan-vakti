@@ -1485,13 +1485,12 @@ export const HAMLE = {
   async dalis(C) {
     // göğe yükselir, tepeden süzülüp vurur
     const { F, a, D } = C,
-      y0 = a.position.y;
+      ev = a.position.clone(),
+      y0 = ev.y;
     a.anim.play('happy');
     sfx('yel');
     F.emit({ kind: 'duman', n: 6, p: C.alt, r: 0.3, sp: [0.8, 1.8], c: '#e0f6f0', ck: '#ffffff', s: 0.4, s1: 1.2, life: 0.6, a: 0.6, add: 0.1, flat: 1 });
     await tween(0.28, k => (a.position.y = y0 + k * 2.4), E.out);
-    C.kapan = () => (a.position.y = Math.min(a.position.y, y0 + 3));
-    const st = a.position.clone();
     await C.atil(
       'gaga',
       () => {
@@ -1513,10 +1512,8 @@ export const HAMLE = {
         halka(F, C.ground, { ...C.rk, R: 2, d: 0.4, duvar: 0.6 });
         C.patla(1.05);
       },
-      { yay: 0, d: 0.19 },
+      { yay: 0, d: 0.19, ev },
     );
-    void st;
-    setTimeout(() => tween(0.3, k => (a.position.y = a.position.y + (y0 - a.position.y) * k)), 520 / G.speed);
   },
   async yel_bicagi(C) {
     // havayı yaran üç hilal
@@ -1567,16 +1564,16 @@ export const HAMLE = {
       const j = i - 4,
         of = side
           .clone()
-          .multiplyScalar(j * 0.34)
-          .addScaledVector(dir, -Math.abs(j) * 0.32),
-        m = muhur(F, a0, 'kus', { c: '#bff4ea', ck: '#ffffff', R: 0.44, d: 0.5, ac: 0.05, dik: C.kam, rot: 0, add: 0.35, kap: 0.12 }),
+          .multiplyScalar(j * 0.4)
+          .addScaledVector(dir, -Math.abs(j) * 0.5),
+        m = muhur(F, a0, 'kus', { c: '#8fe4d8', ck: '#f4fffc', R: 0.4, d: 0.5, ac: 0.05, dik: C.kam, rot: 0, add: 0.35, kap: 0.12 }),
         k0 = kuyruk(F, { w: 0.1, c: '#9ff0e2', n: 12 });
       tween(
         0.62,
         k => {
           m.position.lerpVectors(a0, b0, k).add(of);
-          m.position.y -= Math.sin(k * 3.14) * 1.1;
-          m.scale.set(0.44, 0.44 * (0.55 + 0.45 * Math.abs(Math.sin(k * 16 + i))), 1);
+          m.position.y -= Math.sin(k * 3.14) * 1.1 - j * 0.13;
+          m.scale.set(0.4, 0.4 * (0.55 + 0.45 * Math.abs(Math.sin(k * 16 + i))), 1);
           k0.ekle(m.position);
         },
         E.lin,
@@ -1593,28 +1590,29 @@ export const HAMLE = {
   },
   async sahin_dalisi(C) {
     const { F, a, D, dir } = C,
-      y0 = a.position.y;
+      ev = a.position.clone(),
+      y0 = ev.y;
     los(0.25, 0.3);
     C.muhur(1.2, 0.5);
     a.anim.play('happy');
     sfx('yel');
     halka(F, C.alt, { ...C.rk, R: 1.8, d: 0.4, duvar: 0.8 });
     await tween(0.34, k => (a.position.y = y0 + k * 3.6), E.out);
-    F.emit({ kind: 'yildiz8', p: C.B.mid(C.s), c: '#e0fff8', s: 0.4, s1: 2, life: 0.25 });
+    F.emit({ kind: 'parilti', p: C.B.mid(C.s), c: '#b8ffe8', ck: '#ffffff', s: 0.6, s1: 2.2, life: 0.25 });
     sfx('kritik', { g: 0.5 });
     await wait(0.12);
     const r = 0.5 + a.radius,
       m = koy(
         F,
         new THREE.ConeGeometry(1, 2.8, 26, 8, true).rotateX(Math.PI / 2),
-        akis({ ...C.rk, add: 0.6, ns: [2, 0.6, 5, 1.2], ky: [0.4, -2.4, 0.8, -3.4], ke: [0, 0, 0.35, 0.02], dis: 0.1 }),
-        C.A,
+        akis({ ...C.rk, add: 0.35, a: 0.6, er: 0.25, ns: [2, 0.6, 5, 1.2], ky: [0.4, -2.4, 0.8, -3.4], ke: [0, 0, 0.55, 0.02], dis: 0.1 }),
+        C.B.mid(C.s),
       );
     await C.atil(
       'gaga',
       () => {
         F.kill(m);
-        isin(F, C.A.clone().add(V(0, 3, 0)), D, { ...C.rk, w: 0.26, d: 0.3, sar: 2 });
+
         halka(F, C.ground, { ...C.rk, R: 3, d: 0.6, duvar: 1.3 });
         C.iz('kanat', { R: 1.5 });
         F.emit({
@@ -1637,6 +1635,7 @@ export const HAMLE = {
         los(0, 0.6);
       },
       {
+        ev,
         yay: 0,
         d: 0.17,
         f: () => {
@@ -1646,7 +1645,6 @@ export const HAMLE = {
         },
       },
     );
-    setTimeout(() => tween(0.3, k => (a.position.y = a.position.y + (y0 - a.position.y) * k)), 520 / G.speed);
   },
   async bin_kanat(C) {
     const { F, D, kam, ground } = C;
@@ -1709,7 +1707,7 @@ export const HAMLE = {
     // sıcak rüzgâr duvarı
     C.oynat('dalga');
     const { F, a, d, dir } = C,
-      rk = { c0: '#d88a4a', c1: '#ffe0b0', c2: '#ffffff' };
+      rk = { c0: '#c8743a', c1: '#f0bc7c', c2: '#ffeccc' };
     C.muhur(1.2, 0.8);
     C.topla(0.32);
     await wait(0.38);
@@ -1720,7 +1718,7 @@ export const HAMLE = {
         F,
         a.position.clone().addScaledVector(dir, 0.2),
         d.position.clone().addScaledVector(dir, 2.4),
-        { ...(i === 1 ? rk : C.rk), en: 1 + i * 0.1, boy: 0.9 + i * 0.28, d: 0.72, add: 0.6 },
+        { ...(i === 1 ? rk : C.rk), en: 1 + i * 0.1, boy: 0.9 + i * 0.28, d: 0.72, add: 0.2, a: 0.5 },
         i
           ? null
           : (c, k, h) => {

@@ -225,7 +225,13 @@ const sayfa = () => {
       tekrar(6, i => yol(() => { g.moveTo(0, 0); g.bezierCurveTo(-50, -40, -36, -112, 0, -108); g.bezierCurveTo(36, -112, 50, -40, 0, 0); }, lin(0, 0, 0, -110, [[0, 0.5], [0.5, i % 2 ? 0.82 : 0.92], [1, 1]])));
       yol(() => g.arc(0, 0, 22, 0, TAU), 0.42); tekrar(8, () => yol(() => g.arc(0, -13, 4.4, 0, TAU), 1));
     },
-    dis: () => { for (const s of [1, -1]) for (let i = 0; i < 5; i++) { const x = (i - 2) * 44, l = [46, 74, 60, 74, 46][i], y = s * -96; yol(() => { g.moveTo(x - 22, y); g.quadraticCurveTo(x - 6, y + s * l * 0.5, x, y + s * l); g.quadraticCurveTo(x + 6, y + s * l * 0.5, x + 22, y); }, lin(x - 22, 0, x + 22, 0, [[0, 0.7], [0.55, 1], [1, 0.85]])); } },
+    dis: () => {
+      // karşılıklı iki çene: yay üzerinde kıvrık dişler, köpek dişleri uzun
+      for (const s of [1, -1]) {
+        yol(() => { for (let i = 0; i <= 20; i++) { const t = i / 10 - 1; g[i ? 'lineTo' : 'moveTo'](t * 104, s * (-112 + 40 * t * t)); } for (let i = 20; i >= 0; i--) { const t = i / 10 - 1; g.lineTo(t * 100, s * (-98 + 40 * t * t)); } }, 0.55);
+        for (let i = 0; i < 7; i++) { const t = (i - 3) / 3.2, l = [34, 50, 82, 40, 82, 50, 34][i] * (s > 0 ? 1 : 0.86), w = [11, 13, 16, 13, 16, 13, 11][i], y = -100 + 40 * t * t; g.save(); g.scale(1, s); g.translate(t * 101, y); g.rotate(t * 0.42); const k = -t * 9; yol(() => { g.moveTo(-w, 0); g.quadraticCurveTo(-w * 0.8 + k, l * 0.55, k * 1.6, l); g.quadraticCurveTo(w * 0.9 + k, l * 0.5, w, 0); g.quadraticCurveTo(0, -7, -w, 0); }, lin(-w, 0, w, 0, [[0, 0.62], [0.4, 1], [1, 0.72]])); g.restore(); }
+      }
+    },
     isin: () => { yol(() => { g.moveTo(-7, 118); g.lineTo(7, 118); g.lineTo(52, -118); g.lineTo(-52, -118); }, lin(0, 118, 0, -118, [[0, 1], [0.35, 1, 0.55], [1, 1, 0]])); g.filter = 'blur(10px)'; g.globalAlpha = 0.5; yol(() => { g.moveTo(-8, 110); g.lineTo(8, 110); g.lineTo(34, -80); g.lineTo(-34, -80); }, lin(0, 118, 0, -118, [[0, 1], [1, 1, 0]])); },
     pul: () => { rad(0, 0, 100, [[0, 0.5], [0.5, 0.25], [1, 0]]); yol(() => { g.moveTo(0, -84); g.lineTo(26, 0); g.lineTo(0, 84); g.lineTo(-26, 0); }, lin(-26, 0, 26, 0, [[0, 0.6], [0.5, 1], [1, 0.8]])); },
     kalp2: () => { yol(() => cokgen(5, 108, 0, 46), lin(0, -108, 0, 108, [[0, 1], [1, 0.78]])); },
@@ -245,6 +251,11 @@ const sayfa = () => {
   };
   S.kart = () => {
     g.rotate(-0.12); yol(() => g.rect(-84, -100, 168, 200), 1); yol(() => g.rect(-68, -84, 136, 128), 0.5); yol(() => { g.moveTo(-68, 44); g.lineTo(-20, -24); g.lineTo(10, 14); g.lineTo(34, -12); g.lineTo(68, 44); }, 0.74); yol(() => g.arc(30, -50, 15, 0, TAU), 0.95);
+  };
+  S.parilti = () => {
+    // büyük parlama: dört uzun, dört kısa ince ışın ve yumuşak göbek
+    rad(0, 0, 96, [[0, 0.95], [0.16, 0.6], [0.45, 0.17], [1, 0]]);
+    for (let k = 0; k < 8; k++) { const l = k % 2 ? 62 : 122, w = k % 2 ? 6 : 8; g.save(); g.rotate((k * TAU) / 8); yol(() => { g.moveTo(-w, 0); g.quadraticCurveTo(-w * 0.25, -l * 0.35, 0, -l); g.quadraticCurveTo(w * 0.25, -l * 0.35, w, 0); }, lin(0, 0, 0, -l, [[0, 1], [0.55, 0.85, 0.85], [1, 0.6, 0]])); g.restore(); }
   };
   for (let i = 0; i < 6; i++) S['elektrik' + i] = () => {
     const q = sd + i * 911, n = 3 + (i % 3);
