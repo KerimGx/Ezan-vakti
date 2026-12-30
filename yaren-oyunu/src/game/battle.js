@@ -1180,9 +1180,9 @@ export class BattleScene {
     muhur(this.F, y0, Lk.m, { c: Lk.col, ck: '#ffffff', R: 2.1, d: 4.1, ac: 0.9, don: 0.9, kap: 0.6 });
     muhur(this.F, V(0, y0.y + 0.02, 0), 'halay', { c: '#ffe08a', ck: '#ffffff', R: 2.8, d: 3.6, ac: 1.2, don: -0.5, a: 0.55, kap: 0.6 });
     wait(1.1).then(() => {
-      isin(this.F, y0, V(0, y0.y + 7, 0), { c0: Lk.c0, c1: '#ffe9a8', c2: '#ffffff', w: 0.75, d: 2.3, sar: 5, add: 0.75, a: 0.5 });
-      hortum(this.F, y0, { c0: Lk.c0, c1: Lk.gv, c2: '#ffffff', R: 1.35, h: bb * 1.7, d: 2.2, add: 0.6, sar: 4 });
-      isikVer(y0, '#ffe9a8', 1.6, 8, 2.6);
+      isin(this.F, y0, V(0, y0.y + 7, 0), { c0: Lk.c0, c1: '#ffe9a8', c2: '#ffffff', w: 1.05, d: 2.3, sar: 5, add: 0.8, a: 0.13, ica: 0.07 });
+      hortum(this.F, y0, { c0: Lk.c0, c1: Lk.gv, c2: '#ffffff', R: 1.35, h: bb * 1.7, d: 2.2, add: 0.6, sar: 5, a: 0.24 });
+      isikVer(y0, '#ffe9a8', 1.1, 8, 2.6);
     });
     charge(this.F, m, el, 1.2, 2.4);
     this.F.stream(2.6, 60, () => {
@@ -1246,6 +1246,11 @@ export class BattleScene {
     await tween(0.8, k => b.flash(1, 0.97, 0.85, 1 - k));
     evolve(c, to);
     S.got[to] = S.seen[to] = 1;
+    for (const s of this.A.keys())
+      if (this.C[s] && this.ct(s) === c) {
+        this.C[s].c = null;
+        this.card(s);
+      }
     const nw = SPECIES[to].L.filter(([l]) => l <= c.lv)
       .map(x => x[1])
       .filter(x => !c.mv.includes(x));
