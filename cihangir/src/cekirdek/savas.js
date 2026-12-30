@@ -19,7 +19,7 @@ export function vurus(s, r, tur = 'normalH') {
 export function yetenekHasar(s, r, h) { const S = ortalama(s), R = ortalama(r); if (!S || !R) return 0; return KATSAYI * S.n * (h / 200) * S.a / (R.d * R.c / 100) * genel(s, r, 'yetenekH') * (1 + etk(s, 'yetenekH') / 100); }
 /** hasarı dağıt; oran: [hafif, ağır, ölü] */
 export function kayipVer(r, u, oran) {
-  if (u <= 0) return 0; for (const e of r.etki) if (e.tip === 'kalkan' && e.birim > 0) { const q = Math.min(e.birim, u); e.birim -= q; u -= q; } if (u <= 0) return 0;
+  if (u <= 0 || r._ol) return 0; for (const e of r.etki) if (e.tip === 'kalkan' && e.birim > 0) { const q = Math.min(e.birim, u); e.birim -= q; u -= q; } if (u <= 0) return 0;
   const n = say(r.br); if (n <= 0) return 0; u = Math.min(u, n); const f = u / n; r.zay ??= {};
   for (const b of r.br) { if (b.n <= 0) continue; let k = b.n * f; b.n -= k; if (b.n < .5) { k += b.n; b.n = 0; } if (b.d) { r.dostK = (r.dostK || 0) + k; continue; } const z = r.zay[b.t + b.k] ??= [0, 0, 0]; z[0] += k * oran[0]; z[1] += k * oran[1]; z[2] += k * oran[2]; }
   r.kayipT = (r.kayipT || 0) + u; return u;
@@ -47,7 +47,7 @@ export function tur(L, orn, komsu, olay = () => {}) {
   }
   for (const s of L) { const r = s.hedefT; if (!r || say(s.br) < 1 || say(r.br) < 1 || !s.kum?.length) continue; if (s.ikinci) { s.ikinci = 0; if (s.kum[1]) aktif(s, s.kum[1], r); } if (s.ofke >= 1000) { s.ofke = 0; aktif(s, s.kum[0], r); if (s.kum[1]) s.ikinci = 1; } }
   const HEP = new Set([...L, ...K.keys()]); for (const s of HEP) { for (const e of s.etki) { if (e.tip === 'zehir') ekle(s, e.vur, null); e.s--; } s.etki = s.etki.filter(e => e.s > 0 && (e.tip !== 'kalkan' || e.birim > 0)); if (s.bekT) for (const k in s.bekT) s.bekT[k]--; }
-  for (const [r, v] of K) { let top = 0; for (const [u, s] of v) { const g = kayipVer(r, u, orn(r, s)); top += g; if (s) s.verilen = (s.verilen || 0) + g; } if (top > .5) olay('hasar', r, top); }
+  for (const [r, v] of K) { let top = 0; for (const [u, s] of v) { const g = kayipVer(r, u * (s?._guc || 1), orn(r, s)); top += g; if (s) s.verilen = (s.verilen || 0) + g; } if (top > .5) olay('hasar', r, top); }
 }
 /** kaba tahmin: 0..1 kazanma eğilimi */
 export function tahmin(s, r) { const a = ortalama(s), b = ortalama(r); if (!b) return 1; if (!a) return 0; const A = vurus(s, r) / b.n, B = vurus(r, s) / a.n; return A / (A + B); }

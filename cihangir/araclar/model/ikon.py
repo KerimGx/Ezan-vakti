@@ -210,6 +210,14 @@ def i_bot():
 def i_yildiz(): cokgen([(1.0*cos(pi/2+i*pi/5)*(1 if i % 2 == 0 else .46), 1.0*sin(pi/2+i*pi/5)*(1 if i % 2 == 0 else .46)) for i in range(10)], M('#ffc637', 'metal', p=.2), .34, .10).rotation_euler = (0, 0, .25)
 @ik
 def i_kilit(): kutu(0, 0, -.35, 1.2, .5, 1.0, al(), pah=.1); torna([(.40, -.08), (.48, 0), (.40, .08), (.33, 0), (.40, -.08)], M('#c9d1dc', 'metal'), 40, 1, 1, (0, 0, .25), (pi/2, 0, 0)); kure(0, -.27, -.25, .13, M('#1a1210')); boru([(0, -.27, -.25), (0, -.27, -.58)], .06, M('#1a1210'), .10, 10, 0)
+@ik
+def i_hile():
+    with Grup() as g:
+        boru([(0, 0, -1.15), (0, 0, .30)], .095, M('#3b2350', p=.35), .075, 20, 1); torna([(.10, -1.18), (.15, -1.10), (.13, -.98), (.10, -.94)], al(), 28); torna([(.09, .12), (.14, .20), (.12, .30), (.07, .36)], al(), 28)
+        cokgen([(.62*cos(pi/2+i*pi/5)*(1 if i % 2 == 0 else .47), .72+.62*sin(pi/2+i*pi/5)*(1 if i % 2 == 0 else .47)) for i in range(10)], M('#ffc637', 'metal', p=.2), .30, .08); kure(0, -.17, .72, .15, M('#b04be0', 'tas'), (1, .55, 1))
+    don(g.n, 0, .62, 0, .98, (-.18, 0, -.12))
+    for x, z, r, c in ((-.62, .62, .26, '#7fe3ff'), (.72, -.42, .22, '#ff9be0'), (-.78, -.18, .15, '#ffe08a')):
+        cokgen([(x+r*cos(pi/2+i*pi/4)*(1 if i % 2 == 0 else .34), z+r*sin(pi/2+i*pi/4)*(1 if i % 2 == 0 else .34)) for i in range(8)], M(c, 'tas'), .14, .02)
 def sahne_i(f, W, orn):
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     for me in list(bpy.data.meshes): bpy.data.meshes.remove(me)

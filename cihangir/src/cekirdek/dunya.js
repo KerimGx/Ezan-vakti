@@ -34,12 +34,12 @@ export const Dunya = {
   sisAc(x, z, r) { let n = 0; const S = this.S; for (let j = Math.max(0, (z - r) / SH | 0); j <= Math.min(SIS - 1, (z + r) / SH | 0); j++) for (let i = Math.max(0, (x - r) / SH | 0); i <= Math.min(SIS - 1, (x + r) / SH | 0); i++) { const k = j * SIS + i; if (!this.sis[k] && Math.hypot(i * SH + 5 - x, j * SH + 5 - z) <= r) { this.sis[k] = 1; n++; } } if (n) { this._sisKir = true; this.sayac('sis', n); this.ol('sis'); } return n; },
   sisYaz() { if (!this._sisKir) return; let b = ''; for (let i = 0; i < SIS * SIS; i += 8) { let q = 0; for (let k = 0; k < 8; k++) q |= (this.sis[i + k] || 0) << k; b += String.fromCharCode(q); } this.S.sis = btoa(b); this._sisKir = false; },
   acik(x, z) { const i = x / SH | 0, j = z / SH | 0; return i >= 0 && j >= 0 && i < SIS && j < SIS && this.sis[j * SIS + i] === 1; },
-  gecitAcik(k, itt = 0) { return this.S.v['g' + k]?.sahip === itt; },
-  gecisKey() { let s = ''; for (let k = 0; k < 18; k++) s += this.gecitAcik(k) && this.S.itt ? '1' : '0'; return s; },
+  gecitAcik(k, itt = 0) { return itt === 0 && !!this.hv('kilit') || this.S.v['g' + k]?.sahip === itt; },
+  gecisKey() { let s = ''; for (let k = 0; k < 18; k++) s += this.gecitAcik(k) && (this.S.itt || this.hv('kilit')) ? '1' : '0'; return s; },
   /** oyuncunun şu an yürüyebildiği hücreler */
   ulas() { const k = this.gecisKey() + this.S.sehir.x; if (this._uk === k) return this._u; const E = this.h.engel, g = new Uint8Array(EN * EN), b = this.S.sehir, q = [(b.z / EH | 0) * EN + (b.x / EH | 0)]; g[q[0]] = 1; while (q.length) { const c = q.pop(), i = c % EN, j = c / EN | 0; for (const [a, d] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = i + a, v = j + d; if (u < 0 || v < 0 || u >= EN || v >= EN) continue; const n = v * EN + u, e = E[n]; if (g[n] || e === 1 || e >= 10 && k[e - 10] !== '1') { if (e >= 10) g[n] = 1; continue; } g[n] = 1; q.push(n); } } this._uk = k; return this._u = g; },
   ulasir(x, z) { return !!this.ulas()[(z / EH | 0) * EN + (x / EH | 0)]; },
-  gecis(o) { return o.sahip === 'ben' ? k => !!this.S.itt && this.gecitAcik(k) || o.gorev?.h === 'g' + k : () => true; },
+  gecis(o) { return o.sahip === 'ben' ? k => !!(this.S.itt || this.hv('kilit')) && this.gecitAcik(k) || o.gorev?.h === 'g' + k : () => true; },
 
   // ---------- yapay zekâ beyleri
   beyKur() {
@@ -81,8 +81,8 @@ export const Dunya = {
   hedefUygun(h, sefer) {
     const S = this.S, y = this.yerBul(h); if (!y) return hata('Hedef artık yok.'); if (h[0] !== 'o' && !this.ulasir(y.x, y.z)) return hata('Yol kapalı. Önce geçidi ele geçirmelisin.');
     if (h[0] === 'o') { if (this.ittifakOf(y.sahip) === 0) return hata('Müttefike saldıramazsın.'); return !y.br || y.durum === 'bozgun' ? hata('Bu ordu dağıldı.') : true; }
-    if (y.t === 'kamp') { if (!this.kampVar(y)) return hata('Kamp boş.'); if (this.kampSv(y) > S.maksKamp + 1) return hata(`Önce ${S.maksKamp + 1}. seviye barbarları yenmelisin.`); return true; }
-    if (y.t === 'sehir') { if (y.ben) return hata('Burası senin şehrin.'); const b = this.bey[y.id]; if (b.itt === 0) return hata('Müttefike saldıramazsın.'); if (b.kal > S.t) return hata('Şehir barış sancağı altında.'); if (S.b.merkez < 6) return hata('Şehir Merkezi 6. seviye olmalı.'); return true; }
+    if (y.t === 'kamp') { if (!this.kampVar(y)) return hata('Kamp boş.'); if (this.kampSv(y) > S.maksKamp + 1 && !this.hv('kilit')) return hata(`Önce ${S.maksKamp + 1}. seviye barbarları yenmelisin.`); return true; }
+    if (y.t === 'sehir') { if (y.ben) return hata('Burası senin şehrin.'); const b = this.bey[y.id]; if (b.itt === 0) return hata('Müttefike saldıramazsın.'); if (b.kal > S.t) return hata('Şehir barış sancağı altında.'); if (S.b.merkez < 6 && !this.hv('kilit')) return hata('Şehir Merkezi 6. seviye olmalı.'); return true; }
     if (YAPI.includes(y.t)) { if (!S.itt) return hata('Bunun için bir ittifak gerekir.'); if (!sefer) return hata('Buraya yalnızca toplu sefer düzenlenebilir.'); const v = this.vo(h); if (v.sahip === 0) return hata('Burası zaten senin ittifakının.'); if (v.o > S.t) return hata('Kale yıkıldı, yeniden kurulması bekleniyor.'); if (y.t === 'taht' && ![15, 16, 17].some(k => this.gecitAcik(k))) return hata('Tahta giden kapılardan birini almalısın.'); return true; }
     return hata('Buraya saldırılamaz.');
   },
@@ -91,7 +91,7 @@ export const Dunya = {
     if (S.ordu.filter(o => o.sahip === 'ben' && o.br).length + (S.sefer ? 1 : 0) >= this.orduMaks()) return hata(`En fazla ${this.orduMaks()} ordu çıkarabilirsin.`); return true;
   },
   yeniOrdu(o) { const S = this.S; o = { id: S.oid++, etki: [], ofke: 0, durum: 'yuru', yuk: {}, zay: {}, a: 0, ...o }; o.h = 'o' + o.id; S.ordu.push(o); this.hizla(o); return o; },
-  hizla(o) { if (!o.br) { o.v = 9 * (1 + ((o.sahip === 'ben' ? this.bonus().izciHiz : 0) || 0) / 100); return; } let v = 9; for (const b of o.br) if (b.n >= 1) v = Math.min(v, HIZ[b.t]); if (v === 9) v = 4.2; o.v = v * (1 + (o.bonus?.hiz || 0) / 100) * (o.durum === 'bozgun' ? 1.5 : 1); },
+  hizla(o) { if (!o.br) { o.v = 9 * (1 + ((o.sahip === 'ben' ? this.bonus().izciHiz : 0) || 0) / 100) * (o.sahip === 'ben' && this.hv('hizli') ? 5 : 1); return; } let v = 9; for (const b of o.br) if (b.n >= 1) v = Math.min(v, HIZ[b.t]); if (v === 9) v = 4.2; o.v = v * (1 + (o.bonus?.hiz || 0) / 100) * (o.durum === 'bozgun' ? 1.5 : 1) * (o.sahip === 'ben' && this.hv('hizli') ? 5 : 1); },
   yolla(o, x, z) { const y = this.h.yol(o.x, o.z, x, z, this.gecis(o)); if (!y) return false; o.yol = y; o.durum = o.durum === 'bozgun' ? 'bozgun' : 'yuru'; return true; },
   /** gonder({kum:[ana,yrd], br:{piyade1:n}, tip:'saldir'|'topla'|'git', h, x, z, kal}) */
   gonder({ kum, br, tip, h, x, z, kal }) {
@@ -101,7 +101,7 @@ export const Dunya = {
     for (const b of o.br) { S.br[b.t + b.k] -= b.n; if (S.br[b.t + b.k] < 1) delete S.br[b.t + b.k]; } if (tip === 'saldir') this.saldiriBedel(o, h); this.sayac('ordu'); this.ol('ordu+', o); return { ordu: o };
   },
   saldiriBedel(o, h) { const S = this.S, y = this.yerBul(h); if (h[0] === 'y' && y.t === 'kamp') { S.ap -= AP_KAMP; o.apOdendi = h; } if (h[0] === 'y' && y.t === 'sehir' && S.kalkan > S.t) { S.kalkan = 0; this.ol('kalkan'); } },
-  toplaUygun(h) { const y = this.yerBul(h); if (y?.t !== 'kaynak') return hata('Burada toplanacak bir şey yok.'); if (!this.kayVar(y)) return hata('Kaynak tükendi.'); if (!this.ulasir(y.x, y.z)) return hata('Yol kapalı. Önce geçidi ele geçirmelisin.'); if (y.kay === 't' && this.S.b.merkez < 3 || y.kay === 'a' && this.S.b.merkez < 5) return hata('Şehir Merkezi seviyen yetersiz.'); const t = this.toplayan(h); if (t && this.ittifakOf(t.sahip) === 0) return hata('Burada müttefik bir ordu topluyor.'); return true; },
+  toplaUygun(h) { const y = this.yerBul(h); if (y?.t !== 'kaynak') return hata('Burada toplanacak bir şey yok.'); if (!this.kayVar(y)) return hata('Kaynak tükendi.'); if (!this.ulasir(y.x, y.z)) return hata('Yol kapalı. Önce geçidi ele geçirmelisin.'); if (!this.hv('kilit') && (y.kay === 't' && this.S.b.merkez < 3 || y.kay === 'a' && this.S.b.merkez < 5)) return hata('Şehir Merkezi seviyen yetersiz.'); const t = this.toplayan(h); if (t && this.ittifakOf(t.sahip) === 0) return hata('Burada müttefik bir ordu topluyor.'); return true; },
   /** var olan orduya yeni emir: {tip:'saldir'|'topla'|'git'|'don', h, x, z} */
   emir(oid, { tip, h, x, z, kal }) {
     const S = this.S, o = this.ordu(oid); if (!o || o.sahip !== 'ben') return hata('Ordu yok.'); if (o.durum === 'bozgun') return hata('Bozguna uğrayan ordu eve dönüyor.'); if (!o.br) { if (tip === 'don') { this.don(o); return true; } return hata('İzciye bu emir verilemez.'); } let k;
@@ -113,7 +113,7 @@ export const Dunya = {
   ev(o) { return o.sahip === 'ben' ? this.S.sehir : o.ev || this.h.yer[o.sahip.slice(1)]; },
   kapas(o) { let n = 0; for (const b of o.br) if (!b.d) n += b.n * YUK[b.t]; return Math.round(n * (1 + (o.bonus.yuk || 0) / 100)); },
   yukN(o) { let n = 0; for (const k in o.yuk) n += o.yuk[k] * (k === 'e' ? 40 : 1); return n; },
-  toplaHiz(o, y) { const b = o.bonus; return (y.kay === 'e' ? .035 : 9) * (1 + .4 * (y.sv - 1)) * (y.kay === 'a' ? .5 : y.kay === 't' ? .75 : 1) * (1 + ((b.topla || 0) + (b['topla.' + y.kay] || 0)) / 100) * (this.S.olayCarp?.topla || 1); },
+  toplaHiz(o, y) { const b = o.bonus; return (y.kay === 'e' ? .035 : 9) * (1 + .4 * (y.sv - 1)) * (y.kay === 'a' ? .5 : y.kay === 't' ? .75 : 1) * (1 + ((b.topla || 0) + (b['topla.' + y.kay] || 0)) / 100) * (this.S.olayCarp?.topla || 1) * (o.sahip === 'ben' && this.hv('hizli') ? 20 : 1); },
 
   // ---------- izciler
   izciler() { return this.S.ordu.filter(o => o.sahip === 'ben' && !o.br); },
@@ -138,8 +138,8 @@ export const Dunya = {
   // ---------- toplu sefer
   seferBasla({ h, kum, br }) {
     const S = this.S; kum = kum.filter(Boolean); if (S.sefer) return hata('Zaten bir toplu sefer hazırlanıyor.'); let k = this.hedefUygun(h, true); if (k !== true) return k; if ((k = this.orduKontrol(kum, br)) !== true) return k; const y = this.yerBul(h); if (y.t === 'kale_b') { if (S.ap < AP_KALE) return hata(`${AP_KALE} hareket puanı gerekiyor.`); S.ap -= AP_KALE; }
-    const L = this.brYaz(br); for (const b of L) { S.br[b.t + b.k] -= b.n; if (S.br[b.t + b.k] < 1) delete S.br[b.t + b.k]; } const kap = Math.max(0, V.seferKap(S.b.kale || S.b.ittifak || 1) * 3 - say(L)); let top = 0; const kat = []; for (const b of this.ittUye(0).sort(() => R() - .5)) { const n = Math.round(Math.min(kap - top, V.yuruyusKap(b.sv) * (.42 + R() * .2))); if (n < 50) continue; top += n; kat.push({ id: b.id, n, k: kademe(b.sv), t: S.t + 4 + R() * 30, tk: b.tk }); }
-    S.sefer = { h, kum, br: L, kat, t0: S.t, bit: S.t + 42 }; this.sayac('sefer'); this.ol('sefer', S.sefer); return true;
+    const L = this.brYaz(br); for (const b of L) { S.br[b.t + b.k] -= b.n; if (S.br[b.t + b.k] < 1) delete S.br[b.t + b.k]; } const kap = Math.max(0, V.seferKap(S.b.kale || S.b.ittifak || 1) * 3 - say(L)); let top = 0; const kat = []; for (const b of this.ittUye(0).sort(() => R() - .5)) { const n = Math.round(Math.min(kap - top, V.yuruyusKap(b.sv) * (.42 + R() * .2))); if (n < 50) continue; top += n; kat.push({ id: b.id, n, k: kademe(b.sv), t: S.t + (this.hv('anlik') ? 1 : 4 + R() * 30), tk: b.tk }); }
+    S.sefer = { h, kum, br: L, kat, t0: S.t, bit: S.t + (this.hv('anlik') ? 3 : 42) }; this.sayac('sefer'); this.ol('sefer', S.sefer); return true;
   },
   seferIptal() { const S = this.S; if (!S.sefer) return; for (const b of S.sefer.br) S.br[b.t + b.k] = (S.br[b.t + b.k] || 0) + b.n; S.sefer = null; this.ol('sefer', null); return true; },
   seferCik() {
@@ -191,7 +191,7 @@ export const Dunya = {
     }
     for (const [t, q] of sal) { t.son = S.t; if (L.includes(t)) continue; if (t.id && t.durum === 'yuru' && t.gorev.tip !== 'saldir' && t.gorev.tip !== 'topla') { t.hedefT = null; continue; } if (t.id && t.gorev.tip === 'saldir') continue; if (!t.hedefT || !q.includes(t.hedefT)) t.hedefT = q[0]; if (t.id) t.a = Math.atan2(t.hedefT.x - t.x, t.hedefT.z - t.z); L.push(t); }
     if (!L.length) { this.tarafTemizle(); return; }
-    const hep = [...new Set([...L, ...sal.keys()])]; tur(L, (r, s) => this.oran(r, s), (s, r) => [...S.ordu.filter(o => o.br && o.durum !== 'bozgun' && o !== r && this.dusman(s, o) && uz(o, r) < 7), ...hep.filter(q => !q.id && q !== r && this.dusman(s, q) && uz(q, r) < 7)], (ad, ...v) => this._kapali || this.ol('s:' + ad, ...v));
+    const hep = [...new Set([...L, ...sal.keys()])]; this.hileSavas(hep); tur(L, (r, s) => this.oran(r, s), (s, r) => [...S.ordu.filter(o => o.br && o.durum !== 'bozgun' && o !== r && this.dusman(s, o) && uz(o, r) < 7), ...hep.filter(q => !q.id && q !== r && this.dusman(s, q) && uz(q, r) < 7)], (ad, ...v) => this._kapali || this.ol('s:' + ad, ...v));
     const seh = this.T.get(this.benH); if (seh && sal.has(seh)) { const k = S.b.gozcu || 0; if (k) { const o = seh.hedefT; if (o) { let q = k * 1.6; for (const b of o.br) { const d = Math.min(b.n, q); b.n -= d; q -= d; if (q <= 0) break; } } } this.sehirEsle(seh); }
     for (const o of S.ordu) if (o.br) { let y = 0; for (const e of o.etki) { if (e.tip === 'yavas') y += e.k; if (e.tip === 'guclen' && e.ne === 'hiz') y -= e.k; } o.yv = 1 - y / 100; if (!L.includes(o) && o.etki.length) o.etki = o.etki.filter(e => --e.s > 0); }
     for (const t of hep) if (say(t.br) < 1) this.dustu(t, (sal.get(t) || []).filter(o => say(o.br) >= 1)); this.tarafTemizle();
@@ -228,7 +228,7 @@ export const Dunya = {
     this.postaKoy({ tur: 'savas', zafer, savunma: 1, baslik: zafer ? 'Şehir savunuldu' : 'Şehrin yağmalandı', saldiran: s.ad, n0: Math.round(t.n0), kalan: Math.round(say(t.br.filter(b => !b.d))), hafif: Math.round(f[0]), agir: Math.round(f[1]), olu: Math.round(f[2]), kes: Math.round(t.verilen || 0), kum: t.kum.map(k => ({ id: k.id, sv: k.sv })), dbr: s.br, dn: s.n, dk: s.kum, od, kay: t.kay, x: t.x, z: t.z }); this.ol('sehirBitti', zafer, od, t.kay); this.kir = true;
   },
   sehirDustu(t, K) { const S = this.S, p = V.korunan(S.b.depo || 0), kap = K.reduce((a, o) => a + this.kapas(o), 0), kay = {}; let top = 0; for (const k of KAY) { kay[k] = Math.max(0, S.r[k] - p * (k === 'a' ? .4 : 1)) * .12; top += kay[k]; } const f = top ? Math.min(1, kap / top) : 0; for (const k of KAY) { kay[k] = Math.round(kay[k] * f); S.r[k] -= kay[k]; } t.kay = kay; S.yan = S.t + 180; S.kalkan = Math.max(S.kalkan, S.t + 1800); this.sehirBitti(t, false); for (const o of K) this.hedefBitti(o); this.ol('kalkan'); },
-  onizle(h, kum, br, sefer) { const S = this.S, t = this.taraf(h); if (!t) return null; kum = kum.filter(Boolean); const L = this.brYaz(br); if (!L.length || !kum.length) return { p: 0, ad: '—', biz: 0, on: say(t.br) }; if (sefer) for (const b of this.ittUye(0)) L.push(...this.aiBr(b.tk, V.yuruyusKap(b.sv) * .5, kademe(b.sv))); const a = { br: L, kum: this.kumYaz(kum), bonus: this.orduBonus(kum), etki: [] }; const p = tahmin(a, t); if (!this.S.ordu.some(o => o.gorev.h === h && o.durum === 'savas')) this.T.delete(h); return { p, ad: p > .8 ? 'Çok kolay' : p > .62 ? 'Kolay' : p > .5 ? 'Dengeli' : p > .36 ? 'Zor' : 'Çok zor', biz: brGuc(L), on: Math.round(brGuc(t.br)), n: Math.round(say(t.br)) }; },
+  onizle(h, kum, br, sefer) { const S = this.S, t = this.taraf(h); if (!t) return null; kum = kum.filter(Boolean); const L = this.brYaz(br); if (!L.length || !kum.length) return { p: 0, ad: '—', biz: 0, on: say(t.br) }; if (sefer) for (const b of this.ittUye(0)) L.push(...this.aiBr(b.tk, V.yuruyusKap(b.sv) * .5, kademe(b.sv))); const a = { br: L, kum: this.kumYaz(kum), bonus: this.orduBonus(kum), etki: [] }; const p = this.hileSans(tahmin(a, t)); if (!this.S.ordu.some(o => o.gorev.h === h && o.durum === 'savas')) this.T.delete(h); return { p, ad: p > .8 ? 'Çok kolay' : p > .62 ? 'Kolay' : p > .5 ? 'Dengeli' : p > .36 ? 'Zor' : 'Çok zor', biz: brGuc(L), on: Math.round(brGuc(t.br)), n: Math.round(say(t.br)) }; },
 
   // ---------- her saniye
   dunyaSaniye() {

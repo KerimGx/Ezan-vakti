@@ -3,7 +3,7 @@ import IK from './ikon.json'; import { bicimSure } from '../cekirdek/oyun.js'; i
 export const $ = (s, k = document) => k.querySelector(s), $$ = (s, k = document) => [...k.querySelectorAll(s)];
 export const A = { g: null, o: null, ses: null, E: {}, P: {}, yigin: [] }; // ortak bağlam: görünüm, oyun, ses, eylemler, paneller
 export const ik = (ad, sinif = '') => { const i = IK.a.indexOf(ad); return `<i class="ik ${sinif}" style="background-position:${(i % IK.w) * 100 / (IK.w - 1)}% ${(i / IK.w | 0) * 100 / (IK.h - 1)}%"></i>`; };
-export const sayi = n => { n = Math.round(n); const a = Math.abs(n); return a < 10000 ? n.toLocaleString('tr') : a < 1e6 ? (n / 1e3).toLocaleString('tr', { maximumFractionDigits: a < 1e5 ? 1 : 0 }) + ' B' : (n / 1e6).toLocaleString('tr', { maximumFractionDigits: a < 1e7 ? 2 : 1 }) + ' M'; };
+export const sayi = n => { n = Math.round(n); if (n >= 9e8) return '∞'; const a = Math.abs(n); return a < 10000 ? n.toLocaleString('tr') : a < 1e6 ? (n / 1e3).toLocaleString('tr', { maximumFractionDigits: a < 1e5 ? 1 : 0 }) + ' B' : (n / 1e6).toLocaleString('tr', { maximumFractionDigits: a < 1e7 ? 2 : 1 }) + ' M'; };
 export const tam = n => Math.round(n).toLocaleString('tr'); export const sure = bicimSure; export const kac = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const portre = (id, s = '') => `<img class="portre ${s}" src="varlik/portre/${id}.webp" alt="" draggable="false">`;
 export const yuz = (id, sv, s = '') => { const n = KUM[id] ? KUM[id].n + 1 : 0; return `<div class="yuz n${n} ${s}"><div class="yi">${portre(id)}</div>${sv ? `<b>${sv}</b>` : ''}</div>`; };

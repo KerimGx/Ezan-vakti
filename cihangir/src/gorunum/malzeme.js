@@ -1,9 +1,5 @@
 // Tüm modellerin ortak malzemesi: köşe rengi × gri detay dokusu dizisi × AO, gece penceresi, rüzgâr, parça animasyonu
-import * as T from 'three';
-
-export const ortak = {
-  uDoku: { value: null }, uZaman: { value: 0 }, uGece: { value: 0 }, uRuzgar: { value: 1 },
-};
+import * as T from 'three'; import { ortak, isikla } from './isik.js'; export { ortak };
 
 export async function dokuYukle(url) {
   const r = await fetch(url), bm = await createImageBitmap(await r.blob());
@@ -27,7 +23,9 @@ attribute vec3 iTakim;
 attribute vec4 iAnim; uniform vec3 uPivot[10];
 #endif
 uniform vec3 uTakim; uniform float uZaman, uRuzgar;
-varying vec3 vRenk; varying float vAo; varying vec2 vDUv; varying float vKat; varying float vIsi;
+varying vec3 vRenk; varying float vAo; varying vec2 vDUv; varying float vKat; varying float vIsi; varying vec3 vMal;
+// doku katmanına göre [kabartma, parlama, parlama keskinliği]
+const vec3 MAL[16]=vec3[16](vec3(0.,.05,20.),vec3(.05,.07,30.),vec3(.085,.03,12.),vec3(.10,.11,24.),vec3(.05,.04,16.),vec3(.07,.02,10.),vec3(.022,.02,10.),vec3(.06,.08,24.),vec3(.04,.50,34.),vec3(.08,.05,14.),vec3(.02,.03,8.),vec3(.06,.03,14.),vec3(.07,0.,10.),vec3(.02,.55,60.),vec3(.09,.03,10.),vec3(.02,.6,70.));
 `;
 const V_NORMAL = `
 #ifdef CANLI
@@ -58,13 +56,19 @@ mat3 parcaDon(int p, vec4 a){
 #endif
 `;
 const V_POS = `
-vRenk = aRenk.rgb; vAo = aRenk.a; vDUv = aUv; vKat = aMeta.x; vIsi = 0.;
+vRenk = aRenk.rgb; vAo = aRenk.a; vDUv = aUv; vKat = aMeta.x; vIsi = 0.; vMal = MAL[int(aMeta.x+.5)];
+if(aMeta.x<.5 && aRenk.r>.72 && aRenk.g>.50 && aRenk.b<.40 && aRenk.r-aRenk.b>.42) vMal=vec3(0.,.95,30.);
+#ifdef USE_INSTANCING
+#ifndef TAKIMLI
+if(aMeta.x>13.5 && aMeta.x<14.5){ float hs=fract(sin(dot(instanceMatrix[3].xz,vec2(12.9898,78.233)))*43758.5453); vRenk*=mix(vec3(.84,.90,.86),vec3(1.16,1.07,.96),hs); }
+#endif
+#endif
 { vec3 tk = uTakim;
 #ifdef TAKIMLI
  tk = iTakim;
 #endif
  if(aMeta.z>.5 && aMeta.z<1.5) { float lum=dot(vRenk,vec3(.3,.55,.15)); vRenk = tk.x<0. ? vRenk : tk*(.62+lum*.75); }
- if(aMeta.z>1.5) vIsi = 1.; }
+ if(aMeta.z>1.5) vIsi = aMeta.z>2.5 ? 2. : 1.; }
 #ifdef CANLI
 { int prc = int(aMeta.y+.5); vec4 an = iAnim; mat3 R = parcaDon(prc, an); vec3 pv = uPivot[prc]; transformed = R*(transformed-pv)+pv;
   #ifdef ATLI
@@ -87,20 +91,21 @@ if(aSalla>0.){ vec4 wp = vec4(transformed,1.);
 `;
 const F_ON = `
 precision highp sampler2DArray;
-uniform sampler2DArray uDoku; uniform float uGece, uZaman; uniform vec3 uTon; uniform float uSolma;
-varying vec3 vRenk; varying float vAo; varying vec2 vDUv; varying float vKat; varying float vIsi;
+uniform sampler2DArray uDoku; uniform float uGece; uniform vec3 uTon; uniform float uSolma;
+varying vec3 vRenk; varying float vAo; varying vec2 vDUv; varying float vKat; varying float vIsi; varying vec3 vMal;
 `;
 const F_RENK = `
 { float k = floor(vKat+.5); float d = texture(uDoku, vec3(vDUv, k)).r*1.35;
   vec3 c = vRenk*vRenk*(vRenk*.35+.65);
   diffuseColor.rgb = c*d*uTon;
-  float ao = vAo; diffuseColor.rgb *= mix(vec3(.34,.36,.47), vec3(1.), smoothstep(0.,1.,ao*1.06));
+  iAo = smoothstep(0.,1.,vAo*1.06); diffuseColor.rgb *= mix(vec3(.50,.50,.60), vec3(1.), iAo);
+  iH = d*vMal.x; iPar = vMal.y*(.55+d*.45); iUs = vMal.z; iYap = k==14.?1.:0.;
 }
 `;
 const F_ISI = `
 { float k = floor(vKat+.5); vec3 pr = vec3(0.);
-  if(k==13.){ float d = texture(uDoku, vec3(vDUv, k)).r*1.35; pr = vec3(1.,.62,.22)*smoothstep(.7,1.,d)*uGece*1.5; }
-  if(vIsi>.5) pr = vRenk*vRenk*(1.25+.25*sin(uZaman*9.+vDUv.x*7.));
+  if(k==13.){ float d = texture(uDoku, vec3(vDUv, k)).r*1.35; pr = vec3(1.,.62,.22)*smoothstep(.7,1.,d)*uGece*4.2; }
+  if(vIsi>.5) pr = vRenk*vRenk*(vIsi>1.5 ? .25+uGece*7. : 2.4+.5*sin(uZaman*9.+vDUv.x*7.));
   totalEmissiveRadiance += pr; }
 `;
 
@@ -114,7 +119,7 @@ export function malzeme(sec = {}) {
   m.userData.u = u; m.defines = {};
   if (sec.takimli) m.defines.TAKIMLI = ''; if (sec.canli) { m.defines.CANLI = ''; m.defines.ATIS = (sec.atis ? 1 : 0).toFixed(1); } if (sec.atli) m.defines.ATLI = ''; if (sec.degirmen) m.defines.DEGIRMEN = '';
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, ortak, u);
+    isikla(s); Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + V_ON + (sec.degirmen ? 'uniform vec3 uMil;' : '') + V_FN)
       .replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n' + V_NORMAL)
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + V_POS);

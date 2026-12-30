@@ -1,5 +1,5 @@
 // Oyun durumu ve ekonomi komutları. Komutlar true ya da {hata:'...'} döndürür.
-import * as V from './veri.js'; import { Harita, rasgele } from './harita.js'; import { brGuc, bonusEkle, kumBonus } from './savas.js'; import { Dunya } from './dunya.js'; import { Gorev } from './gorev.js';
+import * as V from './veri.js'; import { Harita, rasgele } from './harita.js'; import { brGuc, bonusEkle, kumBonus } from './savas.js'; import { Dunya } from './dunya.js'; import { Gorev } from './gorev.js'; import { Hile } from './hile.js';
 const { BINA, BILIM, KUM, ESYA, KAY, TUR } = V; const hata = h => ({ hata: h });
 export const SURUM = 1;
 export const elmasBedel = sn => sn <= 0 ? 0 : Math.max(1, Math.ceil(Math.pow(sn / 60, .8) * 1.4));
@@ -30,7 +30,7 @@ export class Oyun {
   orduBonus(kum) {
     const h = { ...this.bonus() }, S = this.S; for (const [i, id] of kum.entries()) { const k = S.kum[id]; if (!k) continue; kumBonus(id, k.yt, h, this.uzman(id)); if (i) continue; for (const a in k.ag) k.ag[a].forEach((n, j) => n && bonusEkle(h, V.AGAC[a].d[j].b, n)); for (const y in k.ek) { const e = S.ek.find(q => q.id === k.ek[y]); if (e) bonusEkle(h, V.ekBonus(e.y, e.t, e.n)); } } return h;
   }
-  kapasite(kum) { const S = this.S, b = this.orduBonus(kum || []); let n = V.yuruyusKap(S.b.merkez); if (kum?.[0]) n += S.kum[kum[0]].sv * 40 + S.kum[kum[0]].y * 60; return Math.round(n * (1 + (b.yuruyus || 0) / 100)); }
+  kapasite(kum) { const S = this.S, b = this.orduBonus(kum || []); let n = V.yuruyusKap(S.b.merkez); if (kum?.[0]) n += S.kum[kum[0]].sv * 40 + S.kum[kum[0]].y * 60; return Math.round(n * (1 + (b.yuruyus || 0) / 100) * (this.hv('dev') ? 10 : 1)); }
   orduMaks() { return V.orduSayisi(this.S.b.merkez); }
   izciMaks() { const s = this.S.b.izci || 0; return !s ? 0 : s >= 15 ? 3 : s >= 7 ? 2 : 1; }
   guc() { const S = this.S; let n = 0; for (const k in S.b) n += V.binaGuc(k, S.b[k]); for (const k in S.bl) for (let i = 1; i <= S.bl[k]; i++) n += V.bilimGuc(k, i); for (const k in S.br) n += S.br[k] * V.GUC[+k.slice(-1) - 1]; for (const o of S.ordu) if (o.sahip === 'ben' && o.br) n += brGuc(o.br.filter(b => !b.d)); for (const id in S.kum) n += V.kumGuc(KUM[id].n, S.kum[id].sv, S.kum[id].yt.reduce((a, b) => a + b, 0)); return Math.round(n); }
@@ -48,23 +48,24 @@ export class Oyun {
     else return hata('Bu eşya buradan kullanılmaz.'); this.ol('esya', id, n); return true;
   }
   // ------- kuyruklar
+  sureH(sn) { return this.hv('anlik') ? 1 : Math.max(1, Math.round(sn)); }
   insaKuyruk() { return (this.S.b.insaat || 0) >= 1 ? 2 : 1; }
-  insaDurum(id) { const S = this.S, sv = (S.b[id] || 0) + 1, q = S.k.insa.find(x => x.id === id); return { id, sv: S.b[id] || 0, yeni: sv, maks: sv > V.MAKS_SV, bedel: V.insaBedel(id, sv), sure: Math.max(1, Math.round(V.insaSure(id, Math.min(25, sv)) / (1 + (this.bonus().insaHiz || 0) / 100))), kosul: sv > V.MAKS_SV ? [] : V.insaKosul(id, sv).map(([k, s]) => ({ id: k, sv: s, tamam: (S.b[k] || 0) >= s })), kuyruk: q }; }
+  insaDurum(id) { const S = this.S, sv = (S.b[id] || 0) + 1, q = S.k.insa.find(x => x.id === id); return { id, sv: S.b[id] || 0, yeni: sv, maks: sv > V.MAKS_SV, bedel: V.insaBedel(id, sv), sure: this.sureH(V.insaSure(id, Math.min(25, sv)) / (1 + (this.bonus().insaHiz || 0) / 100)), kosul: sv > V.MAKS_SV ? [] : V.insaKosul(id, sv).map(([k, s]) => ({ id: k, sv: s, tamam: (S.b[k] || 0) >= s || !!this.hv('kilit') })), kuyruk: q }; }
   insaEt(id) {
     const S = this.S, d = this.insaDurum(id); if (d.kuyruk) return hata('Zaten yükseltiliyor.'); if (d.maks) return hata('En yüksek seviyede.'); const k = d.kosul.find(x => !x.tamam); if (k) return hata(`${BINA[k.id].ad} ${k.sv}. seviye olmalı.`); if (S.k.insa.length >= this.insaKuyruk()) return hata('Tüm ustalar meşgul.'); if (!this.yeter(d.bedel)) return hata('Kaynak yetersiz.');
     this.ode(d.bedel); S.k.insa.push({ id, sv: d.yeni, b: S.t + d.sure, s: d.sure }); this.ol('insaBasla', id); return true;
   }
-  bilimDurum(id) { const S = this.S, sv = (S.bl[id] || 0) + 1, B = BILIM[id]; return { id, sv: S.bl[id] || 0, yeni: sv, maks: sv > B.m, bedel: V.bilimBedel(id, Math.min(sv, B.m)), sure: Math.max(1, Math.round(V.bilimSure(id, Math.min(sv, B.m)) / (1 + (this.bonus().bilimHiz || 0) / 100))), kosul: [{ id: 'akademi', bina: 1, sv: B.ak, tamam: (S.b.akademi || 0) >= B.ak }, ...B.on.map(([k, s]) => ({ id: k, sv: s, tamam: (S.bl[k] || 0) >= s }))], kuyruk: S.k.bilim?.id === id ? S.k.bilim : null }; }
+  bilimDurum(id) { const S = this.S, sv = (S.bl[id] || 0) + 1, B = BILIM[id]; return { id, sv: S.bl[id] || 0, yeni: sv, maks: sv > B.m, bedel: V.bilimBedel(id, Math.min(sv, B.m)), sure: this.sureH(V.bilimSure(id, Math.min(sv, B.m)) / (1 + (this.bonus().bilimHiz || 0) / 100)), kosul: [{ id: 'akademi', bina: 1, sv: B.ak, tamam: (S.b.akademi || 0) >= (this.hv('kilit') ? 1 : B.ak) }, ...B.on.map(([k, s]) => ({ id: k, sv: s, tamam: (S.bl[k] || 0) >= s || !!this.hv('kilit') }))], kuyruk: S.k.bilim?.id === id ? S.k.bilim : null }; }
   bilimYap(id) { const S = this.S, d = this.bilimDurum(id); if (S.k.bilim) return hata('Akademi meşgul.'); if (d.maks) return hata('Tamamlandı.'); const k = d.kosul.find(x => !x.tamam); if (k) return hata(`${k.bina ? 'Akademi' : BILIM[k.id].ad} ${k.sv}. seviye olmalı.`); if (!this.yeter(d.bedel)) return hata('Kaynak yetersiz.'); this.ode(d.bedel); S.k.bilim = { id, sv: d.yeni, b: S.t + d.sure, s: d.sure }; this.ol('bilimBasla', id); return true; }
-  kademeAcik(tur, k) { const S = this.S; if ((S.b[tur === 'piyade' ? 'kisla' : tur === 'suvari' ? 'ahir' : tur] || 0) < V.KADEME_SV[k - 1]) return false; return k < 4 || !!S.bl['kademe' + k]; }
+  kademeAcik(tur, k) { const S = this.S; if (this.hv('kilit') && S.b[Oyun.kislaOf(tur)]) return true; if ((S.b[tur === 'piyade' ? 'kisla' : tur === 'suvari' ? 'ahir' : tur] || 0) < V.KADEME_SV[k - 1]) return false; return k < 4 || !!S.bl['kademe' + k]; }
   static kislaOf(tur) { return tur === 'piyade' ? 'kisla' : tur === 'suvari' ? 'ahir' : tur; }
-  egitDurum(tur, k, n) { const b = V.EGIT_BED[tur][k - 1]; return { bedel: b.map(x => x * n), sure: Math.max(1, Math.round(V.EGIT_SN[k - 1] * n / (1 + (this.bonus().egitimHiz || 0) / 100))), maks: V.egitimKap(this.S.b[Oyun.kislaOf(tur)] || 0) }; }
+  egitDurum(tur, k, n) { const b = V.EGIT_BED[tur][k - 1]; return { bedel: b.map(x => x * n), sure: this.sureH(V.EGIT_SN[k - 1] * n / (1 + (this.bonus().egitimHiz || 0) / 100)), maks: V.egitimKap(this.S.b[Oyun.kislaOf(tur)] || 0) }; }
   egit(tur, k, n) { const S = this.S; n = Math.floor(n); if (!S.b[Oyun.kislaOf(tur)]) return hata('Bina yok.'); if (S.k.egit[tur]) return hata('Eğitim sürüyor.'); if (!this.kademeAcik(tur, k)) return hata('Bu kademe kilitli.'); const d = this.egitDurum(tur, k, n); if (n < 1 || n > d.maks) return hata('Geçersiz sayı.'); if (!this.yeter(d.bedel)) return hata('Kaynak yetersiz.'); this.ode(d.bedel); S.k.egit[tur] = { k, n, b: S.t + d.sure, s: d.sure }; this.ol('egitBasla', tur); return true; }
-  terfiDurum(tur, k, n) { const a = V.EGIT_BED[tur][k - 1], b = V.EGIT_BED[tur][k]; return { bedel: a.map((x, i) => Math.round((b[i] - x) * n)), sure: Math.max(1, Math.round((V.EGIT_SN[k] - V.EGIT_SN[k - 1]) * 1.1 * n / (1 + (this.bonus().egitimHiz || 0) / 100))) }; }
+  terfiDurum(tur, k, n) { const a = V.EGIT_BED[tur][k - 1], b = V.EGIT_BED[tur][k]; return { bedel: a.map((x, i) => Math.round((b[i] - x) * n)), sure: this.sureH((V.EGIT_SN[k] - V.EGIT_SN[k - 1]) * 1.1 * n / (1 + (this.bonus().egitimHiz || 0) / 100)) }; }
   terfi(tur, k, n) { const S = this.S, a = tur + k; n = Math.floor(n); if (S.k.egit[tur]) return hata('Eğitim sürüyor.'); if (!this.kademeAcik(tur, k + 1)) return hata('Üst kademe kilitli.'); if ((S.br[a] || 0) < n || n < 1) return hata('Yeterli birlik yok.'); const d = this.terfiDurum(tur, k, n); if (!this.yeter(d.bedel)) return hata('Kaynak yetersiz.'); this.ode(d.bedel); S.br[a] -= n; if (!S.br[a]) delete S.br[a]; S.k.egit[tur] = { k: k + 1, n, b: S.t + d.sure, s: d.sure, terfi: 1 }; this.ol('egitBasla', tur); return true; }
   hastaneKap() { const S = this.S; return V.hastaneKap(S.b.hastane1 || 0) + V.hastaneKap(S.b.hastane2 || 0) + 60; }
   yaraliSay() { let n = 0; for (const k in this.S.yr) n += this.S.yr[k]; return n; }
-  sifaDurum() { const S = this.S; let sn = 0; const b = [0, 0, 0, 0]; for (const a in S.yr) { const k = +a.slice(-1), t = a.slice(0, -1); sn += S.yr[a] * V.EGIT_SN[k - 1] * .32; V.EGIT_BED[t][k - 1].forEach((x, i) => b[i] += x * S.yr[a] * .3); } return { n: this.yaraliSay(), bedel: b.map(Math.round), sure: Math.max(1, Math.round(sn / (1 + (this.bonus().sifaHiz || 0) / 100))) }; }
+  sifaDurum() { const S = this.S; let sn = 0; const b = [0, 0, 0, 0]; for (const a in S.yr) { const k = +a.slice(-1), t = a.slice(0, -1); sn += S.yr[a] * V.EGIT_SN[k - 1] * .32; V.EGIT_BED[t][k - 1].forEach((x, i) => b[i] += x * S.yr[a] * .3); } return { n: this.yaraliSay(), bedel: b.map(Math.round), sure: this.sureH(sn / (1 + (this.bonus().sifaHiz || 0) / 100)) }; }
   sifaVer() { const S = this.S; if (S.k.sifa) return hata('Şifahane meşgul.'); const d = this.sifaDurum(); if (!d.n) return hata('Yaralı yok.'); if (!this.yeter(d.bedel)) return hata('Kaynak yetersiz.'); this.ode(d.bedel); S.k.sifa = { l: S.yr, n: d.n, b: S.t + d.sure, s: d.sure }; S.yr = {}; this.ol('sifaBasla'); return true; }
   kuyrukBul(tip, id) { const k = this.S.k; return tip === 'insa' ? k.insa.find(x => x.id === id) : tip === 'bilim' ? k.bilim : tip === 'sifa' ? k.sifa : k.egit[id]; }
   hizlandir(tip, id, esya, n = 1) { const q = this.kuyrukBul(tip, id), e = ESYA[esya]; if (!q) return hata('İş bitti.'); if (e?.tur !== 'hiz' || e.is !== 'hepsi' && e.is !== (tip === 'egit' ? 'egitim' : tip)) return hata('Uygun değil.'); n = Math.min(n, this.S.es[esya] || 0, Math.ceil((q.b - this.S.t) / (e.dk * 60))); if (n < 1 || !this.esyaDus(esya, n)) return hata('Eşya yok.'); q.b -= e.dk * 60 * n; this.sayac('hizlandir', n); this.ol('hizlandir', tip, id); this.kuyrukIsle(); return true; }
@@ -100,7 +101,7 @@ export class Oyun {
     this.sayac('sandik', n); this.ol('sandik', t, L); return { odul: L };
   }
   // ------- demirci
-  ekUret(y, t, n) { const S = this.S, d = V.ekBedel(y, n); if ((S.b.demirci || 0) < [1, 5, 10, 15, 20][n]) return hata(`Demirci ${[1, 5, 10, 15, 20][n]}. seviye olmalı.`); let al; if (n) { al = S.ek.find(e => e.y === y && e.t === t && e.n === n - 1 && !this.ekTakan(e.id)); if (!al) return hata(`Önce boşta bir "${V.ekAd(y, t, n - 1)}" gerekiyor.`); } for (const m in d.mal) if ((S.es[m] || 0) < d.mal[m]) return hata('Malzeme yetersiz.'); if (S.r.a < d.a) return hata('Altın yetersiz.'); for (const m in d.mal) this.esyaDus(m, d.mal[m]); S.r.a -= d.a; if (al) S.ek.splice(S.ek.indexOf(al), 1); const e = { id: S.ekId++, y, t, n }; S.ek.push(e); this.sayac('ekipman'); this.ol('ekipman', e); return true; }
+  ekUret(y, t, n) { const S = this.S, d = V.ekBedel(y, n); if ((S.b.demirci || 0) < (this.hv('kilit') ? 1 : [1, 5, 10, 15, 20][n])) return hata(`Demirci ${[1, 5, 10, 15, 20][n]}. seviye olmalı.`); let al; if (n) { al = S.ek.find(e => e.y === y && e.t === t && e.n === n - 1 && !this.ekTakan(e.id)); if (!al) return hata(`Önce boşta bir "${V.ekAd(y, t, n - 1)}" gerekiyor.`); } for (const m in d.mal) if ((S.es[m] || 0) < d.mal[m]) return hata('Malzeme yetersiz.'); if (S.r.a < d.a) return hata('Altın yetersiz.'); for (const m in d.mal) this.esyaDus(m, d.mal[m]); S.r.a -= d.a; if (al) S.ek.splice(S.ek.indexOf(al), 1); const e = { id: S.ekId++, y, t, n }; S.ek.push(e); this.sayac('ekipman'); this.ol('ekipman', e); return true; }
   ekTakan(eid) { for (const id in this.S.kum) for (const y in this.S.kum[id].ek) if (this.S.kum[id].ek[y] === eid) return id; return null; }
   ekTak(kid, eid) { const e = this.S.ek.find(q => q.id === eid); if (!e) return hata('Yok.'); const k = this.ekTakan(eid); if (k) delete this.S.kum[k].ek[e.y]; this.S.kum[kid].ek[e.y] = eid; this.kir = true; this.ol('ekTak', kid); return true; }
   ekCikar(kid, y) { delete this.S.kum[kid].ek[y]; this.kir = true; this.ol('ekTak', kid); return true; }
@@ -126,9 +127,10 @@ export class Oyun {
   postaKoy(p) { const S = this.S; p.id = S.postaId++; p.t = S.t; p.zaman = this.simdi(); S.posta.unshift(p); if (S.posta.length > 50) S.posta.length = 50; this.ol('posta', p); return p; }
 
   // ------- zaman
-  adim(dt) { this.S.t += dt; this.dunyaAdim(dt); this.sn += dt; while (this.sn >= 1) { this.sn -= 1; this.saniye(); } }
+  /** oyun hızı hilesinde süre küçük adımlara bölünür; savaş ve yürüyüş aynı incelikte işler */
+  adim(dt) { dt *= this.hv('hiz') || 1; for (let n = Math.ceil(dt / .25 - 1e-6), q = dt / n; n > 0; n--) { this.S.t += q; this.dunyaAdim(q); this.sn += q; while (this.sn >= 1) { this.sn -= 1; this.saniye(); } } }
   saniye() {
-    const S = this.S; S.ap = S.ap >= 1000 ? S.ap : Math.min(1000, S.ap + (1 + (this.bonus().ap || 0) / 100) / 6); this.uret(1); this.kuyrukIsle(); const n = S.guclen.length; S.guclen = S.guclen.filter(g => g.b > S.t); if (S.guclen.length !== n) this.kir = true;
+    const S = this.S; this.hileSaniye(); S.ap = S.ap >= 1000 ? S.ap : Math.min(1000, S.ap + (1 + (this.bonus().ap || 0) / 100) / 6); this.uret(1); this.kuyrukIsle(); const n = S.guclen.length; S.guclen = S.guclen.filter(g => g.b > S.t); if (S.guclen.length !== n) this.kir = true;
     if (S.itt) this.ittifakSaniye(); this.dunyaSaniye(); this.gorevSaniye();
   }
   uret(sn) { const S = this.S; for (const id in S.bir) { const { h } = this.uretimHiz(id); S.bir[id] = Math.min(h * 8, S.bir[id] + h / 3600 * sn); } }
@@ -144,4 +146,4 @@ export class Oyun {
   }
   kaydet() { this.S.son = this.simdi(); return JSON.stringify(this.S, (k, v) => k === 'hedefT' || k === 'bekT' || k[0] === '_' ? undefined : typeof v === 'number' && !Number.isInteger(v) ? Math.round(v * 1000) / 1000 : v); }
 }
-Object.assign(Oyun.prototype, Dunya, Gorev);
+Object.assign(Oyun.prototype, Dunya, Gorev, Hile);
