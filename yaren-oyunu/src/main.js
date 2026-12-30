@@ -57,6 +57,7 @@ import { namazgahlar } from './game/camihayat.js';
 import { glowSprite } from './gfx/fx.js';
 import { IN } from './ui/hud.js';
 import { stats } from './game/rules.js';
+import { BINEK } from './data/binek.js';
 import { MOVES } from './data/moves.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 window.STEP = step;
@@ -85,6 +86,7 @@ window.__dev = {
   U,
   havaNe,
   World,
+  BINEK,
 };
 window.HAVA = HAVA;
 window.G = G;

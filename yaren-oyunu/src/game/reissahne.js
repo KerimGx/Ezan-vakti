@@ -10,6 +10,7 @@ import { SPECIES } from '../data/species.js';
 import { ELEM } from '../data/elements.js';
 import { h, icon, itIcon, show, tap } from '../ui/dom.js';
 import { LOOK, aura, burst, charge } from './moveanim.js';
+import { halka, hortum, isikVer, isin, los, muhur } from '../gfx/efekt.js';
 import { cry, sfx } from '../audio.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /** unutulan şeyin adı */
@@ -137,6 +138,15 @@ const Ek = {
     this.A[s].anim.play('guc');
     sfx('dol');
     charge(this.F, this.mid(s), R.buyuk.el, 1, 2);
+    {
+      const a = this.A[s],
+        L = LOOK[R.buyuk.el],
+        y = V(a.position.x, a.position.y + 0.04, a.position.z);
+      los(0.45, 0.4);
+      muhur(this.F, y, L.m, { c: L.col, ck: '#ffffff', R: Math.max(1.5, a.radius * a.scale.x * 2.1), d: 1.9, ac: 0.6, don: 1.4, kap: 0.45, a: 0.85 });
+      hortum(this.F, y, { c0: L.c0, c1: L.gv, c2: L.c2, R: a.radius * a.scale.x + 0.35, h: a.height * a.scale.y * 1.25, d: 1.3, add: 0.6, sar: 5, a: 0.3 });
+      isikVer(y, L.col, 1.5, 7, 1.4);
+    }
     G.shake = Math.max(G.shake, 0.12);
     await wait(1.25);
     this.shot('idle');
@@ -194,7 +204,17 @@ const Ek = {
     b.style.setProperty('--c', e.c);
     this.el.append(b);
     setTimeout(() => b.remove(), 2300 / G.speed);
-    this.F.shock(V(a.position.x, a.position.y + 0.06, a.position.z), e.c, 4.2, 0.8);
+    {
+      const L = LOOK[SPECIES[this.ct(s).sp].el[0]],
+        y = V(a.position.x, a.position.y + 0.05, a.position.z),
+        H = a.height * a.scale.y;
+      los(0.6, 0.6);
+      muhur(this.F, y, L.m, { c: L.col, ck: '#ffffff', R: Math.max(1.8, a.radius * a.scale.x * 2.5), d: 2.3, ac: 0.45, don: 0.8, kap: 0.5 });
+      halka(this.F, y, { c0: L.c0, c1: L.gv, c2: L.c2, R: 4, d: 0.8, duvar: H * 0.6 });
+      isin(this.F, y, V(y.x, y.y + 7, y.z), { c0: L.c0, c1: L.gv, c2: L.c2, w: 0.55, d: 0.9, sar: 4, add: 0.7, a: 0.3 });
+      hortum(this.F, y, { c0: L.c0, c1: L.gv, c2: L.c2, R: a.radius * a.scale.x + 0.5, h: H * 1.4, d: 1.5, add: 0.6, sar: 5, a: 0.3 });
+      isikVer(y, L.col, 2, 9, 1.2);
+    }
     aura(this.F, a.position, a.height, SPECIES[this.ct(s).sp].el[0], 1, 0.9);
     await tween(0.6, k => a.flash(1, 0.95, 0.8, 0.7 * (1 - k)), E.lin);
     await wait(1.2);

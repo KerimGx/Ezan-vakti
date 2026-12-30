@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { SPECIES } from '../src/data/species.js';
+import { SOY } from '../src/data/evrim.js';
 const root = path.resolve(import.meta.dirname, '..');
 /** tür: 'kara' yürür, 'su' yalnız suda, 'hava' süzülür. İkinci değer sırt düz değilse elle verilen oturma z'si (model birimi) */
 const L = {
@@ -9,10 +10,23 @@ const L = {
   su: 'umbalina vatozhan karetta kopuksah vangol yunusay orkahan burgubal',
   hava: 'tulpar cemreyel uckilim kartalhan leyleka kartaslan imbathan',
 };
-const ELLE = {};
+// [z, y, ölçek]: sırtında kubbe, billur, çardak taşıyanların oturma yeri
+const ELLE = { tugrulhan: [-0.2, 1.14], imbatulu: [-0.35, 1.72], mamuthan: [0.5, 1.92], cemrebahar: [0.06, 1.45], kilimdag: [0.36, 1.2], herekehan: [-0.16, 0.88, 1.08] };
+/** binilebilen türün evrilmiş hâllerine de binilir; sırtı buna elvermeyenler */
+const OLMAZ = new Set(['nuktehan', 'carkidevran']);
+for (const t in L) {
+  const S = new Set(L[t].split(' '));
+  for (const [z] of SOY) {
+    const q = z.split(' '),
+      i = q.findIndex(id => S.has(id));
+    if (i >= 0) for (const id of q.slice(i + 1)) if (!OLMAZ.has(id)) S.add(id);
+  }
+  L[t] = [...S].join(' ');
+}
+const oku = id => ['.cache/yeni', '.cache/models'].map(k => path.join(root, k, id + '.json')).find(f => fs.existsSync(f));
 /** pişmiş modelden oturma yeri: yukarıdan indirilen ışınla sırt çizgisi; boyun ile kuyruk arasındaki en alçak düzlük */
 export function olc(id) {
-  const m = JSON.parse(fs.readFileSync(path.join(root, '.cache/models', id + '.json')))[0],
+  const m = [JSON.parse(fs.readFileSync(oku(id)))].flat()[0],
     { pos: p, idx: T } = m,
     H = m.pos.reduce((a, y, i) => (i % 3 === 1 ? Math.max(a, y) : a), 0),
     kemik = n => m.bones.find(b => b.name === n)?.pos,
@@ -42,8 +56,9 @@ export function olc(id) {
     return en;
   };
   const ust = z => Math.max(...[-0.05, 0.003, 0.05].map(x => isin(x, z)));
-  let z = ELLE[id];
-  if (z === undefined) {
+  if (ELLE[id]) return { y: +(ELLE[id][1] / H).toFixed(3), z: +(ELLE[id][0] / H).toFixed(3), H, sirt: ELLE[id][1], s: ELLE[id][2] };
+  let z;
+  {
     let en = 99;
     for (let q = z0 - dz * 0.2; q <= z1 + 0.001; q += 0.02) {
       const y = ust(q),
@@ -62,13 +77,13 @@ if (process.argv[1] === import.meta.filename) {
     for (const id of s.split(' ')) {
       if (!SPECIES[id]) throw Error('tür yok ' + id);
       const o = olc(id),
-        s = +Math.min(1.7, Math.max(0.8, 0.82 / o.sirt)).toFixed(2);
+        s = o.s || +Math.min(1.7, Math.max(0.8, 0.82 / o.sirt)).toFixed(2);
       out.push(`  ${id}: { y: ${o.y}, z: ${o.z}, s: ${s}, tur: '${tur}' },`);
       console.log(id.padEnd(12), tur.padEnd(5), 'boy', o.H.toFixed(2), 'sırt', o.sirt.toFixed(2), 'z', o.z, 's', s);
     }
   fs.writeFileSync(
     path.join(root, 'src/data/binek.js'),
-    `// tools/binek.mjs üretir (modellerden ölçülür). Sırtına binilebilen yarenler.
+    `// tools/binek.mjs üretir (modellerden ölçülür). Sırtına binilebilen ottomonlar.
 // y: sırtın yüksekliği / modelin boyu (Actor.height), z: oturma yerinin ileri kayması / boy, s: insana göre önerilen ölçek (sırt ~0.82 birim)
 // tur: 'kara' yürür, 'su' yalnız suda, 'hava' süzülür. Oturma noktası (dünya): a.height * s * y yukarı, a.height * s * z ileri.
 export const BINEK = {\n${out.join('\n')}\n};\nexport const binekMi = id => !!BINEK[id];\n`,

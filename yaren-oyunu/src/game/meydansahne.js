@@ -1,6 +1,6 @@
 // Çok kişilik savaş sahnesi: meydan.js kurallarını görüntüye bağlar. Yer numarası = motordaki yuva numarası.
 import * as THREE from 'three';
-import { G, wait, tween, E, toScreen } from '../core.js';
+import { G, wait, tween, E } from '../core.js';
 import { World } from '../world/world.js';
 import { Actor } from '../gfx/models.js';
 import { ACT } from '../gfx/eylem.js';
@@ -13,10 +13,10 @@ import { SPECIES } from '../data/species.js';
 import { ELEM, STATUS, eff } from '../data/elements.js';
 import { ITEMS } from '../data/items.js';
 import { savasAyrinti } from '../ui/gelisim.js';
-import { S, SET, see, kilik } from './state.js';
+import { S, see, kilik } from './state.js';
 import { h, icon, elIcon, itIcon, pic, tap, btn, root, show } from '../ui/dom.js';
 import { ring, grade } from '../ui/ring.js';
-import { strike, aura, destek, burst, LOOK, charge } from './moveanim.js';
+import { strike, aura, destek, LOOK, charge } from './moveanim.js';
 import { isit } from '../gfx/efekt.js';
 import { efektYukle } from '../gfx/efektdoku.js';
 import { sfx, music, cry } from '../audio.js';

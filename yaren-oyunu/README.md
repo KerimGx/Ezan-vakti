@@ -3,13 +3,15 @@
 > Oyunun ilk adı "Yaren"di. Kodda, paket adında (`com.yaren.oyun`), kayıt anahtarlarında ve ağ adlarında `yaren` bilerek duruyor: değişirse eski kayıtlar ve üstüne kurma bozulur.
 
 Anadolu masallarından ilham alan, tamamen özgün, Türkçe bir ottomon (yaratık) dostluğu macerası. Tek başına çevrimdışı oynanır; istenirse bir arkadaşla çevrim içi oynanır.
-On beş diyar (dördü İkinci Kitap'la açılır), aralarında uzun yollar, 345 ottomon, girilebilen 64 iç mekân (13 büyük cami dâhil), sisin uğramadığı Mekke ve Kâbe, baştan sona umre, beş vakit namaz, her şehirde yöresel evler ve oyunlar.
+On beş diyar (dördü İkinci Kitap'la açılır), aralarında uzun yollar, 606 ottomon, girilebilen 64 iç mekân (13 büyük cami dâhil), sisin uğramadığı Mekke ve Kâbe, baştan sona umre, beş vakit namaz, her şehirde yöresel evler ve oyunlar.
 
 2.0 ile gelenler: iki kitaplık hikâye, on üç gönül görevi, Vefa Postası, on dört fenerin kendine özgü sınavı, reis savaşları, ottomon sırtında yolculuk, kayık, hüner engelleri, toplama ve ocak, ilan tahtası, izler (başarımlar), hava durumu, iki kişilik etkinlikler ve yol gösteren görev izi.
 
 2.2 ile gelenler: savaşta fiziksel ve yetenek hasarı, altı özellik, 48 yeni hareket ve her ottomonu ötekinden ayıran gelişim (aşağıda).
 
 3.1 ile gelenler: Hayalet elementi ve 22 hayalet ottomon (çoğu yalnızca geceleri çıkar, bakılınca saklanır), "Sahipsizler Sofrası" görevi, iki gece efsanesi, türe göre değişen gözler, yeniden düzenlenen elementler ve defterde element sayfaları.
+
+4.0 ile gelenler: efsaneler dışındaki her ottomon iki kez evrimleşir (261 yeni ottomon, efsaneler bir kez), defterde evrim zinciri, evrim sahnesi, baştan çizilen savaş efektleri (151 hareket, on nefes), evrilmiş bineklerle 85 binek.
 
 ## Savaş ve gelişim
 
@@ -30,8 +32,9 @@ Kurallar `src/data/ozellik.js` (özellikler, huylar, marifetler, yaradılış), 
 ```bash
 npm install
 # 3B modeller: her model bir kez pişirilir (.cache/yeni), sonra hepsi paketlenir. BPY: içinde bpy ve pillow kurulu python (pip install bpy pillow)
-BPY=... node tools/yeni/pisir.mjs $(node tools/yeni/adlar.mjs)   # 452 model, uzun sürer
+BPY=... node tools/yeni/pisir.mjs $(node tools/yeni/adlar.mjs)   # 713 model, uzun sürer
 node tools/yeni/paket.mjs assets/models.bin                      # → assets/models.bin
+node tools/efekt/cizim.mjs && python3 tools/efekt/paket.py       # savaş efekti dokuları → assets/efekt.webp, muhur.webp
 BPY=... node tools/yeni/yuzey.mjs                                # taş, ahşap, kiremit... yüzey dokuları → assets/doku/
 node tools/build-portraits.mjs   # ottomon portreleri   → assets/portreler.webp, portreler2.webp
 python3 tools/build_audio.py     # müzik ve sesler    → assets/ses/   (numpy + ffmpeg)
