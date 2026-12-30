@@ -17,7 +17,10 @@ import { reisEkle } from './reissahne.js';
 import { S, SET, buzz, see, addYaren, kilik } from './state.js';
 import { h, html, add, icon, elIcon, itIcon, pic, tap, btn, root, show } from '../ui/dom.js';
 import { ring, yerBul } from '../ui/ring.js';
-import { strike, aura, burst, LOOK, charge } from './moveanim.js';
+import { strike, aura, burst, destek, LOOK, charge } from './moveanim.js';
+import { yukseklik } from './hamle.js';
+import { efektSifir, isikVer, kubbeAg, kubbe, halka, isit, muhur, hortum, isin, top, los } from '../gfx/efekt.js';
+import { efektYukle } from '../gfx/efektdoku.js';
 import { sfx, music, cry } from '../audio.js';
 import { pickYaren, learnDialog } from '../ui/pick.js';
 import { fade, gecDur } from '../ui/hud.js';
@@ -83,6 +86,36 @@ export class BattleScene {
       }
     }
     this.kadraj(n === 'yakin' ? s : null, n === 'yan' ? s : null);
+  }
+  /** gökte ya da yüksekte geçen hareketlerde kamera geri çekilip başını kaldırır: hedefin üstünde h birim görünür */
+  goge(m, s, t) {
+    const h = yukseklik(m),
+      a = this.A[t],
+      b = this.A[s],
+      c = this.cT;
+    if (!h || !a) return;
+    const f = Math.tan((G.cam.fov * Math.PI) / 360) || 0.27,
+      y0 = Math.min(a.position.y, b ? b.position.y : 9),
+      H = Math.max(h, a.height * a.scale.y * 1.1);
+    for (let i = 0; i < 24; i++) {
+      const L = q => Math.hypot(q.x - c.p.x, q.z - c.p.z),
+        d = L(a.position),
+        dl = L(c.l),
+        yc = y0 + (H - 0.3) / 2;
+      const ly = c.p.y + ((yc - c.p.y) * dl) / d,
+        db = b ? L(b.position) : d,
+        alt = c.p.y + ((ly - c.p.y) * db) / dl - f * db * 1.02;
+      if ((H + 0.3) / 2 <= f * d * 0.97 && alt <= y0) {
+        c.l.y = ly;
+        return;
+      }
+      const x = (c.p.x - c.l.x) / dl,
+        z = (c.p.z - c.l.z) / dl;
+      c.p.x += x * 0.25;
+      c.p.z += z * 0.25;
+      c.p.y += 0.02;
+      if (i === 23) c.l.y = ly;
+    }
   }
   /** uzun yarenler de kadraja sığar: baş ya da ayak taşıyorsa bakış kaydırılır, yetmezse kamera geri çekilir. Sığan sahneye dokunmaz.
    *  s: yalnız o savaşçıya bakılır; y: yanlara taşma yalnız onun için sayılır */
@@ -203,6 +236,10 @@ export class BattleScene {
     this.prev = { scene: G.scene, update: G.update };
     const W = (this.W = World.al(this.arena, { arena: true }));
     this.F = new Particles(W.scene);
+    this.F.yer = (x, z) => W.height(x, z);
+    this.F.u.uIt.value = 0.35;
+    efektYukle('muhur');
+    isit(G.r, W.scene, G.cam);
     this.hero = new Actor(kilik());
     this.hero.position.set(-3.55, W.height(-3.55, -1.2), -1.2);
     this.hero.rotation.y = 1.5;
@@ -690,6 +727,7 @@ export class BattleScene {
     const t = 1 - s;
     if (b) this.nefesTut(s, 0);
     this.shot(m.an === 'nefes' ? 'idle' : 'yan', t);
+    this.goge(m, s, t);
     await strike(this, s, m);
     this.card(s);
     if (!s) this.ahenkGor(t, ah);
@@ -725,58 +763,39 @@ export class BattleScene {
     if (son) this.yavasla(0.24, 330);
     else if (cr || m.pow > 110) this.yavasla(0.25, 90);
     if (SET.kamera === 0) G.shake *= 0.35;
-    tween(0.24, q => d.flash(1, 1, 1, 0.85 * (1 - q)), E.lin);
+    // parlama hareketin renginde: göz almaz, vuruşu belli eder
+    const f = LOOK[m.el] ? new THREE.Color(LOOK[m.el].col).lerp(new THREE.Color('#fff'), 0.35) : { r: 1, g: 1, b: 1 };
+    tween(0.24, q => d.flash(f.r, f.g, f.b, (cr ? 0.5 : 0.32) * (1 - q)), E.lin);
     await wait(0.5);
   }
   dome(s, c) {
-    const a = this.A[s],
-      m = this.F.sm(new THREE.SphereGeometry(Math.max(a.radius, a.height * 0.55) * 1.25, 28, 18), 'kubbe', c);
-    m.position.copy(this.mid(s));
-    tween(
-      0.55,
-      k => {
-        m.scale.setScalar(0.85 + k * 0.22);
-        m.material.uniforms.a.value = 1 - k;
-      },
-      E.out,
-    ).then(() => this.F.kill(m));
+    const a = this.A[s];
+    kubbe(this.F, this.mid(s), { c, k: '#ffffff', R: Math.max(a.radius * a.scale.x, a.height * a.scale.y * 0.55) * 1.3, d: 0.6 });
   }
   async e_support({ s, m }) {
     this.shot('yan', s);
-    const a = this.A[s];
-    a.anim.play(ACT[m.an] ? m.an : 'happy');
+    this.A[s].anim.play(ACT[m.an] ? m.an : 'happy');
     sfx(m.an === 'sifa' ? 'sifa' : m.an === 'kalkan' ? 'kalkan' : m.an === 'guc' ? 'guc' : 'lanet');
-    const p = a.position;
-    if (m.an === 'lanet' || m.an === 'toz') {
-      const D = this.mid(1 - s),
-        Q = this.mid(s),
-        L = LOOK[m.el];
-      this.F.stream(0.5, 70, () => {
-        const v = D.clone().sub(Q).multiplyScalar(1.5);
-        return {
-          kind: m.an === 'toz' ? 'dot' : L.k2,
-          p: Q,
-          r: 0.25,
-          v: [v.x, v.y + 1, v.z],
-          c: m.an === 'toz' ? ['#ffe9a0', '#d8f2a0'] : L.c,
-          s: [0.12, 0.3],
-          life: 0.65,
-          g: 2.2,
-          orb: 0.5,
-        };
-      });
-      await wait(0.55);
-    } else {
-      aura(this.F, p, a.height, m.el, 1, 0.6);
-      this.F.shock(V(p.x, p.y + 0.05, p.z), LOOK[m.el].col, 1.9);
-      await wait(0.45);
-    }
+    await destek(this, s, 1 - s, m);
   }
   async e_heal({ s, n }) {
     if (n <= 0) return;
     sfx('can');
     const a = this.A[s];
-    this.F.stream(0.4, 40, () => ({ kind: 'star', p: this.mid(s), r: a.radius, v: [0, 1.4, 0], c: ['#a8f5a0', '#e8ffb8'], s: [0.15, 0.35], life: 0.7 }));
+    const y = V(a.position.x, a.position.y + 0.04, a.position.z);
+    this.F.stream(0.45, 40, () => ({
+      kind: Math.random() < 0.3 ? 'heart' : 'star',
+      p: this.mid(s),
+      r: a.radius + 0.1,
+      v: [0, 1.4, 0],
+      c: ['#a8f5a0', '#e8ffb8'],
+      s: [0.12, 0.32],
+      life: 0.7,
+      rot: 0,
+      add: 0.5,
+    }));
+    halka(this.F, y, { c0: '#3aa05a', c1: '#a8f5a0', c2: '#ffffff', R: 1.4, d: 0.5, duvar: a.height * a.scale.y * 0.5 });
+    isikVer(y, '#a8f5a0', 1, 4, 0.5);
     this.num(s, '+' + n, 'heal');
     this.card(s);
     await wait(0.45);
@@ -957,8 +976,12 @@ export class BattleScene {
       },
       E.io,
     );
-    const orb = this.F.sm(new THREE.SphereGeometry(Math.max(a.radius, a.height * 0.6) * 1.15, 28, 18), 'kubbe', L);
+    const or = Math.max(a.radius * a.scale.x, a.height * a.scale.y * 0.6) * 1.15,
+      orb = kubbeAg(this.F, or, L, '#ffffff'),
+      yer0 = V(a.position.x, a.position.y + 0.04, a.position.z);
     orb.material.uniforms.a.value = 0;
+    orb.material.uniforms.ag.value = 0.9;
+    muhur(this.F, yer0, 'semse', { c: L, ck: '#ffffff', R: 1.1 + a.radius, d: (ok ? 3 : near) * 0.62, ac: 0.35, don: 1.4 });
     orb.position.copy(D);
     const beats = ok ? 3 : near;
     for (let i = 0; i < beats; i++) {
@@ -969,7 +992,9 @@ export class BattleScene {
         k => {
           const b = Math.sin(k * Math.PI);
           orb.material.uniforms.a.value = 0.3 + b * 0.7;
-          orb.scale.setScalar(0.9 + b * 0.16);
+          orb.scale.setScalar(or * (0.9 + b * 0.16));
+          orb.material.uniforms.t.value = k;
+          orb.rotation.y += 0.02;
           a.flash(1, 0.9, 0.6, 0.55 * b);
         },
         E.lin,
@@ -997,7 +1022,8 @@ export class BattleScene {
         rot: 0,
         add: false,
       });
-      this.F.shock(V(a.position.x, a.position.y + 0.05, a.position.z), L, 4);
+      halka(this.F, yer0, { c0: L, c1: L, c2: '#ffffff', R: 3.6, d: 0.8, duvar: a.height * 0.7 });
+      isikVer(yer0, L, 1.6, 6, 0.8);
       this.say(ad ? `<b>${ad}</b>, <b>${SPECIES[c.sp].n}</b> ile bağ kurdu!` : `<b>${SPECIES[c.sp].n}</b> artık senin ottomonun!`, 2.6);
       if (!ad) S.n.bag++;
       await wait(1.7);
@@ -1143,7 +1169,21 @@ export class BattleScene {
     this.sh = 'evo';
     music('evrim', { once: true });
     this.say(`Aa! <b>${nameOf(c)}</b> değişiyor!`, 2.4);
-    const m = V(0, a.position.y + 0.7, 0);
+    const m = V(0, a.position.y + 0.7, 0),
+      y0 = V(0, a.position.y + 0.04, 0),
+      el = SPECIES[to].el[0],
+      Lk = LOOK[el],
+      bb = Math.max(a.height, b.height);
+    // element mührü açılır, çevre kararır, ışık sütunu yükselir
+    los(0.55, 0.8);
+    muhur(this.F, y0, Lk.m, { c: Lk.col, ck: '#ffffff', R: 2.1, d: 4.1, ac: 0.9, don: 0.9, kap: 0.6 });
+    muhur(this.F, V(0, y0.y + 0.02, 0), 'halay', { c: '#ffe08a', ck: '#ffffff', R: 2.8, d: 3.6, ac: 1.2, don: -0.5, a: 0.55, kap: 0.6 });
+    wait(1.1).then(() => {
+      isin(this.F, y0, V(0, y0.y + 7, 0), { c0: Lk.c0, c1: '#ffe9a8', c2: '#ffffff', w: 0.75, d: 2.3, sar: 5, add: 0.75, a: 0.5 });
+      hortum(this.F, y0, { c0: Lk.c0, c1: Lk.gv, c2: '#ffffff', R: 1.35, h: bb * 1.7, d: 2.2, add: 0.6, sar: 4 });
+      isikVer(y0, '#ffe9a8', 1.6, 8, 2.6);
+    });
+    charge(this.F, m, el, 1.2, 2.4);
     this.F.stream(2.6, 60, () => {
       const q = Math.random() * 6.28;
       return {
@@ -1151,7 +1191,7 @@ export class BattleScene {
         p: V(Math.sin(q) * 1.6, a.position.y + Math.random() * 0.4, Math.cos(q) * 1.6),
         v: [0, 1.6, 0],
         orb: 3,
-        c: ['#fff2b8', '#ffd76f', '#ffffff'],
+        c: ['#fff2b8', '#ffd76f', '#ffffff', Lk.col],
         s: [0.15, 0.4],
         life: 1.1,
       };
@@ -1183,8 +1223,23 @@ export class BattleScene {
     a.visible = false;
     b.visible = true;
     G.shake = 0.25;
-    this.F.shock(V(0, a.position.y + 0.05, 0), '#ffe9a0', 6, 0.9);
-    burst(this.F, m, SPECIES[to].el[0], 2);
+    los(0, 0.9);
+    halka(this.F, y0, { c0: Lk.c0, c1: '#ffe9a0', c2: '#ffffff', R: 5, d: 1, duvar: 1.6 });
+    halka(this.F, V(0, y0.y + b.height * 0.5, 0), { c0: Lk.c0, c1: Lk.gv, c2: '#ffffff', R: 3, d: 0.7, yuz: G.cam.position });
+    isikVer(m, Lk.col, 2.6, 9, 1);
+    muhur(this.F, y0, Lk.iz, { c: Lk.izc, ck: '#ffffff', R: 2.4, d: 2, ac: 0.3, add: 0.3 });
+    burst(this.F, m, el, 2.4);
+    this.F.stream(1.2, 30, () => ({
+      kind: 'pul',
+      p: V(0, y0.y + b.height + 0.8, 0),
+      r: 1.6,
+      v: [0, -0.7, 0],
+      c: ['#fff2b8', '#ffffff', Lk.col],
+      s: [0.1, 0.24],
+      life: 1.4,
+      spin: [-4, 4],
+      tb: 2,
+    }));
     b.anim.play('roar');
     cry(to);
     await tween(0.8, k => b.flash(1, 0.97, 0.85, 1 - k));
@@ -1234,6 +1289,7 @@ export async function runBattle(o, Sahne = BattleScene) {
   } finally {
     SAHNE = null;
     G.speed = 1; // savaş dışında oyun hep gerçek zamanda akar
+    efektSifir();
   }
   await fade(1);
   b.dispose();

@@ -88,6 +88,7 @@ export const F = {
     }));
     const sc = W.scene;
     this.fx = W.fx = new Particles(sc);
+    this.fx.yer = (x, z) => W.height(x, z);
     const e = typeof at === 'string' ? Z.entry[at] : at || Z.spawn;
     this.ry = e.ry ?? 0;
     this.p = V(e.x, W.height(e.x, e.z), e.z);

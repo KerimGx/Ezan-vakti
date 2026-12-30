@@ -15,7 +15,12 @@ const bosGolge = () => {
 };
 const bosDizi = () => {
   const n = YUZEY.length,
-    t = new THREE.DataArrayTexture(new Uint8Array(4 * n).fill(128).map((x, i) => (i % 4 === 3 ? 255 : x)), 1, 1, n);
+    t = new THREE.DataArrayTexture(
+      new Uint8Array(4 * n).fill(128).map((x, i) => (i % 4 === 3 ? 255 : x)),
+      1,
+      1,
+      n,
+    );
   t.needsUpdate = true;
   return t;
 };
@@ -56,10 +61,14 @@ export const U = {
   uGokT: { value: new THREE.Color('#4aa6e0') },
   uGokM: { value: new THREE.Color('#a9dcf0') },
   uCim: { value: new THREE.Vector4(0, 0, 0, 0) }, // çim yamasının merkezi (xz) ve kamera (xz)
+  // savaş efektleri: çevreye vuran ışık (yer ve yarıçap, renk × güç) ve çevrenin loşluğu
+  uVur: { value: new THREE.Vector4(0, 0, 0, 0) },
+  uVurC: { value: new THREE.Color(0, 0, 0) },
+  uLos: { value: 0 },
   uIz: { value: [new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0), new THREE.Vector4(0, 0, 0, 0)] }, // çimi ezen canlılar: xz, yarıçap
 };
 export const glCommon = /* glsl */ `
-uniform float uTime; uniform vec3 uSun, uSunCol, uFogA, uFogB, uRim, uLampCol, uGokT, uGokM; uniform float uRimP, uGece, uBulG; uniform vec4 uFogP, uWave, uLamp, uHava; uniform sampler2D uGur;
+uniform float uTime; uniform vec3 uSun, uSunCol, uFogA, uFogB, uRim, uLampCol, uGokT, uGokM; uniform vec3 uVurC; uniform float uRimP, uGece, uBulG, uLos; uniform vec4 uFogP, uWave, uLamp, uHava, uVur; uniform sampler2D uGur;
 float hash12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
 float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash12(i),hash12(i+vec2(1,0)),f.x),mix(hash12(i+vec2(0,1)),hash12(i+vec2(1,1)),f.x),f.y); }
 /* 8 bitlik ekranda gökyüzü ve sis şerit şerit görünmesin */
@@ -76,9 +85,9 @@ vec3 waveSat(vec3 c, vec3 wp){
 vec3 atmos(vec3 c, vec3 wp, vec3 cam){
   vec3 v=wp-cam; float d=length(v); v/=d; float f=smoothstep(uFogP.x,uFogP.y,d); f*=f*.6+.4;
   float h=exp(-max(wp.y-uFogP.z,0.)*.35)*uFogP.w*smoothstep(4.,40.,d);
-  float s=pow(max(dot(v,uSun),0.),5.); vec3 fc=mix(uFogA,uFogB,s*.85); return mix(c,fc,clamp(max(f,h),0.,1.))+serpinti();
+  float s=pow(max(dot(v,uSun),0.),5.); vec3 fc=mix(uFogA,uFogB,s*.85); fc*=1.-uLos; return mix(c,fc,clamp(max(f,h),0.,1.))+serpinti();
 }
-vec3 lampLight(vec3 base, vec3 wp, vec3 n){ if(uLamp.w<=0.) return vec3(0.); vec3 l=uLamp.xyz-wp; float d=length(l); float a=max(0.,1.-d/uLamp.w); return base*uLampCol*a*a*(.35+.65*max(0.,dot(n,l/d)))*2.6*mix(1.,.5,smoothstep(.3,.85,dot(base,vec3(.3,.59,.11)))); }
+vec3 lampLight(vec3 base, vec3 wp, vec3 n){ vec3 r=vec3(0.); if(uVur.w>0.){ vec3 l=uVur.xyz-wp; float d=length(l), a=max(0.,1.-d/uVur.w); r=(base*.85+.05)*uVurC*a*a*(.45+.55*max(0.,dot(n,l/d)))*1.9; } if(uLamp.w<=0.) return r; vec3 l=uLamp.xyz-wp; float d=length(l); float a=max(0.,1.-d/uLamp.w); return r+base*uLampCol*a*a*(.35+.65*max(0.,dot(n,l/d)))*2.6*mix(1.,.5,smoothstep(.3,.85,dot(base,vec3(.3,.59,.11)))); }
 /* gökyüzünün yansıması: yön yukarı baktıkça tepe rengine döner */
 vec3 gokYansi(vec3 r){ return mix(mix(uFogA,uGokM,smoothstep(0.,.25,r.y)),uGokT,smoothstep(.2,.9,r.y)); }
 /* yağmur halkaları: her hücrede bir damla */
@@ -257,10 +266,17 @@ export function toon(o = {}) {
       .replace(
         '#include <normal_fragment_begin>',
         dok
-          ? 'if(!gl_FrontFacing&&' + (o.zemin ? 'true' : 'false') + ') gN2=-gN2; gN2=egik(gN2,gDh); vec3 normal=normalize((viewMatrix*vec4(gN2,0.)).xyz); vec3 nonPerturbedNormal=normal;'
+          ? 'if(!gl_FrontFacing&&' +
+              (o.zemin ? 'true' : 'false') +
+              ') gN2=-gN2; gN2=egik(gN2,gDh); vec3 normal=normalize((viewMatrix*vec4(gN2,0.)).xyz); vec3 nonPerturbedNormal=normal;'
           : o.upN
-          ? 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;'
-          : '#include <normal_fragment_begin>' + (o.doku ? '\ngN2=normalize(vWN); if(!gl_FrontFacing) gN2=-gN2; ' + (o.doku === 1 ? 'if(uDoku>.5&&vKuv.x>0.) gN2=kabart(gN2);' : '') + ' normal=normalize((viewMatrix*vec4(gN2,0.)).xyz);' : ''),
+            ? 'vec3 normal=normalize(vNormal); vec3 nonPerturbedNormal=normal;'
+            : '#include <normal_fragment_begin>' +
+              (o.doku
+                ? '\ngN2=normalize(vWN); if(!gl_FrontFacing) gN2=-gN2; ' +
+                  (o.doku === 1 ? 'if(uDoku>.5&&vKuv.x>0.) gN2=kabart(gN2);' : '') +
+                  ' normal=normalize((viewMatrix*vec4(gN2,0.)).xyz);'
+                : ''),
       )
       .replace(
         '#include <lights_lambert_fragment>',
@@ -284,6 +300,7 @@ export function toon(o = {}) {
         ${esya && o.sway ? '{ float yap=smoothstep(.03,.22,vAux.z)*(1.-vCol.a); if(yap>0.){ float ar=pow(max(dot(-V,uSun),0.),3.)*.75+max(dot(-N,uSun),0.)*.3; outgoingLight+=base*vec3(1.05,1.12,.45)*uSunCol*ar*yap*mix(.3,1.,gGol)*.85; } }' : ''}
         ${esya || o.zemin ? 'if(uTemP.y>0.) outgoingLight+=base*tm.rgb*uTemP.y*' + (esya ? 'exp(-vYer*.33)*(.55+.45*max(0.,1.-abs(N.y)))' : '1.') + ';' : ''}
         ${kosede ? 'outgoingLight+=base*vIsik.rgb;' : ''}
+        outgoingLight*=1.-uLos*${canli ? '.25' : '1.'};
         /* el feneri, pencere ışığının üstüne binince yer yanmasın */
         outgoingLight+=lampLight(base,vWP,N)${o.zemin ? '*(1.-.55*min(1.,dot(tm.rgb,vec3(.45))*uTemP.y))' : o.dik ? '*(1.-.55*min(1.,dot(vIsik.rgb,vec3(.45))))' : ''};
         ${o.noRim ? '' : 'float rim=pow(clamp(1.-dot(N,V),0.,1.),2.8), yon=smoothstep(-.4,.7,dot(N,uSun)); outgoingLight+=(mix(uGokM*.55,uRim,yon)*rim*uRimP*smoothstep(-.5,.5,N.y+yon*.6))*(base*.75+.25)*ao*mix(.55,1.,gGol);'}

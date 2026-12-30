@@ -3,6 +3,7 @@ import './uyum.js';
 import * as THREE from 'three';
 import { initCore, G, wait, tween, E, step } from './core.js';
 import { dokuYukle } from './gfx/doku.js';
+import { efektYukle } from './gfx/efektdoku.js';
 import { KARE } from './gfx/kare.js';
 import { initModels, gelenModel, modelGeldi, Actor } from './gfx/models.js';
 import { World, Q } from './world/world.js';
@@ -60,9 +61,9 @@ import { MOVES } from './data/moves.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 window.STEP = step;
 window.__dev = {
+  MOVES,
   IN,
   stats,
-  MOVES,
   ZONES,
   YolBul,
   GOREV,
@@ -187,6 +188,7 @@ async function boot() {
     im.src = PORTRAITS.sayfa[0].url;
     await im.decode?.().catch(() => {});
     setPortraits(PORTRAITS);
+    efektYukle('efekt');
     const dk = dokuYukle(KARE.kap || 512).catch(e => console.warn('doku', e));
     await Promise.all(["700 20px 'Baloo 2'", '700 20px Lemonada', '700 20px Nunito'].map(f => document.fonts?.load(f, 'ğış').catch(() => {})));
     const man = await fetch('ses/ses.json')

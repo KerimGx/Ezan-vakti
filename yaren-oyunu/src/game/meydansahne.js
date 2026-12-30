@@ -16,7 +16,9 @@ import { savasAyrinti } from '../ui/gelisim.js';
 import { S, SET, see, kilik } from './state.js';
 import { h, icon, elIcon, itIcon, pic, tap, btn, root, show } from '../ui/dom.js';
 import { ring, grade } from '../ui/ring.js';
-import { strike, aura, burst, LOOK, charge } from './moveanim.js';
+import { strike, aura, destek, burst, LOOK, charge } from './moveanim.js';
+import { isit } from '../gfx/efekt.js';
+import { efektYukle } from '../gfx/efektdoku.js';
 import { sfx, music, cry } from '../audio.js';
 import { pickYaren } from '../ui/pick.js';
 import { fade } from '../ui/hud.js';
@@ -104,6 +106,10 @@ export class MeydanSahne extends BattleScene {
       },
       ik = this.tur === 'ikili';
     this.F = new Particles(sc);
+    this.F.yer = (x, z) => W.height(x, z);
+    this.F.u.uIt.value = 0.35;
+    efektYukle('muhur');
+    isit(G.r, sc, G.cam);
     this.hero = ik ? ko(new Actor(kilik()), -3.35, 2.15, 2) : ko(new Actor(kilik()), -3.55, -1.2, 1.5);
     if (ik) this.es = ko(new Actor(this.Y0[this.esN].hr), -4, -1.6, 1.7);
     if (!ik) this.tr = ko(new Actor(this.Y0[this.rakN[0]].hr), 4, -2.6, -0.75);
@@ -568,7 +574,9 @@ export class MeydanSahne extends BattleScene {
     const y = this.y(this.ben),
       es = this.B.es(y),
       f = this.B.canli(1 - y.t)[0],
-      ids = Object.keys(ITEMS).filter(i => S.inv[i] > 0 && (k === 'bond' ? ITEMS[i].use === 'bag' : ITEMS[i].use !== 'bag' && ITEMS[i].use !== 'takas' && !ITEMS[i].lvl && !ITEMS[i].gel));
+      ids = Object.keys(ITEMS).filter(
+        i => S.inv[i] > 0 && (k === 'bond' ? ITEMS[i].use === 'bag' : ITEMS[i].use !== 'bag' && ITEMS[i].use !== 'takas' && !ITEMS[i].lvl && !ITEMS[i].gel),
+      );
     const sh = h('div', 'shade'),
       close = () => sh.remove();
     const list = h(
@@ -727,6 +735,7 @@ export class MeydanSahne extends BattleScene {
     if (b) this.nefesTut(y.n, 0);
     if (y.s !== 'ai' && y.n !== this.ben) this.not(V[0].h.n, g);
     this.shot(V.length > 1 || m.an === 'nefes' ? 'idle' : 'yan', V[0].h.n);
+    this.goge(m, y.n, V[0].h.n);
     await strike(this.golge(y.n, V[0].h.n), 0, m);
     this.card(y.n);
     await Promise.all(
@@ -776,28 +785,9 @@ export class MeydanSahne extends BattleScene {
     a.anim.play(ACT[m.an] ? m.an : T.length ? 'cast' : 'happy');
     sfx(m.an === 'sifa' ? 'sifa' : m.an === 'kalkan' ? 'kalkan' : m.an === 'guc' ? 'guc' : 'lanet');
     if (T.length) {
-      const Q = this.mid(y.n),
-        X = this.mid(T[0].n),
-        L = LOOK[m.el];
-      this.F.stream(0.5, 70, () => {
-        const v = X.clone().sub(Q).multiplyScalar(1.5);
-        return {
-          kind: m.an === 'toz' ? 'dot' : L.k2,
-          p: Q,
-          r: 0.25,
-          v: [v.x, v.y + 1, v.z],
-          c: m.an === 'toz' ? ['#ffe9a0', '#d8f2a0'] : L.c,
-          s: [0.12, 0.3],
-          life: 0.65,
-          g: 2.2,
-          orb: 0.5,
-        };
-      });
-      await wait(0.55);
+      await destek(this.golge(y.n, T[0].n), 0, 1, m);
       return;
     }
-    const d = this.A[D.n],
-      p = d.position;
     if (D !== y) {
       const o = V(0, 0, 0),
         A = this.mid(y.n),
@@ -813,9 +803,7 @@ export class MeydanSahne extends BattleScene {
       );
       this.F.emit({ kind: 'heart', n: 5, p: B, r: 0.5, v: [0, 1.2, 0], c: ['#ff8fb0', '#ffc0d0'], s: [0.2, 0.34], life: 0.9, rot: 0, add: false });
     }
-    aura(this.F, p, d.height, m.el, 1, 0.6);
-    this.F.shock(V(p.x, p.y + 0.05, p.z), LOOK[m.el].col, 1.9);
-    await wait(0.45);
+    await destek(this.golge(D.n, D.n), 0, 1, m);
   }
   e_can({ h, n }) {
     return this.e_heal({ s: h.n, n });

@@ -277,7 +277,13 @@ export class Terrain {
       noRim: 1,
       zemin: 1,
       key: 'ter',
-      uniforms: { uYol: { value: lin(pa) }, uYolK: { value: lin(pb) }, uKiyi: { value: Z.water && !wa ? wl0 : -99 }, uKat: { value: yerKat(Z) }, uKum: { value: Z.snow ? YN.kar : YN.kum } },
+      uniforms: {
+        uYol: { value: lin(pa) },
+        uYolK: { value: lin(pb) },
+        uKiyi: { value: Z.water && !wa ? wl0 : -99 },
+        uKat: { value: yerKat(Z) },
+        uKum: { value: Z.snow ? YN.kar : YN.kum },
+      },
       declF: 'uniform vec3 uYol,uYolK; uniform float uKiyi,uKum; uniform vec4 uKat; uniform vec3 uDokP[' + YUZEY.length + '];',
       extraF: ZEMIN,
     });
@@ -504,7 +510,7 @@ export function makeWater(T, w, size) {
       float kp=ince.r*.6+b.r*.4, w1=fract(uTime*.11+a.r*.35-dep*.9), dl=smoothstep(.0,.06,w1)*smoothstep(.34,.08,w1)*smoothstep(1.05,.12,dep);
       float fo=smoothstep(.2,.05,dep+(kp-.5)*.24)+dl*smoothstep(.36,.6,kp)*.85;
       fo=clamp(fo,0.,1.); vec3 fk=uFoam*(.42+.58*uSunCol)*mix(1.,.55,uGece); c=mix(c,fk,fo*.86);
-      c+=lampLight(c,vWP,N)+(c*.6+.05)*temas(p+eg*1.5).rgb*uTemP.y*.9; c+=uA*uEm; c=waveSat(c,vWP); c=atmos(c,vWP,cameraPosition);
+      c*=1.-uLos; c+=lampLight(c,vWP,N)+(c*.6+.05)*temas(p+eg*1.5).rgb*uTemP.y*.9; c+=uA*uEm; c=waveSat(c,vWP); c=atmos(c,vWP,cameraPosition);
       float al=clamp(smoothstep(-.02,.6,dep)*.46+.4+fo*.45+fr*.3,0.,.96)*smoothstep(-.1,.04,dep+.02); gl_FragColor=vec4(c,al);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
@@ -565,7 +571,7 @@ export function makeSky() {
       c=mix(c,bul,kap*.95);
       if(uKusak>0.){ float m=dot(d,-normalize(vec3(uGunes.x,.32,uGunes.z))), a=acos(clamp(m,-1.,1.)), k=(a-.70)/.075; if(k>0.&&k<1.){ vec3 g=clamp(abs(mod((1.-k)*4.6+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.); c+=g*uKusak*.26*smoothstep(0.,.2,k)*smoothstep(1.,.8,k)*smoothstep(-.02,.12,y); } }
       c=mix(c,vec3(.93,.95,1.),uHava.w*(.35+.4*kap)); /* şimşek */
-      float des=uWave.z<900.?uWave.w*.75:0.; float l=dot(c,vec3(.3,.59,.11)); c=mix(c,vec3(l)*vec3(.85,.86,1.),des); gl_FragColor=vec4(c+serpinti(),1.);
+      float des=uWave.z<900.?uWave.w*.75:0.; float l=dot(c,vec3(.3,.59,.11)); c=mix(c,vec3(l)*vec3(.85,.86,1.),des)*(1.-uLos); gl_FragColor=vec4(c+serpinti(),1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
@@ -677,7 +683,7 @@ export function makeMountains(Z) {
         c*=mix(vec3(.46,.54,.74),vec3(1.12,1.06,.96),smoothstep(-.05,.9,isik))*(.86+.28*t.a); c*=uTon;
         float s=pow(max(dot(normalize(vWP-cameraPosition),uSun),0.),5.); vec3 fc=mix(uFogA,uFogB,s*.8);
         float pus=mix(.13,.36,vD.y)+exp(-max(vWP.y+1.,0.)/(vD.z*.26))*.62; c=mix(c,fc,clamp(pus+uPus,0.,.985));
-        float des=uWave.z<900.?uWave.w*.75:0.; float l=dot(c,vec3(.3,.59,.11)); c=mix(c,vec3(l)*vec3(.88,.9,1.),des);
+        float des=uWave.z<900.?uWave.w*.75:0.; float l=dot(c,vec3(.3,.59,.11)); c=mix(c,vec3(l)*vec3(.88,.9,1.),des)*(1.-uLos);
         gl_FragColor=vec4(c+serpinti(),1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
