@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Ottomon three.js örnekleri</title>
+<meta name="claude:search" content="Beş ottomonun three.js ile yeniden kurulmuş hâlini gösteren 3B vitrin. Parmakla ya da fareyle döndürülür, yakınlaştırılır; yürütülür, uçurulur, uyutulur; eski ve yeni model yan yana karşılaştırılır. 3D character viewer, model turntable, before and after creature showcase.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{--fon:#f4b98d;--yazi:#3b1a10;--kart:#ffffffd9;--kyazi:#2a1a16;color-scheme:light;margin:0;overflow:hidden;background:var(--fon);color:var(--yazi);font:500 16px/1.35 "Baloo 2","Trebuchet MS",sans-serif;transition:background .4s,color .4s}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}
+header,footer{position:fixed;left:0;right:0;padding:0 16px;pointer-events:none}
+header{top:0;padding-top:14px;display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:flex-start}
+header>div:first-child{flex:1 1 260px;max-width:460px}
+h1{margin:0;font-size:clamp(34px,6vw,52px);font-weight:800;line-height:1}
+#soz{margin:4px 0 0;max-width:42ch;font-size:15px;line-height:1.3}
+button{font:inherit;font-weight:600;color:var(--kyazi);background:none;border:0;min-height:44px;padding:0 14px;border-radius:14px;cursor:pointer;pointer-events:auto;white-space:nowrap}
+button:hover{background:#0000000f}
+button[aria-pressed=true]{background:var(--kyazi);color:#fff}
+button:focus-visible,canvas:focus-visible{outline:3px solid var(--kyazi);outline-offset:2px}
+.kutu{display:flex;gap:2px;padding:4px;border-radius:18px;background:var(--kart);pointer-events:auto;overflow-x:auto;scrollbar-width:none;max-width:100%}
+.kutu::-webkit-scrollbar{display:none}
+.kutu button{flex:none}
+footer{bottom:0;padding-bottom:14px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#turler button{display:grid;justify-items:center;gap:0;padding:4px 10px 5px;font-size:13px;line-height:1.2}
+#turler img{width:52px;height:52px;display:block;border-radius:12px}
+#durum{min-height:22px;font-weight:600}
+.et{position:fixed;top:calc(var(--ust,120px) + 6px);width:50%;text-align:center;display:none;font-weight:800;font-size:20px;pointer-events:none}
+.yan .et{display:block}
+.et.a{left:0}.et.b{right:0}
+.yan::after{content:"";position:fixed;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--yazi);opacity:.18;pointer-events:none}
+@media(max-height:520px){#soz{display:none}h1{font-size:28px}#turler img{width:34px;height:34px}footer{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:6px}#durum{position:fixed;top:50%}}
+@media(max-width:480px){#hareket button{padding:0 11px}#turler button{padding:4px 7px 5px}#turler img{width:46px;height:46px}}
+</style>
+</head>
+<body>
+<canvas tabindex="0" aria-label="Döndürülebilen 3B ottomon. Ok tuşlarıyla da döner."></canvas>
+<header>
+<div><h1>Közkuzu</h1><p id="soz"></p></div>
+<div class="kutu" id="gorunum" role="group" aria-label="Görünüm"><button type="button" data-g="yeni" aria-pressed="true">Yeni</button><button type="button" data-g="eski" aria-pressed="false">Eski</button><button type="button" data-g="yan" aria-pressed="false">Yan yana</button></div>
+</header>
+<span class="et a">Eski</span><span class="et b">Yeni</span>
+<footer>
+<div id="durum" role="status"></div>
+<div class="kutu" id="hareket" role="group" aria-label="Hareket"></div>
+<div class="kutu" id="turler" role="group" aria-label="Ottomon seç"><!--TURLER--></div>
+</footer>
+<script type="application/octet-stream" id="eskiler"><!--ESKILER--></script>
+<script><!--KOD--></script>
+</body>
+</html>
