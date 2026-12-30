@@ -49,6 +49,10 @@ const YUK = { gok: 4.2, yagmur: 4.2, nefes: 3.8, halka: 2.6 },
     capa: 2.8,
     safak: 2.6,
     kaya_firlat: 0,
+    nazar_degmesi: 2.7,
+    sinsi_bakis: 2.6,
+    dilek: 2.4,
+    sifa_isigi: 2.4,
   };
 export const yukseklik = m => YUKS[m.id] ?? YUK[m.an] ?? 0;
 /** ağızdan koni hâlinde üfleme; f(i): her parçacığın ayarı */
@@ -1798,7 +1802,7 @@ export const HAMLE = {
       h = a.height * a.scale.y;
     C.muhur(1.2, 0.8);
     sfx('yel');
-    hortum(F, alt, { ...C.rk, R: a.radius + 0.55, h: h * 1.3, d: 0.8, add: 0.6, sar: 3 });
+    hortum(F, alt, { ...C.rk, R: a.radius + 0.45, h: h * 1.2, d: 0.8, add: 0.4, a: 0.5, er: 0.32, sar: 4 });
     F.stream(0.6, 40, () => ({
       kind: R() < 0.5 ? 'feather' : 'swirl',
       p: V(alt.x, alt.y + R() * h, alt.z),

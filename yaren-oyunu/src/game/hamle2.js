@@ -1510,7 +1510,7 @@ export const HAMLE2 = {
       h = a.height * a.scale.y;
     C.muhur(1.3, 0.9);
     isikVer(A, '#ffe6a0', 1.6, 5, 0.9);
-    isin(F, ust(A, 5), alt, { c0: '#ffb87a', c1: '#fff0b8', c2: '#ffffff', w: a.radius + 0.35, d: 0.75, sar: 2, a: 0.55, add: 0.9 });
+    isin(F, ust(A, 5), alt, { c0: '#ff9a4a', c1: '#ffd66a', c2: '#fff6d0', w: Math.min(0.62, a.radius + 0.12), d: 0.75, sar: 3, a: 0.5, ica: 0.22, add: 0.5 });
     F.stream(0.6, 34, () => ({
       kind: ['heart', 'star', 'pul'][(R() * 3) | 0],
       p: V(alt.x, alt.y + R() * h, alt.z),

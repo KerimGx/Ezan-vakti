@@ -398,7 +398,7 @@ const huniG = () =>
       const t = i / 12;
       L.push(new THREE.Vector2(0.16 + 0.84 * t ** 1.5 + 0.06 * Math.sin(t * 9), t));
     }
-    return new THREE.LatheGeometry(L, 30);
+    return new THREE.LatheGeometry(L, 44);
   });
 /** bir süre duracak ağ: sahneye eklenir */
 export function koy(F, g, m, p, sira = 7) {
@@ -673,7 +673,7 @@ export async function isin(F, a, b, o = {}) {
         c2: new THREE.Color(o.c2).lerp(new THREE.Color('#ffffff'), 0.4),
         add: 0.9,
         fr: 1.15,
-        a: (o.add ?? 0.7) < 0.25 ? 0.42 : 0.62,
+        a: o.ica ?? ((o.add ?? 0.7) < 0.25 ? 0.42 : 0.62),
         ns: [1, 0.3, 1, 0.8],
         ky: [0, -3 * h, 0, -4 * h],
         er: 0.2,
@@ -868,7 +868,7 @@ export async function hortum(F, p, o = {}) {
       [1, 1.9, [1, 2.6, 3, 4.5], o.a ?? 0.7],
       [0.66, 2.7, [1, 2, 2, 3.6], o.a ?? 0.8],
     ].map(([s, hz, ns, a]) => {
-      const m = koy(F, huniG(), akis({ ...A, a, ns, ky: [hz * 0.35, -0.35, hz * 0.6, -0.8], ke: [0, 0, 0.1, 0.3], dis: 0.22, er: 1.3 }), p, 7);
+      const m = koy(F, huniG(), akis({ ...A, a, ns, ky: [hz * 0.35, -0.35, hz * 0.6, -0.8], ke: [0, 0, 0.1, 0.3], dis: 0.13, er: 1.3 }), p, 7);
       return [m, s];
     }),
     S = [];

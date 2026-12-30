@@ -774,6 +774,7 @@ export class BattleScene {
   }
   async e_support({ s, m }) {
     this.shot('yan', s);
+    this.goge(m, 1 - s, m.an === 'lanet' ? 1 - s : s);
     this.A[s].anim.play(ACT[m.an] ? m.an : 'happy');
     sfx(m.an === 'sifa' ? 'sifa' : m.an === 'kalkan' ? 'kalkan' : m.an === 'guc' ? 'guc' : 'lanet');
     await destek(this, s, 1 - s, m);
