@@ -93,12 +93,28 @@ export function govdeMat(o, tuy = false) {
   const m = new THREE.MeshStandardMaterial({ roughness: o.puruz ?? 0.85, metalness: 0, envMapIntensity: o.cevre ?? 1 });
   TEL ??= hucreDoku(64, 16, true);
   TUTAM ??= hucreDoku(40, 8, false);
-  const u = { uSaat: SAAT, uGun: GUNES, uKatN: KAT, uTel: { value: TEL }, uTutam: { value: TUTAM }, uYat: { value: o.yat ?? 0.9 }, uTopla: { value: o.topla ?? 0.55 }, uSik: { value: o.sik ?? 9.5 }, uTk: { value: o.tutam ?? 3.4 }, uRim: { value: new THREE.Color(o.rim || '#ffffff').multiplyScalar(o.rimK ?? 0.35) }, uKok: { value: o.kok ?? 0.5 }, ...o.uniforms };
+  const u = {
+    uSaat: SAAT,
+    uGun: GUNES,
+    uKatN: KAT,
+    uTel: { value: TEL },
+    uTutam: { value: TUTAM },
+    uYat: { value: o.yat ?? 0.9 },
+    uTopla: { value: o.topla ?? 0.55 },
+    uSik: { value: o.sik ?? 9.5 },
+    uTk: { value: o.tutam ?? 3.4 },
+    uRim: { value: new THREE.Color(o.rim || '#ffffff').multiplyScalar(o.rimK ?? 0.35) },
+    uKok: { value: o.kok ?? 0.5 },
+    ...o.uniforms,
+  };
   m.userData.u = u;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>\n#define TUY ${tuy ? 1 : 0}\nattribute vec4 aTuy; attribute float aAo; ${tuy ? 'attribute float kat;' : ''} uniform float uSaat,uKatN,uYat; uniform vec3 uGun; ${VARY}\n${o.vbas || ''}`)
+      .replace(
+        '#include <common>',
+        `#include <common>\n#define TUY ${tuy ? 1 : 0}\nattribute vec4 aTuy; attribute float aAo; ${tuy ? 'attribute float kat;' : ''} uniform float uSaat,uKatN,uYat; uniform vec3 uGun; ${VARY}\n${o.vbas || ''}`,
+      )
       .replace(
         '#include <begin_vertex>',
         `vec3 transformed=position; vR=position; vRN=normal; vAo=aAo; vL=aTuy.x; vT=0.; vTr=aTuy.yzw;
@@ -112,9 +128,15 @@ export function govdeMat(o, tuy = false) {
           vGr=vGr*mat3(skinWeight.x*boneMatX+skinWeight.y*boneMatY+skinWeight.z*boneMatZ+skinWeight.w*boneMatW);
         #endif`,
       )
-      .replace('#include <shadowmap_vertex>', `#if defined(USE_SHADOWMAP)\n worldPosition.xyz+=inverseTransformDirection(normalize(transformedNormal),viewMatrix)*(aTuy.x>.0015&&aTuy.x<.2?aTuy.x*(1.-vT)+.004:0.);\n#endif\n#include <shadowmap_vertex>`);
+      .replace(
+        '#include <shadowmap_vertex>',
+        `#if defined(USE_SHADOWMAP)\n worldPosition.xyz+=inverseTransformDirection(normalize(transformedNormal),viewMatrix)*(aTuy.x>.0015&&aTuy.x<.2?aTuy.x*(1.-vT)+.004:0.);\n#endif\n#include <shadowmap_vertex>`,
+      );
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nprecision highp sampler3D;\n#define TUY ${tuy ? 1 : 0}\n${VARY} uniform float uSaat,uTopla,uSik,uTk,uKok; uniform vec3 uRim; uniform sampler3D uTel,uTutam;`)
+      .replace(
+        '#include <common>',
+        `#include <common>\nprecision highp sampler3D;\n#define TUY ${tuy ? 1 : 0}\n${VARY} uniform float uSaat,uTopla,uSik,uTk,uKok; uniform vec3 uRim; uniform sampler3D uTel,uTutam;`,
+      )
       .replace('void main() {', `${GL}\n${o.bas || ''}\n${o.renk}\n${o.isi || ''}\n${o.kaba || ''}\n${o.yuk || ''}\nvoid main() {`)
       .replace(
         '#include <color_fragment>',
@@ -139,8 +161,14 @@ export function govdeMat(o, tuy = false) {
           : '',
       )
       .replace('#include <emissivemap_fragment>', o.isi ? 'totalEmissiveRadiance+=isi(pR,nR)*(1.-.6*vT);' : '')
-      .replace('#include <aomap_fragment>', `float ga=mix(vAo,1.,vT*.25); reflectedLight.indirectDiffuse*=ga; reflectedLight.indirectSpecular*=ga*ga; reflectedLight.directDiffuse*=mix(.55,1.,ga); reflectedLight.directSpecular*=ga;`)
-      .replace('#include <opaque_fragment>', `{ float kv=1.-saturate(dot(normalize(normal),normalize(vViewPosition))); outgoingLight+=uRim*pow(kv,3.)*mix(vec3(.6),diffuseColor.rgb,.65)*ga; }\n${o.son || ''}\n#include <opaque_fragment>`);
+      .replace(
+        '#include <aomap_fragment>',
+        `float ga=mix(vAo,1.,vT*.25); reflectedLight.indirectDiffuse*=ga; reflectedLight.indirectSpecular*=ga*ga; reflectedLight.directDiffuse*=mix(.55,1.,ga); reflectedLight.directSpecular*=ga;`,
+      )
+      .replace(
+        '#include <opaque_fragment>',
+        `{ float kv=1.-saturate(dot(normalize(normal),normalize(vViewPosition))); outgoingLight+=uRim*pow(kv,3.)*mix(vec3(.6),diffuseColor.rgb,.65)*ga; }\n${o.son || ''}\n#include <opaque_fragment>`,
+      );
   };
   m.customProgramCacheKey = () => (tuy ? 't' : 'g') + o.renk + (o.isi || '') + (o.kaba || '') + (o.yuk || '') + (o.vert || '') + (o.son || '') + (o.bas || '');
   if (tuy) {
@@ -161,7 +189,13 @@ export function tuyAgi(g) {
   for (const k in g.attributes) G.setAttribute(k, g.attributes[k]);
   for (let i = 0; i < x.length; i += 3) if (b.getX(x[i]) + b.getX(x[i + 1]) + b.getX(x[i + 2]) > 0.003) L.push(x[i], x[i + 1], x[i + 2]);
   G.setIndex(new THREE.BufferAttribute(new x.constructor(L), 1));
-  G.setAttribute('kat', new THREE.InstancedBufferAttribute(Float32Array.from({ length: 40 }, (_, i) => i), 1));
+  G.setAttribute(
+    'kat',
+    new THREE.InstancedBufferAttribute(
+      Float32Array.from({ length: 40 }, (_, i) => i),
+      1,
+    ),
+  );
   G.instanceCount = KAT.value;
   return G;
 }
@@ -174,7 +208,12 @@ export function gozMat(o = {}) {
   m.userData.u = u;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vG,vGv,vN2;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvG=position; vGv=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-position; vN2=normalize(normalMatrix*normal);');
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vG,vGv,vN2;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvG=position; vGv=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz-position; vN2=normalize(normalMatrix*normal);',
+      );
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
@@ -213,19 +252,19 @@ export function agizMat(o = {}) {
   m.userData.u = u;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vQ; attribute vec2 yer;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ=yer;');
-    s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec2 vQ; uniform float uAc,uGul;')
-      .replace(
-        '#include <color_fragment>',
-        `{ vec2 q=vQ; float an=length(fwidth(q))*.6+.004, k=${o.kedi ? 'abs(abs(q.x)-.36)' : 'abs(q.x)'}, en=${(o.en ?? 0.72).toFixed(2)};
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vQ; attribute vec2 yer;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvQ=yer;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vQ; uniform float uAc,uGul;').replace(
+      '#include <color_fragment>',
+      `{ vec2 q=vQ; float an=length(fwidth(q))*.6+.004, k=${o.kedi ? 'abs(abs(q.x)-.36)' : 'abs(q.x)'}, en=${(o.en ?? 0.72).toFixed(2)};
           float cz=${o.kedi ? '(k*k*2.6-.16)*uGul-.02+smoothstep(.12,0.,abs(q.x))*.1*uGul' : '(q.x*q.x-.3)*uGul*.62'};
           float uc=smoothstep(en+.03,en-.12,abs(q.x)), kal=.055*uc*(1.-.35*abs(q.x)/en)*step(abs(q.x),en);
           float a1=(1.-smoothstep(kal-an,kal+an,abs(q.y-cz)))*uc; ${o.kedi ? 'a1=max(a1,(1.-smoothstep(.035-an,.035+an,abs(q.x)))*step(cz,q.y)*step(q.y,.5));' : ''}
           float g=sqrt(max(0.,1.-q.x*q.x/(en*en*.72))), ust=cz+.01, alt=cz-uAc*(.95+.25*uGul)*g; float a2=smoothstep(-an,an,ust-q.y)*smoothstep(-an,an,q.y-alt)*step(.02,uAc)*step(abs(q.x),en*.85);
           vec3 cc=${R(o.cizgi || '#3a2028')}, ic=mix(${R('#5a1420')},${R('#2a0810')},smoothstep(alt,ust,q.y)); float dl=length((q-vec2(0.,alt+uAc*.16))/vec2(en*.5,uAc*.42+.001)); ic=mix(ic,${R('#ff7f86')},(1.-smoothstep(.9,1.05,dl))*step(.05,uAc));
           diffuseColor.rgb=mix(ic,cc,max(a1*(1.-a2*.6),step(a2,.01))); diffuseColor.a=max(a1,a2); if(diffuseColor.a<.01) discard; }`,
-      );
+    );
   };
   m.customProgramCacheKey = () => 'agiz' + JSON.stringify(o);
   return m;
@@ -235,7 +274,13 @@ export function alevMat(o = {}) {
   return new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    uniforms: { uSaat: SAAT, uFaz: { value: o.faz || 0 }, uA: { value: new THREE.Color(o.a || '#ffe884') }, uB: { value: new THREE.Color(o.b || '#ff9a14') }, uC: { value: new THREE.Color(o.c || '#f0360a') } },
+    uniforms: {
+      uSaat: SAAT,
+      uFaz: { value: o.faz || 0 },
+      uA: { value: new THREE.Color(o.a || '#ffe884') },
+      uB: { value: new THREE.Color(o.b || '#ff9a14') },
+      uC: { value: new THREE.Color(o.c || '#f0360a') },
+    },
     vertexShader: /* glsl */ `uniform float uSaat,uFaz; varying float vH; varying vec3 vN,vV; varying vec3 vP;
       void main(){ vec3 p=position; float h=p.y; vH=h; float t=uSaat*5.2+uFaz; float g=h*h*.5; p.x+=sin(t+h*5.5)*.16*g+sin(t*1.7+h*9.)*.05*g; p.z+=cos(t*.8+h*4.7)*.14*g; p.xz*=1.+sin(t*2.3+h*7.)*.07*h; p.y*=1.+sin(t*1.4)*.08+sin(t*3.1)*.05;
         vP=p; vec4 w=modelViewMatrix*vec4(p,1.); vN=normalize(normalMatrix*normal); vV=normalize(-w.xyz); gl_Position=projectionMatrix*w; }`,

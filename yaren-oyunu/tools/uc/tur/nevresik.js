@@ -1,8 +1,8 @@
 // Nevreşik: ipte unutulmuş çiçekli nevresimden doğan uysal hayalet; içinde ay ışığı yanar, dantel eteği havada dalgalanır
 import * as THREE from 'three';
-import { iki, ss, lp, v, cl } from '../yontu.js';
+import { ag, iki, ss, lp, v } from '../yontu.js';
 import { govdeMat, R, hale, parlak, SAAT } from '../malzeme.js';
-import { Yigin, mergeGeometries } from '../parcalar.js';
+import { Yigin } from '../parcalar.js';
 const T = 0.86, // tepe
   Y0 = 0.1; // etek ucu
 const GL_CICEK = `
@@ -80,7 +80,15 @@ export default {
           .slice(0, 4),
         t = L.reduce((q, w) => q + w[1], 0) || 1,
         kiv = 0.5 + 0.5 * Math.sin(a * 7 + 0.6);
-      return { p, n, uv: [w, u], si: L.map(q => q[0]), sw: L.map(q => (t === 1 && !L[0][1] ? 1 : q[1] / t)), ao: lp(1, lp(0.62, 1, kiv), ss(0.42, 0.15, p[1])), ek: [0, u, a, dis] };
+      return {
+        p,
+        n,
+        uv: [w, u],
+        si: L.map(q => q[0]),
+        sw: L.map(q => (t === 1 && !L[0][1] ? 1 : q[1] / t)),
+        ao: lp(1, lp(0.62, 1, kiv), ss(0.42, 0.15, p[1])),
+        ek: [0, u, a, dis],
+      };
     });
     const g = Y.bitir();
     A.olcuAgi = g;
@@ -102,7 +110,13 @@ export default {
           diffuseColor.a=mix(1.,smoothstep(-.03,.03,del)*smoothstep(.02,-.06,dis),w)*mix(.97,.8,smoothstep(.5,1.,u)); if(diffuseColor.a<.02) discard; }`,
       },
       m = govdeMat(mal),
-      ic = govdeMat({ ...mal, rimK: 0, renk: `vec3 renk(vec3 p,vec3 n){ return ${R('#9fb9ee')}*.55; }`, yuk: undefined, isi: `vec3 isi(vec3 p,vec3 n){ return mix(${R('#bfe0ff')},${R('#4a78e8')},smoothstep(.1,.42,p.y))*.75; }` });
+      ic = govdeMat({
+        ...mal,
+        rimK: 0,
+        renk: `vec3 renk(vec3 p,vec3 n){ return ${R('#9fb9ee')}*.55; }`,
+        yuk: undefined,
+        isi: `vec3 isi(vec3 p,vec3 n){ return mix(${R('#bfe0ff')},${R('#4a78e8')},smoothstep(.1,.42,p.y))*.75; }`,
+      });
     m.transparent = ic.transparent = true;
     m.shadowSide = THREE.DoubleSide;
     ic.side = THREE.BackSide;
@@ -137,12 +151,16 @@ export default {
     );
     A.agiz(P, 0.572, 0.04, { en: 0.6, gul: 0.7, cizgi: '#4a4f86' });
     // ---- tahta mandallar: yaylı, iki parçalı
-    const ah = govdeMat({ puruz: 0.7, renk: `vec3 renk(vec3 p,vec3 n){ return mix(${R('#c98f55')},${R('#f0c88c')},gur(vec3(p.x*30.,p.y*8.,p.z*140.)))*(.85+.2*gur(p*200.)); }` });
+    const ah = govdeMat({
+      puruz: 0.7,
+      renk: `vec3 renk(vec3 p,vec3 n){ return mix(${R('#c98f55')},${R('#f0c88c')},gur(vec3(p.x*30.,p.y*8.,p.z*140.)))*(.85+.2*gur(p*200.)); }`,
+    });
     iki((s, n) => {
       const G = A.parca(0.006),
         c = [s * 0.112, 0.8, 0.01];
-      for (const q of [-1, 1]) G.kap('head', [c[0] + s * 0.005 + q * 0.012, c[1] - 0.03, c[2]], [c[0] + s * 0.028 + q * 0.021, c[1] + 0.085, c[2]], 0.0125, 0.012, { yas: [[0, 0, 1], 0.9] });
-      A.deri(G.P.length && govdeAg(G), ah);
+      for (const q of [-1, 1])
+        G.kap('head', [c[0] + s * 0.005 + q * 0.012, c[1] - 0.03, c[2]], [c[0] + s * 0.028 + q * 0.021, c[1] + 0.085, c[2]], 0.0125, 0.012, { yas: [[0, 0, 1], 0.9] });
+      A.deri(G.P.length && ag(G, { hucre: 0.0065 }), ah);
       const y = new THREE.Mesh(new THREE.TorusGeometry(0.017, 0.0036, 6, 18), parlak('#aab4c0', { metalness: 0.9, roughness: 0.3 })),
         k = y.clone();
       const gr = new THREE.Group();
@@ -164,6 +182,3 @@ export default {
     });
   },
 };
-import { ag } from '../yontu.js';
-const govdeAg = G => ag(G, { hucre: 0.0065 });
-void mergeGeometries;

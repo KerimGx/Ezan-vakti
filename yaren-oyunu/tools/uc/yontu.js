@@ -170,7 +170,9 @@ export function ag(P, o = {}) {
       for (let i = 0; i < nx; i += B) {
         const m = f(o0[0] + (i + 1.5) * h, o0[1] + (j + 1.5) * h, o0[2] + (k + 1.5) * h),
           uzak = Math.abs(m) > h * B * 1.3 + 0.02;
-        for (let c = k; c < Math.min(k + B, nz); c++) for (let b = j; b < Math.min(j + B, ny); b++) for (let a = i; a < Math.min(i + B, nx); a++) F[id(a, b, c)] = uzak ? m : f(o0[0] + a * h, o0[1] + b * h, o0[2] + c * h);
+        for (let c = k; c < Math.min(k + B, nz); c++)
+          for (let b = j; b < Math.min(j + B, ny); b++)
+            for (let a = i; a < Math.min(i + B, nx); a++) F[id(a, b, c)] = uzak ? m : f(o0[0] + a * h, o0[1] + b * h, o0[2] + c * h);
       }
   const V = new Int32Array(nx * ny * nz).fill(-1),
     poz = [],

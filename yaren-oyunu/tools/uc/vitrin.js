@@ -10,13 +10,35 @@ import { cl, lp } from './yontu.js';
 const $ = s => document.querySelector(s),
   /** zemin rengi, yazı rengi, kaide deseni */
   RENK = {
-    kozkuzu: ['#f4b98d', '#3b1a10', `vec3 renk(vec3 p,vec3 n){ float a=abs(gur(vec3(p.xz*5.,1.))-.5)+abs(gur(vec3(p.xz*11.,4.))-.5)*.5; return mix(${R('#2a1512')},${R('#6b4038')},smoothstep(.02,.35,a))*(.85+.3*gur(p*60.)); }`, `vec3 isi(vec3 p,vec3 n){ float a=abs(gur(vec3(p.xz*5.,1.))-.5)+abs(gur(vec3(p.xz*11.,4.))-.5)*.5; return ${R('#ff5a14')}*smoothstep(.07,.0,a)*(1.6+.6*sin(uSaat*1.6+p.x*6.)); }`],
-    suvan: ['#a4dcec', '#0b3a4c', `vec3 renk(vec3 p,vec3 n){ vec2 q=p.xz*4.+vec2(sin(p.z*7.+uSaat*.7),cos(p.x*6.+uSaat*.6))*.35; float a=abs(gur(vec3(q*1.4,uSaat*.25))-.5)*2.; float r=length(p.xz); return mix(${R('#1c94b4')},${R('#7fe0ea')},smoothstep(.25,.0,a)*.8+.25*smoothstep(.2,.8,r)); }`],
-    findicik: ['#d3dfa0', '#2c3410', `vec3 renk(vec3 p,vec3 n){ float a=fbm(vec3(p.x*9.,p.y*4.,p.z*9.)),b=gur(vec3(p.x*70.,1.,p.z*24.)); return mix(${R('#4f7f2a')},${R('#a5c653')},a*.7+b*.35); }`],
-    anka: ['#f5d9c6', '#4a1f14', `vec3 renk(vec3 p,vec3 n){ float r=length(p.xz),a=atan(p.z,p.x); float y=abs(fract(a/6.2832*8.)-.5)*2.; float yl=smoothstep(.01,-.01,r-mix(.62,.3,y)); vec3 c=mix(${R('#7d2f2a')},${R('#e8a83c')},max(yl*.85,smoothstep(.012,.004,abs(r-.66)))); return c*(.88+.24*gur(p*50.)); }`],
+    kozkuzu: [
+      '#f4b98d',
+      '#3b1a10',
+      `vec3 renk(vec3 p,vec3 n){ float a=abs(gur(vec3(p.xz*5.,1.))-.5)+abs(gur(vec3(p.xz*11.,4.))-.5)*.5; return mix(${R('#2a1512')},${R('#6b4038')},smoothstep(.02,.35,a))*(.85+.3*gur(p*60.)); }`,
+      `vec3 isi(vec3 p,vec3 n){ float a=abs(gur(vec3(p.xz*5.,1.))-.5)+abs(gur(vec3(p.xz*11.,4.))-.5)*.5; return ${R('#ff5a14')}*smoothstep(.07,.0,a)*(1.6+.6*sin(uSaat*1.6+p.x*6.)); }`,
+    ],
+    suvan: [
+      '#a4dcec',
+      '#0b3a4c',
+      `vec3 renk(vec3 p,vec3 n){ vec2 q=p.xz*4.+vec2(sin(p.z*7.+uSaat*.7),cos(p.x*6.+uSaat*.6))*.35; float a=abs(gur(vec3(q*1.4,uSaat*.25))-.5)*2.; float r=length(p.xz); return mix(${R('#1c94b4')},${R('#7fe0ea')},smoothstep(.25,.0,a)*.8+.25*smoothstep(.2,.8,r)); }`,
+    ],
+    findicik: [
+      '#d3dfa0',
+      '#2c3410',
+      `vec3 renk(vec3 p,vec3 n){ float a=fbm(vec3(p.x*9.,p.y*4.,p.z*9.)),b=gur(vec3(p.x*70.,1.,p.z*24.)); return mix(${R('#4f7f2a')},${R('#a5c653')},a*.7+b*.35); }`,
+    ],
+    anka: [
+      '#f5d9c6',
+      '#4a1f14',
+      `vec3 renk(vec3 p,vec3 n){ float r=length(p.xz),a=atan(p.z,p.x); float y=abs(fract(a/6.2832*8.)-.5)*2.; float yl=smoothstep(.01,-.01,r-mix(.62,.3,y)); vec3 c=mix(${R('#7d2f2a')},${R('#e8a83c')},max(yl*.85,smoothstep(.012,.004,abs(r-.66)))); return c*(.88+.24*gur(p*50.)); }`,
+    ],
     nevresik: ['#4c5a94', '#ffffff', `vec3 renk(vec3 p,vec3 n){ return mix(${R('#8ea2e0')},${R('#dfe8ff')},fbm(p*vec3(5.,3.,5.)+vec3(0.,0.,uSaat*.05))); }`],
   },
-  HAREKET = { quad: ['Dur', 'Yürü', 'Koş', 'Saldır', 'Sevin', 'Uyu'], biped: ['Dur', 'Yürü', 'Koş', 'Saldır', 'Sevin', 'Uyu'], bird: ['Dur', 'Yürü', 'Uç', 'Saldır', 'Sevin', 'Uyu'], spirit: ['Dur', 'Süzül', 'Uç', 'Saldır', 'Sevin', 'Uyu'] },
+  HAREKET = {
+    quad: ['Dur', 'Yürü', 'Koş', 'Saldır', 'Sevin', 'Uyu'],
+    biped: ['Dur', 'Yürü', 'Koş', 'Saldır', 'Sevin', 'Uyu'],
+    bird: ['Dur', 'Yürü', 'Uç', 'Saldır', 'Sevin', 'Uyu'],
+    spirit: ['Dur', 'Süzül', 'Uç', 'Saldır', 'Sevin', 'Uyu'],
+  },
   ADLAR = Object.keys(TURLER),
   D = { ad: null, gor: 'yeni', har: 'Dur', yaw: 0.45, pit: 0.14, uz: 1, oto: !matchMedia('(prefers-reduced-motion:reduce)').matches, vy: 0 },
   M = {}; // kurulanlar

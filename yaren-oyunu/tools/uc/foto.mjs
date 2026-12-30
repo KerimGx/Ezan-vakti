@@ -34,7 +34,16 @@ for (const [ad, o] of is) {
 if (R.length) {
   const u = await p.evaluate(
     async ([R, sut]) => {
-      const I = await Promise.all(R.map(u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; }))),
+      const I = await Promise.all(
+          R.map(
+            u =>
+              new Promise(r => {
+                const i = new Image();
+                i.onload = () => r(i);
+                i.src = u;
+              }),
+          ),
+        ),
         w = I[0].width,
         h = I[0].height,
         c = document.createElement('canvas');

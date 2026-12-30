@@ -35,7 +35,8 @@ export default {
   meta: { plan: 'quad' },
   iskelet(S) {
     S.kemik('hips', 'root', [0, y, -0.08]).kemik('chest', 'hips', [0, y, 0.08]).kemik('neck', 'chest', [0, 0.43, 0.14]).kemik('head', 'neck', [0, 0.54, 0.16]);
-    for (const [n, sx, sz] of BAC) S.kemik('leg' + n, sz > 0 ? 'chest' : 'hips', [sx * 0.092, 0.3, sz * 0.128]).kemik('leg' + n + '2', 'leg' + n, [sx * 0.092, 0.15, sz * 0.128]);
+    for (const [n, sx, sz] of BAC)
+      S.kemik('leg' + n, sz > 0 ? 'chest' : 'hips', [sx * 0.092, 0.3, sz * 0.128]).kemik('leg' + n + '2', 'leg' + n, [sx * 0.092, 0.15, sz * 0.128]);
     iki((s, n) => S.kemik('ear' + n, 'head', [s * hr * 0.6, hp[1] + hr * 0.62, hp[2] - 0.01]));
     for (let i = 0; i < 5; i++) S.kemik('tail' + (i + 1), i ? 'tail' + i : 'hips', KN[i]);
   },
@@ -54,8 +55,20 @@ export default {
     }
     // baş: geniş yanaklı, kısa burunlu
     G.top('head', hp, [hr * 1.08, hr * 0.92, hr * 0.92], { k: 0.06 });
-    iki(s => G.top('head', [s * hr * 0.55, hp[1] - hr * 0.34, hp[2] + hr * 0.34], [hr * 0.52, hr * 0.42, hr * 0.46], { k: 0.06 }).top('head', [s * hr * 0.155, hp[1] - hr * 0.36, hp[2] + hr * 0.84], [hr * 0.2, hr * 0.16, hr * 0.17], { k: 0.025 }));
-    G.top('head', [0, hp[1] - hr * 0.56, hp[2] + hr * 0.72], [hr * 0.2, hr * 0.13, hr * 0.18], { k: 0.03 }).top('head', [0, hp[1] - hr * 0.12, hp[2] + hr * 0.8], [hr * 0.15, hr * 0.22, hr * 0.17], { k: 0.06 });
+    iki(s =>
+      G.top('head', [s * hr * 0.55, hp[1] - hr * 0.34, hp[2] + hr * 0.34], [hr * 0.52, hr * 0.42, hr * 0.46], { k: 0.06 }).top(
+        'head',
+        [s * hr * 0.155, hp[1] - hr * 0.36, hp[2] + hr * 0.84],
+        [hr * 0.2, hr * 0.16, hr * 0.17],
+        { k: 0.025 },
+      ),
+    );
+    G.top('head', [0, hp[1] - hr * 0.56, hp[2] + hr * 0.72], [hr * 0.2, hr * 0.13, hr * 0.18], { k: 0.03 }).top(
+      'head',
+      [0, hp[1] - hr * 0.12, hp[2] + hr * 0.8],
+      [hr * 0.15, hr * 0.22, hr * 0.17],
+      { k: 0.06 },
+    );
     iki(s => G.top('head', [s * hr * 0.48, hp[1], hp[2] + hr * 1.0], [hr * 0.27, hr * 0.27, hr * 0.13], { oy: 1, k: 0.05 }));
     // kulak: iri, içi kepçe gibi oyuk
     iki((s, n) => {
@@ -194,7 +207,15 @@ export default {
       for (let i = 0; i < 3; i++) {
         const h = G.vur([s * hr * (0.24 + 0.03 * i), hp[1] - hr * (0.32 + i * 0.055), 2], [0, 0, -1]),
           d = v.n([s, 0.22 - i * 0.2, 0.12]);
-        A.tak('head', new THREE.Mesh(boru([[0, 0, 0], v.a(v.k(d, 0.09), [0, 0.008, 0]), v.a(v.k(d, 0.19), [0, -0.012, -0.03])], t => 0.0022 * (1 - t * 0.8), { U: 12, W: 5 }), bm), h.p, { golge: false });
+        A.tak(
+          'head',
+          new THREE.Mesh(
+            boru([[0, 0, 0], v.a(v.k(d, 0.09), [0, 0.008, 0]), v.a(v.k(d, 0.19), [0, -0.012, -0.03])], t => 0.0022 * (1 - t * 0.8), { U: 12, W: 5 }),
+            bm,
+          ),
+          h.p,
+          { golge: false },
+        );
       }
     });
     // ---- köpük damlaları: kuyruğun ucunda döner

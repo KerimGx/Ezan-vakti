@@ -60,7 +60,9 @@ window.cek = (ad, o = {}) => {
   c.lookAt(0, y, 0);
   r.render(S.s, c);
   let uc = 0;
-  A.traverse(m => m.isMesh && (uc += ((m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3) * (m.geometry.isInstancedBufferGeometry ? 1 : 1)));
-  if (o.dok) A.traverse(m => m.isMesh && ((m.geometry.index?.count || 0) / 3 > 900) && console.log(((m.geometry.index.count) / 3) | 0, m.geometry.type, m.material.type));
+  A.traverse(
+    m => m.isMesh && (uc += ((m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3) * (m.geometry.isInstancedBufferGeometry ? 1 : 1)),
+  );
+  if (o.dok) A.traverse(m => m.isMesh && (m.geometry.index?.count || 0) / 3 > 900 && console.log((m.geometry.index.count / 3) | 0, m.geometry.type, m.material.type));
   return { u: r.domElement.toDataURL('image/png'), sure, uc: Math.round(uc), cizim: r.info.render.calls, ucgen: r.info.render.triangles };
 };
