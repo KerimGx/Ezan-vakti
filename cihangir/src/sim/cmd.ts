@@ -8,7 +8,7 @@ export function exec(g: Game, p: number, c: Cmd): void {
   const P = g.pl[p]; if (!P || !P.alive || !Array.isArray(c) || g.over) return; const n = g.n, X = () => num(c[2], 0, n), Z = () => num(c[3], 0, n);
   const us = (v: any): Unit[] => { const o: Unit[] = [], S = new Set<number>(); for (const i of ids(v)) { const e = g.get(i); if (e && e.k === 'u' && e.p === p && !S.has(i)) { S.add(i); o.push(e); } } return o; }; const bl = (v: any): Bld | null => { const e = Number.isInteger(v) ? g.get(v as number) : null; return e && e.k === 'b' && e.p === p ? e : null; };
   switch (c[0]) {
-    case 'm': { const U = us(c[1]); if (U.length) g.march(U, X(), Z(), c[4] === 1, num(c[5], 0, 3) | 0); break; }
+    case 'm': { const U = us(c[1]); if (U.length) g.yuru(U, X(), Z(), c[4] === 1, num(c[5], 0, 3) | 0); break; }
     case 's': { const U = us(c[1]); const e = Number.isInteger(c[4]) ? g.get(c[4] as number) : null; if (U.length) g.smart(U, X(), Z(), e ?? null, c[5] === 1, num(c[6], 0, 3) | 0); break; }
     case 'x': g.stop(us(c[1])); break;
     case 'p': { const U = us(c[1]).filter(u => u.t !== 'vil'); if (U.length) g.patrol(U, X(), Z(), num(c[4], 0, 3) | 0); break; }
@@ -32,4 +32,4 @@ export function exec(g: Game, p: number, c: Cmd): void {
 /** yalnız kurucunun verebildiği komutlar: oyuncu ayrıldı/döndü */
 export function hostExec(g: Game, c: Cmd): void { const q = g.pl[num(c[1], 0, 7) | 0]; if (!q || q.npc) return; if (c[0] === 'ai') { q.ai = num(c[2], 0, DIF.length - 1) | 0; delete g.mem['ai' + q.i]; } else if (c[0] === 'hu') q.ai = -1; }
 /** arayüz geri bildirimi: bu dokunuş hangi emre dönüşecek */
-export function intent(g: Game, us: Unit[], e: Ent | null, am: boolean): 'attack' | 'gather' | 'build' | 'amove' | 'move' { const vil = us.some(u => u.t === 'vil'), p = us[0]?.p ?? 0; if (e) { if (e.k === 'r') { if (vil) return 'gather'; } else if (e.p === GAIA) { if (vil && e.k === 'u') return 'gather'; } else if (g.foe(p, e.p)) return 'attack'; else if (e.k === 'b' && e.p === p && vil) { if (e.prog < 1 || (e.hp < e.mhp && e.t !== 'farm')) return 'build'; if (e.t === 'farm') return 'gather'; return 'move'; } } return am ? 'amove' : 'move'; }
+export function intent(g: Game, us: Unit[], e: Ent | null, am: boolean, x = -1, z = -1): 'attack' | 'gather' | 'build' | 'amove' | 'move' | 'retreat' { const vil = us.some(u => u.t === 'vil'), p = us[0]?.p ?? 0; if (e) { if (e.k === 'r') { if (vil) return 'gather'; } else if (e.p === GAIA) { if (vil && e.k === 'u') return 'gather'; } else if (g.foe(p, e.p)) return 'attack'; else if (e.k === 'b' && e.p === p && vil) { if (e.prog < 1 || (e.hp < e.mhp && e.t !== 'farm')) return 'build'; if (e.t === 'farm') return 'gather'; return 'move'; } } return x >= 0 && g.cekil(us, x, z) ? 'retreat' : am ? 'amove' : 'move'; }

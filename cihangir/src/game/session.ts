@@ -45,8 +45,9 @@ export class Session {
     const onlyVil = us.every(u => u.t === 'vil'); if (e && e.k === 'b' && e.p === g.me && !right) { const carry = BLDS[e.t].drop && us.some(u => u.carry > 0 && u.t === 'vil'); if (!(onlyVil && (e.prog < 1 || e.hp < e.mhp * .995 || e.t === 'farm' || carry))) { this.select([e]); return; } }
     const r = this.order(us, e, w.x, w.z); /* işe giden köylü seçili kalmaz: sonraki dokunuş onu yanlışlıkla işinden etmesin */ if (this.touch && onlyVil && (r === 'gather' || r === 'build')) { this.select([], false); this.ordT = performance.now(); }
   }
+  private cekT = -1e9;
   private order(us: Unit[], e: Ent | null, x: number, z: number) {
-    const g = this.g, v = this.v, onlyVil = us.every(u => u.t === 'vil'), am = this.am && !onlyVil, r = intent(g, us, e, am); this.do(['s', idsOf(us), r2(x), r2(z), e ? e.id : 0, am ? 1 : 0, this.fm]); buzz(12); if (r === 'attack') { v.ping(e!.x, e!.z, [1, .3, .2], e!.k === 'b' ? e!.w * .6 : .8); this.ses.attack(us); } else if (r === 'gather' || r === 'build') { v.ping(e!.x, e!.z, [1, .85, .35]); snd.ui('work'); } else { v.ping(x, z, r === 'amove' ? [1, .7, .3] : [.45, 1, .45]); snd.ui(onlyVil ? 'work' : 'move'); } return r;
+    const g = this.g, v = this.v, onlyVil = us.every(u => u.t === 'vil'), am = this.am && !onlyVil, r = intent(g, us, e, am, x, z); this.do(['s', idsOf(us), r2(x), r2(z), e ? e.id : 0, am ? 1 : 0, this.fm]); buzz(12); if (r === 'attack') { v.ping(e!.x, e!.z, [1, .3, .2], e!.k === 'b' ? e!.w * .6 : .8); this.ses.attack(us); } else if (r === 'gather' || r === 'build') { v.ping(e!.x, e!.z, [1, .85, .35]); snd.ui('work'); } else { v.ping(x, z, r === 'amove' ? [1, .7, .3] : [.45, 1, .45]); snd.ui(onlyVil ? 'work' : 'move'); if (r === 'retreat' && am && performance.now() - this.cekT > 25000) { this.cekT = performance.now(); this.hud.toast('Geri çekiliyorlar: dönüp saldırmazlar', 'good'); } } return r;
   }
   /** küçük haritaya çift dokunuş: seçili birlikler oraya gider */
   haritadan(x: number, z: number) { const us = this.mine(); if (!us.length) return false; this.order(us, null, x, z); this.hud.toast(`${us.length} birlik yola çıktı`, 'good'); return true; }
