@@ -1,0 +1,1 @@
+export default async ({ ek, w, tik, O, p, log }) => { await w(2500); await ek('d_baslik'); await tik('[data-e="yeni"]'); await w(4000); await ek('d_yeni'); await tik('[data-e="sinif:golgebicen"]'); await w(4000); await ek('d_yeni2'); await tik('[data-e="ayarlar"]').catch(() => { }); };

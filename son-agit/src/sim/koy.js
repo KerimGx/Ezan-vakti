@@ -1,0 +1,22 @@
+// Son Ocak: kasaba yerleşimi. Ev ve ışık sayısı yapı seviyeleriyle, mezar sayısı gömülen isimlerle artar.
+const F = { ev1: [2.6, 1.9], ev2: [2.3, 2.2], nakisev: [2.4, 2], firin: [2.6, 1.8], turbe: [1.7, 1.7], sonocak: [1.35, 1.35], tezgah: [1, .7], cesme: [1.2, .8], araba: [.7, 1.2], ors: [.3, .4], kuyu: [1, .9], depo: [.6, .5] };
+export const NPC_YER = {
+  zuhre: { x: 21.2, z: 26.2, rot: 2.6, r: 1.7 }, umut: { x: 27.3, z: 25.6, rot: -1.9, r: 1.7 }, haydar: { x: 33.2, z: 18.6, rot: .5, r: 2, sabit: 1 }, mihri: { x: 20.6, z: 14.6, rot: .3, r: 2, sabit: 1 }, veli: { x: 13.2, z: 29.4, rot: 1.3, r: 2, sabit: 1 },
+};
+export function koyMap(m, R, acc) {
+  const n = m.n, T = acc?.town || {}, top = Object.values(T).reduce((a, b) => a + b, 0), isim = acc?.names?.length || 0, seed = m.seed; m.nodes = []; m.disc(24, 24, 13.5, 0, 4, seed); m.disc(13, 31, 6.5, 0, 3, seed); m.disc(34, 20, 6, 0, 2, seed); m.disc(20, 14, 6, 0, 2, seed); m.disc(34, 33, 6, 0, 3, seed);
+  const yol = (x0, z0, x1, z1, w = 1.7) => { const L = Math.hypot(x1 - x0, z1 - z0); for (let i = 0; i <= L * 2; i++) { const t = i / L / 2, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { const X = Math.floor(x + b), Z = Math.floor(z + a), d = Math.hypot(X + .5 - x, Z + .5 - z), v = Math.max(0, Math.min(255, (w - d) * 190)); if (v > m.path[Z * n + X]) m.path[Z * n + X] = v; } } }; yol(24, 24, 34, 33); yol(24, 24, 33, 20); yol(24, 24, 20.5, 15.5); yol(24, 24, 14, 30); yol(24, 24, 13.5, 21); for (let a = 0; a < 6.3; a += .2) yol(24, 24, 24 + Math.cos(a) * 2.8, 24 + Math.sin(a) * 2.8, 1.6);
+  const koy = (k, x, z, rot = 0, s = 1, kat = 1) => { m.props.push({ k, x, z, rot, s, solid: kat }); if (!kat) return; const f = F[k] || [.4, .4], c = Math.abs(Math.cos(rot)), q = Math.abs(Math.sin(rot)), w = f[0] * c + f[1] * q, d = f[0] * q + f[1] * c; for (let Z = Math.floor(z - d + .3); Z <= Math.floor(z + d - .3); Z++) for (let X = Math.floor(x - w + .3); X <= Math.floor(x + w - .3); X++) if (m.at(X, Z) !== 1) m.solid[Z * n + X] = 2; }, isik = (x, z, y = 1.9, i = 1) => m.lights.push({ x, z, y, i });
+  koy('sonocak', 24, 24); isik(24, 24, 1.6, 2.6); isik(24.4, 23.6, 1.9, 1.6);
+  koy('firin', 32.6, 15.4, .25); koy('ors', 33.9, 18.3, .5); isik(32.8, 17.4, 1.5, 1.7); koy('nakisev', 18.6, 11.4, .15); isik(19.6, 13.8, 1.9, 1); koy('ev1', 26.2, 11.3, -.12); isik(26.4, 13.8, 1.9, .8); koy('ev2', 11.4, 18.4, 1.45); isik(14, 18.6, 1.9, .9); koy('tezgah', 14.6, 23, 1.4); koy('depo', 14.2, 21.4, 1.4); koy('depo', 13.4, 24.6, .6); isik(15.4, 22, 1.9, .9); koy('cesme', 30.8, 25.4, .785); koy('araba', 28.4, 14.6, 1.1);
+  // mezarlık
+  const M = 5 + Math.min(16, isim); for (let i = 0; i < M; i++) { const x = 9.4 + (i % 5) * 1.75 + R.f(-.15, .15), z = 31.6 + Math.floor(i / 5) * 1.9 + R.f(-.1, .1); if (m.at(Math.floor(x), Math.floor(z)) === 1) continue; koy(i % 2 ? 'mezar2' : 'mezar', x, z, R.f(-.15, .15), 1); if (i >= 5 && i % 3 === 0) isik(x + .4, z + .5, 1.2, .45); } for (let i = 0; i < 5; i++) koy('cit', 8.2 + i * 1.08, 28, 0, 1); isik(13.4, 28.2, 1.9, .8);
+  // yapılar geliştikçe yakılan fenerler
+  const L = [[27.6, 20.4], [20.2, 20.8], [33.4, 27.6], [18.4, 26.8], [24.2, 29.6], [29.2, 32.2], [17, 17.6], [23.4, 16.6], [33.4, 23.4], [11.6, 26.8], [31, 30], [36, 30.6]]; for (let i = 0; i < Math.min(L.length, 4 + Math.ceil(top / 2)); i++) { koy('fener', L[i][0], L[i][1], R.f(0, 6.28)); isik(L[i][0], L[i][1], 1.9, .95); }
+  for (const [x, z] of [[8.6, 22.6], [37.6, 25.4], [15.4, 36.4], [30.4, 36.8], [37.4, 16.4]]) if (m.at(Math.floor(x), Math.floor(z)) !== 1) koy('oluagac', x, z, R.f(0, 6), 1);
+  for (let i = 0; i < 150; i++) { const x = R.f(6, 40), z = R.f(6, 40); if (m.at(Math.floor(x), Math.floor(z)) || m.path[Math.floor(z) * n + Math.floor(x)] > 50) continue; m.props.push({ k: R.chance(.8) ? 'ot' : 'saz', x, z, rot: R.f(0, 6.28), s: R.f(.7, 1.2), solid: 0 }); }
+  m.start = { x: 31.6, z: 31 }; m.exit = { x: 34.4, z: 33.6 };
+}
+export function koyKur(w) {
+  const A = w.acc, ob = (k, x, z, o = {}) => w.objs.push({ id: w.nid++, k, x, z, used: false, ...o }); ob('yoltasi', 34.4, 33.6, { r: 1.9, town: 1 }); ob('sandik', 15.6, 22.6, { r: 1.8, town: 1, amb: 1 }); w.npc = []; const ad = { zuhre: 'zuhre', umut: 'umut', haydar: 'haydar', mihri: 'mihri', veli: 'veli' }; for (const k in ad) { const q = NPC_YER[k]; w.npc.push({ id: k, model: ad[k], ...q }); ob('npc', q.x, q.z, { r: q.r, npc: k, town: 1 }); } if ((w.hero.won || 0) >= 1) ob('kuyu', 24.6, 32.6, { r: 1.8, town: 1, dip: 1 });
+}

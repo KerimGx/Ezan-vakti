@@ -1,0 +1,3 @@
+export default async ({ ek, w, tik, O, kur, p, bekleOyun, log }) => { await kur({ cls: 'yasbozan', lvl: 12, z: 'z12', zengin: 1, pr: 1 }); await bekleOyun(); await w(1500); await ek('o_giris'); // savaşa taşı
+  await O(() => { const w = OYUN.w, m = w.mobs.filter(m => !m.boss)[4]; w.p.x = m.x + 1.5; w.p.z = m.z + 1.5; w.p.hp *= .6; }); await w(2500); await ek('o_savas1');
+  const at = p.locator('.atk'); const b = await at.boundingBox(); await p.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2); await w(600); await tik('.y1').catch(() => { }); await w(900); await ek('o_savas2'); log(await O(() => ({ hp: OYUN.w.p.hp, kills: OYUN.w.kills, fps: OYUN.yuz, dc: OYUN.S.r.info.render.calls, tri: OYUN.S.r.info.render.triangles }))); };

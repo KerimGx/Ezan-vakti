@@ -1,0 +1,10 @@
+node_modules/
+dist/
+assets/ara/
+assets/ikon/
+__pycache__/
+android/yapi/
+*.keystore
+*.jks
+*.apk
+android/sifre.txt
