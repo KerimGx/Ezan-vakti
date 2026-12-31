@@ -4,7 +4,7 @@ import { AGE_SHORT, AGE_UP, BLDS, BType, CIV, CivId, Cost, RES, Res, TECHS, trai
 import { type HeroDef, HEROES } from './heroes';
 import { MapData, MapOpts } from './map';
 import { BLDB, FREE, GATEB, Nav, Rect, RESB, TERR, WALLB } from './nav';
-export const DT = .1, POPMAX = 120, GAIA = 8, WONDER_T = 240;
+export const DT = .1, /** bir devletin ulaşabileceği en yüksek nüfus (bütün haritalarda) */ POPMAX = 150, GAIA = 8, WONDER_T = 240;
 /** bütün birliklerin hız çarpanı */ const SPD = 1.38;
 /** kıdem eşikleri (öldürme puanı) */ export const RANKS = [3, 8, 16]; export const RANK_NAME = ['', 'Tecrübeli', 'Kıdemli', 'Seçkin'];
 export const GARCAP: Partial<Record<BType, number>> = { tc: 10, castle: 15, tower: 5 }; export const SITE_R = 4.6, CAP_T = 6; export const YIELD: Record<Res, number> = { f: 2.2, w: 2.2, g: 1.5, s: 1.2 };
