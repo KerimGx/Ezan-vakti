@@ -28,3 +28,7 @@ export function kaba(m: Model, cell: number, e: number): Model {
   const out: number[] = [], seen = new Set<number>(); for (let i = 0; i < I.length; i += 3) { const k = C[I[i]]; if (a1[k] < a0[k] * .4) { out.push(I[i], I[i + 1], I[i + 2]); continue; } const a = to[I[i]], b = to[I[i + 1]], d = to[I[i + 2]]; if (a === b || b === d || a === d) continue; const lo = Math.min(a, b, d), hi = Math.max(a, b, d), h = (lo * n + (a + b + d - lo - hi)) * n + hi; if (seen.has(h)) continue; seen.add(h); out.push(a, b, d); }
   return yap(m, out, n);
 }
+/** yalnız gölge ve silüet için: ekranda birkaç noktadır, gövde daha iri ızgarada birleşir, ince uzun parçalar (mızrak, kılıç, yay) yine kaybolmaz */
+export function golgelik(m: Model): Model {
+  const c = kaba(m, .17, .12); return c.index.count < m.index.count ? c : m;
+}
