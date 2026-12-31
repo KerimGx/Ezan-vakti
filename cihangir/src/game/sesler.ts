@@ -1,7 +1,7 @@
 /** Ses yönetmeni: oyun olaylarını gerçek kayıtlara çevirir, kameranın önündeki savaşı, atlıları, yangını ve köy yaşamını duyurur.
  *  Yalnız görüntü tarafında çalışır; simülasyona dokunmaz. */
 import { type Ev, type Game, GAIA, type Unit } from '../sim/sim'; import type { Stage } from '../gfx/stage'; import { snd } from '../audio/audio';
-const R = Math.random, hit = (k: number) => R() < k, BALTA = new Set(['Berserker', 'Huskarl', 'Vareg Muhafızı', 'Teberci']);
+const R = Math.random, hit = (k: number) => R() < k, BALTA = new Set(['Berserker', 'Huskarl', 'Vareg Muhafızı', 'Teberci', 'Alperen', 'Aybaltalı Alp', 'Dreng', 'Fyrd Milisi', 'Uç Gazisi', 'Candar']), KUNT = new Set(['Şaolin Keşişi', 'Kebteül', 'Otağ Muhafızı', 'Demirci Alp']), KADIN = new Set(['Kalkan Bakiresi', 'Onna-buşi', 'Urdubeygi']);
 const kadin = (u: { t?: string; id?: number }) => u.t === 'vil' && u.id! % 3 === 1;
 export class Ses {
   /** savaşın yoğunluğu (0-1, yavaşça değişir), süresi, sessizlik süresi */ heat = 0; private dur = 0; private calm = 0; private horn = false; private t = 0; private cry = 4; private life = 5; private lost = 0; private fled: number[] = []; private peak = 0;
@@ -11,17 +11,17 @@ export class Ses {
   private strike(e: Ev) {
     const g = this.g, x = e.x!, z = e.z!, a = g.get(e.id!), s = a?.k === 'u' ? g.st(a) : null, fil = !!s?.tags.includes('fil'); if (e.t === 'ram') { snd.at('ram', x, z); return; }
     if (e.t === 'bld') { if (fil) snd.at('ram', x, z, .8); else snd.at('chopb', x, z, .8, s?.cls === 'spear' ? 1.15 : 1); if (hit(.12)) snd.at('grunt', x, z); return; }
-    const v = this.g.pl[e.p!]?.st[e.q as 'vil'], T = v?.tags ?? [], axe = !!s && BALTA.has(s.name!), spear = s?.cls === 'spear' && !axe, r = axe ? .86 : 1; if (hit(.3)) snd.at('swing', x, z, 1, axe ? .85 : 1);
+    const v = this.g.pl[e.p!]?.st[e.q as 'vil'], T = v?.tags ?? [], axe = !!s && BALTA.has(s.name!), spear = s?.cls === 'spear' && !axe, kunt = !!s && KUNT.has(s.name!), r = axe ? .86 : 1; if (hit(.3)) snd.at('swing', x, z, 1, axe ? .85 : 1);
     if (fil) { snd.at('ram', x, z, .5, 1.2); snd.at('flesh', x, z); if (hit(.12)) snd.at('elephant', x, z); }
     else if (v?.cls === 'siege') snd.at('chopb', x, z, .8); else if (v?.cls === 'vil' || e.p === GAIA) snd.at('flesh', x, z, 1, spear ? 1.12 : r);
-    else { const k = R(); if (spear) { snd.at('spear', x, z); if (k < .3) snd.at('shield', x, z, .8); else if (k < .5) snd.at('plate', x, z, .8); } else if (k < .5) snd.at('clash', x, z, 1, r); else if (k < .7) snd.at('shield', x, z, 1, r); else if (k < (T.includes('heavy') ? .95 : .82)) snd.at('plate', x, z, 1, r); else snd.at('flesh', x, z, 1, r); }
-    if (hit(.16)) snd.at('grunt', x, z, 1, s?.cls === 'hero' ? .92 : 1); if (hit(.12)) this.hurt(e.q, e.o, T, x, z);
+    else { const k = R(); if (kunt) { snd.at(k < .45 ? 'shield' : k < .7 && T.includes('heavy') ? 'plate' : 'flesh', x, z, 1, .82); if (k > .75) snd.at('plate', x, z, .7, .8); } else if (spear) { snd.at('spear', x, z); if (k < .3) snd.at('shield', x, z, .8); else if (k < .5) snd.at('plate', x, z, .8); } else if (k < .5) snd.at('clash', x, z, 1, r); else if (k < .7) snd.at('shield', x, z, 1, r); else if (k < (T.includes('heavy') ? .95 : .82)) snd.at('plate', x, z, 1, r); else snd.at('flesh', x, z, 1, r); }
+    if (hit(.16)) snd.at('grunt', x, z, 1, s?.cls === 'hero' ? .92 : 1); if (hit(.12)) this.hurt(e.q, e.o, T, x, z, v?.name);
   }
-  private hurt(t: string | undefined, id: number | undefined, T: string[], x: number, z: number) { if (kadin({ t, id })) snd.at('fdie', x, z, .7, 1.05); else if (T.includes('fil')) snd.at('elephant', x, z, .8); else snd.at('pain', x, z, 1, 1, .06); if (T.includes('cav') && hit(.3)) snd.at('snort', x, z, 1.6); }
+  private hurt(t: string | undefined, id: number | undefined, T: string[], x: number, z: number, ad = '') { if (kadin({ t, id }) || KADIN.has(ad)) snd.at('fdie', x, z, .7, 1.05); else if (T.includes('fil')) snd.at('elephant', x, z, .8); else snd.at('pain', x, z, 1, 1, .06); if (T.includes('cav') && hit(.3)) snd.at('snort', x, z, 1.6); }
   ev(e: Ev, see: boolean) {
     if (e.k === 'panic') { if (see && e.p !== undefined) this.panic(e); return; } if (!see) return; const g = this.g, x = e.x!, z = e.z!;
     switch (e.k) {
-      case 'shoot': { const t = e.t!; if (t === 'bullet') snd.at('gun', x, z); else if (t === 'ball' || t === 'bigball' || t === 'bomb') snd.at('cannon', x, z, t === 'bigball' ? 1.3 : 1, t === 'bigball' ? .86 : 1); else if (t === 'boulder' || t === 'rock2' || t === 'neftb') snd.at('catapult', x, z); else if (t === 'bolt') { snd.at('catapult', x, z, .8, 1.3); snd.at('bow', x, z, 1, .7); } else if (t === 'fire' || t === 'roket') snd.at('flame', x, z, 1, t === 'roket' ? 1.3 : 1); else if (t === 'axep' || t === 'jav' || t === 'gren' || t === 'lasso' || t === 'neft' || t === 'kartal' || t === 'tspear') { snd.at('throw', x, z); if (hit(.18)) snd.at('grunt', x, z); } else snd.at('bow', x, z); break; }
+      case 'shoot': { const t = e.t!; if (t === 'bullet') snd.at('gun', x, z); else if (t === 'ball' || t === 'bigball' || t === 'bomb') snd.at('cannon', x, z, t === 'bigball' ? 1.3 : 1, t === 'bigball' ? .86 : 1); else if (t === 'boulder' || t === 'rock2' || t === 'neftb') snd.at('catapult', x, z); else if (t === 'bolt') { snd.at('catapult', x, z, .8, 1.3); snd.at('bow', x, z, 1, .7); } else if (t === 'fire' || t === 'roket') snd.at('flame', x, z, 1, t === 'roket' ? 1.3 : 1); else if (t === 'axep' || t === 'jav' || t === 'zipkin' || t === 'tas' || t === 'gren' || t === 'lasso' || t === 'neft' || t === 'kartal' || t === 'tspear') { snd.at('throw', x, z); if (hit(.18)) snd.at('grunt', x, z); } else snd.at('bow', x, z); break; }
       case 'hit': this.strike(e); break;
       case 'ahit': { const gun = e.t === 'bullet'; if (e.id) snd.at(gun ? 'rock' : 'awood', x, z, gun ? .35 : 1, gun ? 1.5 : 1); else { snd.at('ahit', x, z, gun ? 1.1 : 1); if (hit(.14)) snd.at('pain', x, z, 1, 1, .08); } break; }
       case 'amiss': if (hit(.5)) snd.at('awood', x, z, .4, 1.25); break;
@@ -36,7 +36,7 @@ export class Ses {
   private death(e: Ev) {
     const x = e.x!, z = e.z!; if (e.p === GAIA) { snd.at(e.t === 'deer' ? 'deer' : 'sheep', x, z, 1.1); snd.at('fall', x, z, .7, 1.2, .3); return; } const T = this.tags(e), cls = e.p! < GAIA ? this.g.pl[e.p!].st[e.t as 'vil']?.cls : ''; if (this.g.ally(e.p!, this.g.me)) this.lost++;
     if (cls === 'siege') { snd.at('raze', x, z, .5, 1.3); return; } if (T.includes('fil')) { snd.at('elephant', x, z, 1.2, .86); snd.at('fall', x, z, 1.8, .6, .7); return; } if (T.includes('cav')) { snd.at('horsedie', x, z); if (hit(.5)) snd.at('die', x, z, .8); snd.at('fall', x, z, 1.4, .75, .45); return; }
-    if (kadin(e)) snd.at('fdie', x, z); else snd.at('die', x, z, 1, e.t === 'hero' ? .9 : 1); snd.at('fall', x, z, 1, 1, .4 + R() * .2);
+    if (kadin(e) || KADIN.has(this.g.pl[e.p!]?.st[e.t as 'vil']?.name ?? '')) snd.at('fdie', x, z); else snd.at('die', x, z, 1, e.t === 'hero' ? .9 : 1); snd.at('fall', x, z, 1, 1, .4 + R() * .2);
   }
   /** köylü çığlığı; birkaç köylü birden kaçıyorsa kalabalığın bağrışması */
   private panic(e: Ev) { const x = e.x!, z = e.z!, n = performance.now(); snd.at(kadin({ t: 'vil', id: e.id }) ? 'screamf' : 'screamm', x, z, 1, 1, R() * .25); this.fled = this.fled.filter(t => n - t < 2500); this.fled.push(n); if (this.fled.length === 4) snd.at('flee', x, z); }

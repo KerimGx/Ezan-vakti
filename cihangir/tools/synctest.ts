@@ -1,7 +1,7 @@
 /** Belirlenimcilik ve kayıt doğrulaması: aynı komutlar → aynı oyun; kaydet/yükle → aynı oyun. synctest type biome seed n dk [oyuncu] */
 import { Game, type GSetup } from '../src/sim/sim'; import { aiThink } from '../src/sim/ai'; import { exec, hostExec, type Cmd } from '../src/sim/cmd'; import { rng } from '../src/sim/map';
 const [type = 'ova', biome = 'anadolu', seed = '1', n = '144', mins = '10', np = '2'] = process.argv.slice(2); const P = +np; const civs = ['osm', 'mog', 'cin', 'bab', 'sel', 'jap', 'gok', 'vik', 'biz', 'ing'];
-const mk = (me: number): GSetup => ({ map: { n: +n, type, biome, seed: +seed, players: P }, me, wild: true, players: Array.from({ length: P }, (_, i) => ({ civ: civs[(i + +seed) % civs.length] as any, name: 'P' + i, team: P > 2 ? i >> 1 : i, ai: i < 2 ? -1 : 2, col: i, rate: 1 })) });
+const mk = (me: number): GSetup => ({ map: { n: +n, type, biome, seed: +seed, players: P }, me, wild: true, players: Array.from({ length: P }, (_, i) => ({ civ: civs[(i + +seed) % civs.length] as any, name: 'P' + i, team: P > 2 ? i >> 1 : i, ai: i < 2 ? -1 : i === 2 ? 4 : 2, col: i, rate: 1 })) });
 const A = new Game(mk(0)); let B = new Game(mk(1)); A.think = B.think = aiThink; const R = rng(+seed + 99); let cmds = 0, loads = 0, bad = 0; const pick = <T>(l: T[]) => l[Math.floor(R() * l.length)];
 /** gelişigüzel ama anlamlı emirler */
 function rand(g: Game, p: number): Cmd | null { const my = g.units.filter(u => u.p === p), b = g.blds.filter(b => b.p === p), S = my.filter(() => R() < .3).map(u => u.id), vil = my.filter(u => u.t === 'vil'), x = R() * g.n, z = R() * g.n, s = g.map.starts[p]; const near = () => [s.x + (R() - .5) * 26, s.z + (R() - .5) * 26]; const q = R();

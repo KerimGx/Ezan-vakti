@@ -4,10 +4,10 @@ On tarihsel devletin (Osmanlı, Selçuklu, Göktürk, Moğol, Babür, Çin, Japo
 
 ## Oyun
 
-- **Dört çağ**: Oba, Beylik, Kale, Cihan. Köylülerle yiyecek, odun, altın ve taş toplayın; kurun, araştırın, savaşın.
-- **Her devletin kendi karakteri**: farklı artı ve eksiler, dört özgün birlik, tarihine uygun kuşatma araçları (şahi topu, warwolf, helepolis, Hui‑hui mancınığı, zamzama, file yüklü gajnal…), kendi mimarisi, müziği ve Harikası.
+- **Dört çağ**: Oba, Beylik, Kale, Cihan. Her çağ yeni askerler açar. Köylülerle yiyecek, odun, altın ve taş toplayın; kurun, araştırın, savaşın.
+- **Her devletin kendi karakteri**: farklı artı ve eksiler, sekizi özgün on üç asker türü, tarihine uygun kuşatma araçları (şahi topu, warwolf, helepolis, Hui‑hui mancınığı, zamzama, file yüklü gajnal…), kendi mimarisi, müziği ve Harikası.
 - **Komutanlar**: her devletin üç tarihsel komutanı vardır (Osmanlı'da Fatih, Kanuni, Yavuz). Kale Çağı'nda biri seçilir; aynı anda tek komutan sahada olur, her birinin ayrı etkisi ve yeteneği vardır.
-- **Sefer**: Söğüt'ten Fetih'e, Malazgirt'ten Panipat'a on bir görev. **Hızlı Savaş**: beş harita türü, altı iklim, 1–3 rakip, dört zorluk.
+- **Sefer**: Söğüt'ten Fetih'e, Malazgirt'ten Panipat'a on bir görev. **Hızlı Savaş**: beş harita türü, altı iklim, 1–3 rakip, beş zorluk. Üst düzeylerde yapay zekâ ordunuza göre asker seçer, köylülere baskın yapar, ezilince çekilir.
 - **Arkadaşınla Oyna**: altı haneli oda koduyla 2–4 oyuncu, karşı karşıya ya da birlikte yapay zekâya karşı. Kopan oyuncu geri döner; kurucu giderse maç sürer.
 - **Dört harita boyu** (112–208 kare), ele geçirilen köyler, haydut kampları ve hazine sandıkları.
 - **Ordu yönetimi**: dört düzen, üç duruş, devriye, kuleye sığınma, tehlike çanı, kıdem, yandan ve arkadan vuruş.

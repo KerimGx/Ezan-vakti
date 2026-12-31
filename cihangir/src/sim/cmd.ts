@@ -1,5 +1,5 @@
 /** Oyuncu komutları. Her emir küçük bir dizi olarak yazılır; tek kişilikte hemen, çok oyunculuda bütün cihazlarda aynı adımda işlenir. */
-import { BLDS, type BType, RES, type Res, TECHS, UNITS, type UType } from './data'; import { type Bld, type Ent, Game, GAIA, type Unit } from './sim';
+import { BLDS, type BType, RES, type Res, TECHS, UNITS, type UType } from './data'; import { DIF } from './ai'; import { type Bld, type Ent, Game, GAIA, type Unit } from './sim';
 export type Cmd = (string | number | number[])[];
 const num = (v: any, lo: number, hi: number) => { v = +v; return v >= lo && v <= hi ? v : lo; }; const own = <T extends object>(o: T, k: any): boolean => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
 const ids = (v: any): number[] => Array.isArray(v) ? v.slice(0, 260).filter(i => Number.isInteger(i)) : [];
@@ -30,6 +30,6 @@ export function exec(g: Game, p: number, c: Cmd): void {
   }
 }
 /** yalnız kurucunun verebildiği komutlar: oyuncu ayrıldı/döndü */
-export function hostExec(g: Game, c: Cmd): void { const q = g.pl[num(c[1], 0, 7) | 0]; if (!q || q.npc) return; if (c[0] === 'ai') { q.ai = num(c[2], 0, 3) | 0; delete g.mem['ai' + q.i]; } else if (c[0] === 'hu') q.ai = -1; }
+export function hostExec(g: Game, c: Cmd): void { const q = g.pl[num(c[1], 0, 7) | 0]; if (!q || q.npc) return; if (c[0] === 'ai') { q.ai = num(c[2], 0, DIF.length - 1) | 0; delete g.mem['ai' + q.i]; } else if (c[0] === 'hu') q.ai = -1; }
 /** arayüz geri bildirimi: bu dokunuş hangi emre dönüşecek */
 export function intent(g: Game, us: Unit[], e: Ent | null, am: boolean): 'attack' | 'gather' | 'build' | 'amove' | 'move' { const vil = us.some(u => u.t === 'vil'), p = us[0]?.p ?? 0; if (e) { if (e.k === 'r') { if (vil) return 'gather'; } else if (e.p === GAIA) { if (vil && e.k === 'u') return 'gather'; } else if (g.foe(p, e.p)) return 'attack'; else if (e.k === 'b' && e.p === p && vil) { if (e.prog < 1 || (e.hp < e.mhp && e.t !== 'farm')) return 'build'; if (e.t === 'farm') return 'gather'; return 'move'; } } return am ? 'amove' : 'move'; }

@@ -359,6 +359,7 @@ def hero(m, c):
     elif c == 'biz': body(m, sk, (K.GOLD, 1., 0), sleeve=(K.CLOTH, 1., 1), pants=(K.CLOTH, 'efe4d0', 0), boots='8a2a24', skirt=(.32, K.LAMELLAR, (1.35, 1.08, .55), 0), pad=(K.GOLD, 1.05, .092), brace=(K.GOLD, 1.), fat=1.04); face(m, sk, hr, beard=(hr, .85), must=hr); hat(m, 'crest', 1.1); cape(m, L=.64); weapon(m, 'sword'); shield(m, 'kite')
     elif c == 'jap': body(m, sk, (K.LAMELLAR, .55, 0), sleeve=(K.CLOTH, 1., 1), pants=(K.CLOTH, '2a2a34', 0), boots='1c1618', skirt=(.3, K.LAMELLAR, .55, 0, .09), pad=(K.LAMELLAR, .55, .12), brace=(K.GOLD, .9), belt=('e0b040', K.GOLD), fat=1.04); face(m, sk, hr, must=hr, beard=(hr, .6)); hat(m, 'kabuto', .4); cape(m, L=.64); weapon(m, 'katana'); m.rod((.13, .66, .1), (.17, .56, -.38), .018, K.LEATHER, '7a1c1c', .014, 6, bone=(HIPS, HIPS, 1))
 import siege
+KEYS3 = ('u5', 'u6', 'u7', 'u8')
 NEW = ('sel', 'mog', 'cin', 'bab')
 ANIMAL = dict(sheep=(sheep, 's_'), deer=(deer, 'd_'))
 UPPER = (CHEST, HEAD, ARM_R, FORE_R, ARM_L, FORE_L, WR, WL, CAPE)
@@ -374,6 +375,7 @@ def model(c, n, q=1.):
             r = 'quad'
         elif n.startswith('tool_'): weapon(m, n[5:]); 
     elif siege.kind(c, n): siege.build(m, c, n)
+    elif n in KEYS3: import units3; units3.build(m, c, n); EL_ = False
     elif c in NEW: import units2; units2.model(c, n, m); EL_ = units2.ele(c, n)
     elif n in ('sword1', 'sword2', 'spear1', 'spear2', 'arch1', 'arch2'): infantry(m, c, n[:-1], int(n[-1]))
     elif n == 'cav1': rider(m, c, 1, 'spear' if c in ('biz', 'ing') else {'jap': 'pike'}.get(c, 'kilic' if c in ('osm', 'gok') else 'axe'))
@@ -395,6 +397,7 @@ def model(c, n, q=1.):
 def clips(c, n):
     R = lambda w, a: ('ri_' + w, 'rw_' + w, a, 'rdie'); F = lambda w, a: ('i_' + w, 'w_' + w, a, 'die')
     if siege.kind(c, n): k = siege.CLIP[siege.kind(c, n)]; return (k + '_roll', k + '_roll', k + '_fire', k + '_roll')
+    if n in KEYS3: import units3; return units3.clips(c, n)
     if c in NEW: import units2; return units2.clips(c, n)
     if n in ANIMAL: k = ANIMAL[n][1]; return (k + 'idle', k + 'walk', k + 'run', k + 'die')
     if n[:4] == 'spea': return F('spear', 'thrust')
@@ -412,5 +415,5 @@ def make(c, n, clip=0, t=.3, q=1.):
     a, _, b = n.partition('@'); m = model(c, a, q); d = m.bake(); cl = A.allclips(); 
     if b: k, _, f = b.partition('#'); k = clips(c, a)[int(k)] if k.isdigit() else k; F = cl[k][0]; return A.skin(d, F[int(float(f or .4) * (len(F) - 1))])
     F = cl[clips(c, a)[0]][0]; return A.skin(d, F[int(t * len(F))])
-UN = ['vilm', 'vilf', 'sword1', 'sword2', 'spear1', 'spear2', 'arch1', 'arch2', 'cav1', 'cav2', 'u1', 'u2', 'u3', 'u4', 'hero', 'hero2', 'hero3', 'priest']
+UN = ['vilm', 'vilf', 'sword1', 'sword2', 'spear1', 'spear2', 'arch1', 'arch2', 'cav1', 'cav2', 'u1', 'u2', 'u3', 'u4', *KEYS3, 'hero', 'hero2', 'hero3', 'priest']
 MACHINES = ['ram', 'cat', 'can', 'u2']

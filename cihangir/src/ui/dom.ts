@@ -5,3 +5,7 @@ export const $ = (s: string, r: ParentNode = document) => r.querySelector(s) as 
 export const fmt = (t: number) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 /** dokunma + uzun basma */
 export function press(e: HTMLElement, tap: (() => void) | null, hold?: () => void, end?: () => void) { let t = 0, held = false, on = false, sx = 0, sy = 0; const up = (fire: boolean) => { if (!on) return; on = false; clearTimeout(t); e.classList.remove('dn'); if (held) end?.(); else if (fire) tap?.(); }; e.addEventListener('pointerdown', ev => { if (ev.button) return; ev.stopPropagation(); on = true; held = false; sx = ev.clientX; sy = ev.clientY; e.classList.add('dn'); try { e.setPointerCapture(ev.pointerId); } catch { } /* iki adımda: ekran takılmışsa araya sırada bekleyen parmak kaldırma girer, kısa dokunuş basılı tutma sayılmaz */ if (hold) t = window.setTimeout(() => { t = window.setTimeout(() => { held = true; hold(); }, 40); }, 290); }); e.addEventListener('pointermove', ev => { if (on && !held && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 22) up(false); }); e.addEventListener('pointerup', () => up(true)); e.addEventListener('pointercancel', () => up(false)); e.addEventListener('contextmenu', ev => ev.preventDefault()); return e; }
+/** zorluk renkleri ve düzey pulları */
+const ZR = ['#6fc27a', '#d9b64a', '#e58a3a', '#e0553a', '#c03bd0'];
+export const pul = (i: number) => el('span.pul', null, ...[0, 1, 2, 3, 4].map(j => el('i' + (j <= i ? '.on' : ''))));
+export const zst = (i: number) => `--z:${ZR[i]};--zy:${ZR[i]}70`;

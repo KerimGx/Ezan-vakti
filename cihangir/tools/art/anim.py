@@ -406,6 +406,12 @@ def rshoot():
 def rsal():
     """kolundaki kartalı salar: sol el savrulurken kuş elden çıkar, sonunda döner"""
     a = BR(**R_HK); k = spl((0, a, 0), (.24, BR(hL=(.3, .7, -.02), wL=((.3, .9, .1), (0, -.1, 1)), hR=R_HK['hR'], wR=R_HK['wR'], chest=(-.05, .35, 0), head=(0, -.3, 0)), .1), (.46, BR(hL=(.14, 1.12, .44), wL=((.1, .7, .7), (0, -.7, .7)), hR=R_HK['hR'], wR=R_HK['wR'], chest=(.14, -.5, 0), head=(-.05, .45, 0), hn=(.12, 0, 0)), .3), (.7, BR(hL=(.2, 1.02, .36), wL=((.1, .8, .5), (0, -.5, .8)), hR=R_HK['hR'], wR=R_HK['wR'], chest=(.05, -.4, 0), head=(-.1, .35, 0)), .1), (1, a, 0)); return k
+R_GN = dict(hR=(-.24, .66, .14), wR=((.3, .86, .4), (0, -.4, .9)))
+def rgun():
+    """at üstünden tüfek: iki elle doğrultur, ateşler, tepmeyi yer, namluyu indirip doldurur"""
+    G0, G1 = (0, -.04, .24, 0.), (0, -.04, .24, 1.); a = mrg(BR(**R_GN), dict(pR=(-1, -.1, -.3), gl=G0)); d = BR(hR=(-.13, .93, .13), wR=((.02, .02, 1), (0, 1, 0)), pR=(-1, -.1, -.3), gl=G1, chest=(.05, -.32, -.02), head=(.1, .4, .12), hipr=(0, -.06, 0))
+    r = mrg(d, dict(hR=(-.135, 1., .03), wR=((.02, .26, .96), (0, .96, -.26)), chest=(-.12, -.38, -.02), head=(-.02, .45, .08), hn=(.12, 0, 0), hh=(.1, 0, 0), hb=(-.02, 0, 0))); l = BR(hR=(-.14, .7, .24), wR=((.15, .85, .5), (0, -.5, .85)), pR=(-1, -.2, -.3), gl=G0, chest=(.16, .06, 0), head=(.24, -.02, 0), hipr=(0, 0, 0))
+    return vur((0, a, 0), (.14, d, .2), (.3, mrg(d, dict(hR=(-.13, .933, .13))), 0), (.33, r, .1), (.44, d, .4), (.58, l, .5), (.7, mrg(l, dict(hL=(-.04, .96, .3), head=(.12, -.05, 0))), .3), (.82, l, .3), (1, mrg(a, dict(hipr=(0, 0, 0))), 0), tw=.12, tc=.31, amp=0, lag=0, yer=False)
 R_HK = dict(hR=(-.24, .66, .1), wR=((-.1, .5, .8), (0, -.8, .5)), hL=(.25, .86, .2), wL=((.05, 1, .1), (0, -.1, 1)), pL=(.8, -.5, .1))
 def rdie():
     """at koşarken ön dizleri çözülür, omzunun üstüne yuvarlanır; binici öne savrulur"""
@@ -534,8 +540,8 @@ def allclips():
     for n, a in G.items(): reg('g_' + n, 28, guard(a), True); reg('h_' + n, 14, flinch(a, n in ('sword', 'spear')))
     reg('w_carry', 28, walk(A_CARRY, .1, .01), True); reg('r_carry', 26, run(A_CARRY, .1, .12), True)
     for n, f, k in (('slash', slash(), 36), ('slash2', slash2(), 36), ('slash3', slash3(), 36), ('thrust', thrust(), 34), ('thrust2', thrust2(), 34), ('heavy', heavy(), 38), ('heavy2', heavy2(), 38), ('dual', dual(), 38), ('dual2', dual2(), 38), ('shoot', shoot(), 40), ('gun', gun(), 48), ('throw', throw(), 36), ('cast', cast(), 28), ('flame', flame(), 28), ('chop', chop(), 34), ('pick', pick(), 34), ('hoe', hoe(), 32), ('gather', gather(), 32), ('build', build(), 28), ('die', die(), 38), ('die2', die2(), 38), ('die3', die3(), 38), ('die4', die4(), 38)): reg(n, k, f)
-    for n, a in dict(sword=R_SW, spear=R_SP, bow=R_BW, hawk=R_HK).items(): reg('ri_' + n, 64, rstand(a), True, True); reg('rs_' + n, 28, rwalk(a), True, True); reg('rt_' + n, 26, trot(a), True, True); reg('rw_' + n, 28, gallop(R_LC if n == 'spear' else a), True, True); reg('rc_' + n, 24, rcheer(a), True, True)
-    for n, f, k in (('rslash', rslash(), 36), ('rslash2', rslash2(), 36), ('rthrust', rlance(), 36), ('rthrust2', rlance2(), 36), ('rshoot', rshoot(), 38), ('rdie', rdie(), 38), ('rdie2', rdie2(), 38)): reg(n, k, f, False, True)
+    for n, a in dict(sword=R_SW, spear=R_SP, bow=R_BW, hawk=R_HK, gun=R_GN).items(): reg('ri_' + n, 64, rstand(a), True, True); reg('rs_' + n, 28, rwalk(a), True, True); reg('rt_' + n, 26, trot(a), True, True); reg('rw_' + n, 28, gallop(R_LC if n == 'spear' else a), True, True); reg('rc_' + n, 24, rcheer(a), True, True)
+    for n, f, k in (('rslash', rslash(), 36), ('rslash2', rslash2(), 36), ('rthrust', rlance(), 36), ('rthrust2', rlance2(), 36), ('rshoot', rshoot(), 38), ('rgun', rgun(), 44), ('rdie', rdie(), 38), ('rdie2', rdie2(), 38)): reg(n, k, f, False, True)
     dup = lambda a: np.concatenate([a, a[:1]])
     er = lambda n, fr, f, loop=False: CL.__setitem__(n, (np.array([esolve(f(i / fr if loop else i / (fr - 1))) for i in range(fr + (1 if loop else 0))]), loop))
     for n, a, sh in (('bow', E_BOW, _eb()), ('sword', E_SW, _es()), ('gun', E_GUN, _eg())):
