@@ -2,7 +2,7 @@
 import * as T from 'three';
 import type { Stage } from './stage';
 import type { MapData } from '../sim/map';
-const CH = 16;
+const CH = 16; /** zemin boyası dokusunun yükleme karosu */ const KT = 64;
 /** çim hücresinin kenarı, ekrandaki en çok hücre, m² başına en çok tutam, desen dokusunun eni; LUSH: yakındaki sıklığın kalite payı */
 const GC = 4, GN = 240, LAWN = 20, PW = 32, LUSH = 1 / 1300;
 /** çim: uç rengi çarpanı (r, g, b) ve seyreklik eşiği */
@@ -48,12 +48,19 @@ export class Terrain {
     g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true; g.boundingSphere = new T.Sphere(new T.Vector3(cx + CH / 2, (lo + hi) / 2, cz + CH / 2), Math.hypot(CH / 2, CH / 2, (hi - lo) / 2) + 1);
   }
   /** yükseklik değişti (bina düzleştirme) */
-  touch(x0: number, z0: number, x1: number, z1: number) { for (const c of this.chunks) if (c.cx <= x1 + 1 && c.cx + CH >= x0 - 1 && c.cz <= z1 + 1 && c.cz + CH >= z0 - 1) this.fill(c.g, c.cx, c.cz); (this.hTex.image as any).data = this.half(); this.hTex.needsUpdate = true; }
+  touch(x0: number, z0: number, x1: number, z1: number) { for (const c of this.chunks) if (c.cx <= x1 + 1 && c.cx + CH >= x0 - 1 && c.cz <= z1 + 1 && c.cz + CH >= z0 - 1) this.fill(c.g, c.cx, c.cz); const hn = this.m.hn, a = Math.max(0, x0 * 2 - 4 | 0), b = Math.min(hn - 1, Math.ceil(x1 * 2 + 4)), c = Math.max(0, z0 * 2 - 4 | 0), d = Math.min(hn - 1, Math.ceil(z1 * 2 + 4)), H = this.hTex.image.data as unknown as Uint16Array; for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) H[j * hn + i] = T.DataUtils.toHalfFloat(this.m.h[j * hn + i]); this.yama(this.hTex, a, c, b - a + 1, d - c + 1); }
+  /** dokunun yalnız değişen dikdörtgenini ekran kartına yollar: büyük haritada bütün doku her değişiklikte taşınmaz */
+  private kay = new Map<T.DataTexture, T.DataTexture>(); private kut = new T.Box2(); private nok = new T.Vector2();
+  private yama(t: T.DataTexture, x: number, y: number, w: number, h: number) { let k = this.kay.get(t); if (!k) { const I = t.image as any; k = new T.DataTexture(I.data, I.width, I.height, t.format as any, t.type); this.kay.set(t, k); } this.kut.min.set(x, y); this.kut.max.set(x + w, y + h); this.nok.set(x, y); this.s.r.copyTextureToTexture(k, t, this.kut, this.nok); }
+  private karo = new Set<number>(); private ilk = true;
+  /** boya dokusunda (x, z) haritadaki noktanın karosunu kirli say */
+  kirli(x: number, z: number) { this.karo.add((z * 4 / KT | 0) * 64 + (x * 4 / KT | 0)); this.dirty = true; }
   /** zemine yumuşak kenarlı dikdörtgen/daire boya; kanal 0 toprak,1 gölge,2 taş döşeme,3 tarla */
   paint(ch: number, x: number, z: number, hx: number, hz: number, v: number, soft = .6, round = false) {
-    const k = this.dn / this.m.n, D = this.dyn; for (let j = Math.max(0, Math.floor((z - hz - soft) * k)); j <= Math.min(this.dn - 1, (z + hz + soft) * k); j++) for (let i = Math.max(0, Math.floor((x - hx - soft) * k)); i <= Math.min(this.dn - 1, (x + hx + soft) * k); i++) { const dx = Math.abs((i + .5) / k - x) - hx, dz = Math.abs((j + .5) / k - z) - hz; const d = round ? Math.hypot((i + .5) / k - x, (j + .5) / k - z) - hx : Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) + Math.min(0, Math.max(dx, dz)) * 0; const a = Math.max(0, Math.min(1, 1 - Math.max(0, d) / soft)); const o = (j * this.dn + i) * 4 + ch; const nv = v * a * a * (3 - 2 * a) * 255; if (v < 0) D[o] = Math.max(0, D[o] + nv); else if (nv > D[o]) D[o] = nv; } this.dirty = true;
+    const k = this.dn / this.m.n, D = this.dyn; for (let j = Math.max(0, Math.floor((z - hz - soft) * k)); j <= Math.min(this.dn - 1, (z + hz + soft) * k); j++) for (let i = Math.max(0, Math.floor((x - hx - soft) * k)); i <= Math.min(this.dn - 1, (x + hx + soft) * k); i++) { const dx = Math.abs((i + .5) / k - x) - hx, dz = Math.abs((j + .5) / k - z) - hz; const d = round ? Math.hypot((i + .5) / k - x, (j + .5) / k - z) - hx : Math.hypot(Math.max(dx, 0), Math.max(dz, 0)) + Math.min(0, Math.max(dx, dz)) * 0; const a = Math.max(0, Math.min(1, 1 - Math.max(0, d) / soft)); const o = (j * this.dn + i) * 4 + ch; const nv = v * a * a * (3 - 2 * a) * 255; if (v < 0) D[o] = Math.max(0, D[o] + nv); else if (nv > D[o]) D[o] = nv; } const e = Math.max(0, x - hx - soft), f = Math.max(0, z - hz - soft), X = Math.min(this.m.n - .01, x + hx + soft), Z = Math.min(this.m.n - .01, z + hz + soft), K = KT / 4; for (let j = f / K | 0; j <= (Z / K | 0); j++) for (let i = e / K | 0; i <= (X / K | 0); i++) this.karo.add(j * 64 + i); this.dirty = true;
   }
-  flush() { if (this.dirty) { this.dirty = false; this.dynTex.needsUpdate = true; } }
-  setFow(ex: Uint8Array, vis: Float32Array) { const o = this.fow; for (let i = 0; i < ex.length; i++) { o[i * 2] = Math.min(255, o[i * 2] + Math.max(0, (ex[i] ? 255 : 0) - o[i * 2]) * .5 + (ex[i] ? 6 : 0)); o[i * 2 + 1] = vis[i] * 255; } this.fowTex.needsUpdate = true; }
-  dispose() { this.s.post?.land(null); this.s.scene.remove(this.group); this.grass?.geometry.dispose(); this.pat?.dispose(); for (const c of this.chunks) c.g.dispose(); this.dynTex.dispose(); this.hTex.dispose(); this.fowTex.dispose(); this.s.U.uFow.value = this.s.ftex; this.border.geometry.dispose(); this.water.geometry.dispose(); }
+  flush() { if (!this.dirty) return; if (this.ilk) { this.ilk = false; this.karo.clear(); this.dynTex.needsUpdate = true; } else { let k = 0; for (const q of this.karo) { if (++k > 8) break; this.karo.delete(q); const x = (q % 64) * KT, y = (q / 64 | 0) * KT; this.yama(this.dynTex, x, y, Math.min(KT, this.dn - x), Math.min(KT, this.dn - y)); } } this.dirty = this.karo.size > 0; }
+  /** savaş sisi: verilen dikdörtgendeki kareler hedeflerine yaklaşır, yalnız o bölüm yüklenir */
+  setFow(ex: Uint8Array, vis: Float32Array, x0 = 0, z0 = 0, x1 = this.m.n, z1 = this.m.n) { const o = this.fow, n = this.m.n; for (let z = z0; z < z1; z++) for (let i = z * n + x0, e = z * n + x1; i < e; i++) { const a = o[i * 2]; if (ex[i] && a < 255) o[i * 2] = Math.min(255, a + (255 - a) * .5 + 6); o[i * 2 + 1] = vis[i] * 255; } if (x1 - x0 === n && z1 - z0 === n) this.fowTex.needsUpdate = true; else if (x1 > x0 && z1 > z0) this.yama(this.fowTex, x0, z0, x1 - x0, z1 - z0); }
+  dispose() { this.s.post?.land(null); this.s.scene.remove(this.group); this.grass?.geometry.dispose(); this.pat?.dispose(); for (const c of this.chunks) c.g.dispose(); for (const k of this.kay.values()) k.dispose(); this.dynTex.dispose(); this.hTex.dispose(); this.fowTex.dispose(); this.s.U.uFow.value = this.s.ftex; this.border.geometry.dispose(); this.water.geometry.dispose(); }
 }

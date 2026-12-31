@@ -1,5 +1,5 @@
 /** Rastgele harita üretimi: yükselti, su, geçitler, orman ve kaynak dağılımı */
-import { datan2, dcos, dsin, hyp } from './dm';
+import { datan2, dcos, dsin, hyp } from './dm'; import { rng, vnoise } from './gurultu'; import { uret } from './arazi';
 export interface Biome { id: string; name: string; base: [number, number]; sun: [number, number, number]; sky: [number, number, number]; ground: [number, number, number]; deep: [number, number, number]; shal: [number, number, number]; trees: string[]; tufts: string[]; snow: number; decor: string[]; top: string; hor: string }
 const G = 0, ST = 1, SA = 3, SN = 5, MO = 9;
 export const BIOMES: Record<string, Biome> = {
@@ -10,19 +10,34 @@ export const BIOMES: Record<string, Biome> = {
   hint: { id: 'hint', name: 'Hindistan', base: [G, ST], sun: [2.75, 2.3, 1.6], sky: [.58, .64, .82], ground: [.36, .3, .18], deep: [.02, .12, .14], shal: [.12, .34, .27], trees: ['palm0', 'oak0', 'palm0', 'bamboo0', 'oak1'], tufts: ['tuft0', 'flowerr', 'tuftdry', 'tuft1'], snow: 0, decor: ['shrub', 'rock0'], top: '#5b9fd8', hor: '#fbd9a0' },
   col: { id: 'col', name: 'Çöl', base: [SA, ST], sun: [2.8, 2.4, 1.75], sky: [.55, .62, .78], ground: [.42, .33, .22], deep: [.012, .13, .21], shal: [.08, .37, .37], trees: ['palm0', 'palm0', 'olive0'], tufts: ['tuftdry'], snow: 0, decor: ['rock1', 'rock0'], top: '#4f9ade', hor: '#f8dcae' },
 };
-export const MAPS: Record<string, { name: string; desc: string }> = { ova: { name: 'Geniş Ova', desc: 'Açık arazi, bol kaynak. Süvari için ideal.' }, nehir: { name: 'Nehir Geçidi', desc: 'Ortadan geçen nehir yalnız sığ geçitlerden aşılır.' }, gol: { name: 'Büyük Göl', desc: 'Merkezdeki göl orduları kıyıya sıkıştırır.' }, gecit: { name: 'Dağ Geçidi', desc: 'Sarp sırtlar arasında dar yollar. Sur çekmeye elverişli.' }, orman: { name: 'Kara Orman', desc: 'Sık ormanda kesilecek çok ağaç, kurulacak çok pusu var.' } };
+export interface MapDef { name: string; desc: string; /** kısa özellikler */ et: string[]; /** önerilen coğrafya */ biome: string }
+export const MAPS: Record<string, MapDef> = {
+  ova: { name: 'Geniş Ova', desc: 'Uçsuz bucaksız açık arazi. Bol av ve sürü var, saklanacak yer yok.', et: ['Açık', 'Süvari'], biome: 'bozkir' },
+  nehir: { name: 'Nehir Geçidi', desc: 'Kıvrılarak akan nehir ülkeleri ayırır. Karşıya yalnız sığ geçitlerden varılır.', et: ['Geçit tutma', 'Su'], biome: 'anadolu' },
+  gol: { name: 'Büyük Göl', desc: 'Ortadaki geniş gölde altın dolu bir ada var. Adaya kum sığlıklarından yürünür.', et: ['Ada altını', 'Kuşatma yolu'], biome: 'uzakdogu' },
+  gecit: { name: 'Dağ Geçidi', desc: 'Sarp sıradağlar ülkeleri böler. Geçitleri tutan savaşı tutar.', et: ['Savunma', 'Sur'], biome: 'kuzey' },
+  orman: { name: 'Kara Orman', desc: 'Bütün ülke orman. Yollar dar, açıklıklar az; pusuya düşmek kolay.', et: ['Pusu', 'Bol odun'], biome: 'anadolu' },
+  ada: { name: 'Adalar', desc: 'Her ülke kendi adasında. Adaları ince kum yolları bağlar.', et: ['Dar yollar', 'Su'], biome: 'hint' },
+  kistak: { name: 'Kıstak', desc: 'Denizler kara içine sokulur. Bütün yollar ortadaki kara köprüsünden geçer.', et: ['Orta savaş', 'Su'], biome: 'uzakdogu' },
+  peri: { name: 'Peribacaları', desc: 'Kapadokya kayalıkları arasında labirent gibi vadiler ve peribacaları.', et: ['Labirent', 'Bol maden'], biome: 'bozkir' },
+  vaha: { name: 'Çöl Vahası', desc: 'Kum denizinin ortasında bir vaha: altın, su ve gölge yalnız orada bol.', et: ['Merkez zengin', 'Az odun'], biome: 'col' },
+  yayla: { name: 'Yüksek Yayla', desc: 'Her ülke sarp bir yaylada. Yukarı yalnız rampalardan çıkılır.', et: ['Doğal kale', 'Yüksek yer'], biome: 'anadolu' },
+  krater: { name: 'Sönmüş Yanardağ', desc: 'Dev bir krater ve içinde zengin altın damarları. İçeri dar kapılardan girilir.', et: ['Krater altını', 'Dar kapı'], biome: 'kuzey' },
+  kiyi: { name: 'Deniz Kıyısı', desc: 'Bir yanı koylarla dolu deniz, öbür yanı dağ. Ordular kıyı ovasında karşılaşır.', et: ['Tek cephe', 'Su'], biome: 'hint' },
+};
 void SN;
-export function rng(seed: number) { let s = (seed >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-function vnoise(seed: number) { const R = rng(seed), P = Float32Array.from({ length: 4096 }, R); return (x: number, y: number) => { const i = Math.floor(x), j = Math.floor(y); let u = x - i, v = y - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); const g = (a: number, b: number) => P[((a * 73 + b * 1151) % 4096 + 4096) % 4096]; return (g(i, j) * (1 - u) + g(i + 1, j) * u) * (1 - v) + (g(i, j + 1) * (1 - u) + g(i + 1, j + 1) * u) * v; }; }
+export { rng };
 export interface ResSpawn { t: 'tree' | 'gold' | 'stone' | 'bush' | 'sheep' | 'deer'; x: number; z: number; v: number }
-export interface MapOpts { n: number; type: string; biome: string; seed: number; players: number; wild?: boolean }
+export interface MapOpts { n: number; type: string; biome: string; seed: number; players: number; wild?: boolean; /** üretici sürümü: 2 = büyük ve birbirinden farklı haritalar (2.2.0); boşsa eski üretici (eski kayıtlar, menü sahnesi) */ v?: number }
 export interface SiteSpawn { k: 'koy' | 'kamp' | 'sandik'; x: number; z: number; r: 'f' | 'w' | 'g' | 's'; v: number }
-/** seçilebilen harita boyları */
-export const SIZES: [number, string][] = [[112, 'Küçük'], [144, 'Orta'], [176, 'Büyük'], [208, 'Dev']];
+/** seçilebilen harita boyları: düzenli 48'er birim büyür (eski boylar 112–208 idi) */
+export const SIZES: [number, string][] = [[176, 'Küçük'], [224, 'Orta'], [272, 'Büyük'], [320, 'Dev']];
+/** üretici sürümü */
+export const MAPV = 2;
 export class MapData {
   n: number; hn: number; h: Float32Array; ctl: Uint8Array; block: Uint8Array; water = 0; hasWater = false; biome: Biome; starts: { x: number; z: number }[] = []; res: ResSpawn[] = []; sites: SiteSpawn[] = []; decor: { m: string; x: number; z: number; s: number; r: number }[] = [];
   constructor(public o: MapOpts) {
-    const n = this.n = o.n, hn = this.hn = n * 2 + 1, B = this.biome = BIOMES[o.biome]; this.h = new Float32Array(hn * hn); this.ctl = new Uint8Array(n * n * 16); this.block = new Uint8Array(n * n); const R = rng(o.seed * 7919 + 17), N1 = vnoise(o.seed + 1), N2 = vnoise(o.seed + 2), N3 = vnoise(o.seed + 3); const c = n / 2, P = o.players;
+    const n = this.n = o.n, hn = this.hn = n * 2 + 1, B = this.biome = BIOMES[o.biome]; this.h = new Float32Array(hn * hn); this.ctl = new Uint8Array(n * n * 16); this.block = new Uint8Array(n * n); if (o.v) { uret(this); return; } const R = rng(o.seed * 7919 + 17), N1 = vnoise(o.seed + 1), N2 = vnoise(o.seed + 2), N3 = vnoise(o.seed + 3); const c = n / 2, P = o.players;
     const a0 = R() * Math.PI * 2, rad = n * .5 - 17; const base = P === 2 ? Math.PI / 4 + Math.PI / 2 * Math.floor(R() * 4) : a0; for (let i = 0; i < P; i++) { const a = base + i / P * Math.PI * 2; const k = P === 2 ? 1.16 : 1.06; let x = c + dcos(a) * rad * k, z = c + dsin(a) * rad * k; x = Math.max(15, Math.min(n - 15, x)); z = Math.max(15, Math.min(n - 15, z)); this.starts.push({ x: Math.round(x) + .5, z: Math.round(z) + .5 }); }
     const S = this.starts, near = (x: number, z: number) => { let m = 1e9; for (const s of S) m = Math.min(m, hyp(s.x - x, s.z - z)); return m; }; const ss = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const fbm = (x: number, z: number) => N1(x * .045, z * .045) * .55 + N1(x * .1 + 40, z * .1) * .3 + N1(x * .22, z * .22 + 90) * .15;
@@ -77,7 +92,7 @@ export class MapData {
     for (const s of [...this.sites]) if (s.k === 'kamp') this.sites.push({ k: 'sandik', x: s.x + 1, z: s.z + .4, r: s.r, v: s.v > 1 ? 350 : 180 });
   }
   /** her noktaya yürünebildiğinden emin ol: gerekirse ağaç kes, olmuyorsa noktayı kaldır */
-  private link() {
+  link() {
     const n = this.n, c0 = n / 2; const flood = () => { const g = new Uint8Array(this.block); for (const r of this.res) { if (r.t === 'sheep' || r.t === 'deer') continue; const s = r.t === 'gold' || r.t === 'stone' ? 2 : 1; for (let j = 0; j < s; j++) for (let i = 0; i < s; i++) g[(Math.floor(r.z - s / 2) + j) * n + Math.floor(r.x - s / 2) + i] = 1; } const a = this.starts[0], st = [Math.floor(a.z) * n + Math.floor(a.x)]; g[st[0]] = 2; while (st.length) { const c = st.pop()!; for (const d of [1, -1, n, -n]) if (!g[c + d]) { g[c + d] = 2; st.push(c + d); } } return g; };
     const ok = (g: Uint8Array, s: SiteSpawn) => g[Math.floor(s.z + 2) * n + Math.floor(s.x)] === 2 || g[Math.floor(s.z - 2) * n + Math.floor(s.x)] === 2; let g = flood(); let cut = false; for (const s of this.sites) if (!ok(g, s)) { cut = true; let b = this.starts[0]; for (const q of this.starts) if (hyp(q.x - s.x, q.z - s.z) < hyp(b.x - s.x, b.z - s.z)) b = q; const T = [b, { x: c0, z: c0 }]; for (const t of T) { const L = hyp(t.x - s.x, t.z - s.z) || 1; for (let i = 0; i <= L; i += 1) { const x = s.x + (t.x - s.x) * i / L, z = s.z + (t.z - s.z) * i / L; this.res = this.res.filter(r => r.t !== 'tree' || hyp(r.x - x, r.z - z) > 1.7); } } } if (cut) { g = flood(); this.sites = this.sites.filter(s => ok(g, s)); }
   }

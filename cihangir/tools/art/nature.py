@@ -226,8 +226,82 @@ def chest(m):
     with m.at(0, .24, -.17, 0, -.75): m.loft([(0, 0, .0, .26, .01), (0, .0, .17, .26, .12)], 4, K.PLANK, 'a8703c') if False else m.box(.52, .09, .34, 0, 0, .17, K.PLANK, 'b87c44', bev=.035); [m.box(.05, .1, .36, X, 0, .17, K.GOLD, 1., bev=.01) for X in (-.2, .2)]
     for X in (-.2, .2): m.box(.05, .25, .36, X, 0, 0, K.GOLD, 1., bev=.01)
     m.box(.09, .1, .03, 0, .13, .18, K.GOLD, 1.2, bev=.01); rs = np.random.default_rng(3); [m.lathe([(.035, 0), (.035, .012), (0, .012)], 7, K.GOLD, 1.35) if False else m.ball(.035, rs.uniform(-.2, .2), .25 + rs.uniform(0, .045), rs.uniform(-.12, .12), 6, 4, K.GOLD, 1.5, sy=.45) for _ in range(22)]; [m.ball(.03, X, .02, Z, 6, 4, K.GOLD, 1.5, sy=.4) for X, Z in ((.3, .22), (.2, .3), (-.28, .26), (.36, .05))]; m.ball(.035, .08, .29, .06, 6, 5, K.FLAT, 'd02a3a'); m.ball(.03, -.1, .29, .03, 6, 5, K.FLAT, '2a70d0')
+# ---- haritalara özgü simge süsler ----
+def _tuf(m, x, z, r, h, seed, tint='e2cba6', sap=True):
+    """tek peribacası: yağmurun yontup incelttiği tüf gövde, tepesinde sert bazalt başlık"""
+    g = np.random.default_rng(seed + 40); a0 = g.random(3) * 6.28; k = 11; n = 13; lx, lz = g.normal(size=2) * .06 * h
+    def f(u, v):
+        t = v; R = r * (1.12 * (1 - t) ** 1.35 + .43 + .1 * np.sin(t * 9 + a0[0]) * (1 - t)); an = u * 2 * pi; R = R * (1 + .07 * np.sin(an * 3 + a0[1] + t * 2) + .05 * np.sin(an * 7 + a0[2]) * (1 - t * .6)); return np.stack([x + np.sin(an) * R + lx * t * t, t * h, z + np.cos(an) * R + lz * t * t], 1)
+    m.grid(f, k, n, K.ROCK, uvs=(2 * pi * r * .7, h * .6), tint=tint)
+    m.kaya(r * .52, x + lx, h * .985, z + lz, K.ROCK, tint, .34, n=16, seed=seed + 9, pah=.04)
+    if sap: m.kaya(r * .66, x + lx, h + r * .22, z + lz, K.ROCK, (.5, .43, .39), .62, 1.08, 1., n=14, seed=seed * 3 + 1, kutu=.2, pah=.05, ry=seed); m.kaya(r * .4, x + lx * 1.05, h + r * .66, z + lz, K.ROCK, (.44, .38, .35), .55, n=12, seed=seed * 3 + 2, pah=.06)
+def peri(m, v):
+    T = ((1.58, 1.36, 1.07), (1.55, 1.24, .92), (1.6, 1.44, 1.2))[v]
+    if v == 0: _tuf(m, 0, 0, .62, 2.9, 3, T); _tuf(m, .78, .42, .4, 1.7, 5, T); m.kaya(.3, -.72, .1, .4, K.ROCK, T, .7, n=13, seed=9)
+    if v == 1: _tuf(m, -.45, -.12, .5, 2.2, 7, T); _tuf(m, .42, -.3, .54, 2.65, 8, T); _tuf(m, .1, .58, .42, 1.55, 9, T); m.kaya(.22, .95, .06, .5, K.ROCK, (.56, .48, .43), .7, n=12, seed=4)
+    if v == 2: _tuf(m, 0, 0, .78, 2.1, 12, T, False); _tuf(m, .06, -.04, .44, 3.1, 13, T); _tuf(m, -.86, .3, .34, 1.25, 14, T); m.box(.2, .34, .05, .1, .3, .86, K.FLAT, '2a1c14', bev=0); m.box(.14, .16, .05, -.24, 1.02, .66, K.FLAT, '2a1c14', bev=0)
+    dokuntu(m, 9, 1.15, [(K.ROCK, T), (K.ROCK, (.6, .52, .46))], v + 21, (.05, .13), .55)
+def dev_kaya(m, v):
+    """yolu kesen iri kaya öbeği"""
+    if v: m.kaya(.78, -.1, .3, 0, K.ROCK, 1.04, .95, 1.1, .9, 18, 31, .25, .06, rz=.1); m.kaya(.5, .72, .14, .3, K.ROCK, .98, .8, 1., 1.1, 16, 33, .2, .06); m.kaya(.36, -.68, .08, .56, K.ROCK, 1.1, .75, n=14, seed=35)
+    else: m.kaya(.66, .1, .5, -.1, K.ROCK, 1., 1.5, .9, .95, 19, 41, .3, .06, rx=.12); m.kaya(.52, -.62, .16, .25, K.ROCK, 1.08, .85, 1.1, .9, 16, 43, .15, .06); m.kaya(.4, .55, .08, .62, K.ROCK, .95, .7, n=15, seed=45)
+    dokuntu(m, 9, 1.15, [(K.ROCK, 1.), (K.ROCK, .9)], v + 51, (.05, .14), .5)
+def sutun(m, v):
+    """eski çağdan kalma mermer sütun: 0 kırık ama ayakta, 1 devrilmiş tamburlar"""
+    M_ = 'efe6d4'; yiv = lambda y0, y1, r0, r1, **k: m.grid(lambda u, w: np.stack([np.sin(u * 2 * pi) * (r0 + (r1 - r0) * w) * (1 - .06 * np.abs(np.sin(u * 10 * pi))), y0 + (y1 - y0) * w, np.cos(u * 2 * pi) * (r0 + (r1 - r0) * w) * (1 - .06 * np.abs(np.sin(u * 10 * pi)))], 1), 40, 3, K.PLASTER, tint=M_, **k)
+    if v == 0:
+        m.box(.72, .12, .72, 0, 0, 0, K.ASHLAR, M_, bev=.02); m.lathe([(.32, .12), (.35, .17), (.3, .22), (.29, .26)], 18, K.PLASTER, M_); yiv(.26, 1.95, .26, .235); m.kaya(.235, 0, 1.96, 0, K.PLASTER, M_, .5, n=13, seed=3, pah=.03); m.kaya(.14, .5, .04, .38, K.PLASTER, M_, .7, n=12, seed=6)
+    else:
+        with m.at(-.5, .26, 0, .3, pi / 2): yiv(-.5, .42, .26, .25); m.grid(lambda u, w: np.stack([np.sin(u * 2 * pi) * .25 * w, np.full(len(u), .42), np.cos(u * 2 * pi) * .25 * w], 1), 20, 1, K.PLASTER, tint=M_, out=(0, 1, 0)); m.grid(lambda u, w: np.stack([np.sin(u * 2 * pi) * .26 * w, np.full(len(u), -.5), np.cos(u * 2 * pi) * .26 * w], 1), 20, 1, K.PLASTER, tint=M_, out=(0, -1, 0))
+        with m.at(.55, .2, .42, -.6, .12): m.box(.62, .13, .62, 0, .12, 0, K.PLASTER, M_, bev=.02); m.lathe([(.24, -.12), (.26, -.04), (.33, .1), (.3, .12)], 18, K.PLASTER, M_); [m.ball(.08, X, .06, Z, 8, 6, K.PLASTER, M_, sy=1.1) for X in (-.27, .27) for Z in (-.27, .27)]
+        m.kaya(.2, .6, .05, -.5, K.PLASTER, M_, .7, n=13, seed=16); m.kaya(.13, -.2, .03, .62, K.PLASTER, M_, .7, n=12, seed=18)
+    dokuntu(m, 5, .8, [(K.PLASTER, M_)], v + 61, (.03, .07), .5)
+def balbal(m, v):
+    """bozkırın taş ninesi: kabaca yontulmuş yüz, göğüste birleşen eller"""
+    T = (1.4, 1.34, 1.22) if v == 0 else (1.24, 1.16, 1.02); H = 1.2 - v * .22; e = 0 if v == 0 else .1
+    with m.at(0, 0, 0, 0, 0, e):
+        m.loft([(0, -.1, 0, .2, .15), (0, H * .3, 0, .22, .16), (0, H * .62, 0, .23, .155), (0, H * .72, 0, .17, .13), (0, H * .76, 0, .105, .105), (0, H * .84, .01, .135, .13), (0, H * .96, 0, .125, .125), (0, H * 1.03, 0, .06, .06)], 12, K.ROCK, T, sq=2.6)
+        for X in (-1, 1): m.rod((X * .2, H * .6, .06), (X * .05, H * .42, .165), .042, K.ROCK, T, .036, 6); m.box(.05, .018, .02, X * .05, H * .915, .12, K.ROCK, (.7, .66, .6), bev=0)
+        m.box(.03, .07, .04, 0, H * .86, .125, K.ROCK, T, bev=.008); m.box(.07, .014, .02, 0, H * .835, .125, K.ROCK, (.7, .66, .6), bev=0); m.box(.34, .035, .06, 0, H * .3, .13, K.ROCK, (1.02, .97, .88), bev=.008); m.rod((-.02, H * .4, .19), (.02, H * .48, .19), .035, K.ROCK, T, .045, 7)
+    m.pebbles(6, .34, 3 + v, (.05, .1))
+def batik(m):
+    """kıyıya vurmuş ahşap gemi: yan yatmış kaburgalar, kopmuş kaplamalar, kırık direk"""
+    with m.at(0, .1, 0, 0, .05, .3):
+        L = 1.75; w = lambda t: .62 * (1 - abs(t) ** 2.4) + .03; b = lambda t: .16 * abs(t) ** 3; T = (.62, .57, .52)
+        m.rod((0, 0, -L), (0, 0, L), .055, K.BEAM, T, seg=6); m.rod((0, 0, L), (0, .95, L + .38), .055, K.BEAM, T, .035, 6); m.rod((0, 0, -L), (0, .7, -L - .22), .05, K.BEAM, T, .035, 6)
+        for i in range(11):
+            t = -.88 + i * .176; W = w(t); g = np.random.default_rng(i + 3)
+            for sg in (-1, 1): k = g.uniform(.55, 1.) if sg > 0 else g.uniform(.75, 1.); P_ = [(sg * W * math.sin(q * k * 1.45), b(t) + .72 * (1 - math.cos(q * k * 1.45)) + .02, t * L) for q in np.linspace(0, 1, 5)]; [m.rod(p, q, .032, K.BEAM, T, seg=5) for p, q in zip(P_, P_[1:])]
+        for sg, n0 in ((-1, 5), (1, 3)):
+            for j in range(n0):
+                g = np.random.default_rng(j * 7 + sg + 9); t0, t1 = (-.9 + g.random() * .3, .9 - g.random() * .3) if j != 2 else (-.9, .1); a = (.22 + j * .2) * 1.25
+                pt = lambda t, a: (sg * w(t) * math.sin(a) * 1.04, b(t) + .72 * (1 - math.cos(a)), t * L); ts = np.linspace(t0, t1, 7)
+                for p, q in zip(ts, ts[1:]): m.quad(pt(p, a + .1), pt(q, a + .1), pt(q, a - .1), pt(p, a - .1), K.PLANK, tint=(1.2, 1.16, 1.1), out=(sg, -.3, 0)); m.quad(pt(p, a + .1), pt(q, a + .1), pt(q, a - .1), pt(p, a - .1), K.PLANK, tint=(.7, .66, .62), out=(-sg, .5, 0))
+        m.rod((0, .05, .15), (.16, 1.35, .05), .06, K.BEAM, T, .05, 7); m.rod((.1, .5, .4), (-.75, .08, .9), .04, K.BEAM, T, seg=6)
+    m.barrel(1.1, .5); m.rod((-1.2, .04, -.9), (-.5, .08, -1.4), .04, K.BEAM, '8a6a4a', seg=5)
+def nilufer(m):
+    """göl üstünde yüzen yapraklar ve çiçekler"""
+    g = np.random.default_rng(5)
+    for i in range(9):
+        a = i * 2.4; r = .1 + i * .075; x, z = math.sin(a) * r, math.cos(a) * r; q = g.uniform(.09, .16); a0 = g.random() * 6.28; t = np.linspace(.35, 5.93, 9) + a0; c = col('4c8a3a') * g.uniform(.85, 1.2); y = .012 + i * .002; m.add([[x, y, z]] + [[x + math.sin(b) * q, y + .008, z + math.cos(b) * q] for b in t], [[0, 1, 0]] * 10, [[0, 0]] * 10, [[0, k + 1, k + 2] for k in range(8)], K.FLAT, tint=c, fl=2); m.parts[-1][4][:, 3] = 0
+    for x, z, c in ((.12, .3, 'fbe4ee'), (-.3, -.12, 'fff6fa')):
+        for k in range(8): b = k * .785; h = .07; m.add([[x, .02, z], [x + math.sin(b - .28) * .05, .05, z + math.cos(b - .28) * .05], [x + math.sin(b) * .085, h, z + math.cos(b) * .085], [x + math.sin(b + .28) * .05, .05, z + math.cos(b + .28) * .05]], [[0, 1, 0]] * 4, [[0, 0]] * 4, [[0, 1, 2], [0, 2, 3]], K.FLAT, tint=c, fl=2); m.parts[-1][4][:, 3] = 0
+        m.ball(.022, x, .045, z, 6, 4, K.FLAT, 'f2c838')
+def iskelet(m):
+    """çölde ağarmış deve iskeleti"""
+    B = 'efe4cc'; s = [(0, .1 + .16 * math.sin(i / 11 * pi), -.75 + i * .125) for i in range(12)]; [m.rod(p, q, .034, K.PLASTER, B, seg=6) for p, q in zip(s, s[1:])]; [m.ball(.044, x, y + .02, z, 6, 4, K.PLASTER, B) for x, y, z in s]
+    for i in range(3, 10):
+        x, y, z = s[i]; R = .3 * math.sin((i - 1.5) / 9 * pi) + .06
+        for sg in (-1, 1): k = .55 if (i * 7 + sg) % 5 == 0 else 1.; P_ = [(sg * R * math.sin(a), y + .02 + R * .55 * (math.cos(a) - 1) + .1 * math.sin(a), z + .05 * math.sin(a)) for a in np.linspace(0, 2.5 * k, 6)]; [m.rod(p, q, .017, K.PLASTER, B, seg=5) for p, q in zip(P_, P_[1:])]
+    with m.at(.06, .07, .82, .35, .1): m.ball(.105, 0, .02, 0, 10, 7, K.PLASTER, B, sz=1.25, sy=.85); m.loft([(0, .01, .08, .07, .06), (0, -.005, .2, .05, .042), (0, -.02, .31, .042, .03)], 8, K.PLASTER, B); [m.ball(.026, X, .035, .09, 6, 5, K.FLAT, '2a2018') for X in (-.062, .062)]
+    [m.rod(p, q, .022, K.PLASTER, B, seg=5) for p, q in (((.42, .03, -.5), (.2, .04, -.75)), ((-.35, .03, .55), (-.55, .03, .25)), ((-.5, .03, -.45), (-.28, .03, -.62)))]; m.pebbles(4, .7, 3, (.03, .06))
+def buhar(m):
+    """yanardağ bacası: kükürtle sararmış küçük koni"""
+    g = np.random.default_rng(8); m.lathe([(.62, -.02), (.42, .1), (.27, .25), (.19, .3), (.13, .26), (.1, .12), (0, .1)], 14, K.ROCK, (.52, .47, .44)); m.lathe([(.3, .23), (.2, .315), (.125, .27)], 14, K.ROCK, (1.35, 1.2, .42))
+    for i in range(9): a = i * .7 + g.random() * .4; r = g.uniform(.3, .62); m.kaya(g.uniform(.07, .15), math.sin(a) * r, .03, math.cos(a) * r, K.ROCK, (.5, .45, .42) if i % 3 else (1.25, 1.1, .45), .7, n=12, seed=i + 70, pah=.08)
+SIMGE = dict(peri0=lambda m: peri(m, 0), peri1=lambda m: peri(m, 1), peri2=lambda m: peri(m, 2), kaya0=lambda m: dev_kaya(m, 0), kaya1=lambda m: dev_kaya(m, 1), sutun0=lambda m: sutun(m, 0), sutun1=lambda m: sutun(m, 1), balbal0=lambda m: balbal(m, 0), balbal1=lambda m: balbal(m, 1), batik=batik, nilufer=nilufer, iskelet=iskelet, buhar=buhar)
 TREES = 'oak0 oak1 autumn pine0 pine1 spruce0 spruce1 snow0 snow1 birch0 birch1 cypress0 olive0 palm0 sakura0 sakura1 bamboo0'.split()
 ITEMS = dict(crops=crops, oak0=lambda m: oak(m, 0), oak1=lambda m: oak(m, 3, (1.08, 1.02, .86)), autumn=lambda m: oak(m, 2, (1.55, .84, .44)), pine0=pine, pine1=lambda m: pine(m, 4), spruce0=spruce, spruce1=lambda m: spruce(m, 1), snow0=lambda m: spruce(m, 0, True), snow1=lambda m: spruce(m, 1, True), birch0=birch, birch1=lambda m: birch(m, 2, (1.3, 1.04, .6)), cypress0=cypress, olive0=olive, palm0=palm, sakura0=sakura, sakura1=lambda m: sakura(m, 3), bamboo0=bamboo, bush=bush, shrub=lambda m: bush(m, False), gold=gold, stone=stone, **{f'{t}{v}{q}': (lambda m, f=f, v=v, q=q: f(m, v, q)) for t, f in (('gold', gold), ('stone', stone)) for v in (0, 1) for q in (0, 1, 2) if v or q}, rock0=lambda m: rock(m, 0), rock1=lambda m: rock(m, 1), stump=stump, fence=fence, **{f'koy_{r}': (lambda m, r=r: village(m, r)) for r in 'fwgs'}, kamp1=camp, kamp2=lambda m: camp(m, 1), sandik=chest, **{f'scaf{n}': (lambda m, n=n: scaffold(m, n)) for n in (1, 2, 3, 4, 5, 6)}, **{f'rub{n}': (lambda m, n=n: rubble(m, n)) for n in (1, 2, 3, 4, 5, 6)}, **{n: (lambda m, n=n: small(m, n)) for n in ('arrow', 'boulder', 'ball', 'bigball', 'axep', 'jav', 'bolt', 'gren', 'tas', 'zipkin', 'lasso', 'kartal0', 'kartal1', 'kartal2', 'neft', 'roket', 'rally', 'c_wood', 'c_food', 'c_gold', 'c_stone')})
 MINES = [f'{t}{x}' for t in ('gold', 'stone') for x in ('', '01', '02', '10', '11', '12')] + ['rock0', 'rock1']
 THIN = dict(tuft0=lambda m: tuft(m, 0), tuft1=lambda m: tuft(m, 1, 9, .36), tuftdry=lambda m: tuft(m, 2, 10, .34, ('a08c40', 'e0cc80')), flowerr=lambda m: flower(m, 3, 'e04838'), flowerw=lambda m: flower(m, 4, 'fffaf0'), flowerb=lambda m: flower(m, 5, '7a6ae0'), reeds=reeds)
-def make(n, bake=True, q=1.): m = M(q, tess=1.); ({**ITEMS, **THIN})[n](m); n.startswith('c_') and __import__('units').lift(m); return m.bake() if bake else m
+def make(n, bake=True, q=1.): m = M(q, tess=1.); ({**ITEMS, **THIN, **SIMGE})[n](m); n.startswith('c_') and __import__('units').lift(m); return m.bake() if bake else m

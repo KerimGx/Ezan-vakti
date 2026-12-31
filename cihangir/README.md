@@ -7,9 +7,10 @@ On tarihsel devletin (Osmanlı, Selçuklu, Göktürk, Moğol, Babür, Çin, Japo
 - **Dört çağ**: Oba, Beylik, Kale, Cihan. Her çağ yeni askerler açar. Köylülerle yiyecek, odun, altın ve taş toplayın; kurun, araştırın, savaşın.
 - **Her devletin kendi karakteri**: farklı artı ve eksiler, sekizi özgün on üç asker türü, tarihine uygun kuşatma araçları (şahi topu, warwolf, helepolis, Hui‑hui mancınığı, zamzama, file yüklü gajnal…), kendi mimarisi, müziği ve Harikası.
 - **Komutanlar**: her devletin üç tarihsel komutanı vardır (Osmanlı'da Fatih, Kanuni, Yavuz). Kale Çağı'nda biri seçilir; aynı anda tek komutan sahada olur, her birinin ayrı etkisi ve yeteneği vardır.
-- **Sefer**: Söğüt'ten Fetih'e, Malazgirt'ten Panipat'a on bir görev. **Hızlı Savaş**: beş harita türü, altı iklim, 1–3 rakip, beş zorluk. Üst düzeylerde yapay zekâ ordunuza göre asker seçer, köylülere baskın yapar, ezilince çekilir.
+- **Sefer**: Söğüt'ten Fetih'e, Malazgirt'ten Panipat'a on bir görev. **Hızlı Savaş**: on iki harita, altı iklim, 1–3 rakip, beş zorluk. Üst düzeylerde yapay zekâ ordunuza göre asker seçer, köylülere baskın yapar, ezilince çekilir.
 - **Arkadaşınla Oyna**: altı haneli oda koduyla 2–4 oyuncu, karşı karşıya ya da birlikte yapay zekâya karşı. Kopan oyuncu geri döner; kurucu giderse maç sürer.
-- **Dört harita boyu** (112–208 kare), ele geçirilen köyler, haydut kampları ve hazine sandıkları.
+- **On iki ayrı harita**: geniş ova, geçitli nehir, adalı göl, dağ geçidi, orman yolları, sığlıklarla bağlı adalar, kıstak, peribacası labirenti, çöl vahası, rampalı yayla, sönmüş yanardağ, deniz kıyısı. Hepsi tohumdan üretilir, oynanış ve kaynak düzeni birbirinden farklıdır.
+- **Dört harita boyu** (176, 224, 272, 320 kare), ele geçirilen köyler, haydut kampları ve hazine sandıkları.
 - **Ordu yönetimi**: dört düzen, üç duruş, devriye, kuleye sığınma, tehlike çanı, kıdem, yandan ve arkadan vuruş.
 - **Görüntü**: geniş ışık aralığı (HDR), ışıma, ortam gölgelemesi, rüzgârda dalgalanan çim, iklime ve saate göre renk düzeni; hasar aldıkça büyüyen bina yangınları, parça parça çöken binalar; dört kalite düzeyi.
 - **Gerçeğe yakın hareketler**: insanlar topuktan basıp parmak ucundan iterek yürür ve koşar; atlar hızına göre yürüyüş, tırıs ve dörtnala geçer; vuruşlar kalçadan başlayıp silaha ulaşır, darbe alan asker sarsılır. Basan ayak yerinde kalır, adım hızı birliğin gerçek hızına bağlıdır.
