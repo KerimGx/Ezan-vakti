@@ -222,7 +222,7 @@ def tc(m, c, t):
         if t == 1: k.hall(m, w, 1.15, 1.7, 1.05, 0, -.7, door=0, y=.42, base=.08, white=True)
         else: k.dbl(m, w, 1.1 + .08 * t, 1.9, 0, -.7, .42, .95 + .08 * t, .1)
         if t > 2: [pav(m, k, X, 1.5, .24) for X in (-1.75, 1.75)]
-        [k.lion(m, X, 1.75, 0, .22, .9) for X in (-.85, .85)]; [k.lantern(m, X, 2.25) for X in (-1.3, 1.15)]; m.flag(-2.1, .2, 1.75 if t < 3 else 2.2, 2.3, .4, .9); brazier(m, 0, 1.62, .22) if t > 1 else bonsai(m, 1.8, 1.6, 1.1, y=.22)
+        [k.lion(m, X, 1.75, 0, .22, .9) for X in (-.85, .85)]; [k.lantern(m, X, 2.25) for X in (-1.3, 1.15)]; m.flag(-2.1, .2, 1.75 if t < 3 else 2.2, 2.3, .4, .9, pi); brazier(m, 0, 1.62, .22) if t > 1 else bonsai(m, 1.8, 1.6, 1.1, y=.22)
     else:
         m.box(4.6, .18, 4.6, 0, 0, 0, k.stone, .95); m.box(4.4, .03, 4.4, 0, .17, 0, K.MARBLE, .9, bev=0); h = 1.5 + .2 * (t > 1); m.box(3.0, h, 2.5, -.2, .15, -.65, k.stone, k.st, top=k.stone); [m.box(3.04, .05, 2.54, -.2, y, -.65, K.MARBLE, k.W, bev=0) for y in (.45, h - .1)]; k.chajja(m, 3.0, 2.5, h + .14, .3, -.2, -.65); k.ring(m, 3.0, 2.5, h + .24, -.2, -.65, .2); k.iwan(m, 1.4, 2.0 + .25 * (t > 1), -.2, .15, .6, 0, .4)
         [k.win(m, -.2 + X, .65, .6, 0, .3, .56) for X in (-1.1, 1.1)]; [k.win(m, 1.3, .65, Z, pi / 2, .3, .56) for Z in (-1.5, -.85, -.2)]; [k.chh(m, -.2 + X, h + .2, -.65 + Z, .3, .42, 4) for X in (-1.2, 1.2) for Z in (-.95, .95)]
@@ -285,4 +285,10 @@ def silver(m, x, z, y=0, k=1.):
 def rest(n):
     old, sz = bld.BLD[n]; f = {'house': house, 'house2': lambda m, c: house(m, c, 1), 'mill': mill, 'lumber': lumber, 'mine': mine, 'barracks': barracks, 'archery': archery, 'stable': stable, 'siege': siege, 'smith': smith, 'market': market, 'temple': temple, 'tower': tower, 'wallpost': wallpost, 'wallarm': wallarm, 'wallarmd': wallarmd, 'gate': gate, 'castle': castle, 'tc1': lambda m, c: tc(m, c, 1), 'tc2': lambda m, c: tc(m, c, 2), 'tc3': lambda m, c: tc(m, c, 3), 'wonder': wonder}[n]; return (lambda m, c: f(m, c) if c in NEW else (old(m, c), dress.dress(m, c, n))), sz
 BLD = {n: rest(n) for n in bld.BLD}
+# büyük eserin önünde devletin iki bayrağı (Göktürk, Selçuklu ve Moğol'unki eserin kendinde var)
+ESER = dict(osm=(-1.75, .35, 2.72), bab=(-.95, .95, 2.75), cin=(-1.5, 1.5, 2.6), jap=(-1.75, 1.3, 2.85), biz=(-2.1, 1.6, 2.75), vik=(-1.6, 1.2, 2.75), ing=(-1.9, 1.5, 2.7))
+def eser(m, c, f=BLD['wonder'][0]):
+    f(m, c)
+    if c in ESER: a, b, z = ESER[c]; [m.flag(x, .05, z, 2.5, .72, .44) for x in (a, b)]
+BLD['wonder'] = (eser, BLD['wonder'][1])
 CIVS = bld.CIVS + list(NEW)

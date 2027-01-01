@@ -31,7 +31,8 @@ def jobs(g):
         for n in ('waxe', 'hammer', 'pick', 'hoe', 'knife', 'jav'): yield 'tool_' + n, units.model('com', 'tool_' + n).bake(), dict(rig=1)
         for c in ('osm', 'biz', 'ing'): m = M(); bld.bld.sail(m, c); yield 'sail_' + c, m.bake(), dict(ao=(.4, False)) if c == 'osm' else None
     else:
-        for n, (f, s) in bld.BLD.items(): m = M(tess=.85); f(m, g); yield n, m.bake(), dict(ao=(1.3, True), size=s)
+        for n, (f, s) in bld.BLD.items(): m = M(tess=.85); m.civ = g; m.yon = np.pi / 4; f(m, g); yield n, m.bake(), dict(ao=(1.3, True), size=s)
+        for n in nature.DEVLETLI: yield n, nature.make(n, civ=g), dict(ao=(.9, n != 'bayrak'))
         for n in units.UN + ([] if g != 'bab' else ['cat']): # Babür'ün gajnalı araç değil, fildir
             if units.siege.kind(g, n): continue
             for l, q in (('', 1.), ('~', .55)): yield n + l, units.model(g, n, q).bake(), dict(ao=(.22, False), rig=1, clips=units.clips(g, n))

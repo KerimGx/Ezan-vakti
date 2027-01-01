@@ -37,7 +37,7 @@ export class Showcase {
   /** ateş kâseleri, kor, kar, yaprak: her karede */
   private sus(dt: number) {
     const v = this.v, F = v.fx, M = this.m, s = this.st, c = this.c, A = this.ates; for (let i = 0; i < A.length; i++) { const [x, z] = A[i], y = v.h(x, z); v.pool('common', 'mesale').add(x, y, z, i, 1, 8, 1, 0, 0, 0); F.fire(x, y + .98, z, .3, 1, i + 1.3); s.lamp(x, z, 3.4, [1, .56, .2], .5 + .1 * Math.sin(this.t * 9 + i * 2)); if (R() < dt * 3) F.ember(x, y + 1.1, z, 1); }
-    for (const [x, z, m] of this.sancak) v.pool('common', 'sancak' + m).add(x, v.h(x, z), z, Math.PI / 4 + (m ? .5 : 0), 1, this.g.pl[0].col, 1, 0, 0, 0);
+    for (const [x, z, m] of this.sancak) v.pool(v.civ(0), 'sancak' + m).add(x, v.h(x, z), z, Math.PI / 4 + (m ? .5 : 0), 1, this.g.pl[0].col, 1, 0, 0, 0);
     this.sira += dt * (M.uc === 'kar' ? 46 : M.uc === 'yaprak' ? 11 : 15); while (this.sira >= 1) { this.sira--; const r = (R() - .5) * 20, d = 1 + R() * 12, x = c.x + K * r + K * d, z = c.z - K * r + K * d, y = v.h(x, z), C = M.ur;
       if (M.uc === 'kar') F.add({ x, y: y + 6, z, vx: .7, vy: -.9 - R() * .5, vz: .3, T: 5, s0: .035, s1: .035, r: C[0], g: C[1], b: C[2], a: .8, k: 2, dr: 0 }); else if (M.uc === 'yaprak') F.add({ x, y: y + 4.5 + R() * 2, z, vx: .8 + R() * .5, vy: -.55, vz: .2, T: 6, s0: .05, s1: .05, r: C[0], g: C[1] * (.85 + R() * .3), b: C[2], a: .95, k: 2, vr: (R() - .5) * 5, dr: .05, as: 1.5 }); else F.add({ x, y: y + R() * 2.6, z, vx: .25 + R() * .35, vy: M.uc === 'kor' ? .35 + R() * .5 : (R() - .4) * .2, vz: (R() - .5) * .3, T: 3 + R() * 3, s0: M.uc === 'kor' ? .03 : .024, s1: .01, r: C[0], g: C[1], b: C[2], a: .8, k: 1, dr: 0 }); }
   }

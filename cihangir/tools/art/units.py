@@ -234,7 +234,7 @@ def rider(m, c, t, wp, **o):
         elif c == 'jap': body(m, sk, (K.LAMELLAR, 1., 1), sleeve=(K.CLOTH, 'e8dcc0' if not h2 else '3a3a44', 0), pants=(K.CLOTH, '4a4a56', 0), boots='3a2a24', skirt=(.2, K.LAMELLAR, 1., 1, .05), pad=(K.LAMELLAR, 1., .1, 1), brace=(K.LAMELLAR, .7)); face(m, sk, hr, must=hr if h2 else None); hat(m, 'kabuto' if h2 else 'jingasa', .6 if h2 else '2c2a2e'); sashimono(m)
         weapon(m, wp, 'L' if wp in ('bow', 'yumi') else 'R'); wp in ('bow', 'yumi') and quiver(m)
 def sashimono(m):
-    with m.on(CHEST): m.rod((0, .75, -.13), (0, 1.62, -.16), .01, K.BEAM, .8, seg=4); m.rod((0, 1.6, -.16), (.2, 1.6, -.16), .008, K.BEAM, .8, seg=4); [m.swaygrid(lambda u, v: np.stack([.01 + u * .19, 1.59 - v * .5, -.16 + 0 * u], 1), 2, 3, K.CLOTH, sg, team=1) for sg in (-1, 1)]
+    with m.on(CHEST): m.rod((0, .75, -.13), (0, 1.62, -.16), .01, K.BEAM, .8, seg=4); m.rod((0, 1.6, -.16), (.25, 1.6, -.16), .008, K.BEAM, .8, seg=4); f = lambda u, v: np.stack([.01 + u * .235, 1.59 - v * .52, -.16 + 0 * u], 1); [(m.swaygrid(f, 2, 3, K.CLOTH, sg, team=1), m.armali(-1, f, 2, 3, .1275, 1.4, .11, sg)) for sg in (-1, 1)]
 def villager(m, c, fem):
     if c in NEW: import units2; return units2.villager(m, c, fem)
     sk, hr = SK[c], HR[c]; m.civ = c
@@ -277,7 +277,7 @@ def wings(m):
         for X in (-1, 1): m.rod((X * .05, .78, -.13), (X * .15, 1.2, -.22), .014, K.BEAM, '8a5a34', seg=5); [feather(m, (X * (.06 + i * .018), .82 + i * .075, -.14 - i * .016), (X * (.25 + i * .012), 1.06 + i * .1, -.26 - i * .012), .036, i) for i in range(6 if m.q > .6 else 4)]
 def tug(m, x=0, h=1.05, wolf=True):
     """sırtta taşınan at kuyruklu tuğ"""
-    with m.on(CHEST): m.rod((x, .7, -.14), (x, .7 + h, -.2), .013, K.BEAM, .7, seg=5); m.ball(.035, x, .72 + h, -.2, 7, 5, K.GOLD, 1.1); m.loft([(x, .68 + h, -.2, .03, .03), (x, .58 + h, -.215, .055, .055), (x, .4 + h, -.22, .05, .05), (x, .28 + h, -.22, .012, .012)], 8, K.HAIR, '2a201c'); [m.swaygrid(lambda u, v: np.stack([x + .01 + u * .34, .64 + h - v * .26 * (1 - u * .35), -.2 - .03 * np.sin(u * 4)], 1), 4, 2, K.CLOTH, sg, team=1) for sg in (-1, 1)]
+    with m.on(CHEST): m.rod((x, .7, -.14), (x, .7 + h, -.2), .013, K.BEAM, .7, seg=5); m.ball(.035, x, .72 + h, -.2, 7, 5, K.GOLD, 1.1); m.loft([(x, .68 + h, -.2, .03, .03), (x, .58 + h, -.215, .055, .055), (x, .4 + h, -.22, .05, .05), (x, .28 + h, -.22, .012, .012)], 8, K.HAIR, '2a201c'); f = lambda u, v: np.stack([x + .01 + u * .42, .64 + h - v * .36 * (1 - u * .35), -.2 - .03 * np.sin(u * 4)], 1); [(m.swaygrid(f, 4, 2, K.CLOTH, sg, team=1), m.armali(-1, f, 4, 2, x + .19, .64 + h - .15, .14, sg)) for sg in (-1, 1)]
 def elite(m, c, n):
     """u3 ve u4: ikinci seçkin çift"""
     sk, hr = SK[c], HR[c]; CH = (K.CHAIN, 1.1, 0); LM = (K.LAMELLAR, 1., 0); m.civ = c; S = lambda x: (K.CLOTH, x, 0)
@@ -347,7 +347,7 @@ def hero2(m, c, n):
 def _mustache(m, t):
     with m.on(HEAD), heads.seat(m): heads.mustache(m, t, True)
 def _raven(m):
-    with m.on(CHEST): m.rod((.1, .7, -.14), (.1, 1.72, -.18), .013, K.BEAM, .8, seg=5); m.ball(.03, .1, 1.74, -.18, 6, 5, K.GOLD, 1.1); [m.swaygrid(lambda u, v: np.stack([.11 + u * .4, 1.68 - v * .36 * np.cos(u * 1.35), -.18 - .03 * np.sin(u * 4)], 1), 5, 3, K.CLOTH, sg, tint=1.08) for sg in (-1, 1)]; [m.box(.13 - i * .03, .035, .012, .2 + i * .015, 1.5 + i * .035, -.19, K.FLAT, '1a1618', bev=0) for i in range(3)]
+    with m.on(CHEST): m.rod((.1, .7, -.14), (.1, 1.72, -.18), .013, K.BEAM, .8, seg=5); m.ball(.03, .1, 1.74, -.18, 6, 5, K.GOLD, 1.1); f = lambda u, v: np.stack([.11 + u * .44, 1.68 - v * .4 * np.cos(u * 1.35), -.18 - .03 * np.sin(u * 4)], 1); [(m.swaygrid(f, 5, 3, K.CLOTH, sg, tint=1.08), m.armali(-1, f, 5, 3, .275, 1.495, .155, sg)) for sg in (-1, 1)]
 def hero(m, c):
     sk, hr = SK[c], HR[c]; CH = (K.CHAIN, 1.15, 0); LM = (K.LAMELLAR, 1.1, 0); m.civ = c
     if c in ('osm', 'gok', 'ing'):

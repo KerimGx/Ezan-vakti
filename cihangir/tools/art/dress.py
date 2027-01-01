@@ -147,10 +147,10 @@ def d_temple(m, c):
 def d_castle(m, c):
     q = {'osm': 1.6, 'gok': 1.95, 'vik': 1.6, 'biz': 1.75, 'ing': 1.7, 'jap': 1.6}[c]; f = 2.28 if c != 'gok' else 2.6
     [m.torch(X, .95, f - .06) for X in (-.55, .55)]
-    if c == 'osm': cyp(m, -1.05, 2.42, .7); cyp(m, 1.05, 2.42, .7); [m.flag(X, 2.55, 1.75, .8, .4, .24, shape='pennon') for X in (-.5, .5)]; steps(m, 0, 2.55, 2.75, 2, K.COBBLE); m.rack(.0, .95, 0); [m.crate(-1., .8 + .3 * i, a=.26) for i in range(2)]; ivy(m, 2.02, .1, .4, .7, 1.2, pi / 2, 5, 9)
+    if c == 'osm': cyp(m, -1.05, 2.42, .7); cyp(m, 1.05, 2.42, .7); [m.flag(X, 2.55, 1.75, .8, .4, .24, pi if X < 0 else 0, shape='pennon') for X in (-.5, .5)]; steps(m, 0, 2.55, 2.75, 2, K.COBBLE); m.rack(.0, .95, 0); [m.crate(-1., .8 + .3 * i, a=.26) for i in range(2)]; ivy(m, 2.02, .1, .4, .7, 1.2, pi / 2, 5, 9)
     elif c == 'gok': cauldron(m, 1.0, 1.1, .8) if False else rugf(m, 0, 1.35, .6, .9, 0, .52); hide(m, 1.35, 2.62, .1, .8); [m.flag(X, .45, 1.2, 2., .6, .36) for X in (-1.45, 1.45)]
     elif c == 'vik': spruce(m, 2.2, 2.2, .45); boat(m, -1.75, 2.4, 1.3, .95) if False else fishr(m, 1.75, 2.45, .5, .8); m.flag(1.15, .5, .85, 2.4, .7, .42, shape='pennon'); [m.barrel(-1.1 + .26 * i, 1.1, .5) for i in range(2)]; steps(m, 0, 2.5, 2.75, 2)
-    elif c == 'biz': [cyp(m, X, 2.45, .75) for X in (-1.15, 1.15)]; [m.flag(X, 2.6, 1.95, .9, .42, .26) for X in (-.68, .68)]; ivy(m, 2.12, .1, .5, .7, 1.2, pi / 2, 5, 9); pot(m, -.5, 2.6, 1.); pot(m, .5, 2.6, 1.)
+    elif c == 'biz': [cyp(m, X, 2.45, .75) for X in (-1.15, 1.15)]; [m.flag(X, 2.6, 1.95, .9, .42, .26, pi if X < 0 else 0) for X in (-.68, .68)]; ivy(m, 2.12, .1, .5, .7, 1.2, pi / 2, 5, 9); pot(m, -.5, 2.6, 1.); pot(m, .5, 2.6, 1.)
     elif c == 'ing': ivy(m, 2.06, .1, -.3, .9, 1.4, pi / 2, 5, 11, (.78, .98, .66)); ivy(m, -1.2, .1, 1.96, .5, 1.1, 0, 6, 8, (.78, .98, .66)); m.box(1.0, .08, .7, 0, .01, 2.55, K.PLANK, .9, bev=0); [m.rod((X, 1.5, 2.12), (X * .95, .1, 2.85), .012, K.CHAIN, 1., seg=4) for X in (-.46, .46)]; [m.flag(X, 3.35, 1.95, .55, .36, .22, shape='pennon') for X in ()]; hedge(m, -1.15, 2.5, .5); hedge(m, 1.15, 2.5, .5)
     elif c == 'jap': [choc(m, X, 1.95, 2.02, 1.2) for X in (-.55, .55)]; [m.flag(X, 1.1, 2.0, 1.7, .26, .8, shape='nobori') if False else None for X in ()]; grove(m, 2.1, 2.25, .36, 2); nature_pine(m, -2.0, 2.3, .4); [m.kaya((.14 - .03 * i) * 1.1, 1.2 + .24 * i, .03, 2.55, K.ROCK, 1.1, .9, n=13, seed=i, pah=.08, ry=i) for i in range(2)]
 def nature_pine(m, x, z, k=.5, v=0):

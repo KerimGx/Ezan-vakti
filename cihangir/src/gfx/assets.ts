@@ -5,7 +5,7 @@ export interface Model { name: string; geo: T.InstancedBufferGeometry; scale: nu
 export type Clip = { row: number; n: number; loop: boolean };
 export const packs: Record<string, Record<string, Model>> = {};
 export const anim = { tex: null as T.DataTexture | null, clips: {} as Record<string, Clip> };
-export const tex = { matA: null as any, matN: null as any, terA: null as any, terN: null as any, noise: null as any };
+export const tex = { matA: null as any, matN: null as any, terA: null as any, terN: null as any, arma: null as any, noise: null as any };
 const base = 'gfx/';
 /** sitede dosya adına sürüm eklenir: tarayıcının sakladığı eski model yeni iskeletle karışmasın */ declare const SURUM: string | undefined;
 const V = typeof SURUM === 'undefined' ? '' : SURUM;
@@ -16,11 +16,11 @@ const bin = async (n: string): Promise<ArrayBuffer> => {
   if (typeof DecompressionStream !== 'undefined' && r.body) return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const o = gunzipSync(new Uint8Array(await r.arrayBuffer())); return o.buffer.slice(o.byteOffset, o.byteOffset + o.byteLength) as ArrayBuffer;
 };
-async function arrayTex(file: string, count: number, cols: number, srgb: boolean, half: boolean, aniso: number) {
+async function arrayTex(file: string, count: number, cols: number, srgb: boolean, half: boolean, aniso: number, N = 512, ham = true) {
   const bmp = await createImageBitmap(await (await get(file)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
-  const S = half ? 256 : 512, data = new Uint8Array(S * S * 4 * count); const cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d', { willReadFrequently: true })!;
-  for (let i = 0; i < count; i++) { cx.drawImage(bmp, (i % cols) * 512, Math.floor(i / cols) * 512, 512, 512, 0, 0, S, S); data.set(cx.getImageData(0, 0, S, S).data, i * S * S * 4); if (i % 6 === 5) await new Promise(r => setTimeout(r)); }
-  bmp.close(); const t = new T.DataArrayTexture(data, S, S, count); t.format = T.RGBAFormat; t.type = T.UnsignedByteType; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; t.onUpdate = () => { (t.image as any).data = null; (t.source as any).dataReady = false; }; return t;
+  const S = half ? N / 2 : N, data = new Uint8Array(S * S * 4 * count); const cv = document.createElement('canvas'); cv.width = cv.height = S; const cx = cv.getContext('2d', { willReadFrequently: true })!;
+  for (let i = 0; i < count; i++) { cx.clearRect(0, 0, S, S); cx.drawImage(bmp, (i % cols) * N, Math.floor(i / cols) * N, N, N, 0, 0, S, S); const d = cx.getImageData(0, 0, S, S).data; if (!ham) for (let q = 0; q < d.length; q += 4) { const a = d[q + 3]; if (a < 255) { /* renk saydamlıkla çarpılı durur: küçülünce kenarı kararmaz */ const k = (a / 255) ** (1 / 2.2); d[q] *= k; d[q + 1] *= k; d[q + 2] *= k; } } data.set(d, i * S * S * 4); if (i % 6 === 5) await new Promise(r => setTimeout(r)); }
+  bmp.close(); const t = new T.DataArrayTexture(data, S, S, count); t.format = T.RGBAFormat; t.type = T.UnsignedByteType; t.colorSpace = srgb ? T.SRGBColorSpace : T.NoColorSpace; t.wrapS = t.wrapT = ham ? T.RepeatWrapping : T.ClampToEdgeWrapping; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; t.onUpdate = () => { (t.image as any).data = null; (t.source as any).dataReady = false; }; return t;
 }
 /** 256² döşenebilir gürültü (bulut, köpük, çözünme) */
 function noiseTex() {
@@ -31,7 +31,7 @@ function noiseTex() {
 }
 export async function loadCore(half: boolean, halfN: boolean, aniso: number, tick: (f: number) => void) {
   let d = 0; const w = <X>(p: Promise<X>) => p.then(x => { tick(++d / 7); return x; }); tex.noise = noiseTex();
-  await Promise.all([w(arrayTex('mat_a.webp', 64, 8, true, half, aniso)).then(t => tex.matA = t), w(arrayTex('mat_n.webp', 64, 8, false, halfN, half ? 1 : 2)).then(t => tex.matN = t), w(arrayTex('ter_a.webp', 10, 5, true, half, aniso)).then(t => tex.terA = t), w(arrayTex('ter_n.webp', 10, 5, false, halfN, 1)).then(t => tex.terN = t), w(loadAnim()), w(loadPack('common')), w(Promise.resolve())]);
+  await Promise.all([w(arrayTex('mat_a.webp', 64, 8, true, half, aniso)).then(t => tex.matA = t), w(arrayTex('mat_n.webp', 64, 8, false, halfN, half ? 1 : 2)).then(t => tex.matN = t), w(arrayTex('ter_a.webp', 10, 5, true, half, aniso)).then(t => tex.terA = t), w(arrayTex('ter_n.webp', 10, 5, false, halfN, 1)).then(t => tex.terN = t), w(loadAnim()), w(loadPack('common')), w(arrayTex('arma.webp', 20, 10, true, half, Math.max(2, aniso), 256, false)).then(t => tex.arma = t)]);
 }
 /** animasyon dokusunun sayfa boyu: bazı telefonlar 2048'den uzun dokuyu açmaz, fazlası yana dizilir (gölgelendiricideki `kare` ile aynı) */
 export const NB = 38, SAYFA = 2048;

@@ -142,11 +142,12 @@ void main(){
 const COTAN = /* glsl */`mat3 cotangent(vec3 N, vec3 p, vec2 uv){ vec3 dp1 = dFdx(p), dp2 = dFdy(p); vec2 d1 = dFdx(uv), d2 = dFdy(uv); vec3 q1 = cross(dp2, N), q0 = cross(N, dp1); vec3 T = q1 * d1.x + q0 * d2.x, B = q1 * d1.y + q0 * d2.y; float m = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12)); return mat3(T * m, B * m, N); }
 `;
 export const OBJ_FS = COMMON + COTAN + /* glsl */`
-uniform sampler2DArray uAlb, uNrm; uniform vec3 uEye; uniform vec4 uGhost;
+uniform sampler2DArray uAlb, uNrm, uArma; uniform vec3 uEye; uniform vec4 uGhost;
 in vec3 vW, vN; in vec2 vU; in vec4 vC; in vec3 vTeam; flat in vec4 vF; in float vH; flat in vec2 vB; out vec4 o;
 void main(){
   if (vB.x < 1.) { float n = texture(uNoise, vW.xz * .35 + vH * .21).r; float edge = vB.x * vB.y - vH + (n - .5) * .5; if (edge < 0.) discard; }
-  float L = vF.x, cov = 1.;
+  /* 64 ve üstü: üstüne devletin arması basılı kumaş (mats.py ARMA) */
+  float L = vF.x, cov = 1., La = L - 64.; vec2 uv = vU; if (La > -.5) { L = 17.; uv *= .45; }
   #ifdef CARD
   bool card = L >= 44. && L < 52.; if (card) { vec2 dx = dFdx(vU) * TEXN, dy = dFdy(vU) * TEXN; float mip = max(0., .5 * log2(min(dot(dx, dx), dot(dy, dy)) + 1e-4)); vec3 fn = normalize(cross(dFdx(vW), dFdy(vW))); cov = texture(uNrm, vec3(vU, L)).b * (1. + mip * .24) * smoothstep(.1, .46, abs(dot(fn, normalize(uEye - vW))));
   #ifdef POST
@@ -156,8 +157,11 @@ void main(){
   #endif
   }
   #endif
-  vec3 tx = texture(uAlb, vec3(vU, L)).rgb, alb = tx * vC.rgb; float lum = dot(alb, vec3(.3, .59, .11));
-  float tm = clamp((3. - vTeam.r - vTeam.g - vTeam.b) * 8., 0., 1.); alb = mix(alb, (lum * .8 + alb * .2) * vTeam * 1.3, tm);
+  vec3 tx = texture(uAlb, vec3(uv, L)).rgb, alb = tx * vC.rgb; float lum = dot(alb, vec3(.3, .59, .11));
+  float tm = clamp((3. - vTeam.r - vTeam.g - vTeam.b) * 8., 0., 1.); alb = mix(alb, (lum * .8 + alb * .2) * vTeam * 1.3, tm); float sim = 0.;
+  #ifndef THIN
+  if (La > -.5) { vec4 e = texture(uArma, vec3(vU, La), -.5); alb = alb * (1. - e.a) + e.rgb * 1.3; sim = e.a * smoothstep(.14, .4, e.r - e.b) * step(e.r * .42, e.g); }
+  #endif
   #ifdef CARD
   if (card) alb = mix(vec3(dot(alb, vec3(.3, .59, .11))), alb, .86); if (card && vC.b > 2.5) { /* karlı dal: kar dalın ortasında ve üste bakan yüzünde birikir, iğne uçları yeşil kalır */ float g = dot(tx, vec3(.3, .59, .11)), kr = smoothstep(.16, .44, .5 - abs(fract(vU.x) - .5) * 1.7 + (texture(uNoise, vW.xz * .9 + vW.y * .7).r - .5) * 1.1 + (texture(uNoise, vU * 1.7).g - .5) * .5) * smoothstep(.05, .5, normalize(vN).y) * .92; alb = mix(tx * vC.r * vec3(1.05, 1.1, 1.), vec3(.74, .8, .9) * (.4 + 1.5 * sqrt(g)), kr); }
   #endif
@@ -171,7 +175,7 @@ void main(){
   #ifndef CARD
   float rough;
   #endif
-  { vec3 nt = texture(uNrm, vec3(vU, L)).rgb; rough = nt.b; vec3 q = vec3(nt.xy * 2. - 1., 0.); q.z = sqrt(max(.05, 1. - dot(q.xy, q.xy))); N = normalize(cotangent(N, vW, vU) * q); }
+  { vec3 nt = texture(uNrm, vec3(uv, L)).rgb; rough = nt.b; vec3 q = vec3(nt.xy * 2. - 1., 0.); q.z = sqrt(max(.05, 1. - dot(q.xy, q.xy))); N = normalize(cotangent(N, vW, uv) * q); rough = mix(rough, .42, sim); }
   #endif
   { vec3 ddx = dFdx(N), ddy = dFdy(N); rough = min(1., sqrt(rough * rough + min(.32, .6 * (dot(ddx, ddx) + dot(ddy, ddy))))); }
   #ifdef HQ
@@ -208,9 +212,10 @@ void main(){
   #else
   float lk = 0.; if (leaf > 0.) alb *= vec3(.7, .66, .6);
   #endif
-  bool skin = L == 18.; float nl = leaf > 0. ? clamp(nl0 * .62 + .38, 0., 1.) : skin ? clamp(nl0 * .75 + .25, 0., 1.) : max(nl0, 0.);
-  float sh = nl > 0. ? shadowAt(vW + N0 * (.012 + uShadowW * .8) + uSunDir * lk * .12, N0) : 0.; sh *= cloud(vW.xz); float ao = vC.a; ao = mix(.2, 1., ao);
-  float mt = L == 14. || L == 15. ? 1. : L == 28. ? .85 : L == 29. ? .4 : L == 27. ? smoothstep(.2, .45, tx.r - tx.b) * .9 : 0.; vec3 H = normalize(V + uSunDir); float nh = max(dot(N, H), 0.), lh = max(dot(uSunDir, H), 0.), nv = max(dot(N, V), 0.);
+  float kms = La > -.5 ? 1. : 0.; /* ince bayrak kumaşı: güneş arkadan vurunca da parlar */
+  bool skin = L == 18.; float nl = leaf + kms > 0. ? clamp(nl0 * .62 + .38, 0., 1.) : skin ? clamp(nl0 * .75 + .25, 0., 1.) : max(nl0, 0.);
+  float sh = nl > 0. ? shadowAt(vW + N0 * (.012 + uShadowW * .8) + uSunDir * max(lk, kms) * .12, N0) : 0.; sh *= cloud(vW.xz); float ao = vC.a; ao = mix(.2, 1., ao);
+  float mt = L == 14. || L == 15. ? 1. : L == 28. ? .85 : L == 29. ? .4 : L == 27. ? smoothstep(.2, .45, tx.r - tx.b) * .9 : sim * .5; vec3 H = normalize(V + uSunDir); float nh = max(dot(N, H), 0.), lh = max(dot(uSunDir, H), 0.), nv = max(dot(N, V), 0.);
   vec3 amb = mix(uGround, uSky, N.y * .5 + .5) * ao; amb += uSunCol * .05 * ao * max(0., .4 - N.y) * sh;
   #ifdef CARD
   /* ekin: sapların arasında seken ışık gölgede de sarı kalmasını sağlar (yoksa gölgedeki buğday kömür gibi kararır) */

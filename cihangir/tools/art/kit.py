@@ -23,7 +23,7 @@ def rotm(ax, a):
 def nrm3(v): return v / np.maximum(1e-9, np.linalg.norm(v, axis=1))[:, None]
 class M:
     def __init__(s, q=1.0, tess=.8):
-        s.parts = []; s.T = [np.eye(4)]; s.q = q; s.tess = tess; s.bone = (0, 0, 1.); s.rs = np.random.default_rng(7); s.anchors = {}; s.aos = {}
+        s.parts = []; s.T = [np.eye(4)]; s.q = q; s.tess = tess; s.bone = (0, 0, 1.); s.rs = np.random.default_rng(7); s.anchors = {}; s.aos = {}; s.civ = None; s.yon = 0 # yon: bayrakların baktığı yön (binalarda kamera)
     # --- dönüşüm yığını
     @contextmanager
     def at(s, x=0, y=0, z=0, ry=0, rx=0, rz=0, sc=1):
@@ -288,20 +288,28 @@ class M:
             with s.at(x0 + (x1 - x0) * f, y, z0 + (z1 - z0) * f, a):
                 s.box(st * .56, h, t, mat=mat, tint=tint, bev=.02)
                 if style == 'osm': s.plate([(-st * .28, 0), (st * .28, 0), (0, st * .34)], t, mat, tint, back=True) if False else s.box(st * .3, h * .35, t * .9, 0, h, 0, mat, tint, bev=.02)
+    def armali(s, n0, f, nu, nv, cx, cy, R, sg=1, buyuk=False):
+        """n0'dan sonra eklenen f(u,v) kumaşına devletin armasını basar: (cx, cy) ortası, R yarıçapı (oyunda yukarıdan bakıldığı için binalarda boyu biraz uzun); sg = -1 arka yüz (orada da düz okunur)"""
+        if s.civ not in K.DEVLET: return
+        u, v = np.meshgrid(np.linspace(0, 1, nu + 1), np.linspace(0, 1, nv + 1)); P = f(u.ravel(), v.ravel()); k = K.ARMA + K.DEVLET.index(s.civ) * 2 + (0 if buyuk else 1)
+        for p in s.parts[n0:]: p[2][:, 0] = .5 + sg * (P[:, 0] - cx) / (2 * R); p[2][:, 1] = .5 - (P[:, 1] - cy) / (2 * R * (1.2 if s.yon else 1)); p[4][:, 0] = k
     def flag(s, x, y, z, h=1.4, w=.55, fh=.34, ry=0, team=1, tip=K.GOLD, shape='flag', tint=1., pole='6b4a30', r=.025):
-        with s.at(x, y, z, ry):
-            s.cyl(r, h, seg=6, mat=K.BEAM, tint=pole, cap=False); s.ball(r * 2, 0, h, 0, 6, 5, tip); nu = 5 if s.q > .5 else 2
+        if s.civ in K.DEVLET: f0 = fh; w, fh = (w * 1.3, fh * 1.05) if fh > w else (w * 1.4, fh * (1.75 if s.yon else 1.55)) if r > .02 else (w * 1.25, fh * 1.35); h += fh - f0 + (.22 if s.yon else 0)
+        with s.at(x, y, z, ry + s.yon):
+            s.cyl(r, h, seg=6, mat=K.BEAM, tint=pole, cap=False); s.ball(r * 2, 0, h, 0, 6, 5, tip); nu = 5 if s.q > .5 else 2; kv = .5 if s.civ in K.DEVLET else .75
             def f(u, v):
-                hh = fh * (1 - (.75 * u if shape == 'pennon' else 0)); X = r + u * w; Y = h - .06 - v * hh - (.375 * u * fh if shape == 'pennon' else 0)
+                hh = fh * (1 - (kv * u if shape == 'pennon' else 0)); X = r + u * w; Y = h - .06 - v * hh - (kv / 2 * u * fh if shape == 'pennon' else 0)
                 if shape == 'swallow': X = X - w * .28 * np.clip(u * 5 - 4, 0, 1) * (1 - np.abs(2 * v - 1))
                 return np.stack([X, Y, .05 * np.sin(u * 5) * u], 1)
-            for sg in (1, -1): s.swaygrid(f, nu, 2, K.CLOTH, sg, team=team, tint=tint)
+            uc = dict(pennon=.36, swallow=.4).get(shape, .48); R = .47 * min(w * .96, fh / (1.2 if s.yon else 1) * (1 - kv * uc if shape == 'pennon' else 1))
+            for sg in (1, -1): n0 = len(s.parts); s.swaygrid(f, nu, 2, K.CLOTH, sg, team=team, tint=tint); team and s.armali(n0, f, nu, 2, r + w * uc, h - .06 - fh * (.5 if fh <= w else .42), R, sg)
     def swaygrid(s, f, nu, nv, mat, sg, **k):
         n0 = len(s.parts); s.grid(f, nu, nv, mat, fl=2, out=(0, 0, sg), **k); p = s.parts[n0]; u = np.tile(np.linspace(0, 1, nu + 1), nv + 1); p[4][:, 3] = u ** 1.3
     def banner(s, x, y, z, w=.4, h=.9, ry=0, team=1, trim=K.GOLD, tint=1., tail='v'):
+        if s.civ in K.DEVLET: w *= 1.35; h *= 1.12
         with s.at(x, y, z, ry):
             s.rod((-w * .6, 0, .05), (w * .6, 0, .05), .022, K.BEAM, '6b4a30'); f = lambda u, v: np.stack([(u - .5) * w, -.01 - v * h * (1 - (.18 * (1 - np.abs(2 * u - 1)) * (v > .99) if tail == 'v' else 0)), .06 + .015 * np.sin(v * 6)], 1)
-            n0 = len(s.parts); s.grid(f, 4, 4, K.CLOTH, team=team, tint=tint, fl=2, out=(0, 0, 1)); p = s.parts[n0]; p[4][:, 3] = np.repeat(np.linspace(0, 1, 5), 5) * .35
+            n0 = len(s.parts); s.grid(f, 4, 4, K.CLOTH, team=team, tint=tint, fl=2, out=(0, 0, 1)); p = s.parts[n0]; p[4][:, 3] = np.repeat(np.linspace(0, 1, 5), 5) * .35; team and s.armali(n0, f, 4, 4, 0, -.51 * h, min(.47 * w, .31 * h / (1.2 if s.yon else 1)))
             if trim is not None: s.box(w * .9, .035, .012, 0, -h * .16, .075, trim, bev=0); s.plate([(-w * .16, -h * .5), (0, -h * .62), (w * .16, -h * .5), (0, -h * .38)], .012, trim) if s.q > .5 and False else None
     # --- eşyalar
     def barrel(s, x, z, y=0, r=.13, h=.32, tint='a77a4b'):

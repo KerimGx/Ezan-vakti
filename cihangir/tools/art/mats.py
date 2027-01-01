@@ -10,3 +10,6 @@ NAMES = ("PLASTER ASHLAR RUBBLE BRICK ALMASIK PLANK BEAM ROOFTILE "
          "TURKUAZ TASOYMA SIRLI LAKE BOYALI KUMTASI PIETRA JALI KECENAK KUMAS BRIGAN FILDERI").split()
 globals().update({n: i for i, n in enumerate(NAMES)})
 TERRAIN = "GRASS STEPPE DIRT SAND CLIFF SNOW FOREST PEBBLE FURROW MOSS".split()
+# arma basılı kumaş: 64 + devlet * 2 + (0 dış süsleriyle, 1 sade). Deseni arma dokusundan (arma.cjs), kumaşı CLOTH katmanından gelir
+DEVLET = "osm sel gok mog bab cin jap biz vik ing".split()
+ARMA = 64

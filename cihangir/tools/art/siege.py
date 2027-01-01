@@ -77,7 +77,7 @@ def kikko(m):
             for i, (r, y, n) in enumerate(((.62, .2, 9), (.46, .53, 6))): [m.ball(.05, math.sin(a) * r, y, math.cos(a) * r, 6, 4, K.STEEL, .75, sy=.8) for a in np.linspace(0, 2 * pi, n + 1)[:-1] + i * .3]
         sash(m, 0, 1.2, -.35)
         with m.on(CHEST): m.rod((0, .66, -.6), (0, .66, .92), .09, K.BARK, .9, seg=9); m.rod((0, .66, .88), (0, .66, 1.08), .115, K.STEEL, .75, .095, 10); m.ball(.1, 0, .66, 1.08, 9, 6, K.STEEL, .8, sz=.7); [m.rod((0, .66, z), (0, .66, z + .04), .1, K.GOLD, seg=9) for z in (.55, .75)]
-def sash(m, x, y, z, h=.75): m.rod((x, y, z), (x, y + h, z), .012, K.BEAM, .7, seg=4); m.rod((x, y + h, z), (x + .22, y + h, z), .009, K.BEAM, .7, seg=4); [m.swaygrid(lambda u, v: np.stack([x + .01 + u * .2, y + h - .01 - v * h * .75, z + .003 * s + 0 * u], 1), 2, 3, K.CLOTH, s, team=1) for s in (-1, 1)]
+def sash(m, x, y, z, h=.75): m.rod((x, y, z), (x, y + h, z), .012, K.BEAM, .7, seg=4); m.rod((x, y + h, z), (x + .27, y + h, z), .009, K.BEAM, .7, seg=4); f = lambda u, v: np.stack([x + .01 + u * .25, y + h - .01 - v * h * .75, z + 0 * u], 1); [(m.swaygrid(lambda u, v: f(u, v) + np.array([0, 0, .003 * s]), 2, 3, K.CLOTH, s, team=1), m.armali(-1, f, 2, 3, x + .135, y + h - .01 - h * .36, .118, s)) for s in (-1, 1)]
 # --- atarlar
 def katapult(m):
     with m.on(HIPS):

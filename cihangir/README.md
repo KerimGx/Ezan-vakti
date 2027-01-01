@@ -14,6 +14,7 @@ On tarihsel devletin (Osmanlı, Selçuklu, Göktürk, Moğol, Babür, Çin, Japo
 - **Ordu yönetimi**: dört düzen, üç duruş, devriye, kuleye sığınma, tehlike çanı, kıdem, yandan ve arkadan vuruş.
 - **Görüntü**: geniş ışık aralığı (HDR), ışıma, ortam gölgelemesi, rüzgârda dalgalanan çim, iklime ve saate göre renk düzeni; hasar aldıkça büyüyen bina yangınları, parça parça çöken binalar; dört kalite düzeyi.
 - **Gerçeğe yakın hareketler**: insanlar topuktan basıp parmak ucundan iterek yürür ve koşar; atlar hızına göre yürüyüş, tırıs ve dörtnala geçer; vuruşlar kalçadan başlayıp silaha ulaşır, darbe alan asker sarsılır. Basan ayak yerinde kalır, adım hızı birliğin gerçek hızına bağlıdır.
+- **Sancaklar**: her devletin arması kendi sancaklarında, kale ve kışla bayraklarında, sancaktarlarında ve ele geçirdiği köylerde dalgalanır.
 - **Gece ve gündüz**, seyrek ve ağır ağır gelip dinen yağmur, kar ve kum fırtınası; ağaç ve bina arkasındaki birlikler siluet olarak görünür.
 - Surlar, kapılar, kuşatma araçları, savaş sisi, birlik grupları, otomatik kayıt.
 
