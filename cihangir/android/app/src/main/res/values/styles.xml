@@ -1,5 +1,5 @@
 <resources>
-    <color name="gece">#050917</color>
+    <color name="gece">#0b0710</color>
     <style name="Oyun" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/gece</item>
         <item name="android:colorBackground">@color/gece</item>

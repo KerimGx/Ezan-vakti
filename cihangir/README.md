@@ -25,7 +25,7 @@ On tarihsel devletin (Osmanlı, Selçuklu, Göktürk, Moğol, Babür, Çin, Japo
 - *İnşa* ve *Eğit* her yerden çalışır; *Sürekli* bir birliği durmadan eğitir; köylü seçiliyken kaynak düğmeleri en uygun işi bulur.
 - Tek kişilik oyunda duraklatma düğmesi oyunu dondurur, emir vermek serbest kalır.
 
-`node tools/build.mjs && node tools/dokun.cjs 800 360` derlenmiş oyunu gerçek dokunma olaylarıyla baştan sona dener (Playwright gerekir).
+`node tools/build.mjs && node tools/dokun.cjs 800 360` derlenmiş oyunu, `node tools/menu.cjs 800 360` başlangıç ekranını ve ana menüyü gerçek dokunma olaylarıyla dener (Playwright gerekir). Başlangıç ekranının görselini `tools/kapak` oyunun kendi motoruyla çizer.
 
 ## Klasörler
 
