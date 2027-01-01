@@ -65,6 +65,6 @@ export function loadPack(g: string): Promise<void> {
     }
     for (const k in out) if (TREE.test(k) && !out[k + '~']) { out[k + '~'] = coarse(out[k], .3); out[k + '~~'] = coarse(out[k], .46); }
     packs[g] = out;
-  })();
+  })().catch(e => { /* inmeyen paket sonra yeniden denenebilsin */ delete loading[g]; throw e; });
 }
 export function unloadPack(g: string) { const p = packs[g]; if (!p) return; for (const k in p) p[k].geo.dispose(); delete packs[g]; delete loading[g]; }
