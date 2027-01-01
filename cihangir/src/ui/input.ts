@@ -13,8 +13,8 @@ export class Input {
     const mk = (c: string) => { const e = document.createElement('div'); e.className = c; document.body.append(e); return e; }; this.boxEl = mk('selbox'); this.ring = mk('selring');
     const on = (t: EventTarget, k: string, f: any, o?: any) => { t.addEventListener(k, f, o); this.off.push(() => t.removeEventListener(k, f, o)); };
     on(cv, 'pointerdown', (e: PointerEvent) => this.down(e)); on(cv, 'pointermove', (e: PointerEvent) => this.move(e)); on(cv, 'pointerup', (e: PointerEvent) => this.up(e)); on(cv, 'pointercancel', (e: PointerEvent) => this.up(e, true)); on(cv, 'contextmenu', (e: Event) => e.preventDefault());
-    on(cv, 'wheel', (e: WheelEvent) => { e.preventDefault(); this.s.zoom(Math.exp(e.deltaY * .0012), e.clientX, e.clientY); }, { passive: false });
-    on(window, 'keydown', (e: KeyboardEvent) => this.key(e)); on(window, 'blur', () => this.keys.clear()); on(window, 'keyup', (e: KeyboardEvent) => this.keys.delete(e.key.toLowerCase()));
+    on(cv, 'wheel', (e: WheelEvent) => { e.preventDefault(); const q = this.s.st.yer(e); this.s.zoom(Math.exp(e.deltaY * .0012), q.x, q.y); }, { passive: false });
+    on(window, 'keydown', (e: KeyboardEvent) => this.key(e)); on(window, 'blur', () => { this.keys.clear(); this.birak(); }); /* uygulama alta alınınca parmağın kalktığı haberi gelmeyebilir */ on(document, 'visibilitychange', () => this.birak()); on(window, 'pagehide', () => this.birak()); on(window, 'keyup', (e: KeyboardEvent) => this.keys.delete(e.key.toLowerCase()));
   }
   dispose() { this.off.forEach(f => f()); this.boxEl.remove(); this.ring.remove(); clearTimeout(this.hold); }
   private key(e: KeyboardEvent) {
@@ -23,7 +23,7 @@ export class Input {
     if (mod || e.altKey) return; const K: Record<string, () => void> = { q: () => s.idle(), e: () => s.hero(), h: () => s.home(), r: () => s.army(), b: () => s.hud.panelle('insa'), t: () => s.hud.panelle('egit'), p: () => s.durdur(), escape: () => s.geri(), ' ': () => s.onMenu() }; K[k]?.();
   }
   down(e: PointerEvent) {
-    const s = this.s, x = e.clientX, y = e.clientY, fare = e.pointerType === 'mouse'; this.cv.setPointerCapture?.(e.pointerId); this.pts.set(e.pointerId, { x, y, sx: x, sy: y, t: e.timeStamp, b: e.button }); this.vx = this.vz = 0; clearTimeout(this.hold); s.touch = !fare;
+    this.s.st.olc(); const s = this.s, { x, y } = s.st.yer(e), fare = e.pointerType === 'mouse'; this.cv.setPointerCapture?.(e.pointerId); this.pts.set(e.pointerId, { x, y, sx: x, sy: y, t: e.timeStamp, b: e.button }); this.vx = this.vz = 0; clearTimeout(this.hold); s.touch = !fare;
     if (this.pts.size === 1) {
       this.two = 0; if (e.button === 2) { this.mode = 'none'; if (s.place) s.cancelPlace(); else s.tap(x, y, false, true); return; }
       if (s.ghostHit(x, y)) { this.mode = 'ghost'; s.ghostGrab(x, y); return; } if (s.boxMode) { this.boxStart(); return; } this.mode = 'tap';
@@ -32,7 +32,7 @@ export class Input {
   }
   private pinch(init: boolean) { const [a, b] = [...this.pts.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y) || 1, x = (a.x + b.x) / 2, y = (a.y + b.y) / 2; if (!init) { this.s.zoom(this.pd / d, x, y); this.s.pan(this.pm.x, this.pm.y, x, y); } this.pd = d; this.pm = { x, y }; }
   move(e: PointerEvent) {
-    const p = this.pts.get(e.pointerId); if (!p) return; const ox = p.x, oy = p.y, fare = e.pointerType === 'mouse'; p.x = e.clientX; p.y = e.clientY; const d = Math.hypot(p.x - p.sx, p.y - p.sy);
+    const p = this.pts.get(e.pointerId); if (!p) return; const ox = p.x, oy = p.y, fare = e.pointerType === 'mouse', q = this.s.st.yer(e); p.x = q.x; p.y = q.y; const d = Math.hypot(p.x - p.sx, p.y - p.sy);
     if (this.mode === 'pinch' && this.pts.size >= 2) { /* parmaklar belirgin oynayana dek bu bir "geri" dokunuşu olabilir */ if (this.two) { if (d < 14) return; this.two = 0; this.pinch(true); return; } this.pinch(false); return; }
     if (this.mode === 'ghost') { this.s.ghostDrag(p.x, p.y); return; }
     /* sayaç ekran takıldığı için gecikse de yeterince beklemiş parmak basılı tutmadır */ if (this.mode === 'tap' && !fare && !this.s.place && d > 13 && e.timeStamp - p.t > 330) { clearTimeout(this.hold); this.ringStart(); }
@@ -40,6 +40,8 @@ export class Input {
     if (this.mode === 'tap' && d > (fare ? 6 : 13)) { clearTimeout(this.hold); if (fare && p.b === 0 && !this.s.place) this.boxStart(); else this.mode = 'pan'; }
     if (this.mode === 'pan') { const v = this.s.pan(ox, oy, p.x, p.y); this.vx = this.vx * .6 + v.x * .4; this.vz = this.vz * .6 + v.z * .4; } if (this.mode === 'box') this.box();
   }
+  /** yarım kalan dokunuşu unut: yoksa dönüşteki ilk dokunuş ikinci parmak sanılır */
+  private birak() { if (!this.pts.size) return; this.pts.clear(); this.clear(); this.mode = 'none'; this.two = 0; this.vx = this.vz = 0; }
   private get p1() { return [...this.pts.values()][0] as Pt | undefined; }
   private clear() { clearTimeout(this.hold); this.boxEl.style.display = this.ring.style.display = 'none'; }
   // --- basılı tutma: parmağın çevresinde büyüyen halka; bırakınca içindekiler seçilir, kaydırınca kutuya döner ---
@@ -62,7 +64,7 @@ export class Input {
   frame(dt: number) {
     const s = this.s; if (this.mode !== 'pan' && Math.hypot(this.vx, this.vz) > .0005) { s.nudge(this.vx, this.vz); const k = Math.exp(-dt * 6); this.vx *= k; this.vz *= k; } else if (this.mode === 'pan') { this.vx *= .85; this.vz *= .85; }
     if (this.mode === 'halka' && this.p1) this.ringDraw(); const go = (x: number, y: number, v: number) => s.nudge((x + y) * .707 * v, (y - x) * .707 * v);
-    /* yapı ya da kutu kenara sürüklenince harita o yana kayar */ if (this.mode === 'ghost' || this.mode === 'box') { const p = this.p1; if (p && Math.hypot(p.x - p.sx, p.y - p.sy) > 24) { const W = innerWidth, H = innerHeight, f = (a: number) => Math.max(0, Math.min(1, (KENAR - a) / KENAR)), x = f(W - p.x) - f(p.x), y = f(H - p.y) - f(p.y); if (x || y) { go(x, y, dt * s.dist * .85); if (this.mode === 'ghost') s.ghostDrag(p.x, p.y); } } if (p && this.mode === 'box') { const q = s.v.screen(this.bw, 0); p.sx = q.x; p.sy = q.y; this.box(); } }
+    /* yapı ya da kutu kenara sürüklenince harita o yana kayar */ if (this.mode === 'ghost' || this.mode === 'box') { const p = this.p1; if (p && Math.hypot(p.x - p.sx, p.y - p.sy) > 24) { const W = s.st.w, H = s.st.h, f = (a: number) => Math.max(0, Math.min(1, (KENAR - a) / KENAR)), x = f(W - p.x) - f(p.x), y = f(H - p.y) - f(p.y); if (x || y) { go(x, y, dt * s.dist * .85); if (this.mode === 'ghost') s.ghostDrag(p.x, p.y); } } if (p && this.mode === 'box') { const q = s.v.screen(this.bw, 0); p.sx = q.x; p.sy = q.y; this.box(); } }
     const K = this.keys; let x = 0, y = 0; if (K.has('w') || K.has('arrowup')) y--; if (K.has('s') || K.has('arrowdown')) y++; if (K.has('a') || K.has('arrowleft')) x--; if (K.has('d') || K.has('arrowright')) x++; if (x || y) go(x, y, dt * s.dist * .75);
   }
 }

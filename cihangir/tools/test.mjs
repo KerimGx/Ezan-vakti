@@ -1,7 +1,7 @@
 // Doğrulama: görevler, yapay zekâ maçları, belirlenimcilik (iki cihaz aynı savaşı görüyor mu), ağ kopmaları.
-// node tools/test.mjs [gorev|mac|esit|panik|savun|emir|nufus|tarla|er|harita|yol|silah|arma|hava|ag ...]  (boş: hepsi)
+// node tools/test.mjs [gorev|mac|esit|panik|savun|emir|nufus|tarla|er|harita|yol|silah|arma|renk|hava|ag ...]  (boş: hepsi)
 import { build } from 'esbuild'; import { execFile } from 'node:child_process'; import os from 'node:os'; import path from 'node:path';
-const out = path.join(os.tmpdir(), 'cihangir-test'), want = process.argv.slice(2); await build({ entryPoints: ['missiontest', 'silahtest', 'armatest', 'havatest', 'simtest', 'synctest', 'nettest', 'paniktest', 'savuntest', 'emirtest', 'nufustest', 'tarlatest', 'boltest', 'ertest', 'haritatest', 'yoltest'].map(f => `tools/${f}.ts`), bundle: true, platform: 'node', format: 'cjs', outExtension: { '.js': '.cjs' }, outdir: out, logLevel: 'error' });
+const out = path.join(os.tmpdir(), 'cihangir-test'), want = process.argv.slice(2); await build({ entryPoints: ['missiontest', 'silahtest', 'armatest', 'renktest', 'havatest', 'simtest', 'synctest', 'nettest', 'paniktest', 'savuntest', 'emirtest', 'nufustest', 'tarlatest', 'boltest', 'ertest', 'haritatest', 'yoltest'].map(f => `tools/${f}.ts`), bundle: true, platform: 'node', format: 'cjs', outExtension: { '.js': '.cjs' }, outdir: out, logLevel: 'error' });
 const G = {
   gorev: ['egitim', 'otuken', 'lindisfarne', 'malazgirt', 'agincourt', 'siangyang', 'okehazama', 'surlar', 'taizhou', 'panipat', 'fetih'].map(m => ['missiontest', m, '22', '1']),
   mac: [['simtest', 'osm', 'gok', 'nehir', 'anadolu', '1', '12'], ['simtest', 'vik', 'jap', 'gol', 'kuzey', '2', '12'], ['simtest', 'biz', 'ing', 'gecit', 'col', '3', '12'], ['simtest', 'sel', 'mog', 'ova', 'bozkir', '4', '12'], ['simtest', 'cin', 'bab', 'nehir', 'hint', '5', '12']],
@@ -15,6 +15,7 @@ const G = {
   harita: [0, 1, 2, 3].map(i => ['haritatest', i, 4, '--tohum=2']),
   yol: [['boltest'], ...[0, 1, 2, 3].map(i => ['yoltest', i, 4, 320])],
   silah: [['silahtest', path.resolve(import.meta.dirname, '..')]],
+  renk: [['renktest']],
   arma: [['armatest', path.resolve(import.meta.dirname, '..')]],
   hava: [['havatest']],
   ag: ['duz', 'kopma', 'yeniden', 'kurucu'].map(s => ['nettest', s]),
