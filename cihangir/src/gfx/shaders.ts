@@ -122,6 +122,10 @@ void main(){
   vTeam = uTeams[t]; wp += normalize(uEye - wp) * .5;
   #endif
   gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.);
+  #ifdef CARD
+  /* bu malzeme iki yüzü de çizer: bayrağın ön ve arka yüzü aynı düzlemde, kameraya sırtı dönük olan kıl payı geride kalsın ki arması öne karışmasın */
+  if ((aX.x > 63.5 || aX.x == 17.) && dot(n, uEye - wp) < 0.) gl_Position.z += 1e-4 * gl_Position.w;
+  #endif
   #endif
 }`;
 /** ağaç ya da bina arkasında kalan birliğin gölgesi */
@@ -160,7 +164,7 @@ void main(){
   vec3 tx = texture(uAlb, vec3(uv, L)).rgb, alb = tx * vC.rgb; float lum = dot(alb, vec3(.3, .59, .11));
   float tm = clamp((3. - vTeam.r - vTeam.g - vTeam.b) * 8., 0., 1.); alb = mix(alb, (lum * .8 + alb * .2) * vTeam * 1.3, tm); float sim = 0.;
   #ifndef THIN
-  if (La > -.5) { vec4 e = texture(uArma, vec3(vU, La), -.5); alb = alb * (1. - e.a) + e.rgb * 1.3; sim = e.a * smoothstep(.14, .4, e.r - e.b) * step(e.r * .42, e.g); }
+  if (La > -.5) { vec4 e = texture(uArma, vec3(vU, La), -.5); alb = alb * (1. - e.a) + e.rgb * 1.4; sim = e.a * smoothstep(.14, .4, e.r - e.b) * step(e.r * .42, e.g); }
   #endif
   #ifdef CARD
   if (card) alb = mix(vec3(dot(alb, vec3(.3, .59, .11))), alb, .86); if (card && vC.b > 2.5) { /* karlı dal: kar dalın ortasında ve üste bakan yüzünde birikir, iğne uçları yeşil kalır */ float g = dot(tx, vec3(.3, .59, .11)), kr = smoothstep(.16, .44, .5 - abs(fract(vU.x) - .5) * 1.7 + (texture(uNoise, vW.xz * .9 + vW.y * .7).r - .5) * 1.1 + (texture(uNoise, vU * 1.7).g - .5) * .5) * smoothstep(.05, .5, normalize(vN).y) * .92; alb = mix(tx * vC.r * vec3(1.05, 1.1, 1.), vec3(.74, .8, .9) * (.4 + 1.5 * sqrt(g)), kr); }
@@ -213,7 +217,7 @@ void main(){
   float lk = 0.; if (leaf > 0.) alb *= vec3(.7, .66, .6);
   #endif
   float kms = La > -.5 ? 1. : 0.; /* ince bayrak kumaşı: güneş arkadan vurunca da parlar */
-  bool skin = L == 18.; float nl = leaf + kms > 0. ? clamp(nl0 * .62 + .38, 0., 1.) : skin ? clamp(nl0 * .75 + .25, 0., 1.) : max(nl0, 0.);
+  bool skin = L == 18.; float nl = kms > 0. ? (nl0 > 0. ? min(1., nl0 * .62 + .38) : .38 - max(nl0, -1.) * max(0., 1. + nl0) * .5) : leaf > 0. ? clamp(nl0 * .62 + .38, 0., 1.) : skin ? clamp(nl0 * .75 + .25, 0., 1.) : max(nl0, 0.);
   float sh = nl > 0. ? shadowAt(vW + N0 * (.012 + uShadowW * .8) + uSunDir * max(lk, kms) * .12, N0) : 0.; sh *= cloud(vW.xz); float ao = vC.a; ao = mix(.2, 1., ao);
   float mt = L == 14. || L == 15. ? 1. : L == 28. ? .85 : L == 29. ? .4 : L == 27. ? smoothstep(.2, .45, tx.r - tx.b) * .9 : sim * .5; vec3 H = normalize(V + uSunDir); float nh = max(dot(N, H), 0.), lh = max(dot(uSunDir, H), 0.), nv = max(dot(N, V), 0.);
   vec3 amb = mix(uGround, uSky, N.y * .5 + .5) * ao; amb += uSunCol * .05 * ao * max(0., .4 - N.y) * sh;
