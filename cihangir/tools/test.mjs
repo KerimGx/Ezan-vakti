@@ -6,7 +6,7 @@ const G = {
   gorev: ['egitim', 'otuken', 'lindisfarne', 'malazgirt', 'agincourt', 'siangyang', 'okehazama', 'surlar', 'taizhou', 'panipat', 'fetih'].map(m => ['missiontest', m, '22', '1']),
   mac: [['simtest', 'osm', 'gok', 'nehir', 'anadolu', '1', '12'], ['simtest', 'vik', 'jap', 'gol', 'kuzey', '2', '12'], ['simtest', 'biz', 'ing', 'gecit', 'col', '3', '12'], ['simtest', 'sel', 'mog', 'ova', 'bozkir', '4', '12'], ['simtest', 'cin', 'bab', 'nehir', 'hint', '5', '12']],
   esit: [['synctest', 'nehir', 'anadolu', '3', '176', '10', '2'], ['synctest', 'peri', 'bozkir', '5', '224', '8', '4'], ['synctest', 'orman', 'kuzey', '8', '176', '9', '3'], ['synctest', 'ada', 'hint', '1', '224', '9', '4']],
-  panik: ['siginak', 'orman', 'yapi', 'emir'].map(s => ['paniktest', s]),
+  panik: [...[6, 11, 13].map(t => ['paniktest', 'siginak', t]), ...['orman', 'yapi', 'emir'].map(s => ['paniktest', s])],
   savun: ['uzak', 'yakin', 'mevzi', 'kayit'].map(s => ['savuntest', s]),
   emir: ['kacis', 'varinca', 'dip', 'kalabalik', 'koy', 'sis', 'karma', 'uzun'].map(s => ['emirtest', s]),
   nufus: [['nufustest', 'sinir'], ['nufustest', 'kayit']],
