@@ -82,7 +82,10 @@ void main(){
   vec3 p = aP.xyz * uPS; vec3 n = aN.xyz; float w0 = aP.w / 255.;
   #ifdef SKIN
   mat4 m = sk(aX.z, w0); if (w0 < .99) m = m * w0 + sk(aX.w, w0) * (1. - w0);
-  p = (m * vec4(p, 1.)).xyz; n = mat3(m) * n; { float a = iC.w, c = cos(a), s = sin(a); mat2 rz = mat2(c, s, -s, c); p.xy = rz * p.xy; n.xy = rz * n.xy; a = iB.z - 1.; c = cos(a); s = sin(a); mat2 rx = mat2(c, s, -s, c); p.yz = rx * p.yz; n.yz = rx * n.yz; }
+  vec3 b0 = p; p = (m * vec4(p, 1.)).xyz; n = mat3(m) * n;
+  /* iki hareketin arasında matrisler doğrusal karışır ve silah büzüşürdü: eldeki parça (aX.w 40+: yaya, atlı, fil) tutma noktası çevresinde boyunu korur */
+  if (iC.z > .004 && aX.w > 39.5) { vec3 g = vec3(aX.z < 11.5 ? -.2 : .2, .59, 0.) + (aX.w > 41.5 ? vec3(0., 1.12, -.13) : aX.w > 40.5 ? vec3(0., .45, 0.) : vec3(0.)), h = (m * vec4(g, 1.)).xyz, q = p - h; float L = length(b0 - g); p = h + q * (L / max(length(q), .3 * L + 1e-4)); }
+  { float a = iC.w, c = cos(a), s = sin(a); mat2 rz = mat2(c, s, -s, c); p.xy = rz * p.xy; n.xy = rz * n.xy; a = iB.z - 1.; c = cos(a); s = sin(a); mat2 rx = mat2(c, s, -s, c); p.yz = rx * p.yz; n.yz = rx * n.yz; }
   #elif defined(KIR)
   /* yıkılan bina (yikim.ts): her parça kendi merkezi çevresinde dönerek düşer. iC.x: yıkılmadan beri geçen süre, iC.w: bina yüksekliği */
   { vec3 q = aK.xyz * uPS; float sd = mod(aK.w, 256.) / 255., ex = floor(aK.w / 256.) / 30., s2 = fract(sd * 37.7), s3 = fract(sd * 91.3), t = iC.x, R0 = length(q.xz), hy = clamp(q.y / iC.w, 0., 1.);

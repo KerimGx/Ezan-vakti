@@ -36,7 +36,7 @@ class Snd {
   /** savaş ekranı açıldı: müzik bir süre sonra kısılıp susar, öteki sesler sürer */
   battle() { this.mus?.battle(); }
   /** ortam sesi (kuş, rüzgâr, yağmur, gece); null: savaş alanından çıkıldı, bütün döngüler susar */
-  amb(n: string | null) { if (n && n === this.ambW) return; if (this.ambW) this.want[this.ambW] = 0; this.ambW = n; if (n) this.want[n] = 1; else { for (const k in this.want) this.want[k] = 0; this.heat = 0; this.duck(); } this.beds(); }
+  amb(n: string | null, k = 1) { if (n && n === this.ambW) { if (Math.abs(this.want[n] - k) > .06) { this.want[n] = k; this.beds(); } return; } if (this.ambW) this.want[this.ambW] = 0; this.ambW = n; if (n) this.want[n] = k; else { for (const k in this.want) this.want[k] = 0; this.heat = 0; this.duck(); } this.beds(); }
   /** sahne: kameranın gördüğü yerdeki savaş, atlı, yürüyüş ve yangın yoğunluğu (0-1) */
   scene(o: { savas: number; nal: number; yuru: number; ates: number }) { for (const k in o) this.want[k] = o[k as 'savas']; this.heat = o.savas; this.duck(); this.beds(); }
   private duck() { const c = this.c; if (!c) return; this.md.gain.setTargetAtTime(1 - .5 * this.heat, c.currentTime, .9); this.ag.gain.setTargetAtTime(1 - .55 * this.heat, c.currentTime, .9); }

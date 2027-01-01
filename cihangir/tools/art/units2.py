@@ -86,7 +86,7 @@ def hat(m, kind, tint=1., team=0, team2=1):
         else: U_.hat(m, kind, tint, team, team2)
 # --- silahlar
 def weapon(m, kind, hand='R', tint=1.):
-    b = WR if hand == 'R' else WL; x = -.2 if hand == 'R' else .2; q = m.q > .6
+    b = (A.HC if kind in U_.ATILAN else WR) if hand == 'R' else WL; x = -.2 if hand == 'R' else .2; q = m.q > .6
     def blade(L, w, y=0, curve=0., z0=.05, t=.02, tip=.12, n=6, belly=0.):
         P = [(y + curve * (i / n) ** 2 * L, z0 + L * i / n) for i in range(n + 1)]; W = [w * (1 + belly * math.sin(pi * min(1, (i / n) * 1.1))) * (1 if i < n else tip) * (.72 if i == n - 1 else 1) for i in range(n + 1)]
         for (a, c), (d, e), wa, wb in zip(P, P[1:], W, W[1:]): 

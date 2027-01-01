@@ -52,13 +52,15 @@ function coarse(m: Model, cell: number): Model {
   const out: number[] = [], seen = new Set<string>(); for (let i = 0; i < I.length; i += 3) { const a = to[I[i]], b = to[I[i + 1]], d = to[I[i + 2]]; if (a === b || b === d || a === d) continue; const k = [a, b, d].sort((x, y) => x - y).join(); if (seen.has(k)) continue; seen.add(k); out.push(a, b, d); }
   const index = new T.BufferAttribute(n > 65535 ? new Uint32Array(out) : new Uint16Array(out), 1), geo = new T.InstancedBufferGeometry(); geo.setIndex(index); for (const a in m.attrs) geo.setAttribute(a, m.attrs[a]); return { ...m, name: m.name + '~', geo, index };
 }
+/** eldeki silahın köşelerine tutma noktasının türü yazılır (ikinci kemik alanı boştadır): gölgelendirici hareket geçişinde silahın boyunu korur */
+function tutus(P: Int16Array, X: Uint8Array, clip: string) { const k = clip.startsWith('ri_') ? 41 : clip.startsWith('fi_') ? 42 : 40; for (let i = 0; i < X.length; i += 4) if ((X[i + 2] === 11 || X[i + 2] === 12) && P[i + 3] >= 253) X[i + 3] = k; }
 const loading: Record<string, Promise<void> | undefined> = {};
 export function loadPack(g: string): Promise<void> {
   return loading[g] ??= (async () => {
     const [m, b] = await Promise.all([get(g + '.json').then(r => r.json()), bin(g)]); const out: Record<string, Model> = {};
     for (const k in m) {
       const e = m[k], n = e.n; let o = e.o; const attrs: any = { aP: new T.BufferAttribute(new Int16Array(b, o, n * 4), 4), aN: new T.BufferAttribute(new Int8Array(b, o + n * 8, n * 4), 4, true), aU: new T.BufferAttribute(new Int16Array(b, o + n * 12, n * 2), 2), aC: new T.BufferAttribute(new Uint8Array(b, o + n * 16, n * 4), 4, true), aX: new T.BufferAttribute(new Uint8Array(b, o + n * 20, n * 4), 4) }; o += n * 24;
-      const index = new T.BufferAttribute(e.w === 2 ? new Uint16Array(b, o, e.i) : new Uint32Array(b, o, e.i), 1); const geo = new T.InstancedBufferGeometry(); geo.setIndex(index); for (const a in attrs) geo.setAttribute(a, attrs[a]);
+      if (e.rig) tutus(attrs.aP.array, attrs.aX.array, e.clips?.[0] ?? ''); const index = new T.BufferAttribute(e.w === 2 ? new Uint16Array(b, o, e.i) : new Uint32Array(b, o, e.i), 1); const geo = new T.InstancedBufferGeometry(); geo.setIndex(index); for (const a in attrs) geo.setAttribute(a, attrs[a]);
       out[k] = { name: g + ':' + k, geo, scale: e.s, min: e.b[0], max: e.b[1], rig: !!e.rig, thin: !!e.thin, card: !!e.card, size: e.size || 1, anchors: e.a || {}, clips: e.clips, index, attrs };
     }
     for (const k in out) if (TREE.test(k) && !out[k + '~']) { out[k + '~'] = coarse(out[k], .3); out[k + '~~'] = coarse(out[k], .46); }

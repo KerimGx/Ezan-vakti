@@ -28,7 +28,7 @@ def jobs(g):
         for n in nature.THIN: yield n, nature.make(n), dict(thin=1)
         for n in ('sheep', 'deer'):
             for l, q in (('', 1.), ('~', .42)): yield n + l, units.model('com', n, q).bake(), dict(ao=(.35, False), rig=1)
-        for n in ('waxe', 'hammer', 'pick', 'hoe', 'knife'): yield 'tool_' + n, units.model('com', 'tool_' + n).bake(), dict(rig=1)
+        for n in ('waxe', 'hammer', 'pick', 'hoe', 'knife', 'jav'): yield 'tool_' + n, units.model('com', 'tool_' + n).bake(), dict(rig=1)
         for c in ('osm', 'biz', 'ing'): m = M(); bld.bld.sail(m, c); yield 'sail_' + c, m.bake(), dict(ao=(.4, False)) if c == 'osm' else None
     else:
         for n, (f, s) in bld.BLD.items(): m = M(tess=.85); f(m, g); yield n, m.bake(), dict(ao=(1.3, True), size=s)

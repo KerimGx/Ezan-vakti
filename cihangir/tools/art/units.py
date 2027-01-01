@@ -3,7 +3,7 @@ from kit import *
 import anim as A
 import heads
 from heads import HY, HS, eye
-from anim import HIPS, CHEST, HEAD, ARM_R, FORE_R, ARM_L, FORE_L, TH_R, SH_R, TH_L, SH_L, WR, WL, CAPE, HB, HN, HH, L0, L0b, L1, L1b, L2, L2b, L3, L3b, TAIL, SEAT, FT_R, FT_L
+from anim import HIPS, CHEST, HEAD, ARM_R, FORE_R, ARM_L, FORE_L, TH_R, SH_R, TH_L, SH_L, WR, WL, CAPE, HB, HC, HN, HH, L0, L0b, L1, L1b, L2, L2b, L3, L3b, TAIL, SEAT, FT_R, FT_L
 SKN = lambda h: tuple(col(h) * (1.05, 1.32, 1.7))  # ten dokusunun turuncusunu dengeler
 SK = {k: SKN(v) for k, v in dict(osm='e0ae88', gok='d8a478', vik='f2cab0', biz='deae88', ing='f2cab2', jap='eabf98').items()}
 HR = dict(osm='3a2a20', gok='1c1816', vik='c88a3c', biz='4a3020', ing='8a5a30', jap='1a1614')
@@ -113,8 +113,9 @@ def hat(m, kind, tint=1., team=0, team2=1):
         elif kind == 'veil': m.lathe([(.1, .03), (.105, .17), (0, .18)], 12, K.CLOTH, tint); m.loft([(0, .16, -.02, .106, .1), (0, .0, -.05, .125, .1), (0, -.2, -.075, .15, .08)], 12, K.CLOTH, tint, arc=(.2, .8), cap=False)
         elif kind == 'brimhat': m.lathe([(.119, .05), (.127, .1), (.12, .16), (.05, .2), (0, .2)], 12, K.FELT, tint, team=team); m.lathe([(.2, .06), (.12, .055)], 14, K.FELT, col(tint) * .9, team=team)
 # --- silahlar: elde +z ileri
+ATILAN = ('jav', 'taxe', 'gren', 'neft', 'zipkin') # atılınca elden çıkanlar ayrı kemikte (anim.solve: yayada HC)
 def weapon(m, kind, hand='R', tint=1.):
-    b = WR if hand == 'R' else WL; x = -.2 if hand == 'R' else .2; Q = m.q > .6
+    b = (HC if kind in ATILAN else WR) if hand == 'R' else WL; x = -.2 if hand == 'R' else .2; Q = m.q > .6
     with m.on(b), m.at(x, .54, 0):
         def blade(L, w, y=0, curve=0., z0=.05, tip=.12, t=.018, mt=1.):
             n = 5 if curve else 2; P = [(y + curve * (i / n) ** 2 * L, z0 + (L) * i / n) for i in range(n + 1)]
